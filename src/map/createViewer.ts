@@ -61,6 +61,8 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
       roll: 0,
     },
   });
+  // By day, CesiumJS draws its unlit side as a black dot in the sky.
+  viewer.scene.moon = undefined;
   setViewDetail(viewer, 'welcome');
   return viewer;
 }
