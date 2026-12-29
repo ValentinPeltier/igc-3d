@@ -292,10 +292,47 @@ input {
   background: var(--glass);
 }
 
-.settings-label {
+.settings-row {
   display: flex;
   gap: 16px;
   align-items: center;
+  justify-content: space-between;
+}
+
+.settings-row + .settings-row {
+  margin-top: 12px;
+}
+
+.settings-choices {
+  display: flex;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+}
+
+.settings-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--touch);
+  padding: 0 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.settings-choice:has(:checked) {
+  background: var(--wing);
+  color: #000;
+}
+
+.settings-choice:has(:focus-visible) {
+  outline: 3px solid var(--wing);
+  outline-offset: 2px;
+}
+
+.settings-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .settings-input {

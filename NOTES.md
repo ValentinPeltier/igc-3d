@@ -68,6 +68,9 @@ Deviations from the plan and tuned settings.
 
 - The seek slider shows the altitude profile of the flight in the colors of the track. The plan asked
   for a plain slider. It follows the frontend-design skill, which the owner asked to use.
+- The settings panel chooses the part of the track to show: already flown (default), whole or hidden,
+  at the request of the owner. The plan always showed the whole track. The GPU cuts the line at the
+  exact playback time (`src/map/trackAppearance.ts`), so nothing is rebuilt during playback.
 - Below 900 px, the camera and other-file buttons show only a symbol. Below 600 px, the time is not
   repeated in the bar, because the flight information already shows it.
 - The welcome screen shows the Chartreuse and its real terrain behind the title.

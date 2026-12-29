@@ -8,48 +8,98 @@ import {
   Primitive,
   type Viewer,
 } from 'cesium';
-import { TRACK_WIDTH_PX } from '../config';
+import { DEFAULT_TRACK_MODE, TRACK_WIDTH_PX } from '../config';
 import type { Flight } from '../igc/types';
+import { addElapsedSeconds, createTrackAppearance, createTrackMaterial } from './trackAppearance';
 import { varioColor } from './varioColors';
 
 const MIN_POINT_DISTANCE_M = 0.05;
+/** Longer than any flight. */
+const WHOLE_TRACK_S = 1e9;
 
-let trackPrimitive: Primitive | undefined;
+export const TRACK_MODES = ['flown', 'full', 'hidden'] as const;
+/** Part of the track shown: already flown, all of it, or nothing. */
+export type TrackMode = (typeof TRACK_MODES)[number];
 
-/** Draws the flight in the air, colored by vertical speed, in place of the previous one. */
-export function drawTrack(viewer: Viewer, flight: Flight, offsetM: number): void {
-  if (trackPrimitive) {
-    viewer.scene.primitives.remove(trackPrimitive);
-    trackPrimitive = undefined;
+/** The flight drawn in the air, colored by vertical speed. */
+export class Track {
+  private readonly material = createTrackMaterial(0);
+  private primitive: Primitive | undefined;
+  private mode: TrackMode = DEFAULT_TRACK_MODE;
+  private elapsedSeconds = 0;
+
+  constructor(private readonly viewer: Viewer) {}
+
+  /** Draws a flight in place of the previous one. */
+  draw(flight: Flight, offsetM: number): void {
+    if (this.primitive) {
+      this.viewer.scene.primitives.remove(this.primitive);
+    }
+    this.primitive = createPrimitive(flight, offsetM);
+    if (this.primitive) {
+      this.primitive.appearance = createTrackAppearance(this.material);
+      this.viewer.scene.primitives.add(this.primitive);
+    }
+    this.refresh();
   }
 
-  const { positions, colors } = createVertices(flight, offsetM);
-  // A line needs two distinct points: a recording that never moves has none.
-  if (positions.length < 2) {
-    return;
+  setMode(mode: TrackMode): void {
+    this.mode = mode;
+    this.refresh();
   }
 
-  trackPrimitive = new Primitive({
-    geometryInstances: new GeometryInstance({
-      geometry: new PolylineGeometry({
-        positions,
-        colors,
-        colorsPerVertex: true,
-        width: TRACK_WIDTH_PX,
-        arcType: ArcType.NONE,
-      }),
-    }),
-    appearance: new PolylineColorAppearance(),
-  });
-  viewer.scene.primitives.add(trackPrimitive);
+  /** Tells the track how far the paraglider has flown. */
+  setElapsedSeconds(seconds: number): void {
+    this.elapsedSeconds = seconds;
+    this.refresh();
+  }
+
+  private refresh(): void {
+    this.material.uniforms.visibleSeconds =
+      this.mode === 'full' ? WHOLE_TRACK_S : this.elapsedSeconds;
+    if (this.primitive) {
+      this.primitive.show = this.mode !== 'hidden';
+    }
+  }
 }
 
-function createVertices(
-  flight: Flight,
-  offsetM: number,
-): { positions: Cartesian3[]; colors: Color[] } {
-  const positions: Cartesian3[] = [];
-  const colors: Color[] = [];
+function createPrimitive(flight: Flight, offsetM: number): Primitive | undefined {
+  const { positions, colors, elapsedSeconds } = createVertices(flight, offsetM);
+  // A line needs two distinct points: a recording that never moves has none.
+  if (positions.length < 2) {
+    return undefined;
+  }
+  const geometry = PolylineGeometry.createGeometry(
+    new PolylineGeometry({
+      positions,
+      colors,
+      colorsPerVertex: true,
+      width: TRACK_WIDTH_PX,
+      arcType: ArcType.NONE,
+      // Unused attributes would exceed the 16 that WebGL guarantees.
+      vertexFormat: PolylineColorAppearance.VERTEX_FORMAT,
+    }),
+  );
+  if (!geometry) {
+    return undefined;
+  }
+  addElapsedSeconds(geometry, elapsedSeconds);
+  return new Primitive({
+    geometryInstances: new GeometryInstance({ geometry }),
+    // The workers of Cesium only accept geometries that they create themselves.
+    asynchronous: false,
+  });
+}
+
+interface TrackVertices {
+  positions: Cartesian3[];
+  colors: Color[];
+  elapsedSeconds: number[];
+}
+
+function createVertices(flight: Flight, offsetM: number): TrackVertices {
+  const vertices: TrackVertices = { positions: [], colors: [], elapsedSeconds: [] };
+  const { positions, colors, elapsedSeconds } = vertices;
   for (const point of flight.points) {
     const position = Cartesian3.fromDegrees(
       point.longitude,
@@ -64,6 +114,7 @@ function createVertices(
     const { r, g, b } = varioColor(point.verticalSpeed);
     positions.push(position);
     colors.push(new Color(r, g, b, 1));
+    elapsedSeconds.push((point.timeMs - flight.startMs) / 1000);
   }
-  return { positions, colors };
+  return vertices;
 }

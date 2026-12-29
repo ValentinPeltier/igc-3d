@@ -24,6 +24,12 @@ export const fr = {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
   },
   settings: {
+    track: 'Tracé',
+    trackModes: {
+      flown: 'Parcouru',
+      full: 'Entier',
+      hidden: 'Masqué',
+    },
     altitudeOffset: 'Décalage d’altitude (m)',
   },
   flightInfo: {

@@ -30,6 +30,8 @@ export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
 
 export const TRACK_WIDTH_PX = 3;
+/** Part of the track shown at first: 'flown', 'full' or 'hidden'. */
+export const DEFAULT_TRACK_MODE = 'flown';
 
 /** Beyond this offset, the automatic altitude calibration is rejected. */
 export const MAX_AUTO_OFFSET_M = 150;

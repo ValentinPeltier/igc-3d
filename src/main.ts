@@ -14,7 +14,7 @@ import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
 import { moveParaglider, placeParaglider } from './map/paraglider';
 import { preloadTilesAround } from './map/tilePreloader';
-import { drawTrack } from './map/track';
+import { Track } from './map/track';
 import { Player } from './playback/player';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
@@ -39,15 +39,20 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const viewer = createMap(map, notifications);
   const cameraModes = new CameraModes(viewer, createGestures(viewer));
   const player = new Player(viewer);
+  const track = new Track(viewer);
+  player.onTick(() => track.setElapsedSeconds(player.elapsedSeconds()));
   let currentFlight: Flight | null = null;
 
   const fileDrop = createFileDrop(document.body, (file) => void openFile(file));
   const flightInfo = new FlightInfo(document.body, player);
-  const settingsPanel = createSettingsPanel(document.body, (offsetM) => {
-    if (currentFlight) {
-      drawTrack(viewer, currentFlight, offsetM);
-      moveParaglider(currentFlight, offsetM);
-    }
+  const settingsPanel = createSettingsPanel(document.body, {
+    changeTrackMode: (mode) => track.setMode(mode),
+    changeOffset(offsetM) {
+      if (currentFlight) {
+        track.draw(currentFlight, offsetM);
+        moveParaglider(currentFlight, offsetM);
+      }
+    },
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
     startRecordingMode: createRecordingMode(document.body, map),
@@ -87,7 +92,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       fileDrop.hideWelcome();
     }
     currentFlight = flight;
-    drawTrack(viewer, flight, offsetM);
+    track.draw(flight, offsetM);
     const paraglider = placeParaglider(viewer, flight, offsetM);
     player.load(flight);
     cameraModes.setParaglider(paraglider);

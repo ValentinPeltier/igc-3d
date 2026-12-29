@@ -192,7 +192,7 @@ function handleSpaceBar(event: KeyboardEvent, player: Player): void {
   const target = event.target;
   const isTyping =
     target instanceof HTMLSelectElement ||
-    (target instanceof HTMLInputElement && target.type !== 'range');
+    (target instanceof HTMLInputElement && target.type === 'number');
   // A button reached with the keyboard keeps the usual behavior of the space bar.
   const isOnButton = target instanceof HTMLButtonElement && target.matches(':focus-visible');
   if (event.code !== 'Space' || event.repeat || isTyping || isOnButton) {
