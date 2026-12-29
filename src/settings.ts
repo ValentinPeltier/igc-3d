@@ -1,5 +1,5 @@
-import { DEFAULT_COLORS, DEFAULT_SMOOTHING, DEFAULT_TRACK_MODE } from './config';
-import type { Smoothing } from './igc/types';
+import { DEFAULT_COLORS, DEFAULT_PREPARATION, DEFAULT_TRACK_MODE } from './config';
+import type { Preparation } from './igc/types';
 import type { ParagliderColors } from './map/paragliderModel';
 import { TRACK_MODES, type TrackMode } from './map/track';
 
@@ -7,7 +7,7 @@ const STORAGE_KEY = 'settings';
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
 /** Choices of the user, kept on the device. */
-export interface Settings extends Smoothing, ParagliderColors {
+export interface Settings extends Preparation, ParagliderColors {
   trackMode: TrackMode;
 }
 
@@ -15,7 +15,7 @@ export type SettingKey = keyof Settings;
 
 const DEFAULT_SETTINGS: Settings = {
   ...DEFAULT_COLORS,
-  ...DEFAULT_SMOOTHING,
+  ...DEFAULT_PREPARATION,
   trackMode: DEFAULT_TRACK_MODE,
 };
 

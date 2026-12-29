@@ -1,5 +1,6 @@
 import { FLYING_SPEED, GROUND_SPEED } from '../config';
 import { accumulateDistances } from './distance';
+import { findLanding } from './landing';
 import type { FlightPoint } from './types';
 
 /** Summary of a flight, from take-off to landing. Metres, seconds and m/s. */
@@ -41,17 +42,13 @@ export function computeFlightStats(points: readonly FlightPoint[]): FlightStats 
 
 /** Removes the points before take-off and after landing, or none when the flight is not found. */
 function keepFlown(points: readonly FlightPoint[]): readonly FlightPoint[] {
-  const isFlying = (point: FlightPoint) => point.groundSpeed >= FLYING_SPEED;
-  let start = points.findIndex(isFlying);
-  let end = points.findLastIndex(isFlying);
-  if (end <= start) {
+  let start = points.findIndex((point) => point.groundSpeed >= FLYING_SPEED);
+  const end = findLanding(points);
+  if (start < 0 || end <= start) {
     return points;
   }
   while (start > 0 && points[start]!.groundSpeed > GROUND_SPEED) {
     start -= 1;
-  }
-  while (end < points.length - 1 && points[end]!.groundSpeed > GROUND_SPEED) {
-    end += 1;
   }
   return points.slice(start, end + 1);
 }

@@ -1,7 +1,8 @@
-import { DEFAULT_SMOOTHING, VARIO_WINDOW_S } from '../config';
+import { DEFAULT_PREPARATION, VARIO_WINDOW_S } from '../config';
 import { AppError } from '../errors';
 import type { Message } from '../i18n';
 import { accumulateDistances } from './distance';
+import { findLanding } from './landing';
 import { smoothAltitudeSpikes } from './smoothAltitude';
 import { smoothPath } from './smoothPath';
 import type {
@@ -10,7 +11,7 @@ import type {
   IgcFix,
   IgcHeader,
   IgcParseResult,
-  Smoothing,
+  Preparation,
 } from './types';
 
 const DAY_S = 86400;
@@ -23,7 +24,7 @@ type TimedPoint = Omit<FlightPoint, 'verticalSpeed' | 'groundSpeed'>;
 /** Turns the raw points of an IGC file into a flight ready for display. */
 export function prepareFlight(
   result: IgcParseResult,
-  smoothing: Smoothing = DEFAULT_SMOOTHING,
+  preparation: Preparation = DEFAULT_PREPARATION,
 ): Flight {
   const warnings: Message[] = [];
   if (!result.header.date) {
@@ -46,10 +47,13 @@ export function prepareFlight(
   }
 
   const rawPoints = fixes.map((fix) => toPoint(fix, altitudeSource));
-  const correctedPoints = smoothing.fixesSpikes
-    ? smoothAltitudeSpikes(rawPoints, smoothing.spikeMinSpeedChange)
+  const correctedPoints = preparation.fixesSpikes
+    ? smoothAltitudeSpikes(rawPoints, preparation.spikeMinSpeedChange)
     : rawPoints;
-  const points = addSpeeds(smoothPath(correctedPoints, smoothing));
+  const recorded = addSpeeds(smoothPath(correctedPoints, preparation));
+  const points = preparation.stopsAtLanding
+    ? recorded.slice(0, findLanding(recorded) + 1)
+    : recorded;
   return {
     points,
     startMs: points[0]!.timeMs,

@@ -3,6 +3,7 @@ import { formatNumber, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
 import type { Settings, SettingsStore } from '../settings';
+import { ColorPicker } from './colorPicker';
 import { createButton, createElement, setLabel, withUnit } from './dom';
 import { createIcon } from './icons';
 
@@ -50,6 +51,12 @@ export function createSettingsPage(
   ];
   const track = [
     createTrackModeField(store),
+    createSwitchField(
+      store,
+      'stopsAtLanding',
+      t('settings.stopAtLanding'),
+      t('settings.stopAtLandingHelp'),
+    ),
     createSliderField(store, {
       key: 'pathSeconds',
       label: t('settings.pathSmoothing'),
@@ -67,7 +74,12 @@ export function createSettingsPage(
       unit: t('units.metre'),
       isUseful: ({ pathSeconds }) => pathSeconds > 0,
     }),
-    createSpikesField(store),
+    createSwitchField(
+      store,
+      'fixesSpikes',
+      t('settings.fixSpikes'),
+      t('settings.fixSpikesHelp'),
+    ),
     createSliderField(store, {
       key: 'spikeMinSpeedChange',
       label: t('settings.spikeThreshold'),
@@ -129,16 +141,8 @@ function createField(label: string, control: HTMLElement, help = ''): HTMLElemen
 }
 
 function createColorField(store: SettingsStore, key: ColorKey, label: string): Field {
-  const input = createElement('input', 'settings-color');
-  input.type = 'color';
-  // Not at each move in the color picker, because the 3D model is loaded again.
-  input.addEventListener('change', () => store.update({ [key]: input.value }));
-  return {
-    element: createField(label, input),
-    refresh: () => {
-      input.value = store.get()[key];
-    },
-  };
+  const picker = new ColorPicker(label, (hex) => store.update({ [key]: hex }));
+  return { element: picker.element, refresh: () => picker.setColor(store.get()[key]) };
 }
 
 function createSliderField(store: SettingsStore, slider: Slider): Field {
@@ -170,15 +174,20 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
   };
 }
 
-function createSpikesField(store: SettingsStore): Field {
+function createSwitchField(
+  store: SettingsStore,
+  key: 'fixesSpikes' | 'stopsAtLanding',
+  label: string,
+  help: string,
+): Field {
   const input = createElement('input', 'settings-switch');
   input.type = 'checkbox';
   input.setAttribute('role', 'switch');
-  input.addEventListener('change', () => store.update({ fixesSpikes: input.checked }));
+  input.addEventListener('change', () => store.update({ [key]: input.checked }));
   return {
-    element: createField(t('settings.fixSpikes'), input, t('settings.fixSpikesHelp')),
+    element: createField(label, input, help),
     refresh: () => {
-      input.checked = store.get().fixesSpikes;
+      input.checked = store.get()[key];
     },
   };
 }

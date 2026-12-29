@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_COLORS, DEFAULT_SMOOTHING } from '../src/config';
+import { DEFAULT_COLORS, DEFAULT_PREPARATION } from '../src/config';
 import { SettingsStore } from '../src/settings';
 
 function createStorage(content: string | null = null) {
@@ -25,7 +25,7 @@ describe('SettingsStore', () => {
     'ignores a damaged content: %s',
     (content) => {
       const settings = new SettingsStore(createStorage(content)).get();
-      expect(settings).toEqual({ ...DEFAULT_COLORS, ...DEFAULT_SMOOTHING, trackMode: 'flown' });
+      expect(settings).toEqual({ ...DEFAULT_COLORS, ...DEFAULT_PREPARATION, trackMode: 'flown' });
     },
   );
 

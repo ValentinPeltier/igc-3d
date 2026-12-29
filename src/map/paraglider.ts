@@ -38,10 +38,8 @@ export class Paraglider {
     if (this.entity) {
       this.viewer.entities.remove(this.entity);
     }
-    const start = JulianDate.fromDate(new Date(flight.startMs));
-    const stop = JulianDate.fromDate(new Date(flight.endMs));
     this.entity = this.viewer.entities.add({
-      availability: new TimeIntervalCollection([new TimeInterval({ start, stop })]),
+      availability: createAvailability(flight),
       ...createMotion(flight, offsetM),
       viewFrom: new Cartesian3(
         FOLLOW_VIEW_OFFSET.east,
@@ -57,6 +55,7 @@ export class Paraglider {
   move(flight: Flight, offsetM: number): void {
     if (this.entity) {
       const { position, orientation } = createMotion(flight, offsetM);
+      this.entity.availability = createAvailability(flight);
       this.entity.position = position;
       this.entity.orientation = orientation;
     }
@@ -86,6 +85,11 @@ export class Paraglider {
     this.entity.point = this.modelUri ? undefined : createPoint();
     this.entity.model = this.modelUri ? createModel(this.modelUri, this.showsHead) : undefined;
   }
+}
+
+function createAvailability({ startMs, endMs }: Flight): TimeIntervalCollection {
+  const [start, stop] = [startMs, endMs].map((timeMs) => JulianDate.fromDate(new Date(timeMs)));
+  return new TimeIntervalCollection([new TimeInterval({ start, stop })]);
 }
 
 function createModel(uri: string, showsHead: boolean): ModelGraphics {

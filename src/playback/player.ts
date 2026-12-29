@@ -13,14 +13,19 @@ export class Player {
   }
 
   load(flight: Flight): void {
-    this.clock.startTime = JulianDate.fromDate(new Date(flight.startMs));
-    this.clock.stopTime = JulianDate.fromDate(new Date(flight.endMs));
+    this.setPeriod(flight);
     this.clock.currentTime = this.clock.startTime.clone();
     this.clock.clockRange = ClockRange.CLAMPED;
     this.clock.clockStep = ClockStep.SYSTEM_CLOCK_MULTIPLIER;
     this.clock.multiplier = DEFAULT_PLAYBACK_SPEED;
     this.clock.shouldAnimate = false;
     this.notify();
+  }
+
+  /** Changes the end of the current flight. The time only moves when it is past the new end. */
+  resize(flight: Flight): void {
+    this.setPeriod(flight);
+    this.seek(this.elapsedSeconds());
   }
 
   play(): void {
@@ -92,6 +97,11 @@ export class Player {
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  private setPeriod(flight: Flight): void {
+    this.clock.startTime = JulianDate.fromDate(new Date(flight.startMs));
+    this.clock.stopTime = JulianDate.fromDate(new Date(flight.endMs));
   }
 
   private isAtEnd(): boolean {

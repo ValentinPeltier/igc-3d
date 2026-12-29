@@ -119,7 +119,7 @@ input {
   outline-color: #fff;
 }
 
-/* Flight information: a head-up strip. Its lower edge is a vario gauge in the colors of the track. */
+/* Flight information: a head-up strip. */
 
 .flight-info {
   position: fixed;
@@ -176,18 +176,21 @@ input {
   min-width: 84px;
 }
 
+/* The time is the clock of the playback: in the middle, under the readings. */
 .flight-info-details {
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
   align-items: center;
 }
 
 .flight-info-time {
+  font-size: 24px;
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .flight-info-pilot {
-  flex: 1;
   overflow: hidden;
   color: var(--text-quiet);
   text-overflow: ellipsis;
@@ -196,7 +199,7 @@ input {
 
 .stats-button {
   display: flex;
-  flex: none;
+  justify-self: end;
   gap: 4px;
   align-items: center;
   height: var(--touch);
@@ -216,25 +219,6 @@ input {
 
 .stats-button[aria-expanded='true'] .icon {
   transform: rotate(180deg);
-}
-
-.vario-gauge {
-  position: absolute;
-  right: 0;
-  bottom: -4px;
-  left: 0;
-  height: 4px;
-  overflow: hidden;
-  background: var(--glass);
-}
-
-.vario-gauge::before {
-  position: absolute;
-  inset: 0 0 0 50%;
-  background: currentColor;
-  content: '';
-  transform: scaleX(var(--share, 0));
-  transform-origin: left;
 }
 
 /* The altitudes fill the first column, and the shorter groups stack in the second. */
@@ -511,15 +495,101 @@ input {
   font-size: 14px;
 }
 
-.settings-color {
-  box-sizing: border-box;
+.color summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.color summary::-webkit-details-marker {
+  display: none;
+}
+
+.color-swatch {
   width: 72px;
   height: var(--touch);
-  padding: 4px;
+  box-sizing: border-box;
   border: 1px solid var(--text-quiet);
   border-radius: 6px;
-  background: transparent;
+  background: var(--color);
+}
+
+.color[open] .color-swatch {
+  outline: 3px solid var(--wing);
+  outline-offset: 2px;
+}
+
+.color-panel {
+  display: grid;
+  gap: 16px;
+  padding: 16px 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Saturation from left to right, brightness from bottom to top. */
+.color-map {
+  position: relative;
+  height: 220px;
+  border-radius: 6px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent),
+    hsl(var(--hue) 100% 50%);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-cursor {
+  position: absolute;
+  top: calc((1 - var(--brightness)) * 100%);
+  left: calc(var(--saturation) * 100%);
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  margin: -14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+
+.color-hue {
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) center / 100% 20px
+    no-repeat;
   cursor: pointer;
+  touch-action: none;
+}
+
+.color-hue::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  appearance: none;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: hsl(var(--hue) 100% 50%);
+  box-shadow: 0 0 0 1px #000;
+}
+
+.color-hue::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: hsl(var(--hue) 100% 50%);
+  box-shadow: 0 0 0 1px #000;
+}
+
+.color-code-field {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .settings-slider {
@@ -619,6 +689,7 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+.photo-button,
 .settings-reset {
   align-self: flex-start;
   min-height: var(--touch);
@@ -811,6 +882,10 @@ input {
     text-align: right;
   }
 
+  .flight-info-details {
+    grid-template-columns: auto auto;
+  }
+
   .flight-info-pilot {
     display: none;
   }
@@ -836,4 +911,38 @@ input {
   .settings-slider {
     flex: 0 0 280px;
   }
+}
+
+.settings-input.color-code {
+  width: 7em;
+}
+
+.photo-result:not(:empty) {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.photo-hint {
+  margin: 0;
+}
+
+.photo-image {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+
+.photo-colors {
+  display: flex;
+  gap: 12px;
+}
+
+.photo-color {
+  width: var(--touch);
+  height: var(--touch);
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  cursor: pointer;
 }

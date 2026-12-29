@@ -9,14 +9,27 @@ import {
 
 const COLOR_OUTPUT = 'v_color = color;';
 
+const VERTEX_VARIABLES = `
+in float elapsed;
+out float v_elapsedByDepth;
+out float v_inverseDepth;
+`;
+// Cesium draws the line flat on the screen, so the depth must be taken into account here. Otherwise
+// the cut would be metres away from the paraglider when the camera is close.
+const ELAPSED_OUTPUT = `
+    float depth = max(-(czm_modelViewRelativeToEye * p).z, czm_currentFrustum.x);
+    v_inverseDepth = 1.0 / depth;
+    v_elapsedByDepth = elapsed / depth;`;
+
 const FRAGMENT_SHADER = `
 in vec4 v_color;
-in float v_elapsed;
+in float v_elapsedByDepth;
+in float v_inverseDepth;
 
 void main()
 {
     czm_materialInput materialInput;
-    materialInput.s = v_elapsed;
+    materialInput.s = v_elapsedByDepth / v_inverseDepth;
     czm_getMaterial(materialInput);
     out_FragColor = czm_gammaCorrect(v_color);
 }
@@ -45,8 +58,8 @@ export function createTrackAppearance(material: Material): Appearance {
   const standard = new PolylineColorAppearance().vertexShaderSource;
   const appearance = new PolylineColorAppearance({
     vertexShaderSource: standard
-      .replace('void main()', 'in float elapsed;\nout float v_elapsed;\n\nvoid main()')
-      .replace(COLOR_OUTPUT, `${COLOR_OUTPUT}\n    v_elapsed = elapsed;`),
+      .replace('void main()', `${VERTEX_VARIABLES}\nvoid main()`)
+      .replace(COLOR_OUTPUT, `${COLOR_OUTPUT}${ELAPSED_OUTPUT}`),
     fragmentShaderSource: FRAGMENT_SHADER,
   });
   appearance.material = material;

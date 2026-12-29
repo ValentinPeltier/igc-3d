@@ -37,8 +37,11 @@ export class SeekSlider {
 
   /** Shows a flight. `keepsZoom` is for the same flight, prepared in another way. */
   setFlight(flight: Flight, keepsZoom: boolean): void {
+    const isZoomed = !this.overview.hidden;
     this.flight = flight;
-    if (keepsZoom) {
+    if (keepsZoom && isZoomed) {
+      // The flight may have become shorter.
+      this.setWindow(panWindow(this.window, 0, this.player.durationSeconds()));
       this.draw();
     } else {
       this.showWholeFlight();

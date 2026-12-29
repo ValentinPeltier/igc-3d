@@ -40,6 +40,11 @@ export interface Flight {
   warnings: Message[];      // shown to the user through t()
 }
 
+/** How a recording is turned into a flight. */
+export interface Preparation extends Smoothing {
+  stopsAtLanding: boolean;     // removes what follows the landing
+}
+
 /** How the errors and the jolts of the GPS are removed. */
 export interface Smoothing {
   pathSeconds: number;         // width of the path smoothing, 0 to keep the raw path

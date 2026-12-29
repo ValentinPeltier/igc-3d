@@ -1,4 +1,4 @@
-import type { Smoothing } from './igc/types';
+import type { Preparation, Smoothing } from './igc/types';
 import type { ParagliderColors } from './map/paragliderModel';
 
 /** Vertical speed gradient, in m/s. */
@@ -29,11 +29,18 @@ export const DEFAULT_SMOOTHING: Smoothing = {
   fixesSpikes: true,
   spikeMinSpeedChange: 8,
 };
+/** Preparation of the flight used until the user changes it in the settings. */
+export const DEFAULT_PREPARATION: Preparation = { ...DEFAULT_SMOOTHING, stopsAtLanding: true };
 
 /** Ground speed, in m/s, that only a flying paraglider reaches. */
 export const FLYING_SPEED = 5;
 /** Ground speed, in m/s, of a pilot on the ground. */
 export const GROUND_SPEED = 2;
+/** Vertical speed, in m/s, kept during LANDING_WINDOW_S only in flight: up or down. */
+export const FLYING_VERTICAL_SPEED = 0.8;
+export const LANDING_WINDOW_S = 12;
+/** Shorter periods of flight are errors of the GPS, in seconds. */
+export const MIN_FLYING_S = 10;
 
 export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
@@ -56,6 +63,8 @@ export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 export const PILOT_EYES = { forward: -0.18, up: 1.118 } as const;
 /** Angle seen by the pilot along the longest side of the screen. */
 export const PILOT_FIELD_OF_VIEW_DEG = 80;
+/** In the pilot view, the track stops this long behind the pilot, in seconds. */
+export const PILOT_TRACK_GAP_S = 1;
 /** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
 export const PILOT_NEAR_M = 0.1;
 
@@ -87,9 +96,6 @@ export const WELCOME_VIEW = {
 
 /** Maximum refresh rate of the displayed values. */
 export const UI_REFRESH_HZ = 10;
-
-/** Vertical speed that fills the bar under the readings, in m/s. */
-export const VARIO_GAUGE_MAX = 5;
 
 /** Shortest part of the flight that the altitude profile can show, in seconds. */
 export const PROFILE_MIN_SPAN_S = 30;
@@ -140,3 +146,12 @@ export const PRELOAD_INTERVAL_MS = 150;
 export const PRELOAD_MOVE_RATIO = 0.15;
 /** Hidden tiles kept in memory. */
 export const TILE_CACHE_SIZE = 500;
+
+/** Longest side of the photo that a color is taken from, in pixels. */
+export const PHOTO_MAX_SIZE_PX = 640;
+/** Number of main colors offered from a photo. */
+export const PHOTO_COLOR_COUNT = 5;
+/** Colors closer than this are shades of the same one. Black and white are 441 apart. */
+export const PHOTO_COLOR_MIN_DISTANCE = 60;
+/** The color touched on a photo is averaged this far around the finger, in pixels. */
+export const PHOTO_SAMPLE_RADIUS_PX = 2;

@@ -27,11 +27,12 @@ import { createRecordingMode } from './ui/recordingMode';
 import { createSettingsPage } from './ui/settingsPage';
 
 const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor', 'clothesColor'];
-const SMOOTHING_KEYS: readonly SettingKey[] = [
+const PREPARATION_KEYS: readonly SettingKey[] = [
   'pathSeconds',
   'pathMaxShiftM',
   'fixesSpikes',
   'spikeMinSpeedChange',
+  'stopsAtLanding',
 ];
 
 /** The flight on screen, with the file content needed to prepare it again. */
@@ -78,7 +79,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     openFilePicker: fileDrop.openPicker,
   });
 
-  cameraModes.onChange(() => paraglider.setHeadVisible(cameraModes.getMode() !== 'pilot'));
+  cameraModes.onChange(() => {
+    const isPilotView = cameraModes.getMode() === 'pilot';
+    paraglider.setHeadVisible(!isPilotView);
+    track.setPilotView(isPilotView);
+  });
 
   void showModel();
 
@@ -99,9 +104,10 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
 
   settings.onChange((changed) => {
     track.setMode(settings.get().trackMode);
-    if (opened && SMOOTHING_KEYS.some((key) => changed.has(key))) {
+    if (opened && PREPARATION_KEYS.some((key) => changed.has(key))) {
       const flight = prepareFlight(opened.source, settings.get());
       redrawFlight({ ...opened, flight });
+      player.resize(flight);
       flightInfo.setFlight(flight);
       controlBar.setFlight(flight, true);
     }

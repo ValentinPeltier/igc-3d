@@ -118,6 +118,17 @@ All of these come from the owner and are not in the plan.
   apart. The touches are held back before CesiumJS sees them.
 - A double tap followed by a slide zooms with one finger, down to get closer. The recording mode now
   ends when the second tap is released without a slide.
+- The flight stops at the landing, unless the setting is off (`src/igc/landing.ts`). The landing is the
+  end of the last period of at least `MIN_FLYING_S` spent fast, or climbing or sinking steadily. A
+  recording that goes on in a car or a lift is therefore not cut. The time before take-off is kept, at
+  the request of the owner.
+- In the pilot view, the track stops `PILOT_TRACK_GAP_S` behind the pilot. The elapsed time is also
+  corrected for the perspective in the shader: Cesium draws its lines flat on the screen, which moved
+  the end of the track by several metres when the camera was close.
+- The bar that showed the vertical speed under the readings was removed.
+- The colors are chosen on a color map of the site (`src/ui/colorPicker.ts`), because the picker of
+  some phones only offers a few colors. A color can also come from a photo: its dominant color, where
+  the middle of the photo weighs more, or the point that the user touches. The photo is not sent.
 - A setting that has no effect because of another one is disabled.
 
 ## Commits

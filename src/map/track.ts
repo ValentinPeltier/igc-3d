@@ -8,7 +8,7 @@ import {
   Primitive,
   type Viewer,
 } from 'cesium';
-import { TRACK_WIDTH_PX } from '../config';
+import { PILOT_TRACK_GAP_S, TRACK_WIDTH_PX } from '../config';
 import type { Flight } from '../igc/types';
 import { addElapsedSeconds, createTrackAppearance, createTrackMaterial } from './trackAppearance';
 import { varioColor } from './varioColors';
@@ -26,6 +26,9 @@ export class Track {
   private readonly material = createTrackMaterial(0);
   private primitive: Primitive | undefined;
   private elapsedSeconds = 0;
+  private isPilotView = false;
+  /** Elapsed seconds of the points of the flight. */
+  private pointSeconds: readonly number[] = [];
 
   constructor(
     private readonly viewer: Viewer,
@@ -37,6 +40,7 @@ export class Track {
     if (this.primitive) {
       this.viewer.scene.primitives.remove(this.primitive);
     }
+    this.pointSeconds = flight.points.map((point) => (point.timeMs - flight.startMs) / 1000);
     this.primitive = createPrimitive(flight, offsetM);
     if (this.primitive) {
       this.primitive.appearance = createTrackAppearance(this.material);
@@ -50,15 +54,33 @@ export class Track {
     this.refresh();
   }
 
+  /** From the eyes of the pilot, the track must stay behind. */
+  setPilotView(isPilotView: boolean): void {
+    this.isPilotView = isPilotView;
+    this.refresh();
+  }
+
   /** Tells the track how far the paraglider has flown. */
   setElapsedSeconds(seconds: number): void {
     this.elapsedSeconds = seconds;
     this.refresh();
   }
 
+  /**
+   * In the pilot view, the part being flown is left out as a whole: it goes through the camera, where
+   * the graphics card cannot cut it at the right place.
+   */
+  private findFlownSeconds(): number {
+    if (!this.isPilotView) {
+      return this.elapsedSeconds;
+    }
+    const limit = this.elapsedSeconds - PILOT_TRACK_GAP_S;
+    return this.pointSeconds.findLast((seconds) => seconds <= limit) ?? -1;
+  }
+
   private refresh(): void {
     this.material.uniforms.visibleSeconds =
-      this.mode === 'full' ? WHOLE_TRACK_S : this.elapsedSeconds;
+      this.mode === 'full' ? WHOLE_TRACK_S : this.findFlownSeconds();
     if (this.primitive) {
       this.primitive.show = this.mode !== 'hidden';
     }
