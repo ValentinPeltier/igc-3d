@@ -12,6 +12,7 @@ import { prepareFlight } from './igc/prepareFlight';
 import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
 import { placeParaglider } from './map/paraglider';
+import { preloadTilesAround } from './map/tilePreloader';
 import { drawTrack } from './map/track';
 import { Player } from './playback/player';
 import { createControlBar } from './ui/controlBar';
@@ -23,6 +24,7 @@ async function start(): Promise<void> {
   const container = document.querySelector<HTMLElement>('#map')!;
   try {
     const viewer = createViewer(container);
+    preloadTilesAround(viewer);
     smoothMouseInput(viewer);
     const cameraModes = new CameraModes(viewer, createGestures(viewer));
     const player = new Player(viewer);

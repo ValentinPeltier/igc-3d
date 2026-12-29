@@ -17,7 +17,7 @@ export const SPIKE_MAX_DURATION_S = 20;
 /** Number of points used to measure the vertical speed before and after an error. */
 export const SPIKE_CONTEXT_POINTS = 3;
 /** Speed mismatch, in m/s, under which the altitude is considered back to normal. */
-export const SPIKE_GOOD_MISMATCH = 2;
+export const SPIKE_GOOD_MISMATCH = 1;
 /** Speed mismatch, in m/s, above which the change is a real manoeuvre and is kept. */
 export const SPIKE_MAX_MISMATCH = 6;
 
@@ -54,8 +54,15 @@ export const UI_REFRESH_HZ = 10;
 export const MOUSE_ZOOM_FACTOR = 5;
 export const TOUCH_ZOOM_FACTOR = 15;
 
+/** Share of the zoom applied to a single wheel notch. Quick notches bring it up to 1. */
+export const WHEEL_MIN_GAIN = 0.25;
+/** Wheel movement that brings the zoom to its full strength (a notch is about 100 px). */
+export const WHEEL_RAMP_PX = 400;
+/** Time after which previous notches are mostly forgotten, in milliseconds. */
+export const WHEEL_MEMORY_MS = 300;
+
 /** Rotation speed of the camera when dragging (Cesium default: 1.77). */
-export const MOUSE_ROTATE_RATE = 2.7;
+export const MOUSE_ROTATE_RATE = 2.2;
 export const TOUCH_ROTATE_RATE = 1.77;
 
 /** Rendering density limit: sharper lines on phones without drawing every physical pixel. */
@@ -63,3 +70,14 @@ export const MAX_PIXEL_RATIO = 2;
 
 /** Time constant of the mouse smoothing, in milliseconds: higher is softer but lags more. */
 export const MOUSE_SMOOTHING_MS = 60;
+
+/** Directions loaded in advance around the view, on top of the current one. */
+export const PRELOAD_DIRECTIONS = 5;
+/** Tile detail of these directions, as a multiple of the normal error: 2 loads 4 times less. */
+export const PRELOAD_ERROR_FACTOR = 2;
+/** Delay between two preloading passes, in milliseconds. */
+export const PRELOAD_INTERVAL_MS = 150;
+/** Camera move, relative to its distance to the target, after which preloading starts again. */
+export const PRELOAD_MOVE_RATIO = 0.15;
+/** Hidden tiles kept in memory. */
+export const TILE_CACHE_SIZE = 500;

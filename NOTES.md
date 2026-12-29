@@ -17,7 +17,7 @@ Deviations from the plan and tuned settings.
   `ImageryLayer.fromProviderAsync(createWorldImageryAsync({ style }))` is used instead: it is what
   `fromWorldImagery` does internally.
 - Settings tuned after the first phone test:
-  - Pinch zoom is three times faster (`TOUCH_ZOOM_FACTOR`) and mouse rotation 50 % faster
+  - Pinch zoom is three times faster (`TOUCH_ZOOM_FACTOR`) and mouse rotation 25 % faster
     (`MOUSE_ROTATE_RATE`). CesiumJS has no public setting for the rotation speed, so
     `src/camera/gestures.ts` changes the private field `_maximumRotateRate`: check it when
     upgrading CesiumJS.
@@ -54,6 +54,11 @@ Deviations from the plan and tuned settings.
 
 - The wheel and the mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the
   owner. It replays the real events in small steps, so Cesium keeps doing all the camera work.
+- A single wheel notch zooms by a quarter of the Cesium step. Quick notches bring it progressively up
+  to the full step (`src/camera/wheelAcceleration.ts`, `WHEEL_...`).
+- Tiles are loaded in advance (`src/map/tilePreloader.ts`), at the request of the owner. In one test,
+  the view after a turn was complete in 0.6 to 1.2 s, against up to 8 s before. Staying in one place
+  loads up to about 75 % more requests: check the monthly Cesium ion quota at milestone 10.
 - The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.
 
 ## Commits

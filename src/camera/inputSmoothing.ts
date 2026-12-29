@@ -1,5 +1,6 @@
 import type { Viewer } from 'cesium';
 import { MOUSE_SMOOTHING_MS } from '../config';
+import { createWheelAcceleration } from './wheelAcceleration';
 
 const DONE_THRESHOLD_PX = 0.5;
 const PIXELS_PER_LINE = 40;
@@ -13,6 +14,7 @@ const PIXELS_PER_PAGE = 120;
  */
 export function smoothMouseInput(viewer: Viewer): void {
   const canvas = viewer.canvas;
+  const accelerateWheel = createWheelAcceleration();
   const replayed = new WeakSet<Event>();
   let wheel: { event: WheelEvent; remaining: number } | null = null;
   let drag: { target: PointerEvent; x: number; y: number; up: PointerEvent | null } | null = null;
@@ -88,7 +90,8 @@ export function smoothMouseInput(viewer: Viewer): void {
     }
     event.preventDefault();
     hold(event);
-    wheel = { event, remaining: (wheel?.remaining ?? 0) + toPixels(event) };
+    const deltaPx = accelerateWheel(toPixels(event), event.timeStamp);
+    wheel = { event, remaining: (wheel?.remaining ?? 0) + deltaPx };
     requestFrame();
   };
 
