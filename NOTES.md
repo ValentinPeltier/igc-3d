@@ -133,6 +133,8 @@ All of these come from the owner and are not in the plan.
   the middle of the photo weighs more, or the point that the user touches. The photo is not sent.
 - The welcome screen offers an invented flight, a tour of Lake Annecy of about 40 km. It is written by
   `scripts/generateExampleFlight.mjs`, and its height above the ground was checked against the terrain.
+- A button of the control bar hides the flight information, until the page is loaded again. With the
+  recording mode, only the view and the map credits remain: their licences require them.
 - A setting that has no effect because of another one is disabled.
 
 ## Commits

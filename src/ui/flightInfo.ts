@@ -17,6 +17,7 @@ export class FlightInfo {
   private readonly pilot = createElement('span', 'flight-info-pilot');
   private readonly stats: FlightStatsPanel;
   private flight: Flight | null = null;
+  private isShown = true;
 
   constructor(
     parent: HTMLElement,
@@ -36,9 +37,15 @@ export class FlightInfo {
   setFlight(flight: Flight): void {
     this.flight = flight;
     this.pilot.textContent = flight.pilot;
-    this.panel.hidden = false;
+    this.panel.hidden = !this.isShown;
     this.stats.setFlight(flight);
     this.refresh();
+  }
+
+  /** Shows or hides the panel, including for the next flights. */
+  setShown(isShown: boolean): void {
+    this.isShown = isShown;
+    this.panel.hidden = !isShown || !this.flight;
   }
 
   private refresh(): void {

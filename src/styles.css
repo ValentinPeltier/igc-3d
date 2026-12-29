@@ -844,9 +844,15 @@ input {
     text-align: right;
   }
 
+  /* Narrower than usual, to keep the eight controls on one line. */
   .control-button,
   .control-select {
-    padding: 0 6px;
+    min-width: 38px;
+    padding: 0 4px;
+  }
+
+  .control-camera {
+    width: 38px;
   }
 
   .flight-info {

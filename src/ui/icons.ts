@@ -16,6 +16,8 @@ const ICON_PATHS = {
     'M5 2.5h9l5 5v14H5z M7 4.5v15h10V9.5h-5v-5z M14 5.3v2.2h2.2z ' +
     'M8.5 12h7v1.7h-7z M8.5 15.3h7V17h-7z',
   chevron: 'M5 8.5l1.5-1.5L12 12.5 17.5 7 19 8.5l-7 7z',
+  infoShown: 'M3 4h18v16H3z M5 11v7h14v-7z',
+  infoHidden: 'M3 4h18v16H3z M5 6v12h14V6z',
   close: 'M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z',
   pilot:
     'M12 3.5a8 8 0 0 0-8 8v5.5h4l1.5 3h5L16 17h4v-5.5a8 8 0 0 0-8-8z M6 10.5h12v3.5H6z',

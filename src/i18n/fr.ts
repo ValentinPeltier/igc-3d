@@ -21,6 +21,8 @@ export const fr = {
       pilot: 'Vue du pilote',
       free: 'Caméra libre',
     },
+    hideInfo: 'Masquer les informations du vol',
+    showInfo: 'Afficher les informations du vol',
     recordingMode: 'Mode enregistrement',
     settings: 'Paramètres',
     otherFile: 'Autre fichier',

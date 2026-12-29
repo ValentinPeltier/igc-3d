@@ -8,6 +8,7 @@ import { createIcon, type IconName } from './icons';
 import { SeekSlider } from './seekSlider';
 
 export interface ControlBarActions {
+  showInfo: (isShown: boolean) => void;
   startRecordingMode: () => void;
   openSettings: () => void;
   openFilePicker: () => void;
@@ -40,6 +41,7 @@ export function createControlBar(
     time,
     speedSelect,
     camera.element,
+    createInfoButton(actions.showInfo),
     createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
     createIconButton('settings', t('controls.settings'), actions.openSettings),
     createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
@@ -84,6 +86,22 @@ function createIconButton(
   const button = createButton('control-button', '', onClick);
   button.append(createIcon(icon));
   setLabel(button, label);
+  return button;
+}
+
+/** Button that shows or hides the flight information at the top of the screen. */
+function createInfoButton(showInfo: (isShown: boolean) => void): HTMLButtonElement {
+  let isShown = true;
+  const refresh = () => {
+    button.replaceChildren(createIcon(isShown ? 'infoShown' : 'infoHidden'));
+    setLabel(button, t(isShown ? 'controls.hideInfo' : 'controls.showInfo'));
+  };
+  const button = createButton('control-button', '', () => {
+    isShown = !isShown;
+    showInfo(isShown);
+    refresh();
+  });
+  refresh();
   return button;
 }
 

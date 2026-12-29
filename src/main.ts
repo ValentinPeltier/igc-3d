@@ -80,6 +80,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     }
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
+    showInfo: (isShown) => flightInfo.setShown(isShown),
     startRecordingMode: createRecordingMode(document.body, map),
     openSettings: settingsPage.open,
     openFilePicker: fileDrop.openPicker,
