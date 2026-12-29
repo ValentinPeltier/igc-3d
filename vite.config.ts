@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const cesiumSource = 'node_modules/cesium/Build/Cesium';
 const cesiumBaseUrl = 'cesiumStatic';
@@ -11,6 +11,10 @@ export default defineConfig({
   worker: { format: 'es' },
   // Its WebAssembly file is found from the place of its script, which the optimizer would move.
   optimizeDeps: { exclude: ['@jsquash/webp'] },
+  // Other working copies of the project live there. The path starts at this copy, because each of them
+  // also uses this file.
+  server: { watch: { ignored: [`${import.meta.dirname}/.claude/**`] } },
+  test: { exclude: [...configDefaults.exclude, '.claude/**'] },
   plugins: [
     viteStaticCopy({
       targets: [
