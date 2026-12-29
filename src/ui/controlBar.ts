@@ -1,6 +1,6 @@
 import { CAMERA_MODES, type CameraMode, type CameraModes } from '../camera/cameraModes';
 import { PLAYBACK_SPEEDS } from '../config';
-import { formatTime, t } from '../i18n';
+import { formatDate, formatTime, t } from '../i18n';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
 import { createButton, createElement, setLabel, throttleRefresh } from './dom';
@@ -32,6 +32,9 @@ export function createControlBar(
   const playButton = createButton('control-button', '', () => player.togglePlay());
   const seekSlider = new SeekSlider(player);
   const time = createElement('span', 'control-time');
+  const date = createElement('span', 'control-date');
+  const moment = createElement('div', 'control-moment');
+  moment.append(time, date);
   const speedSelect = createSpeedSelect(player);
   const camera = createCameraSelect(cameraModes);
 
@@ -39,7 +42,7 @@ export function createControlBar(
     createIconButton('restart', t('controls.restart'), () => player.restart()),
     playButton,
     seekSlider.element,
-    time,
+    moment,
     speedSelect,
     camera.element,
     createToggleButton('places', false, actions.showPlaces),
@@ -73,6 +76,7 @@ export function createControlBar(
   return {
     setFlight(flight, isSameFlight) {
       bar.hidden = false;
+      date.textContent = flight.hasDate ? formatDate(flight.startMs) : '';
       seekSlider.setFlight(flight, isSameFlight);
       refreshState();
       camera.refresh();
@@ -91,35 +95,28 @@ function createIconButton(
   return button;
 }
 
-const TOGGLES = {
-  info: {
-    icons: { shown: 'infoShown', hidden: 'infoHidden' },
-    labels: { shown: 'controls.hideInfo', hidden: 'controls.showInfo' },
-  },
-  places: {
-    icons: { shown: 'placesShown', hidden: 'placesHidden' },
-    labels: { shown: 'controls.hidePlaces', hidden: 'controls.showPlaces' },
-  },
+const TOGGLE_LABELS = {
+  info: { shown: 'controls.hideInfo', hidden: 'controls.showInfo' },
+  places: { shown: 'controls.hidePlaces', hidden: 'controls.showPlaces' },
 } as const;
 
-/** Button that shows or hides something on the screen. */
+/** Button that shows or hides something on the screen, lit while it is shown. */
 function createToggleButton(
-  name: keyof typeof TOGGLES,
+  name: keyof typeof TOGGLE_LABELS,
   isShownAtStart: boolean,
   show: (isShown: boolean) => void,
 ): HTMLButtonElement {
-  const { icons, labels } = TOGGLES[name];
   let isShown = isShownAtStart;
   const refresh = () => {
-    const state = isShown ? 'shown' : 'hidden';
-    button.replaceChildren(createIcon(icons[state]));
-    setLabel(button, t(labels[state]));
+    button.classList.toggle('is-active', isShown);
+    setLabel(button, t(TOGGLE_LABELS[name][isShown ? 'shown' : 'hidden']));
   };
   const button = createButton('control-button', '', () => {
     isShown = !isShown;
     show(isShown);
     refresh();
   });
+  button.append(createIcon(name));
   refresh();
   return button;
 }
@@ -136,7 +133,7 @@ function createWideButton(
   return button;
 }
 
-/** List of camera modes, reduced to the icon of the current one on phones. */
+/** List of camera modes, reduced to an icon on phones. */
 function createCameraSelect(cameraModes: CameraModes) {
   const element = createElement('label', 'control-camera');
   const select = createElement('select', 'control-select');
@@ -147,17 +144,11 @@ function createCameraSelect(cameraModes: CameraModes) {
   select.addEventListener('change', () =>
     cameraModes.setCameraMode(select.value as CameraMode),
   );
-  let icon = createIcon('follow');
-  element.append(icon, select);
+  element.append(createIcon('view'), select);
   return {
     element,
     refresh() {
-      const mode = cameraModes.getMode();
-      select.value = mode;
-      const newIcon = createIcon(mode);
-      icon.replaceWith(newIcon);
-      icon = newIcon;
-      element.classList.toggle('is-following', mode !== 'free');
+      select.value = cameraModes.getMode();
     },
   };
 }

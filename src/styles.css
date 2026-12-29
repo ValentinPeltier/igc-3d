@@ -332,13 +332,27 @@ input {
   color: #000;
 }
 
-.control-time {
+.control-moment {
+  display: grid;
   flex: none;
-  min-width: 4.6em;
+  min-width: 92px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.control-time {
   font-size: 20px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  text-align: center;
+}
+
+.control-date {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.control-button.is-active {
+  color: var(--wing);
 }
 
 @media (hover: hover) {
@@ -817,10 +831,6 @@ input {
   .control-text {
     display: none;
   }
-
-  .control-camera.is-following {
-    color: var(--wing);
-  }
 }
 
 /* Phones: the profile and the time are above the buttons. */
@@ -839,10 +849,9 @@ input {
     margin: 0;
   }
 
-  .control-time {
+  .control-moment {
     order: -1;
     width: 92px;
-    min-width: 0;
     text-align: right;
   }
 

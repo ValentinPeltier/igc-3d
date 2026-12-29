@@ -37,6 +37,11 @@ export function formatTime(timeMs: number): string {
   return timeFormat.format(timeMs);
 }
 
+/** Formats the day of a timestamp in the local time zone, with a short month. */
+export function formatDate(timeMs: number): string {
+  return dateFormat.format(timeMs);
+}
+
 /** Formats a duration in hours and minutes. */
 export function formatDuration(seconds: number): string {
   const totalMinutes = Math.round(seconds / 60);
@@ -50,6 +55,12 @@ const timeFormat = new Intl.DateTimeFormat(LOCALE, {
   minute: '2-digit',
   second: '2-digit',
   hourCycle: 'h23',
+});
+
+const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
 });
 
 function createNumberFormat(

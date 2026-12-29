@@ -35,6 +35,7 @@ export interface Flight {
   points: FlightPoint[];    // at least 2, strictly increasing times
   startMs: number;
   endMs: number;
+  hasDate: boolean;         // false when the file has no date: only the time of day is right
   pilot: string | null;
   altitudeSource: 'gps' | 'pressure';
   warnings: Message[];      // shown to the user through t()

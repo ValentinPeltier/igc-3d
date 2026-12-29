@@ -58,6 +58,7 @@ export function prepareFlight(
     points,
     startMs: points[0]!.timeMs,
     endMs: points[points.length - 1]!.timeMs,
+    hasDate: result.header.date !== null,
     pilot: result.header.pilot,
     altitudeSource,
     warnings,
