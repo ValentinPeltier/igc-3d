@@ -20,7 +20,11 @@ import type { Flight } from '../igc/types';
 let paraglider: Entity | undefined;
 
 /** Adds the paraglider that moves along the track, in place of the previous one. */
-export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number): Entity {
+export function placeParaglider(
+  viewer: Viewer,
+  flight: Flight,
+  offsetsM: readonly number[],
+): Entity {
   if (paraglider) {
     viewer.entities.remove(paraglider);
   }
@@ -30,10 +34,10 @@ export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number)
     interpolationDegree: 1,
     interpolationAlgorithm: LinearApproximation,
   });
-  for (const point of flight.points) {
+  for (const [i, point] of flight.points.entries()) {
     position.addSample(
       JulianDate.fromDate(new Date(point.timeMs)),
-      Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude + offsetM),
+      Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude + offsetsM[i]!),
     );
   }
 

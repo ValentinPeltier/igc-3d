@@ -19,13 +19,13 @@ let trackPrimitive: Primitive | undefined;
 let boundingSphere: BoundingSphere | undefined;
 
 /** Draws the flight in the air, colored by vertical speed, in place of the previous one. */
-export function drawTrack(viewer: Viewer, flight: Flight, offsetM: number): void {
+export function drawTrack(viewer: Viewer, flight: Flight, offsetsM: readonly number[]): void {
   if (trackPrimitive) {
     viewer.scene.primitives.remove(trackPrimitive);
     trackPrimitive = undefined;
   }
 
-  const { positions, colors } = createVertices(flight, offsetM);
+  const { positions, colors } = createVertices(flight, offsetsM);
   boundingSphere = BoundingSphere.fromPoints(positions);
   // A line needs two distinct points: a recording that never moves has none.
   if (positions.length < 2) {
@@ -54,15 +54,15 @@ export function getTrackBoundingSphere(): BoundingSphere | undefined {
 
 function createVertices(
   flight: Flight,
-  offsetM: number,
+  offsetsM: readonly number[],
 ): { positions: Cartesian3[]; colors: Color[] } {
   const positions: Cartesian3[] = [];
   const colors: Color[] = [];
-  for (const point of flight.points) {
+  for (const [i, point] of flight.points.entries()) {
     const position = Cartesian3.fromDegrees(
       point.longitude,
       point.latitude,
-      point.altitude + offsetM,
+      point.altitude + offsetsM[i]!,
     );
     const previous = positions[positions.length - 1];
     // Cesium drops nearly identical positions but not their colors, which would shift the gradient.

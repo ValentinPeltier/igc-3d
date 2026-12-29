@@ -4,45 +4,54 @@ import {
   type TerrainProvider,
   type Viewer,
 } from 'cesium';
-import { MAX_AUTO_OFFSET_M, TERRAIN_TIMEOUT_S } from '../config';
+import { GROUND_CHECK_S, TERRAIN_TIMEOUT_S } from '../config';
 import type { Message } from '../i18n';
+import { computeAltitudeOffsets } from '../igc/altitudeOffsets';
 import type { Flight } from '../igc/types';
 
-/** Offset to add to the altitudes of a flight, with a warning when it could not be computed. */
-export interface AltitudeOffset {
-  offsetM: number;
+/** Offset to add to the altitude of each point, with a warning when it could not be computed. */
+export interface AltitudeCalibration {
+  offsetsM: number[];
   warning?: Message;
 }
 
 /**
  * Aligns the start and the end of the flight with the ground.
  *
- * The file and the terrain may use different altitude references, about 50 m apart in France. Both
- * ends are measured because the first GPS altitudes are often wrong. The higher offset is kept, so
- * that neither end is underground.
+ * The file and the terrain may use different altitude references, about 50 m apart in France.
  */
-export async function computeAltitudeOffset(
+export async function calibrateAltitude(
   viewer: Viewer,
   flight: Flight,
-): Promise<AltitudeOffset> {
-  const ends = [flight.points[0]!, flight.points[flight.points.length - 1]!];
+): Promise<AltitudeCalibration> {
   try {
-    const terrain = await waitForTerrain(viewer);
-    const grounds = await sampleTerrainMostDetailed(
-      terrain,
-      ends.map((point) => Cartographic.fromDegrees(point.longitude, point.latitude)),
-    );
-    const offsets = ends
-      .map((point, i) => Math.round(grounds[i]!.height - point.altitude))
-      // Also rejects NaN, given by a missing terrain height.
-      .filter((offset) => Math.abs(offset) <= MAX_AUTO_OFFSET_M);
-    if (offsets.length > 0) {
-      return { offsetM: Math.max(...offsets) };
+    const offsetsM = computeAltitudeOffsets(flight.points, await findGroundHeights(viewer, flight));
+    if (offsetsM) {
+      return { offsetsM };
     }
   } catch (error) {
     console.warn(error);
   }
-  return { offsetM: 0, warning: { key: 'warnings.autoOffsetFailed' } };
+  return {
+    offsetsM: flight.points.map(() => 0),
+    warning: { key: 'warnings.autoOffsetFailed' },
+  };
+}
+
+/** Only the first and last minutes are measured: the rest is far from the ground and costs data. */
+async function findGroundHeights(viewer: Viewer, flight: Flight): Promise<(number | undefined)[]> {
+  const terrain = await waitForTerrain(viewer);
+  const marginMs = GROUND_CHECK_S * 1000;
+  const positions = flight.points.map((point) =>
+    point.timeMs <= flight.startMs + marginMs || point.timeMs >= flight.endMs - marginMs
+      ? Cartographic.fromDegrees(point.longitude, point.latitude)
+      : undefined,
+  );
+  await sampleTerrainMostDetailed(
+    terrain,
+    positions.filter((position) => position !== undefined),
+  );
+  return positions.map((position) => position?.height);
 }
 
 /** Cesium has no terrain provider until the world terrain is loaded. */

@@ -41,11 +41,11 @@ Deviations from the plan and tuned settings.
 
 ## Milestone 4
 
-- The altitude offset uses both ends of the flight, not only the takeoff, and keeps the higher one.
-  With the takeoff alone, the landings of the three real flights were 13 to 78 m underground,
-  because the first GPS altitudes were too high. The offsets are now 54, 55 and 47 m, close to the
-  known difference of about 50 m between the two altitude references in France.
-- Consequence: the takeoffs float 78, 21 and 11 m above the ground.
+- The altitude offset is not a single number. With the takeoff alone, the landings of the three real
+  flights were 13 to 78 m underground, because the first GPS altitudes were too high. At the request
+  of the owner, the offset slides from its takeoff value to its landing value
+  (`src/igc/altitudeOffsets.ts`), and rises where the track would still be underground during the
+  first and last 3 minutes. The displayed vertical speed does not include this correction.
 - Horizontal positions were checked from above on the takeoff and landing sites: no shift.
 - `viewer.terrainProvider` is undefined until the world terrain is loaded, so the calibration waits
   for it, up to `TERRAIN_TIMEOUT_S`.

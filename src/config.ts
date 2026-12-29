@@ -33,6 +33,15 @@ export const TRACK_WIDTH_PX = 3;
 
 /** Beyond this offset, the automatic altitude calibration is rejected. */
 export const MAX_AUTO_OFFSET_M = 150;
+/** Smallest height of the track above the ground, in metres. */
+export const GROUND_CLEARANCE_M = 1;
+/** Duration checked against the ground at both ends of the flight, in seconds. */
+export const GROUND_CHECK_S = 180;
+/** Fastest change of the altitude offset along the flight, in m/s. */
+export const MAX_OFFSET_CHANGE_SPEED = 3;
+/** An end of the flight is on the ground when it stays within this distance for this time. */
+export const STATIONARY_MAX_MOVE_M = 10;
+export const STATIONARY_PERIOD_S = 5;
 /** Without terrain after this delay, the automatic altitude calibration gives up. */
 export const TERRAIN_TIMEOUT_S = 15;
 export const MANUAL_OFFSET_MIN_M = -300;
