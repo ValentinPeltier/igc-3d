@@ -22,7 +22,7 @@ const TRACKING_SETTLE_MS = 1000;
  *
  * Cesium only loads what the camera sees. Once the current view is complete, the scene is also
  * rendered from the other directions, just before the normal rendering of the frame: only the last
- * one reaches the screen. These views use less detail, to spare the monthly Cesium ion quota.
+ * one reaches the screen. These views use less detail, to download less.
  */
 export function preloadTilesAround(viewer: Viewer): void {
   const { scene, camera, clock } = viewer;

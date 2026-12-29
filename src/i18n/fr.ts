@@ -100,8 +100,6 @@ export const fr = {
     close: 'Fermer',
   },
   errors: {
-    missingToken:
-      'Jeton Cesium ion manquant : renseignez VITE_CESIUM_ION_TOKEN dans le fichier .env.',
     noGpsFixes: 'Aucun point GPS trouvé dans ce fichier.',
     notEnoughPoints: 'Le fichier contient moins de deux points exploitables.',
     exampleNotLoaded: 'Impossible de charger le vol d’exemple. Vérifiez votre connexion.',

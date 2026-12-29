@@ -1,42 +1,33 @@
 import {
   Cartesian3,
-  createWorldImageryAsync,
-  type Event,
+  Credit,
+  CreditDisplay,
   ImageryLayer,
-  Ion,
-  IonWorldImageryStyle,
   Math as CesiumMath,
-  Terrain,
   Viewer,
 } from 'cesium';
 import { MAX_PIXEL_RATIO, WELCOME_VIEW } from '../config';
-import { AppError } from '../errors';
+import { PhotoImageryProvider } from './imageryProvider';
+import { MapterhornTerrainProvider } from './terrainProvider';
+
+const CESIUM_CREDIT =
+  '<a href="https://cesium.com/platform/cesiumjs/" target="_blank" rel="noopener">CesiumJS</a>';
 
 /**
- * Creates the 3D map, with the world terrain and aerial imagery of Cesium ion.
+ * Creates the 3D map, with its terrain and aerial imagery.
  * onLoadError is called each time the terrain or the imagery fails to load.
  */
 export function createViewer(container: HTMLElement, onLoadError: () => void): Viewer {
-  const token = import.meta.env.VITE_CESIUM_ION_TOKEN;
-  if (!token) {
-    throw new AppError('errors.missingToken');
-  }
-  Ion.defaultAccessToken = token;
-
-  const terrain = Terrain.fromWorldTerrain();
-  const baseLayer = ImageryLayer.fromProviderAsync(
-    createWorldImageryAsync({ style: IonWorldImageryStyle.AERIAL }),
-  );
-  for (const source of [terrain, baseLayer]) {
-    source.errorEvent.addEventListener(onLoadError);
-    source.readyEvent.addEventListener((provider: { errorEvent: Event }) => {
-      provider.errorEvent.addEventListener(onLoadError);
-    });
-  }
+  const terrainProvider = new MapterhornTerrainProvider();
+  const imageryProvider = new PhotoImageryProvider();
+  terrainProvider.errorEvent.addEventListener(onLoadError);
+  imageryProvider.loadFailed.addEventListener(onLoadError);
+  // The default one shows the logo of Cesium ion, which the site does not use.
+  CreditDisplay.cesiumCredit = new Credit(CESIUM_CREDIT, true);
 
   const viewer = new Viewer(container, {
-    terrain,
-    baseLayer,
+    terrainProvider,
+    baseLayer: new ImageryLayer(imageryProvider),
     animation: false,
     timeline: false,
     baseLayerPicker: false,

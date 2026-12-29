@@ -8,6 +8,9 @@ const rename = { stripBase: cesiumSource.split('/').length };
 
 export default defineConfig({
   define: { CESIUM_BASE_URL: JSON.stringify(`/${cesiumBaseUrl}`) },
+  worker: { format: 'es' },
+  // Its WebAssembly file is found from the place of its script, which the optimizer would move.
+  optimizeDeps: { exclude: ['@jsquash/webp'] },
   plugins: [
     viteStaticCopy({
       targets: [

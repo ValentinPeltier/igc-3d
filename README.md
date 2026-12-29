@@ -11,21 +11,20 @@ Requires Node.js 20 or later.
 
 ```bash
 npm install
-cp .env.example .env
+npm run dev
 ```
 
-Then set `VITE_CESIUM_ION_TOKEN` in `.env` (see below) and run `npm run dev`.
+No account, key or token is needed.
 
-## Cesium ion token
+## Map data
 
-Terrain and imagery come from [Cesium ion](https://ion.cesium.com/).
+| Data | Source | Known limits, read on 2026-12-29 |
+| --- | --- | --- |
+| Terrain, worldwide | [Mapterhorn](https://mapterhorn.com/faq/) | No rate limit today, and no promise for the future |
+| Photos of France | [IGN, Géoplateforme](https://cartes.gouv.fr/cgu/?lang=fr) | Tiles are exempt from the rate limits |
+| Images elsewhere | [Mapterhorn](https://mapterhorn.com/attribution): Sentinel-2, 10 m per pixel, and swisstopo photos in Switzerland | Same as the terrain |
 
-1. Create a free Cesium ion account.
-2. Open **Access Tokens** and create a token with the `assets:read` scope only.
-3. Copy it into `.env` as `VITE_CESIUM_ION_TOKEN`.
-
-`.env` is ignored by Git. Never commit a token: it ends up in the built files, so the public
-website needs its own token, restricted to the address of the site.
+These are free public services, without any guarantee of availability. Their credits must stay on the map.
 
 ## Scripts
 

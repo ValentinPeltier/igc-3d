@@ -51,8 +51,6 @@ export const DEFAULT_TRACK_MODE = 'flown';
 
 /** Beyond this offset, the automatic altitude calibration is rejected. */
 export const MAX_AUTO_OFFSET_M = 150;
-/** Without terrain after this delay, the automatic altitude calibration gives up. */
-export const TERRAIN_TIMEOUT_S = 15;
 export const MANUAL_OFFSET_MIN_M = -300;
 export const MANUAL_OFFSET_MAX_M = 300;
 
@@ -157,3 +155,42 @@ export const PHOTO_COLOR_COUNT = 5;
 export const PHOTO_COLOR_MIN_DISTANCE = 60;
 /** The color touched on a photo is averaged this far around the finger, in pixels. */
 export const PHOTO_SAMPLE_RADIUS_PX = 2;
+
+/** Heights above sea level, as colors: see `src/map/terrarium.ts`. */
+export const TERRAIN_URL = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
+export const TERRAIN_CREDIT =
+  '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>';
+/** Terrain squares on each side of a tile. */
+export const TERRAIN_CELLS = 64;
+/** An image of 512 pixels gives the heights of 8 x 8 tiles, 3 levels below. */
+export const TERRAIN_SOURCE_SHIFT = 3;
+/** Most detailed images used, about 3 m per pixel in the Alps. */
+export const TERRAIN_MAX_SOURCE_LEVEL = 14;
+export const TERRAIN_MAX_LEVEL = TERRAIN_MAX_SOURCE_LEVEL + TERRAIN_SOURCE_SHIFT;
+export const TERRAIN_MAX_PENDING_TILES = 24;
+/** Decoded images kept in memory, 1 MB each. */
+export const TERRAIN_IMAGE_CACHE_SIZE = 48;
+
+/** Aerial photos of France. */
+export const IGN_URL =
+  'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0' +
+  '&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM' +
+  '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
+export const IGN_CREDIT =
+  '<a href="https://cartes.gouv.fr" target="_blank" rel="noopener">© IGN</a>';
+export const IGN_MAX_LEVEL = 19;
+/** Bounds of France, in degrees: mainland, West Indies, Guiana, Reunion and Mayotte. */
+export const FRENCH_AREAS = [
+  { west: -5.3, south: 41.3, east: 9.7, north: 51.2 },
+  { west: -63.2, south: 14.3, east: -60.7, north: 18.2 },
+  { west: -54.7, south: 2, east: -51.5, north: 5.9 },
+  { west: 55.1, south: -21.5, east: 55.9, north: -20.8 },
+  { west: 44.9, south: -13.1, east: 45.4, north: -12.5 },
+] as const;
+
+/** Satellite images of the world, and aerial photos of Switzerland. */
+export const WORLD_IMAGERY_URL = 'https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp';
+export const WORLD_IMAGERY_CREDIT =
+  '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">' +
+  'Copernicus, swisstopo</a>';
+export const IMAGERY_MAX_LEVEL = 19;

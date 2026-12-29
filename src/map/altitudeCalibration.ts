@@ -1,10 +1,5 @@
-import {
-  Cartographic,
-  sampleTerrainMostDetailed,
-  type TerrainProvider,
-  type Viewer,
-} from 'cesium';
-import { MAX_AUTO_OFFSET_M, TERRAIN_TIMEOUT_S } from '../config';
+import { Cartographic, sampleTerrain, type Viewer } from 'cesium';
+import { MAX_AUTO_OFFSET_M, TERRAIN_MAX_LEVEL } from '../config';
 import type { Message } from '../i18n';
 import type { Flight } from '../igc/types';
 
@@ -27,9 +22,9 @@ export async function computeAltitudeOffset(
 ): Promise<AltitudeOffset> {
   const ends = [flight.points[0]!, flight.points[flight.points.length - 1]!];
   try {
-    const terrain = await waitForTerrain(viewer);
-    const grounds = await sampleTerrainMostDetailed(
-      terrain,
+    const grounds = await sampleTerrain(
+      viewer.terrainProvider,
+      TERRAIN_MAX_LEVEL,
       ends.map((point) => Cartographic.fromDegrees(point.longitude, point.latitude)),
     );
     const offsets = ends
@@ -43,24 +38,4 @@ export async function computeAltitudeOffset(
     console.warn(error);
   }
   return { offsetM: 0, warning: { key: 'warnings.autoOffsetFailed' } };
-}
-
-/** Cesium has no terrain provider until the world terrain is loaded. */
-function waitForTerrain(viewer: Viewer): Promise<TerrainProvider> {
-  if (viewer.terrainProvider) {
-    return Promise.resolve(viewer.terrainProvider);
-  }
-  return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      stopListening();
-      reject(new Error('Terrain not available'));
-    }, TERRAIN_TIMEOUT_S * 1000);
-    const stopListening = viewer.scene.terrainProviderChanged.addEventListener(() => {
-      if (viewer.terrainProvider) {
-        clearTimeout(timeout);
-        stopListening();
-        resolve(viewer.terrainProvider);
-      }
-    });
-  });
 }

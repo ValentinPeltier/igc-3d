@@ -152,7 +152,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   function showFlight(newFlight: OpenedFlight): void {
     const { flight, offsetM } = newFlight;
     if (!opened) {
-      // Not earlier, to spare the Cesium ion quota on the welcome screen.
+      // Not earlier, to download little on the welcome screen.
       preloadTilesAround(viewer);
       fileDrop.hideWelcome();
     }

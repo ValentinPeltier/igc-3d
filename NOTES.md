@@ -48,8 +48,6 @@ Deviations from the plan and tuned settings.
 - Consequence: the takeoffs float 78, 21 and 11 m above the ground.
   A correction that slid along the flight was tried, then reverted at the request of the owner.
 - Horizontal positions were checked from above on the takeoff and landing sites: no shift.
-- `viewer.terrainProvider` is undefined until the world terrain is loaded, so the calibration waits
-  for it, up to `TERRAIN_TIMEOUT_S`.
 
 ## Milestone 6
 
@@ -59,7 +57,7 @@ Deviations from the plan and tuned settings.
   to the full step (`src/camera/wheelAcceleration.ts`, `WHEEL_...`).
 - Tiles are loaded in advance (`src/map/tilePreloader.ts`), at the request of the owner. In one test,
   the view after a turn was complete in 0.6 to 1.2 s, against up to 8 s before. Staying in one place
-  loads up to about 75 % more requests: check the monthly Cesium ion quota at milestone 10.
+  loads up to about 75 % more requests.
 - The camera follows the paraglider as soon as a flight is opened, at the request of the owner. The
   `overview` mode of the plan, which framed the whole track, was removed.
 - The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.
@@ -136,6 +134,27 @@ All of these come from the owner and are not in the plan.
 - A button of the control bar hides the flight information, until the page is loaded again. With the
   recording mode, only the view and the map credits remain: their licences require them.
 - A setting that has no effect because of another one is disabled.
+
+## Map data without a quota
+
+The owner asked for sources without a monthly quota, so Cesium ion was replaced after milestone 9. The
+README lists the new sources and what they promise.
+
+- `src/map/terrainProvider.ts` reads the terrain of Mapterhorn. `@macrostrat/cesium-martini` was not
+  used: regular grids of 65 x 65 heights, which CesiumJS supports, need no mesh library.
+- `@jsquash/webp` is the only new library. The browser could decode the images, but some browsers
+  change the colors of a canvas slightly against tracking, and one unit of red is 256 m.
+- An image of 512 pixels serves 8 x 8 terrain tiles, so few files are downloaded. It is decoded in a
+  worker, to keep the animation smooth.
+- The heights are above sea level, not above the ellipsoid. The offsets computed for the altitudes are
+  therefore close to 0 instead of 50 m. The offsets listed under milestone 4 are the old ones.
+- One imagery provider chooses between the two sources. With two layers, CesiumJS would stretch a blurry
+  IGN image over the better one below.
+- Checked with the three real flights and the example flight: the paraglider is 0 to 7 m above the ground
+  at both ends. In Austria and Italy the terrain is as good, and the images are blurry close to the ground.
+  Thin lines can show between these stretched images.
+- Drawing a frame takes about as long as before: 22 ms against 19 ms on average, on one computer with a
+  phone-sized window, waiting for the graphics card at each frame. Not measured on a phone.
 
 ## Commits
 

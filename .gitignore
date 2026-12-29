@@ -3,10 +3,9 @@ dist
 *.local
 *.log
 
-# Secrets: only the empty template is versioned
+# Secrets
 .env
 .env.*
-!.env.example
 
 # Editors and OS
 .vscode
