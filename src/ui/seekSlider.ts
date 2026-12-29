@@ -3,6 +3,7 @@ import { formatTime, t } from '../i18n';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
 import { createElement, setLabel } from './dom';
+import { onDoubleTap } from './doubleTap';
 import { drawFlightProfile } from './flightProfile';
 import { panWindow, type ProfileWindow, revealTime, zoomWindow } from './profileWindow';
 
@@ -30,7 +31,7 @@ export class SeekSlider {
     this.listenToSlider();
     this.listenToPinch();
     this.element.addEventListener('wheel', (event) => this.onWheel(event), { passive: false });
-    this.element.addEventListener('dblclick', () => this.showWholeFlight());
+    onDoubleTap(this.element, () => this.showWholeFlight());
     new ResizeObserver(() => this.draw()).observe(this.element);
   }
 

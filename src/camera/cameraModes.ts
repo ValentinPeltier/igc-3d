@@ -45,6 +45,7 @@ export class CameraModes {
       this.gestures.applyFreeGestures();
     }
     if (mode === 'pilot' && this.paraglider) {
+      this.gestures.disableTouch();
       this.pilotView.start(this.paraglider);
     }
     for (const listener of this.listeners) {
