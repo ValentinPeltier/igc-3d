@@ -2,6 +2,7 @@ import {
   Cartesian3,
   Credit,
   CreditDisplay,
+  FeatureDetection,
   ImageryLayer,
   Math as CesiumMath,
   Viewer,
@@ -22,6 +23,9 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
   const imageryProvider = new PhotoImageryProvider();
   terrainProvider.errorEvent.addEventListener(onLoadError);
   imageryProvider.loadFailed.addEventListener(onLoadError);
+  // In Firefox, CesiumJS listens to the touch and mouse events because of a bug of 2018. The gestures of
+  // the site, which hold the pointer events back, would have no effect there.
+  Object.assign(FeatureDetection, { supportsPointerEvents: () => true });
   // The default one shows the logo of Cesium ion, which the site does not use.
   CreditDisplay.cesiumCredit = new Credit(CESIUM_CREDIT, true);
 
