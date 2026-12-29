@@ -9,7 +9,7 @@ import { AppError } from './errors';
 import { t } from './i18n';
 import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
-import { calibrateAltitude } from './map/altitudeCalibration';
+import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
 import { placeParaglider } from './map/paraglider';
 import { preloadTilesAround } from './map/tilePreloader';
@@ -50,9 +50,9 @@ async function showFlight(
   text: string,
 ): Promise<void> {
   const flight = prepareFlight(parseIgc(text));
-  const { offsetsM } = await calibrateAltitude(viewer, flight);
-  drawTrack(viewer, flight, offsetsM);
-  cameraModes.setParaglider(placeParaglider(viewer, flight, offsetsM));
+  const { offsetM } = await computeAltitudeOffset(viewer, flight);
+  drawTrack(viewer, flight, offsetM);
+  cameraModes.setParaglider(placeParaglider(viewer, flight, offsetM));
   player.load(flight);
   cameraModes.setCameraMode('overview');
 }
