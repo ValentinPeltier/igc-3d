@@ -31,6 +31,8 @@ export function createGestures(viewer: Viewer): Gestures {
   const controller = viewer.scene.screenSpaceCameraController;
   const { tiltEventTypes, rotateEventTypes, zoomEventTypes } = controller;
   tuneCameraSensitivity(viewer);
+  // Shift + drag turns the head of the camera, which leaves the horizon at an angle.
+  controller.enableLook = false;
   // Ctrl + click opens the context menu on a Mac.
   viewer.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
