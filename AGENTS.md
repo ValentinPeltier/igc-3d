@@ -39,7 +39,7 @@ time: if `main` moves in the meantime, start again from step 1.
 4. Still in the main folder, check that `main` has not moved, then merge:
 
    ```bash
-   git merge-base --is-ancestor main <subject> && git merge --squash <subject> && git commit
+   git merge-base --is-ancestor main <subject> && git merge --ff --squash <subject> && git commit
    ```
 
 5. Check that `git diff main <subject>` shows nothing: all the work is in `main`. If it shows something, delete

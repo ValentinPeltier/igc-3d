@@ -91,8 +91,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
     openExample: () => void open(readExample, { isExample: true }),
+    openSettings: () => settingsPage.open(),
     openAbout,
-    changeLanguage: (language) => changeLanguage(language, false),
   });
   const flightInfo = new FlightInfo(document.body, player, () =>
     opened && measureHeightAboveGround(viewer, opened.flight, opened.offsetM),
@@ -112,7 +112,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         redrawFlight({ ...opened, offsetM });
       }
     },
-    changeLanguage: (language) => changeLanguage(language, true),
+    changeLanguage,
     openAbout,
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
@@ -120,6 +120,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     showInfo: (isShown) => flightInfo.setShown(isShown),
     startRecordingMode: createRecordingMode(document.body, map),
     openSettings: settingsPage.open,
+    openAbout,
     openFilePicker: fileDrop.openPicker,
   });
 
@@ -159,7 +160,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   });
 
   /** Loads the page again, because its texts are written once, then shows the same flight. */
-  function changeLanguage(language: Language, showsSettings: boolean): void {
+  function changeLanguage(language: Language): void {
     storeLanguage(language);
     keepForReload(sessionStorage, {
       flight: opened && {
@@ -168,7 +169,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         offsetM: opened.offsetM,
         elapsedSeconds: player.elapsedSeconds(),
       },
-      showsSettings,
+      // The language is chosen there.
+      showsSettings: true,
     });
     location.reload();
   }

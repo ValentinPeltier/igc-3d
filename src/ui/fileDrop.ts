@@ -1,6 +1,5 @@
-import { getLanguage, type Language, LANGUAGES, t } from '../i18n';
-import { createButton, createElement } from './dom';
-import { LANGUAGE_NAMES } from './settingsPage';
+import { t } from '../i18n';
+import { createButton, createElement, createIconButton } from './dom';
 
 export interface FileDrop {
   /** Opens the file picker. */
@@ -14,8 +13,8 @@ export interface FileDrop {
 export interface FileDropActions {
   openFile: (file: File) => void;
   openExample: () => void;
+  openSettings: () => void;
   openAbout: () => void;
-  changeLanguage: (language: Language) => void;
 }
 
 /** Shows the welcome screen, and accepts a file dropped anywhere on the page. */
@@ -41,22 +40,16 @@ export function createFileDrop(
   const example = createButton('welcome-example', t('fileDrop.example'), actions.openExample);
   const buttons = createElement('div', 'welcome-actions');
   buttons.append(button, example);
-  const links = createElement('div', 'welcome-links');
-  links.append(
-    ...LANGUAGES.filter((language) => language !== getLanguage()).map((language) => {
-      const link = createButton('welcome-link', LANGUAGE_NAMES[language], () =>
-        actions.changeLanguage(language),
-      );
-      link.lang = language;
-      return link;
-    }),
-    createButton('welcome-link', t('welcome.about'), actions.openAbout),
+  const pages = createElement('div', 'welcome-pages');
+  pages.append(
+    createIconButton('settings', t('controls.settings'), actions.openSettings),
+    createIconButton('about', t('controls.about'), actions.openAbout),
   );
   welcome.append(
     createElement('h1', 'welcome-title', t('app.title')),
     createElement('p', 'welcome-prompt', t('fileDrop.prompt')),
     buttons,
-    links,
+    pages,
   );
   parent.append(welcome, input);
   acceptDrops(actions.openFile);

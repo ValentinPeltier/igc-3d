@@ -10,7 +10,7 @@ import { createPage, createSection } from './page';
 
 const OFFSET_STEP_M = 5;
 /** In their own language, for those who cannot read the current one. */
-export const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
+const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
 type ColorKey = keyof ParagliderColors;
 type NumberKey = 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
@@ -140,7 +140,15 @@ export function createSettingsPage(
   };
   store.onChange(refresh);
   refresh();
-  return { open: () => dialog.showModal(), setOffset: offset.set };
+  // The offset belongs to one flight: it appears once there is one.
+  offset.element.hidden = true;
+  return {
+    open: () => dialog.showModal(),
+    setOffset: (offsetM) => {
+      offset.element.hidden = false;
+      offset.set(offsetM);
+    },
+  };
 }
 
 /** Creates a line with its label on the left and its control on the right. */

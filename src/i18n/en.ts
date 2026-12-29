@@ -10,9 +10,6 @@ export const en: Translation = {
     button: 'Choose a file',
     example: 'Try an example flight',
   },
-  welcome: {
-    about: 'About',
-  },
   controls: {
     restart: 'Back to the start',
     play: 'Play',
@@ -32,6 +29,7 @@ export const en: Translation = {
     showPlaces: 'Show the place names',
     recordingMode: 'Recording mode',
     settings: 'Settings',
+    about: 'About',
     otherFile: 'Other file',
   },
   places: {

@@ -206,7 +206,8 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - The texts are written once, so a new language loads the page again. The flight, its altitude offset and its
   position are kept in `sessionStorage` meanwhile (`src/reloadState.ts`). A file of several megabytes can
   exceed this storage: it must then be opened again.
-- The welcome screen has a link to the other language, because the settings only open with a flight.
+- At the request of the owner, the welcome screen offers a gear and an "i" besides the files, for the
+  settings and the About page. The control bar has the same two icons, on a second line on phones.
 
 ## About page
 

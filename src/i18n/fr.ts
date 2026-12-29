@@ -11,9 +11,6 @@ export const fr = {
     button: 'Choisir un fichier',
     example: 'Essayer un vol d’exemple',
   },
-  welcome: {
-    about: 'À propos',
-  },
   controls: {
     restart: 'Revenir au début',
     play: 'Lire',
@@ -33,6 +30,7 @@ export const fr = {
     showPlaces: 'Afficher les noms des lieux',
     recordingMode: 'Mode enregistrement',
     settings: 'Paramètres',
+    about: 'À propos',
     otherFile: 'Autre fichier',
   },
   places: {

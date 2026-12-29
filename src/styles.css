@@ -128,22 +128,10 @@ input {
   cursor: pointer;
 }
 
-.welcome-links {
+.welcome-pages {
   display: flex;
-  gap: 24px;
-  margin: 10px 0 -8px;
-}
-
-.welcome-link {
-  min-width: var(--touch);
-  min-height: var(--touch);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
+  gap: 8px;
+  margin: 10px 0 -8px -10px;
 }
 
 .welcome-example:disabled,
@@ -334,6 +322,11 @@ input {
 
 .control-wide {
   font-size: 16px;
+}
+
+.control-pages {
+  display: flex;
+  gap: 4px;
 }
 
 .control-camera {
@@ -957,7 +950,7 @@ input {
     text-align: right;
   }
 
-  /* Narrower than usual, to keep the nine controls on one line. */
+  /* Narrower than usual, to keep the eight controls on one line. */
   .control-button,
   .control-select {
     min-width: 34px;
@@ -966,6 +959,17 @@ input {
 
   .control-camera {
     width: 34px;
+  }
+
+  /* The pages have their own line, to leave the first one to the flight. */
+  .control-pages {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .control-pages .control-button {
+    min-width: var(--touch);
   }
 
   .flight-info {

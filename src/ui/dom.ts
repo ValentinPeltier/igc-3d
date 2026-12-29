@@ -1,3 +1,4 @@
+import { createIcon, type IconName } from './icons';
 import { UI_REFRESH_HZ } from '../config';
 
 const NO_BREAK_SPACE = '\u00A0';
@@ -47,4 +48,16 @@ export function throttleRefresh(action: () => void): () => void {
       action();
     }
   };
+}
+
+/** Creates a button that only shows an icon, named by its label. */
+export function createIconButton(
+  icon: IconName,
+  label: string,
+  onClick: () => void,
+): HTMLButtonElement {
+  const button = createButton('control-button', '', onClick);
+  button.append(createIcon(icon));
+  setLabel(button, label);
+  return button;
 }

@@ -3,7 +3,13 @@ import { PLAYBACK_SPEEDS } from '../config';
 import { formatDate, formatTime, t } from '../i18n';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
-import { createButton, createElement, setLabel, throttleRefresh } from './dom';
+import {
+  createButton,
+  createElement,
+  createIconButton,
+  setLabel,
+  throttleRefresh,
+} from './dom';
 import { createIcon, type IconName } from './icons';
 import { SeekSlider } from './seekSlider';
 
@@ -12,6 +18,7 @@ export interface ControlBarActions {
   showPlaces: (isShown: boolean) => void;
   startRecordingMode: () => void;
   openSettings: () => void;
+  openAbout: () => void;
   openFilePicker: () => void;
 }
 
@@ -38,6 +45,12 @@ export function createControlBar(
   const speedSelect = createSpeedSelect(player);
   const camera = createCameraSelect(cameraModes);
 
+  const pages = createElement('div', 'control-pages');
+  pages.append(
+    createIconButton('settings', t('controls.settings'), actions.openSettings),
+    createIconButton('about', t('controls.about'), actions.openAbout),
+  );
+
   bar.append(
     createIconButton('restart', t('controls.restart'), () => player.restart()),
     playButton,
@@ -48,8 +61,8 @@ export function createControlBar(
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
     createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
-    createIconButton('settings', t('controls.settings'), actions.openSettings),
     createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
+    pages,
   );
   parent.append(bar);
 
@@ -82,17 +95,6 @@ export function createControlBar(
       camera.refresh();
     },
   };
-}
-
-function createIconButton(
-  icon: IconName,
-  label: string,
-  onClick: () => void,
-): HTMLButtonElement {
-  const button = createButton('control-button', '', onClick);
-  button.append(createIcon(icon));
-  setLabel(button, label);
-  return button;
 }
 
 const TOGGLE_LABELS = {
