@@ -1,10 +1,11 @@
 # Ideas
 
-Ideas that are not part of the plan, and not implemented.
+Ideas that are not part of the plan, and not implemented. The owner asked for both on 2026-12-29, in
+this order.
 
 ## Replace Cesium ion with Mapterhorn and IGN
 
-Requested by the owner as an idea on 2026-12-29. Nothing is decided or implemented.
+Accepted by the owner: only sources without a monthly quota, or self-hosted, for a non-commercial use.
 
 ### Goal
 
@@ -67,3 +68,10 @@ Tiles marked "tested" were requested once, around Mont Blanc, on 2026-12-29.
 
 Possible later, by region only. `pmtiles extract --bbox=...` cuts an area out of the Mapterhorn files.
 The whole terrain is [9.8 TiB](https://oliverwipfli.ch/mapterhorn-update-2026-04-14/).
+
+## Names of the summits, passes and other points of interest
+
+After the migration above: a button shows the names and altitudes of the summits, passes and other
+points around the flight. The most important ones come first, and more appear when zooming in.
+Villages and towns are all wanted too. To check on the flight of 21 August 2026: Dent de Crolles with its
+altitude, Lumbin and Saint-Hilaire-du-Touvet, a village that is now part of a larger municipality.

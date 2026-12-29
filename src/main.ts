@@ -4,7 +4,7 @@ import type { Viewer } from 'cesium';
 import { CameraModes } from './camera/cameraModes';
 import { createGestures } from './camera/gestures';
 import { smoothMouseInput } from './camera/inputSmoothing';
-import { MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
+import { EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
 import { AppError } from './errors';
 import { type Message, t } from './i18n';
 import { parseIgc } from './igc/parseIgc';
@@ -64,7 +64,9 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   player.onTick(() => track.setElapsedSeconds(player.elapsedSeconds()));
   let opened: OpenedFlight | null = null;
 
-  const fileDrop = createFileDrop(document.body, (file) => void openFile(file));
+  const fileDrop = createFileDrop(document.body, (file) => void open(() => readFile(file)), () =>
+    void open(readExample),
+  );
   const flightInfo = new FlightInfo(document.body, player, () =>
     opened && measureHeightAboveGround(viewer, opened.flight, opened.offsetM),
   );
@@ -114,13 +116,13 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   });
 
   let lastRequest = 0;
-  async function openFile(file: File): Promise<void> {
+  async function open(read: () => Promise<IgcParseResult>): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
     fileDrop.setBusy(true);
     try {
-      const source = await readFile(file);
+      const source = await read();
       const flight = prepareFlight(source, settings.get());
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
@@ -181,6 +183,14 @@ async function readFile(file: File): Promise<IgcParseResult> {
     throw new AppError('errors.fileTooLarge', { max: MAX_FILE_SIZE_MB });
   }
   return parseIgc(await file.text());
+}
+
+async function readExample(): Promise<IgcParseResult> {
+  const response = await fetch(EXAMPLE_FLIGHT_PATH);
+  if (!response.ok) {
+    throw new AppError('errors.exampleNotLoaded');
+  }
+  return parseIgc(await response.text());
 }
 
 function toMessage(error: unknown): Message {

@@ -69,6 +69,8 @@ export const PILOT_TRACK_GAP_S = 1;
 export const PILOT_NEAR_M = 0.1;
 
 export const PARAGLIDER_MODEL_PATH = 'models/paraglider.gltf';
+/** Invented flight that the welcome screen offers. */
+export const EXAMPLE_FLIGHT_PATH = 'flights/example.igc';
 /** Colors used until the user changes them in the settings. */
 export const DEFAULT_COLORS: ParagliderColors = {
   sailColor: '#facc15',

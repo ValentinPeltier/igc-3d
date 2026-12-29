@@ -110,6 +110,23 @@ input {
   cursor: pointer;
 }
 
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.welcome-example {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid var(--text);
+  border-radius: 26px;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.welcome-example:disabled,
 .welcome-button:disabled {
   opacity: 0.6;
   cursor: progress;

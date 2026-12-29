@@ -6,6 +6,7 @@ export const fr = {
   fileDrop: {
     prompt: 'Déposez votre fichier IGC ici',
     button: 'Choisir un fichier',
+    example: 'Essayer un vol d’exemple',
   },
   controls: {
     restart: 'Revenir au début',
@@ -101,6 +102,7 @@ export const fr = {
       'Jeton Cesium ion manquant : renseignez VITE_CESIUM_ION_TOKEN dans le fichier .env.',
     noGpsFixes: 'Aucun point GPS trouvé dans ce fichier.',
     notEnoughPoints: 'Le fichier contient moins de deux points exploitables.',
+    exampleNotLoaded: 'Impossible de charger le vol d’exemple. Vérifiez votre connexion.',
     fileTooLarge: 'Fichier trop volumineux ({max} Mo au maximum).',
     mapLoadFailed: 'Impossible de charger la carte. Vérifiez votre connexion.',
     unexpected: 'Une erreur inattendue est survenue.',

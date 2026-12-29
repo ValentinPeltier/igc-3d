@@ -11,7 +11,11 @@ export interface FileDrop {
 }
 
 /** Shows the welcome screen, and accepts a file dropped anywhere on the page. */
-export function createFileDrop(parent: HTMLElement, onFile: (file: File) => void): FileDrop {
+export function createFileDrop(
+  parent: HTMLElement,
+  onFile: (file: File) => void,
+  onExample: () => void,
+): FileDrop {
   const input = createElement('input', 'file-input');
   input.type = 'file';
   input.accept = '.igc,.IGC';
@@ -27,10 +31,13 @@ export function createFileDrop(parent: HTMLElement, onFile: (file: File) => void
 
   const welcome = createElement('main', 'welcome');
   const button = createButton('welcome-button', t('fileDrop.button'), () => input.click());
+  const example = createButton('welcome-example', t('fileDrop.example'), onExample);
+  const actions = createElement('div', 'welcome-actions');
+  actions.append(button, example);
   welcome.append(
     createElement('h1', 'welcome-title', t('app.title')),
     createElement('p', 'welcome-prompt', t('fileDrop.prompt')),
-    button,
+    actions,
   );
   parent.append(welcome, input);
   acceptDrops(onFile);
@@ -39,6 +46,7 @@ export function createFileDrop(parent: HTMLElement, onFile: (file: File) => void
     openPicker: () => input.click(),
     setBusy(isBusy) {
       button.disabled = isBusy;
+      example.disabled = isBusy;
       document.body.classList.toggle('is-loading', isBusy);
     },
     hideWelcome: () => welcome.remove(),
