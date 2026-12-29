@@ -193,21 +193,14 @@ input {
   min-width: 84px;
 }
 
-/* The time is the clock of the playback: in the middle, under the readings. */
 .flight-info-details {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 12px;
+  display: flex;
+  gap: 16px;
   align-items: center;
 }
 
-.flight-info-time {
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
 .flight-info-pilot {
+  flex: 1;
   overflow: hidden;
   color: var(--text-quiet);
   text-overflow: ellipsis;
@@ -216,7 +209,7 @@ input {
 
 .stats-button {
   display: flex;
-  justify-self: end;
+  flex: none;
   gap: 4px;
   align-items: center;
   height: var(--touch);
@@ -339,9 +332,10 @@ input {
 
 .control-time {
   flex: none;
-  min-width: 4.4em;
-  padding: 0 8px;
+  min-width: 4.6em;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -827,7 +821,7 @@ input {
   }
 }
 
-/* Phones: the profile takes the whole width, above the buttons. */
+/* Phones: the profile and the time are above the buttons. */
 @media (max-width: 599px) {
   .control-bar {
     flex-wrap: wrap;
@@ -838,14 +832,16 @@ input {
   }
 
   .seek {
-    flex-basis: 100%;
+    flex-basis: calc(100% - 92px);
     order: -1;
     margin: 0;
   }
 
-  /* The time is already in the flight information. */
   .control-time {
-    display: none;
+    order: -1;
+    width: 92px;
+    min-width: 0;
+    text-align: right;
   }
 
   .control-button,
@@ -897,10 +893,6 @@ input {
     min-width: 2.2em;
     font-size: 26px;
     text-align: right;
-  }
-
-  .flight-info-details {
-    grid-template-columns: auto auto;
   }
 
   .flight-info-pilot {

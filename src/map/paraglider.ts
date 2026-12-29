@@ -4,6 +4,7 @@ import {
   type Entity,
   JulianDate,
   LinearApproximation,
+  Matrix3,
   ModelGraphics,
   NodeTransformationProperty,
   PointGraphics,
@@ -69,6 +70,14 @@ export class Paraglider {
     if (previous) {
       URL.revokeObjectURL(previous);
     }
+  }
+
+  /** Direction of flight at a time, or null when nothing is placed. */
+  findDirection(time: JulianDate): Cartesian3 | null {
+    const orientation: Quaternion | undefined = this.entity?.orientation?.getValue(time);
+    return orientation
+      ? Matrix3.getColumn(Matrix3.fromQuaternion(orientation), 0, new Cartesian3())
+      : null;
   }
 
   setHeadVisible(isVisible: boolean): void {

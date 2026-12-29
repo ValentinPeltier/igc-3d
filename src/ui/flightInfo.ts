@@ -1,4 +1,4 @@
-import { formatNumber, formatSignedNumber, formatTime, t } from '../i18n';
+import { formatNumber, formatSignedNumber, t } from '../i18n';
 import { findPointIndex } from '../igc/findPointIndex';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
@@ -14,7 +14,6 @@ export class FlightInfo {
   private readonly altitude = this.addReading(t('flightInfo.altitude'), t('units.metre'));
   private readonly vario = this.addReading(t('flightInfo.verticalSpeed'), t('units.metrePerSecond'));
   private readonly speed = this.addReading(t('flightInfo.groundSpeed'), t('units.kilometrePerHour'));
-  private readonly time = createElement('span', 'flight-info-time');
   private readonly pilot = createElement('span', 'flight-info-pilot');
   private readonly stats: FlightStatsPanel;
   private flight: Flight | null = null;
@@ -26,7 +25,7 @@ export class FlightInfo {
   ) {
     this.stats = new FlightStatsPanel(() => this.refresh());
     const details = createElement('div', 'flight-info-details');
-    details.append(this.pilot, this.time, this.stats.button);
+    details.append(this.pilot, this.stats.button);
     this.panel.append(this.readings, details, this.stats.element);
     this.panel.hidden = true;
     parent.append(this.panel);
@@ -48,7 +47,6 @@ export class FlightInfo {
     }
     const timeMs = this.player.currentTimeMs();
     const point = this.flight.points[findPointIndex(this.flight.points, timeMs)]!;
-    this.time.textContent = formatTime(timeMs);
     this.altitude.textContent = formatNumber(point.altitude, 0);
     this.vario.textContent = formatSignedNumber(point.verticalSpeed, 1);
     this.speed.textContent = formatNumber(point.groundSpeed * KMH_PER_MS, 0);

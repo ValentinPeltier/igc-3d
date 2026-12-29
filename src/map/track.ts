@@ -26,7 +26,7 @@ export class Track {
   private readonly material = createTrackMaterial(0);
   private primitive: Primitive | undefined;
   private elapsedSeconds = 0;
-  private isPilotView = false;
+  private pilotDirection: Cartesian3 | null = null;
   /** Elapsed seconds of the points of the flight. */
   private pointSeconds: readonly number[] = [];
 
@@ -54,9 +54,12 @@ export class Track {
     this.refresh();
   }
 
-  /** From the eyes of the pilot, the track must stay behind. */
-  setPilotView(isPilotView: boolean): void {
-    this.isPilotView = isPilotView;
+  /**
+   * From the eyes of the pilot, the track must stay behind: also the previous turns of a thermal,
+   * which are in front. Takes the direction of flight, or null in the other views.
+   */
+  setPilotDirection(direction: Cartesian3 | null): void {
+    this.pilotDirection = direction;
     this.refresh();
   }
 
@@ -71,7 +74,7 @@ export class Track {
    * the graphics card cannot cut it at the right place.
    */
   private findFlownSeconds(): number {
-    if (!this.isPilotView) {
+    if (!this.pilotDirection) {
       return this.elapsedSeconds;
     }
     const limit = this.elapsedSeconds - PILOT_TRACK_GAP_S;
@@ -81,6 +84,7 @@ export class Track {
   private refresh(): void {
     this.material.uniforms.visibleSeconds =
       this.mode === 'full' ? WHOLE_TRACK_S : this.findFlownSeconds();
+    this.material.uniforms.hiddenSide = this.pilotDirection ?? Cartesian3.ZERO;
     if (this.primitive) {
       this.primitive.show = this.mode !== 'hidden';
     }

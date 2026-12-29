@@ -61,7 +61,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const settings = new SettingsStore(localStorage);
   const track = new Track(viewer, settings.get().trackMode);
   const paraglider = new Paraglider(viewer);
-  player.onTick(() => track.setElapsedSeconds(player.elapsedSeconds()));
+  player.onTick(() => {
+    const isPilotView = cameraModes.getMode() === 'pilot';
+    track.setElapsedSeconds(player.elapsedSeconds());
+    track.setPilotDirection(isPilotView ? paraglider.findDirection(viewer.clock.currentTime) : null);
+  });
   let opened: OpenedFlight | null = null;
 
   const fileDrop = createFileDrop(document.body, (file) => void open(() => readFile(file)), () =>
@@ -81,11 +85,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     openFilePicker: fileDrop.openPicker,
   });
 
-  cameraModes.onChange(() => {
-    const isPilotView = cameraModes.getMode() === 'pilot';
-    paraglider.setHeadVisible(!isPilotView);
-    track.setPilotView(isPilotView);
-  });
+  cameraModes.onChange(() => paraglider.setHeadVisible(cameraModes.getMode() !== 'pilot'));
 
   void showModel();
 
