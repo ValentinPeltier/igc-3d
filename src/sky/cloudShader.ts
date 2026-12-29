@@ -25,7 +25,8 @@ const float PIXEL_ANGLE = 0.0012;
 vec3 readNoise(vec2 position, float scale, float metres)
 {
     float blur = clamp(log2(metres * scale * ${toGlsl(NOISE_SIZE)} / PERIOD), 0.0, 5.0);
-    return textureLod(noise, position * scale / PERIOD, blur).rgb;
+    // A phone did not repeat the texture by itself, and stretched its edges over the whole sky.
+    return textureLod(noise, fract(position * scale / PERIOD), blur).rgb;
 }
 
 // Distance along the line of sight to a height above the camera.
