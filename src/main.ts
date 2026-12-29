@@ -2,6 +2,7 @@ import 'cesium/Build/Cesium/Widgets/widgets.css';
 import './styles.css';
 import type { Viewer } from 'cesium';
 import shortFlight from '../tests/fixtures/short-flight.igc?raw';
+import { CameraModes } from './camera/cameraModes';
 import { createGestures } from './camera/gestures';
 import { smoothMouseInput } from './camera/inputSmoothing';
 import { AppError } from './errors';
@@ -10,7 +11,10 @@ import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
 import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
-import { drawTrack, getTrackBoundingSphere } from './map/track';
+import { placeParaglider } from './map/paraglider';
+import { drawTrack } from './map/track';
+import { Player } from './playback/player';
+import { createControlBar } from './ui/controlBar';
 
 document.title = t('app.title');
 void start();
@@ -20,8 +24,15 @@ async function start(): Promise<void> {
   try {
     const viewer = createViewer(container);
     smoothMouseInput(viewer);
-    createGestures(viewer).applyFreeGestures();
-    await showFlight(viewer, await loadSampleText());
+    const cameraModes = new CameraModes(viewer, createGestures(viewer));
+    const player = new Player(viewer);
+    await showFlight(viewer, player, cameraModes, await loadSampleText());
+    createControlBar(document.body, viewer, player, cameraModes);
+    player.onChange(() => {
+      if (player.isPlaying()) {
+        cameraModes.followOnPlay();
+      }
+    });
   } catch (error) {
     if (!(error instanceof AppError)) {
       throw error;
@@ -30,14 +41,18 @@ async function start(): Promise<void> {
   }
 }
 
-async function showFlight(viewer: Viewer, text: string): Promise<void> {
+async function showFlight(
+  viewer: Viewer,
+  player: Player,
+  cameraModes: CameraModes,
+  text: string,
+): Promise<void> {
   const flight = prepareFlight(parseIgc(text));
   const { offsetM } = await computeAltitudeOffset(viewer, flight);
   drawTrack(viewer, flight, offsetM);
-  const sphere = getTrackBoundingSphere();
-  if (sphere) {
-    viewer.camera.flyToBoundingSphere(sphere, { duration: 1.5 });
-  }
+  cameraModes.setParaglider(placeParaglider(viewer, flight, offsetM));
+  player.load(flight);
+  cameraModes.setCameraMode('overview');
 }
 
 // Temporary, until the file picker of milestone 7: in development, ?flight=1 opens the first file of
