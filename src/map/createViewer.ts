@@ -64,5 +64,13 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
   // By day, CesiumJS draws its unlit side as a black dot in the sky.
   viewer.scene.moon = undefined;
   setViewDetail(viewer, 'welcome');
+  followCreditsHeight(viewer.bottomContainer as HTMLElement);
   return viewer;
+}
+
+/** The interface leaves under it exactly the room the credits take: one line, or two with more sources. */
+function followCreditsHeight(credits: HTMLElement): void {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--credits-height', `${credits.offsetHeight}px`);
+  }).observe(credits);
 }

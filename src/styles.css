@@ -932,8 +932,9 @@ input {
 @media (max-width: 599px) {
   .control-bar {
     flex-wrap: wrap;
-    gap: 4px 0;
+    gap: 0;
     justify-content: space-between;
+    padding-top: 6px;
     padding-right: max(8px, var(--safe-right));
     padding-left: max(8px, var(--safe-left));
   }
@@ -968,8 +969,10 @@ input {
     gap: 8px;
   }
 
+  /* Lower than the others, to take less of the screen. */
   .control-pages .control-button {
     min-width: var(--touch);
+    height: 36px;
   }
 
   .flight-info {
