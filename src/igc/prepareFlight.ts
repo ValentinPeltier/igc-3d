@@ -2,6 +2,7 @@ import { VARIO_WINDOW_S } from '../config';
 import { AppError } from '../errors';
 import type { Message } from '../i18n';
 import { smoothAltitudeSpikes } from './smoothAltitude';
+import { smoothPath } from './smoothPath';
 import type { Flight, FlightPoint, IgcFix, IgcHeader, IgcParseResult } from './types';
 
 const DAY_S = 86400;
@@ -32,7 +33,7 @@ export function prepareFlight(result: IgcParseResult): Flight {
   }
 
   const rawPoints = fixes.map((fix) => toPoint(fix, altitudeSource));
-  const points = addVerticalSpeeds(smoothAltitudeSpikes(rawPoints));
+  const points = addVerticalSpeeds(smoothPath(smoothAltitudeSpikes(rawPoints)));
   return {
     points,
     startMs: points[0]!.timeMs,

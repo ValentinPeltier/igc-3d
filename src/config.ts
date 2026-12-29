@@ -21,6 +21,11 @@ export const SPIKE_GOOD_MISMATCH = 2;
 /** Speed mismatch, in m/s, above which the change is a real manoeuvre and is kept. */
 export const SPIKE_MAX_MISMATCH = 6;
 
+/** Width of the path smoothing, in seconds: higher is smoother but cuts tight turns. */
+export const PATH_SMOOTHING_S = 2;
+/** The smoothed path never moves away from the recorded points by more than this, in metres. */
+export const PATH_MAX_SHIFT_M = 3;
+
 export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
 

@@ -35,6 +35,9 @@ Deviations from the plan and tuned settings.
   vertical speeds are within 1.7 m/s of the barometer after correction, against 18.8 m/s before.
 - Real flights are kept in `flights.local/`, which Git ignores because they hold personal data. The
   automated tests use synthetic errors with the same shape.
+- The path is also smoothed (`src/igc/smoothPath.ts`), at the request of the owner. IGC files round
+  positions to a grid of about 2 m, which drew stairs at low speed. The settings are `PATH_...` in
+  `src/config.ts`.
 
 ## Milestone 4
 
@@ -51,8 +54,9 @@ Deviations from the plan and tuned settings.
 
 - The wheel and the mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the
   owner. It replays the real events in small steps, so Cesium keeps doing all the camera work.
+- The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.
 
 ## Commits
 
-- Commit titles follow Conventional Commits with a gitmoji as the scope, such as
-  `feat(✨): parse IGC files`, instead of the `Milestone N: ...` titles of the plan.
+- Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or
+  `🎉: set up the project`, instead of the `Milestone N: ...` titles of the plan.
