@@ -1,0 +1,33 @@
+/** Vertical speed gradient, in m/s. */
+export const VARIO_COLOR_STOPS = [
+  { speed: -4, color: '#1E3A8A' }, // dark blue, and below
+  { speed: -2, color: '#60A5FA' }, // light blue
+  { speed: 0, color: '#FFFFFF' }, // white
+  { speed: 2, color: '#F97316' }, // orange
+  { speed: 4, color: '#DC2626' }, // red, and above
+] as const;
+
+/** Averaging window of the vertical speed, in seconds. */
+export const VARIO_WINDOW_S = 5;
+
+export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
+export const DEFAULT_PLAYBACK_SPEED = 30;
+
+export const TRACK_WIDTH_PX = 3;
+
+/** Beyond this offset, the automatic altitude calibration is rejected. */
+export const MAX_AUTO_OFFSET_M = 150;
+export const MANUAL_OFFSET_MIN_M = -300;
+export const MANUAL_OFFSET_MAX_M = 300;
+
+/** Camera position when following starts, in metres relative to the paraglider. */
+export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
+
+/** Path of the 3D model, or null to show a yellow point. */
+export const PARAGLIDER_MODEL_PATH: string | null = null;
+export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
+
+export const MAX_FILE_SIZE_MB = 20;
+
+/** Maximum refresh rate of the displayed values. */
+export const UI_REFRESH_HZ = 10;

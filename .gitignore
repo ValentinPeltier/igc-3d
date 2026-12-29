@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+*.log
+
+# Secrets: only the empty template is versioned
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode
+.idea
+.DS_Store
