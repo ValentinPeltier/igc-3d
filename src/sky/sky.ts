@@ -54,6 +54,9 @@ export class Sky {
     this.clouds = new Clouds(viewer);
     const { scene } = viewer;
     scene.light = this.light;
+    // The glare of the sun is computed on the whole screen, and can draw lines across the sky of a
+    // phone. The sun keeps its own halo.
+    scene.sunBloom = false;
     scene.globe.enableLighting = true;
     // The light of the map comes from above at night, but the sky must stay dark.
     scene.globe.dynamicAtmosphereLightingFromSun = true;
