@@ -34,6 +34,13 @@ export function findLanding(points: readonly FlightPoint[]): number {
   return lastIndex;
 }
 
+/** Finds the point where the pilot starts to run, or the first point of a recording begun in flight. */
+export function findTakeoff(points: readonly FlightPoint[]): number {
+  // A take-off is a landing seen backwards.
+  const reversed = points.map((point) => ({ ...point, timeMs: -point.timeMs })).reverse();
+  return points.length - 1 - findLanding(reversed);
+}
+
 /** The pilot still runs or glides for a moment after the last point that is surely in flight. */
 function findStop(points: readonly FlightPoint[], from: number): number {
   let index = from;

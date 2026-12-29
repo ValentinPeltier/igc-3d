@@ -81,6 +81,12 @@ export function createSettingsPage(
     createTrackModeField(store),
     createSwitchField(
       store,
+      'startsAtTakeoff',
+      t('settings.startAtTakeoff'),
+      t('settings.startAtTakeoffHelp'),
+    ),
+    createSwitchField(
+      store,
       'stopsAtLanding',
       t('settings.stopAtLanding'),
       t('settings.stopAtLandingHelp'),
@@ -194,7 +200,7 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
 
 function createSwitchField(
   store: SettingsStore,
-  key: 'fixesSpikes' | 'stopsAtLanding' | 'usesFlightTime',
+  key: 'fixesSpikes' | 'startsAtTakeoff' | 'stopsAtLanding' | 'usesFlightTime',
   label: string,
   help: string,
 ): Field {

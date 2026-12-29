@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findLanding } from '../src/igc/landing';
+import { findLanding, findTakeoff } from '../src/igc/landing';
 import type { FlightPoint } from '../src/igc/types';
 
 /** Points one second apart, from [duration, ground speed, vertical speed] periods. */
@@ -37,5 +37,15 @@ describe('findLanding', () => {
   it('keeps everything when the recording stops in flight, or never flies', () => {
     expect(findLanding(record([100, 9, -1]))).toBe(99);
     expect(findLanding(record([100, 1, 0]))).toBe(99);
+  });
+});
+
+describe('findTakeoff', () => {
+  it('removes the wait on the ground, but keeps the run', () => {
+    expect(findTakeoff(record([40, 0, 0], [5, 3, 0], [100, 9, -1]))).toBe(39);
+  });
+
+  it('keeps a recording begun in flight', () => {
+    expect(findTakeoff(record([100, 9, -1]))).toBe(0);
   });
 });

@@ -31,7 +31,7 @@ export const DEFAULT_SMOOTHING: Smoothing = {
   spikeMinSpeedChange: 8,
 };
 /** Preparation of the flight used until the user changes it in the settings. */
-export const DEFAULT_PREPARATION: Preparation = { ...DEFAULT_SMOOTHING, stopsAtLanding: true };
+export const DEFAULT_PREPARATION: Preparation = { ...DEFAULT_SMOOTHING, startsAtTakeoff: true, stopsAtLanding: true };
 
 /** Ground speed, in m/s, that only a flying paraglider reaches. */
 export const FLYING_SPEED = 5;

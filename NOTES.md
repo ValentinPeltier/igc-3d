@@ -242,3 +242,10 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   `src/sky/clouds.ts` when upgrading.
 - The example flight and the files without a date get no request: the first one has an invented weather, and
   the others have a clear sky and the sun of June.
+
+## Take-off, demo flight and return to Firefox
+
+- The track starts at the take-off run by default (`findTakeoff`, a landing seen backwards), with a setting.
+- The invented flight is called "démo" / "demo" everywhere, offered as a link under the file button.
+- The dev server has no hot reload (`ws: false`): on Android, Vite reloaded the page on each return to
+  Firefox.

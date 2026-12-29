@@ -43,6 +43,7 @@ export interface Flight {
 
 /** How a recording is turned into a flight. */
 export interface Preparation extends Smoothing {
+  startsAtTakeoff: boolean;    // removes what comes before the take-off
   stopsAtLanding: boolean;     // removes what follows the landing
 }
 

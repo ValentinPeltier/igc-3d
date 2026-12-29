@@ -39,6 +39,7 @@ const PREPARATION_KEYS: readonly SettingKey[] = [
   'pathMaxShiftM',
   'fixesSpikes',
   'spikeMinSpeedChange',
+  'startsAtTakeoff',
   'stopsAtLanding',
 ];
 

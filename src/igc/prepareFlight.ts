@@ -2,7 +2,7 @@ import { DEFAULT_PREPARATION, VARIO_WINDOW_S } from '../config';
 import { AppError } from '../errors';
 import type { Message } from '../i18n';
 import { accumulateDistances } from './distance';
-import { findLanding } from './landing';
+import { findLanding, findTakeoff } from './landing';
 import { smoothAltitudeSpikes } from './smoothAltitude';
 import { smoothPath } from './smoothPath';
 import type {
@@ -51,9 +51,10 @@ export function prepareFlight(
     ? smoothAltitudeSpikes(rawPoints, preparation.spikeMinSpeedChange)
     : rawPoints;
   const recorded = addSpeeds(smoothPath(correctedPoints, preparation));
-  const points = preparation.stopsAtLanding
-    ? recorded.slice(0, findLanding(recorded) + 1)
-    : recorded;
+  const points = recorded.slice(
+    preparation.startsAtTakeoff ? findTakeoff(recorded) : 0,
+    preparation.stopsAtLanding ? findLanding(recorded) + 1 : recorded.length,
+  );
   return {
     points,
     startMs: points[0]!.timeMs,

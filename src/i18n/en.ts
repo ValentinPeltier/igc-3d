@@ -8,7 +8,7 @@ export const en: Translation = {
   fileDrop: {
     prompt: 'Drop your IGC file here',
     button: 'Choose a file',
-    example: 'Try an example flight',
+    example: 'Watch a demo flight',
   },
   controls: {
     restart: 'Back to the start',
@@ -80,6 +80,8 @@ export const en: Translation = {
     fixSpikesHelp: 'Replaces brief GPS errors with a steady line.',
     spikeThreshold: 'Jump detection threshold',
     spikeThresholdHelp: 'The lower it is, the smaller the jumps that are corrected.',
+    startAtTakeoff: 'Start the track at take-off',
+    startAtTakeoffHelp: 'Removes the waiting on the ground before the flight.',
     stopAtLanding: 'Stop the track at landing',
     stopAtLandingHelp: 'Removes the walking and waiting on the ground after the flight.',
     off: 'None',
@@ -180,8 +182,8 @@ export const en: Translation = {
     weatherData: 'Weather',
     globe: '3D display',
     imageDecoding: 'Terrain decoding',
-    ownWork: 'Paraglider and example flight',
-    ownWorkNote: 'Made for this site. The example flight is invented.',
+    ownWork: 'Paraglider and demo flight',
+    ownWorkNote: 'Made for this site. The demo flight is invented.',
     licence: 'Licence:',
     openData: 'open government data',
   },
@@ -191,7 +193,7 @@ export const en: Translation = {
   errors: {
     noGpsFixes: 'No GPS point found in this file.',
     notEnoughPoints: 'The file has fewer than two usable points.',
-    exampleNotLoaded: 'The example flight could not be loaded. Check your connection.',
+    exampleNotLoaded: 'The demo flight could not be loaded. Check your connection.',
     fileTooLarge: 'File too large ({max} MB at most).',
     mapLoadFailed: 'The map could not be loaded. Check your connection.',
     unexpected: 'An unexpected error occurred.',

@@ -9,7 +9,7 @@ export const fr = {
   fileDrop: {
     prompt: 'Déposez votre fichier IGC ici',
     button: 'Choisir un fichier',
-    example: 'Essayer un vol d’exemple',
+    example: 'Voir un vol de démo',
   },
   controls: {
     restart: 'Revenir au début',
@@ -81,6 +81,8 @@ export const fr = {
     fixSpikesHelp: 'Remplace les erreurs brèves du GPS par une ligne régulière.',
     spikeThreshold: 'Seuil de détection des sauts',
     spikeThresholdHelp: 'Plus il est bas, plus les petits sauts sont corrigés.',
+    startAtTakeoff: 'Commencer la trace au décollage',
+    startAtTakeoffHelp: 'Retire la préparation au sol avant le vol.',
     stopAtLanding: 'Arrêter la trace à l’atterrissage',
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
@@ -181,8 +183,8 @@ export const fr = {
     weatherData: 'Météo',
     globe: 'Affichage en 3D',
     imageDecoding: 'Lecture du relief',
-    ownWork: 'Parapente et vol d’exemple',
-    ownWorkNote: 'Créés pour ce site. Le vol d’exemple est inventé.',
+    ownWork: 'Parapente et vol de démo',
+    ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
     licence: 'Licence :',
     openData: 'données publiques ouvertes',
   },
@@ -192,7 +194,7 @@ export const fr = {
   errors: {
     noGpsFixes: 'Aucun point GPS trouvé dans ce fichier.',
     notEnoughPoints: 'Le fichier contient moins de deux points exploitables.',
-    exampleNotLoaded: 'Impossible de charger le vol d’exemple. Vérifiez votre connexion.',
+    exampleNotLoaded: 'Impossible de charger le vol de démo. Vérifiez votre connexion.',
     fileTooLarge: 'Fichier trop volumineux ({max} Mo au maximum).',
     mapLoadFailed: 'Impossible de charger la carte. Vérifiez votre connexion.',
     unexpected: 'Une erreur inattendue est survenue.',

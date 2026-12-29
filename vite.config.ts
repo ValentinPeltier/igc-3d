@@ -13,7 +13,9 @@ export default defineConfig({
   optimizeDeps: { exclude: ['@jsquash/webp'] },
   // Other working copies of the project live there. The path starts at this copy, because each of them
   // also uses this file.
-  server: { watch: { ignored: [`${import.meta.dirname}/.claude/**`] } },
+  // Without `ws: false`, Firefox on Android reloads the page on each return to it: it cuts the connection
+  // of the hot reload, and Vite reloads once it is back. Reload by hand after a change.
+  server: { ws: false, watch: { ignored: [`${import.meta.dirname}/.claude/**`] } },
   test: { exclude: [...configDefaults.exclude, '.claude/**'] },
   plugins: [
     viteStaticCopy({
