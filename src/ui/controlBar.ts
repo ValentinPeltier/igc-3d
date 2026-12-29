@@ -1,21 +1,21 @@
-import type { CameraModes } from '../camera/cameraModes';
+import { CAMERA_MODES, type CameraMode, type CameraModes } from '../camera/cameraModes';
 import { PLAYBACK_SPEEDS } from '../config';
 import { formatTime, t } from '../i18n';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
 import { createButton, createElement, setLabel, throttleRefresh } from './dom';
-import { drawFlightProfile } from './flightProfile';
 import { createIcon, type IconName } from './icons';
+import { SeekSlider } from './seekSlider';
 
 export interface ControlBarActions {
   startRecordingMode: () => void;
-  toggleSettings: () => void;
+  openSettings: () => void;
   openFilePicker: () => void;
 }
 
 export interface ControlBar {
-  /** Shows the bar for a new flight. */
-  setFlight: (flight: Flight) => void;
+  /** Shows the bar for a flight, new or prepared in another way. */
+  setFlight: (flight: Flight, isSameFlight: boolean) => void;
 }
 
 /** Creates the playback, camera and file controls, hidden until a flight is loaded. */
@@ -28,14 +28,10 @@ export function createControlBar(
   const bar = createElement('div', 'control-bar');
   bar.hidden = true;
   const playButton = createButton('control-button', '', () => player.togglePlay());
-  const seekSlider = createSeekSlider(player);
+  const seekSlider = new SeekSlider(player);
   const time = createElement('span', 'control-time');
   const speedSelect = createSpeedSelect(player);
-  const camera = createWideButton('camera', () =>
-    cameraModes.setCameraMode(cameraModes.getMode() === 'follow' ? 'free' : 'follow'),
-  );
-  const otherFile = createWideButton('otherFile', actions.openFilePicker);
-  otherFile.setText(t('controls.otherFile'));
+  const camera = createCameraSelect(cameraModes);
 
   bar.append(
     createIconButton('restart', t('controls.restart'), () => player.restart()),
@@ -45,8 +41,8 @@ export function createControlBar(
     speedSelect,
     camera.element,
     createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
-    createIconButton('settings', t('controls.settings'), actions.toggleSettings),
-    otherFile.element,
+    createIconButton('settings', t('controls.settings'), actions.openSettings),
+    createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
   );
   parent.append(bar);
 
@@ -60,15 +56,10 @@ export function createControlBar(
     speedSelect.value = String(player.speed());
     refreshPosition();
   };
-  const refreshCamera = () => {
-    const isFollowing = cameraModes.getMode() === 'follow';
-    camera.element.classList.toggle('is-following', isFollowing);
-    camera.setText(t(isFollowing ? 'controls.releaseCamera' : 'controls.followParaglider'));
-  };
 
   player.onChange(refreshState);
   player.onTick(throttleRefresh(refreshPosition));
-  cameraModes.onChange(refreshCamera);
+  cameraModes.onChange(camera.refresh);
   document.addEventListener('keydown', (event) => {
     if (!bar.hidden) {
       handleSpaceBar(event, player);
@@ -76,11 +67,11 @@ export function createControlBar(
   });
 
   return {
-    setFlight(flight) {
+    setFlight(flight, isSameFlight) {
       bar.hidden = false;
-      seekSlider.setFlight(flight);
+      seekSlider.setFlight(flight, isSameFlight);
       refreshState();
-      refreshCamera();
+      camera.refresh();
     },
   };
 }
@@ -99,78 +90,43 @@ function createIconButton(
 /** Button that shows its text on wide screens, and only an icon on phones. */
 function createWideButton(
   icon: IconName,
+  label: string,
   onClick: () => void,
-): { element: HTMLButtonElement; setText: (text: string) => void } {
-  const element = createButton('control-button control-wide', '', onClick);
-  const text = createElement('span', 'control-text');
-  element.append(createIcon(icon), text);
-  return {
-    element,
-    setText(value) {
-      text.textContent = value;
-      setLabel(element, value);
-    },
-  };
+): HTMLButtonElement {
+  const button = createButton('control-button control-wide', '', onClick);
+  button.append(createIcon(icon), createElement('span', 'control-text', label));
+  setLabel(button, label);
+  return button;
 }
 
-function createSeekSlider(player: Player) {
-  const element = createElement('div', 'seek');
-  const upcoming = createElement('canvas', 'seek-profile seek-upcoming');
-  const elapsed = createElement('canvas', 'seek-profile seek-elapsed');
-  const slider = createElement('input', 'seek-slider');
-  slider.type = 'range';
-  slider.min = '0';
-  slider.step = '1';
-  setLabel(slider, t('controls.seek'));
-  element.append(upcoming, elapsed, slider);
-
-  let flight: Flight | null = null;
-  let isHeld = false;
-  const showElapsed = () => {
-    const ratio = Number(slider.value) / Number(slider.max);
-    element.style.setProperty('--elapsed', String(ratio));
-    slider.setAttribute('aria-valuetext', formatTime(player.currentTimeMs()));
-  };
-  const drawProfile = () => {
-    if (flight) {
-      drawFlightProfile(upcoming, flight);
-      drawFlightProfile(elapsed, flight);
-    }
-  };
-
-  slider.addEventListener('pointerdown', () => {
-    isHeld = true;
-  });
-  for (const type of ['pointerup', 'pointercancel']) {
-    slider.addEventListener(type, () => {
-      isHeld = false;
-    });
+/** List of camera modes, reduced to the icon of the current one on phones. */
+function createCameraSelect(cameraModes: CameraModes) {
+  const element = createElement('label', 'control-camera');
+  const select = createElement('select', 'control-select');
+  setLabel(select, t('controls.camera'));
+  for (const mode of CAMERA_MODES) {
+    select.add(new Option(t(`controls.cameraModes.${mode}`), mode));
   }
-  slider.addEventListener('input', () => {
-    player.seek(Number(slider.value));
-    showElapsed();
-  });
-  new ResizeObserver(drawProfile).observe(element);
-
+  select.addEventListener('change', () =>
+    cameraModes.setCameraMode(select.value as CameraMode),
+  );
+  let icon = createIcon('follow');
+  element.append(icon, select);
   return {
     element,
-    setFlight(newFlight: Flight) {
-      flight = newFlight;
-      slider.max = String(player.durationSeconds());
-      drawProfile();
-    },
     refresh() {
-      // The clock must not move the slider while the user holds it.
-      if (!isHeld) {
-        slider.value = String(player.elapsedSeconds());
-        showElapsed();
-      }
+      const mode = cameraModes.getMode();
+      select.value = mode;
+      const newIcon = createIcon(mode);
+      icon.replaceWith(newIcon);
+      icon = newIcon;
+      element.classList.toggle('is-following', mode !== 'free');
     },
   };
 }
 
 function createSpeedSelect(player: Player): HTMLSelectElement {
-  const select = createElement('select', 'control-speed');
+  const select = createElement('select', 'control-select control-speed');
   setLabel(select, t('controls.speed'));
   for (const speed of PLAYBACK_SPEEDS) {
     select.add(new Option(t('controls.speedOption', { speed }), String(speed)));
@@ -186,7 +142,8 @@ function handleSpaceBar(event: KeyboardEvent, player: Player): void {
     (target instanceof HTMLInputElement && target.type === 'number');
   // A button reached with the keyboard keeps the usual behavior of the space bar.
   const isOnButton = target instanceof HTMLButtonElement && target.matches(':focus-visible');
-  if (event.code !== 'Space' || event.repeat || isTyping || isOnButton) {
+  const isInDialog = document.querySelector('dialog[open]') !== null;
+  if (event.code !== 'Space' || isInDialog || event.repeat || isTyping || isOnButton) {
     return;
   }
   event.preventDefault();

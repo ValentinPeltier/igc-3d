@@ -1,12 +1,17 @@
 import { findPointIndex } from '../igc/findPointIndex';
 import type { Flight } from '../igc/types';
 import { varioColor } from '../map/varioColors';
+import type { ProfileWindow } from './profileWindow';
 
 /** Height of the lowest point of the flight, as a share of the drawing. */
 const LOWEST_POINT_RATIO = 0.18;
 
-/** Draws the altitude of the flight over time, in the colors of the track. */
-export function drawFlightProfile(canvas: HTMLCanvasElement, flight: Flight): void {
+/** Draws the altitude of a part of the flight over time, in the colors of the track. */
+export function drawFlightProfile(
+  canvas: HTMLCanvasElement,
+  flight: Flight,
+  { start, end }: ProfileWindow,
+): void {
   const context = canvas.getContext('2d');
   const width = Math.round(canvas.clientWidth * window.devicePixelRatio);
   const height = Math.round(canvas.clientHeight * window.devicePixelRatio);
@@ -19,9 +24,8 @@ export function drawFlightProfile(canvas: HTMLCanvasElement, flight: Flight): vo
   const altitudes = flight.points.map((point) => point.altitude);
   const lowest = altitudes.reduce((a, b) => Math.min(a, b));
   const range = altitudes.reduce((a, b) => Math.max(a, b)) - lowest || 1;
-  const durationMs = flight.endMs - flight.startMs;
   for (let x = 0; x < width; x += 1) {
-    const timeMs = flight.startMs + (x / width) * durationMs;
+    const timeMs = flight.startMs + (start + (x / width) * (end - start)) * 1000;
     const point = flight.points[findPointIndex(flight.points, timeMs)]!;
     const ratio = (point.altitude - lowest) / range;
     const barHeight = height * (LOWEST_POINT_RATIO + (1 - LOWEST_POINT_RATIO) * ratio);

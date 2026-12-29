@@ -1,0 +1,123 @@
+import {
+  Cartesian3,
+  type Entity,
+  Math as CesiumMath,
+  Matrix3,
+  Matrix4,
+  type PerspectiveFrustum,
+  Quaternion,
+  Transforms,
+  type Viewer,
+} from 'cesium';
+import { PILOT_EYES, PILOT_FIELD_OF_VIEW_DEG, PILOT_NEAR_M } from '../config';
+
+const MAX_PITCH = CesiumMath.toRadians(85);
+const START_PITCH = CesiumMath.toRadians(-12);
+const EYES = new Cartesian3(PILOT_EYES.forward, 0, PILOT_EYES.up);
+
+/** Camera at the eyes of the pilot: it moves with the paraglider, and the user only turns it. */
+export class PilotView {
+  private stop: (() => void) | null = null;
+  private yaw = 0;
+  private pitch = START_PITCH;
+
+  constructor(private readonly viewer: Viewer) {}
+
+  start(paraglider: Entity): void {
+    this.end();
+    const { scene, camera, canvas } = this.viewer;
+    const frustum = camera.frustum as PerspectiveFrustum;
+    const { fov, near } = frustum;
+    this.yaw = 0;
+    this.pitch = START_PITCH;
+    frustum.fov = CesiumMath.toRadians(PILOT_FIELD_OF_VIEW_DEG);
+    // The arms and the harness are closer than the usual limit of 1 m.
+    frustum.near = PILOT_NEAR_M;
+    scene.screenSpaceCameraController.enableInputs = false;
+
+    const stopFollowing = scene.preUpdate.addEventListener(() => this.placeCamera(paraglider));
+    const stopTurning = onDrag(canvas, (x, y) => this.turn(x, y));
+    this.stop = () => {
+      stopFollowing();
+      stopTurning();
+      frustum.fov = fov;
+      frustum.near = near;
+      scene.screenSpaceCameraController.enableInputs = true;
+    };
+  }
+
+  end(): void {
+    this.stop?.();
+    this.stop = null;
+  }
+
+  /** Turns the view so that the landscape stays under the finger. */
+  private turn(movedX: number, movedY: number): void {
+    const { canvas } = this.viewer;
+    const longestSide = Math.max(canvas.clientWidth, canvas.clientHeight);
+    const radiansPerPixel = CesiumMath.toRadians(PILOT_FIELD_OF_VIEW_DEG) / longestSide;
+    this.yaw = CesiumMath.negativePiToPi(this.yaw - movedX * radiansPerPixel);
+    this.pitch = CesiumMath.clamp(this.pitch + movedY * radiansPerPixel, -MAX_PITCH, MAX_PITCH);
+  }
+
+  private placeCamera(paraglider: Entity): void {
+    const time = this.viewer.clock.currentTime;
+    const position = paraglider.position?.getValue(time);
+    const orientation: Quaternion | undefined = paraglider.orientation?.getValue(time);
+    if (!position || !orientation) {
+      return;
+    }
+    const rotation = Matrix3.fromQuaternion(orientation);
+    const eyes = Matrix3.multiplyByVector(rotation, EYES, new Cartesian3());
+    const heading = measureHeading(position, Matrix3.getColumn(rotation, 0, new Cartesian3()));
+    this.viewer.camera.setView({
+      destination: Cartesian3.add(position, eyes, eyes),
+      // The horizon stays level: following the pitch of the wing would shake the view.
+      orientation: { heading: heading + this.yaw, pitch: this.pitch, roll: 0 },
+    });
+  }
+}
+
+/** Angle of a direction from the north, turning to the east. */
+function measureHeading(position: Cartesian3, direction: Cartesian3): number {
+  const toLocal = Transforms.eastNorthUpToFixedFrame(position);
+  Matrix4.inverseTransformation(toLocal, toLocal);
+  const local = Matrix4.multiplyByPointAsVector(toLocal, direction, new Cartesian3());
+  return Math.atan2(local.x, local.y);
+}
+
+/** Reports the moves of the mouse or of the first finger. Returns an unsubscribe function. */
+function onDrag(element: HTMLElement, move: (x: number, y: number) => void): () => void {
+  let last: { id: number; x: number; y: number } | null = null;
+  const controller = new AbortController();
+  const { signal } = controller;
+  element.addEventListener(
+    'pointerdown',
+    (event) => {
+      last ??= { id: event.pointerId, x: event.clientX, y: event.clientY };
+    },
+    { signal },
+  );
+  element.addEventListener(
+    'pointermove',
+    (event) => {
+      if (last?.id === event.pointerId) {
+        move(event.clientX - last.x, event.clientY - last.y);
+        last = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }
+    },
+    { signal },
+  );
+  for (const type of ['pointerup', 'pointercancel'] as const) {
+    element.addEventListener(
+      type,
+      (event) => {
+        if (last?.id === event.pointerId) {
+          last = null;
+        }
+      },
+      { signal },
+    );
+  }
+  return () => controller.abort();
+}

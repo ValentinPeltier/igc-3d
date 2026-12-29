@@ -3,7 +3,14 @@ import { findPointIndex } from '../src/igc/findPointIndex';
 import type { FlightPoint } from '../src/igc/types';
 
 const points = [1000, 2000, 5000, 6000].map(
-  (timeMs): FlightPoint => ({ timeMs, latitude: 0, longitude: 0, altitude: 0, verticalSpeed: 0 }),
+  (timeMs): FlightPoint => ({
+    timeMs,
+    latitude: 0,
+    longitude: 0,
+    altitude: 0,
+    verticalSpeed: 0,
+    groundSpeed: 0,
+  }),
 );
 
 describe('findPointIndex', () => {

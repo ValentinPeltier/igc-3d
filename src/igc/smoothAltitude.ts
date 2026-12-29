@@ -3,7 +3,6 @@ import {
   SPIKE_GOOD_MISMATCH,
   SPIKE_MAX_DURATION_S,
   SPIKE_MAX_MISMATCH,
-  SPIKE_MIN_SPEED_CHANGE,
 } from '../config';
 
 /** An altitude at a given time, in milliseconds and metres. */
@@ -20,11 +19,14 @@ export interface AltitudeSample {
  * has the same slope as the flight before and after. Without such a point, the altitude did not
  * come back: it is a real manoeuvre, and nothing changes.
  */
-export function smoothAltitudeSpikes<T extends AltitudeSample>(samples: readonly T[]): T[] {
+export function smoothAltitudeSpikes<T extends AltitudeSample>(
+  samples: readonly T[],
+  minSpeedChange: number,
+): T[] {
   const result = [...samples];
   let index = 1;
   while (index < result.length - 1) {
-    const end = isSuddenJump(result, index) ? findSpikeEnd(result, index) : null;
+    const end = isSuddenJump(result, index, minSpeedChange) ? findSpikeEnd(result, index) : null;
     if (end === null) {
       index += 1;
     } else {
@@ -35,9 +37,13 @@ export function smoothAltitudeSpikes<T extends AltitudeSample>(samples: readonly
   return result;
 }
 
-function isSuddenJump(samples: readonly AltitudeSample[], index: number): boolean {
+function isSuddenJump(
+  samples: readonly AltitudeSample[],
+  index: number,
+  minSpeedChange: number,
+): boolean {
   const change = slope(samples, index - 1, index) - slopeBefore(samples, index - 1);
-  return Math.abs(change) > SPIKE_MIN_SPEED_CHANGE;
+  return Math.abs(change) > minSpeedChange;
 }
 
 function findSpikeEnd(samples: readonly AltitudeSample[], jumpIndex: number): number | null {

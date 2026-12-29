@@ -1,3 +1,6 @@
+import type { Smoothing } from './igc/types';
+import type { ParagliderColors } from './map/paragliderModel';
+
 /** Vertical speed gradient, in m/s. */
 export const VARIO_COLOR_STOPS = [
   { speed: -4, color: '#1E3A8A' }, // dark blue, and below
@@ -10,8 +13,6 @@ export const VARIO_COLOR_STOPS = [
 /** Averaging window of the vertical speed, in seconds. */
 export const VARIO_WINDOW_S = 5;
 
-/** Vertical speed change between two points, in m/s, that reveals a GPS altitude error. */
-export const SPIKE_MIN_SPEED_CHANGE = 8;
 /** Longest altitude error that can be corrected, in seconds. */
 export const SPIKE_MAX_DURATION_S = 20;
 /** Number of points used to measure the vertical speed before and after an error. */
@@ -21,10 +22,18 @@ export const SPIKE_GOOD_MISMATCH = 1;
 /** Speed mismatch, in m/s, above which the change is a real manoeuvre and is kept. */
 export const SPIKE_MAX_MISMATCH = 6;
 
-/** Width of the path smoothing, in seconds: higher is smoother but cuts tight turns. */
-export const PATH_SMOOTHING_S = 2;
-/** The smoothed path never moves away from the recorded points by more than this, in metres. */
-export const PATH_MAX_SHIFT_M = 3;
+/** Smoothing used until the user changes it in the settings. */
+export const DEFAULT_SMOOTHING: Smoothing = {
+  pathSeconds: 2,
+  pathMaxShiftM: 3,
+  fixesSpikes: true,
+  spikeMinSpeedChange: 8,
+};
+
+/** Ground speed, in m/s, that only a flying paraglider reaches. */
+export const FLYING_SPEED = 5;
+/** Ground speed, in m/s, of a pilot on the ground. */
+export const GROUND_SPEED = 2;
 
 export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
@@ -43,8 +52,20 @@ export const MANUAL_OFFSET_MAX_M = 300;
 /** Camera position when following starts, in metres relative to the paraglider. */
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
-/** Path of the 3D model, or null to show a yellow point. */
-export const PARAGLIDER_MODEL_PATH: string | null = 'models/paraglider.gltf';
+/** Eyes of the pilot, in metres from the origin of the 3D model. */
+export const PILOT_EYES = { forward: -0.08, up: 1.33 } as const;
+/** Angle seen by the pilot along the longest side of the screen. */
+export const PILOT_FIELD_OF_VIEW_DEG = 80;
+/** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
+export const PILOT_NEAR_M = 0.1;
+
+export const PARAGLIDER_MODEL_PATH = 'models/paraglider.gltf';
+/** Colors used until the user changes them in the settings. */
+export const DEFAULT_COLORS: ParagliderColors = {
+  sailColor: '#facc15',
+  harnessColor: '#1f2937',
+  helmetColor: '#f8fafc',
+};
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
 /** Speed, in m/s, under which the paraglider keeps its last direction. */
 export const MIN_DIRECTION_SPEED = 1.5;
@@ -65,6 +86,11 @@ export const WELCOME_VIEW = {
 
 /** Maximum refresh rate of the displayed values. */
 export const UI_REFRESH_HZ = 10;
+
+/** Shortest part of the flight that the altitude profile can show, in seconds. */
+export const PROFILE_MIN_SPAN_S = 30;
+/** Zoom of the altitude profile for one wheel notch of 100 px. */
+export const PROFILE_WHEEL_ZOOM = 1.25;
 
 /** Zoom speed of the mouse wheel and of the two-finger pinch (Cesium default: 5). */
 export const MOUSE_ZOOM_FACTOR = 5;

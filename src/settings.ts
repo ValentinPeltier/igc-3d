@@ -1,0 +1,97 @@
+import { DEFAULT_COLORS, DEFAULT_SMOOTHING, DEFAULT_TRACK_MODE } from './config';
+import type { Smoothing } from './igc/types';
+import type { ParagliderColors } from './map/paragliderModel';
+import { TRACK_MODES, type TrackMode } from './map/track';
+
+const STORAGE_KEY = 'settings';
+const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+
+/** Choices of the user, kept on the device. */
+export interface Settings extends Smoothing, ParagliderColors {
+  trackMode: TrackMode;
+}
+
+export type SettingKey = keyof Settings;
+
+const DEFAULT_SETTINGS: Settings = {
+  ...DEFAULT_COLORS,
+  ...DEFAULT_SMOOTHING,
+  trackMode: DEFAULT_TRACK_MODE,
+};
+
+/** Holds the settings, and tells the rest of the page when they change. */
+export class SettingsStore {
+  private values: Settings;
+  private readonly listeners = new Set<(changed: ReadonlySet<SettingKey>) => void>();
+
+  constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'>) {
+    this.values = { ...DEFAULT_SETTINGS, ...this.read() };
+  }
+
+  get(): Readonly<Settings> {
+    return this.values;
+  }
+
+  update(changes: Partial<Settings>): void {
+    const next = { ...this.values, ...changes };
+    const keys = Object.keys(next) as SettingKey[];
+    const changed = new Set(keys.filter((key) => next[key] !== this.values[key]));
+    if (changed.size === 0) {
+      return;
+    }
+    this.values = next;
+    this.write();
+    for (const listener of this.listeners) {
+      listener(changed);
+    }
+  }
+
+  reset(): void {
+    this.update(DEFAULT_SETTINGS);
+  }
+
+  /** Calls the listener with the settings that changed. Returns an unsubscribe function. */
+  onChange(listener: (changed: ReadonlySet<SettingKey>) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private read(): Partial<Settings> {
+    try {
+      return keepValid(JSON.parse(this.storage.getItem(STORAGE_KEY) ?? '{}'));
+    } catch {
+      // Private browsing can block the storage, and its content can be damaged.
+      return {};
+    }
+  }
+
+  private write(): void {
+    try {
+      this.storage.setItem(STORAGE_KEY, JSON.stringify(this.values));
+    } catch {
+      // The settings still apply until the page is closed.
+    }
+  }
+}
+
+/** Drops the values that an older version of the site, or something else, may have stored. */
+function keepValid(stored: unknown): Partial<Settings> {
+  if (typeof stored !== 'object' || stored === null) {
+    return {};
+  }
+  const entries = Object.entries(stored).filter(
+    ([key, value]) => key in DEFAULT_SETTINGS && isValid(key as SettingKey, value),
+  );
+  return Object.fromEntries(entries);
+}
+
+function isValid(key: SettingKey, value: unknown): boolean {
+  if (key === 'trackMode') {
+    return TRACK_MODES.some((mode) => mode === value);
+  }
+  const expected = DEFAULT_SETTINGS[key];
+  if (typeof expected === 'string') {
+    return typeof value === 'string' && COLOR_PATTERN.test(value);
+  }
+  return typeof value === typeof expected && (typeof value !== 'number' || value >= 0);
+}

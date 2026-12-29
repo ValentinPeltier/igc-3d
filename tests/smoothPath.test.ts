@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_SMOOTHING } from '../src/config';
 import { type PathPoint, smoothPath } from '../src/igc/smoothPath';
 
 const METRES_PER_DEGREE = 111_320;
@@ -34,7 +35,7 @@ const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0)
 describe('smoothPath', () => {
   it('leaves a regular path unchanged', () => {
     const path = pathFrom(30, (s) => [8 * s, 3 * s, 1000 - s]);
-    const smoothed = smoothPath(path);
+    const smoothed = smoothPath(path, DEFAULT_SMOOTHING);
     expect(Math.max(...distances(smoothed, path))).toBeLessThan(0.001);
     expect(smoothed[29]!.altitude).toBeCloseTo(971, 6);
   });
@@ -43,16 +44,16 @@ describe('smoothPath', () => {
     const real = pathFrom(100, (s) => [1.1 * s, 0.7 * s, 200 + 0.3 * s]);
     const recorded = round(real);
     const before = mean(distances(recorded, real));
-    expect(mean(distances(smoothPath(recorded), real))).toBeLessThan(before / 2);
+    expect(mean(distances(smoothPath(recorded, DEFAULT_SMOOTHING), real))).toBeLessThan(before / 2);
   });
 
   it('keeps the size of a tight turn', () => {
     const real = pathFrom(60, (s) => [20 * Math.cos(s / 2), 20 * Math.sin(s / 2), 1000]);
-    expect(Math.max(...distances(smoothPath(real), real))).toBeLessThanOrEqual(3.001);
+    expect(Math.max(...distances(smoothPath(real, DEFAULT_SMOOTHING), real))).toBeLessThanOrEqual(3.001);
   });
 
   it('keeps isolated points and very short flights', () => {
     const path = pathFrom(3, (s) => [s * s, s, 1000]);
-    expect(smoothPath(path)).toEqual(path);
+    expect(smoothPath(path, DEFAULT_SMOOTHING)).toEqual(path);
   });
 });

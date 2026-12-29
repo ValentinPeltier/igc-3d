@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { paintModel } from '../src/map/paragliderModel';
+import modelText from '../public/models/paraglider.gltf?raw';
+
+const COLORS = { sailColor: '#ffffff', harnessColor: '#000000', helmetColor: '#808080' };
+
+describe('paintModel', () => {
+  const painted = paintModel(JSON.parse(modelText), COLORS);
+  const find = (name: string) => painted.materials.find((material) => material.name === name)!;
+
+  it('changes the colors chosen by the user', () => {
+    expect(find('sailMaterial').pbrMetallicRoughness.baseColorFactor).toEqual([1, 1, 1, 1]);
+    expect(find('sailMaterial').emissiveFactor).toEqual([0.25, 0.25, 0.25]);
+    expect(find('podMaterial').pbrMetallicRoughness.baseColorFactor).toEqual([0, 0, 0, 1]);
+    expect(find('helmetMaterial').pbrMetallicRoughness.baseColorFactor[0]).toBeCloseTo(0.216, 2);
+  });
+
+  it('keeps the other colors', () => {
+    const original = JSON.parse(modelText).materials;
+    expect(find('suitMaterial')).toEqual(
+      original.find((material: { name: string }) => material.name === 'suitMaterial'),
+    );
+  });
+});

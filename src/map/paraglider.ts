@@ -4,6 +4,10 @@ import {
   type Entity,
   JulianDate,
   LinearApproximation,
+  ModelGraphics,
+  NodeTransformationProperty,
+  PointGraphics,
+  PropertyBag,
   Quaternion,
   SampledPositionProperty,
   SampledProperty,
@@ -12,53 +16,97 @@ import {
   Transforms,
   type Viewer,
 } from 'cesium';
-import {
-  FOLLOW_VIEW_OFFSET,
-  PARAGLIDER_MIN_PIXEL_SIZE,
-  PARAGLIDER_MODEL_PATH,
-} from '../config';
+import { FOLLOW_VIEW_OFFSET, PARAGLIDER_MIN_PIXEL_SIZE } from '../config';
 import type { Flight } from '../igc/types';
 import { findDirections } from './flightDirection';
 
-let paraglider: Entity | undefined;
+/** Parts of the model that would block the view from the eyes of the pilot. */
+const HEAD_NODES = ['helmet', 'visor'];
+/** Not 0, which would make the matrices of the model impossible to invert. */
+const HIDDEN_SCALE = 0.001;
 
-/** Adds the paraglider that moves along the track, in place of the previous one. */
-export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number): Entity {
-  if (paraglider) {
-    viewer.entities.remove(paraglider);
+/** The paraglider that moves along the track. */
+export class Paraglider {
+  private entity: Entity | undefined;
+  private modelUri: string | null = null;
+  private showsHead = true;
+
+  constructor(private readonly viewer: Viewer) {}
+
+  /** Places the paraglider on a new flight, in place of the previous one. */
+  place(flight: Flight, offsetM: number): Entity {
+    if (this.entity) {
+      this.viewer.entities.remove(this.entity);
+    }
+    const start = JulianDate.fromDate(new Date(flight.startMs));
+    const stop = JulianDate.fromDate(new Date(flight.endMs));
+    this.entity = this.viewer.entities.add({
+      availability: new TimeIntervalCollection([new TimeInterval({ start, stop })]),
+      ...createMotion(flight, offsetM),
+      viewFrom: new Cartesian3(
+        FOLLOW_VIEW_OFFSET.east,
+        FOLLOW_VIEW_OFFSET.north,
+        FOLLOW_VIEW_OFFSET.up,
+      ),
+    });
+    this.refreshLook();
+    return this.entity;
   }
 
-  const start = JulianDate.fromDate(new Date(flight.startMs));
-  const stop = JulianDate.fromDate(new Date(flight.endMs));
-  paraglider = viewer.entities.add({
-    availability: new TimeIntervalCollection([new TimeInterval({ start, stop })]),
-    ...createMotion(flight, offsetM),
-    viewFrom: new Cartesian3(
-      FOLLOW_VIEW_OFFSET.east,
-      FOLLOW_VIEW_OFFSET.north,
-      FOLLOW_VIEW_OFFSET.up,
-    ),
-    ...(PARAGLIDER_MODEL_PATH
-      ? { model: { uri: PARAGLIDER_MODEL_PATH, minimumPixelSize: PARAGLIDER_MIN_PIXEL_SIZE } }
-      : {
-          point: {
-            pixelSize: 14,
-            color: Color.YELLOW,
-            outlineColor: Color.BLACK,
-            outlineWidth: 2,
-          },
-        }),
-  });
-  return paraglider;
+  /** Changes the path or its altitude. The camera keeps its angle and its zoom. */
+  move(flight: Flight, offsetM: number): void {
+    if (this.entity) {
+      const { position, orientation } = createMotion(flight, offsetM);
+      this.entity.position = position;
+      this.entity.orientation = orientation;
+    }
+  }
+
+  /** Changes the 3D model. Without one, the paraglider is a yellow point. */
+  setModel(uri: string): void {
+    const previous = this.modelUri;
+    this.modelUri = uri;
+    this.refreshLook();
+    if (previous) {
+      URL.revokeObjectURL(previous);
+    }
+  }
+
+  setHeadVisible(isVisible: boolean): void {
+    if (isVisible !== this.showsHead) {
+      this.showsHead = isVisible;
+      this.refreshLook();
+    }
+  }
+
+  private refreshLook(): void {
+    if (!this.entity) {
+      return;
+    }
+    this.entity.point = this.modelUri ? undefined : createPoint();
+    this.entity.model = this.modelUri ? createModel(this.modelUri, this.showsHead) : undefined;
+  }
 }
 
-/** Changes the altitude offset of the paraglider. The camera keeps its angle and its zoom. */
-export function moveParaglider(flight: Flight, offsetM: number): void {
-  if (paraglider) {
-    const { position, orientation } = createMotion(flight, offsetM);
-    paraglider.position = position;
-    paraglider.orientation = orientation;
-  }
+function createModel(uri: string, showsHead: boolean): ModelGraphics {
+  const scale = showsHead ? 1 : HIDDEN_SCALE;
+  const transformation = new NodeTransformationProperty({ scale: new Cartesian3(scale, scale, scale) });
+  return new ModelGraphics({
+    uri,
+    minimumPixelSize: PARAGLIDER_MIN_PIXEL_SIZE,
+    nodeTransformations: new PropertyBag(
+      Object.fromEntries(HEAD_NODES.map((node) => [node, transformation])),
+    ),
+  });
+}
+
+function createPoint(): PointGraphics {
+  return new PointGraphics({
+    pixelSize: 14,
+    color: Color.YELLOW,
+    outlineColor: Color.BLACK,
+    outlineWidth: 2,
+  });
 }
 
 interface Motion {

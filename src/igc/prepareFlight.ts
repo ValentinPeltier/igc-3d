@@ -1,19 +1,30 @@
-import { VARIO_WINDOW_S } from '../config';
+import { DEFAULT_SMOOTHING, VARIO_WINDOW_S } from '../config';
 import { AppError } from '../errors';
 import type { Message } from '../i18n';
+import { accumulateDistances } from './distance';
 import { smoothAltitudeSpikes } from './smoothAltitude';
 import { smoothPath } from './smoothPath';
-import type { Flight, FlightPoint, IgcFix, IgcHeader, IgcParseResult } from './types';
+import type {
+  Flight,
+  FlightPoint,
+  IgcFix,
+  IgcHeader,
+  IgcParseResult,
+  Smoothing,
+} from './types';
 
 const DAY_S = 86400;
 const HALF_DAY_S = DAY_S / 2;
 const MIN_GPS_ALTITUDE_RATIO = 0.9;
 
 type TimedFix = IgcFix & { timeMs: number };
-type TimedPoint = Omit<FlightPoint, 'verticalSpeed'>;
+type TimedPoint = Omit<FlightPoint, 'verticalSpeed' | 'groundSpeed'>;
 
 /** Turns the raw points of an IGC file into a flight ready for display. */
-export function prepareFlight(result: IgcParseResult): Flight {
+export function prepareFlight(
+  result: IgcParseResult,
+  smoothing: Smoothing = DEFAULT_SMOOTHING,
+): Flight {
   const warnings: Message[] = [];
   if (!result.header.date) {
     warnings.push({ key: 'warnings.missingDate' });
@@ -35,7 +46,10 @@ export function prepareFlight(result: IgcParseResult): Flight {
   }
 
   const rawPoints = fixes.map((fix) => toPoint(fix, altitudeSource));
-  const points = addVerticalSpeeds(smoothPath(smoothAltitudeSpikes(rawPoints)));
+  const correctedPoints = smoothing.fixesSpikes
+    ? smoothAltitudeSpikes(rawPoints, smoothing.spikeMinSpeedChange)
+    : rawPoints;
+  const points = addSpeeds(smoothPath(correctedPoints, smoothing));
   return {
     points,
     startMs: points[0]!.timeMs,
@@ -88,8 +102,9 @@ function toPoint(fix: TimedFix, source: Flight['altitudeSource']): TimedPoint {
   };
 }
 
-function addVerticalSpeeds(points: TimedPoint[]): FlightPoint[] {
+function addSpeeds(points: TimedPoint[]): FlightPoint[] {
   const halfWindowMs = (VARIO_WINDOW_S * 1000) / 2;
+  const distances = accumulateDistances(points);
   let from = 0;
   let to = 0;
   return points.map((point) => {
@@ -102,7 +117,13 @@ function addVerticalSpeeds(points: TimedPoint[]): FlightPoint[] {
     const a = points[from]!;
     const b = points[to]!;
     const durationS = (b.timeMs - a.timeMs) / 1000;
-    const verticalSpeed = durationS > 0 ? (b.altitude - a.altitude) / durationS : 0;
-    return { ...point, verticalSpeed };
+    if (durationS === 0) {
+      return { ...point, verticalSpeed: 0, groundSpeed: 0 };
+    }
+    return {
+      ...point,
+      verticalSpeed: (b.altitude - a.altitude) / durationS,
+      groundSpeed: (distances[to]! - distances[from]!) / durationS,
+    };
   });
 }

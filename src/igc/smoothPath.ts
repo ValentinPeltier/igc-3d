@@ -1,4 +1,5 @@
-import { PATH_MAX_SHIFT_M, PATH_SMOOTHING_S } from '../config';
+import { METRES_PER_DEGREE } from './distance';
+import type { Smoothing } from './types';
 
 /** A position at a given time, in milliseconds, degrees and metres. */
 export interface PathPoint {
@@ -8,8 +9,8 @@ export interface PathPoint {
   altitude: number;
 }
 
-const METRES_PER_DEGREE = 111_320;
-const WINDOW_MS = PATH_SMOOTHING_S * 3 * 1000;
+type PathSmoothing = Pick<Smoothing, 'pathSeconds' | 'pathMaxShiftM'>;
+
 /** A parabola needs at least 3 points, and more to smooth anything. */
 const MIN_WINDOW_POINTS = 5;
 
@@ -20,23 +21,32 @@ const MIN_WINDOW_POINTS = 5;
  * speed. Each point moves to the parabola that best fits its neighbours, which keeps the real turns
  * better than an average.
  */
-export function smoothPath<T extends PathPoint>(points: readonly T[]): T[] {
+export function smoothPath<T extends PathPoint>(
+  points: readonly T[],
+  smoothing: PathSmoothing,
+): T[] {
+  const windowMs = smoothing.pathSeconds * 3 * 1000;
   let from = 0;
   let to = 0;
   return points.map((point) => {
-    while (points[from]!.timeMs < point.timeMs - WINDOW_MS) {
+    while (points[from]!.timeMs < point.timeMs - windowMs) {
       from += 1;
     }
-    while (to + 1 < points.length && points[to + 1]!.timeMs <= point.timeMs + WINDOW_MS) {
+    while (to + 1 < points.length && points[to + 1]!.timeMs <= point.timeMs + windowMs) {
       to += 1;
     }
     const neighbours = points.slice(from, to + 1);
-    return neighbours.length < MIN_WINDOW_POINTS ? point : smoothPoint(point, neighbours);
+    return neighbours.length < MIN_WINDOW_POINTS ? point : smoothPoint(point, neighbours, smoothing);
   });
 }
 
-function smoothPoint<T extends PathPoint>(point: T, neighbours: readonly T[]): T {
-  const weights = computeWeights(neighbours.map((n) => (n.timeMs - point.timeMs) / 1000));
+function smoothPoint<T extends PathPoint>(
+  point: T,
+  neighbours: readonly T[],
+  { pathSeconds, pathMaxShiftM }: PathSmoothing,
+): T {
+  const times = neighbours.map((n) => (n.timeMs - point.timeMs) / 1000);
+  const weights = computeWeights(times, pathSeconds);
   const shift = (read: (p: PathPoint) => number) =>
     neighbours.reduce((sum, n, i) => sum + weights[i]! * (read(n) - read(point)), 0);
 
@@ -45,12 +55,12 @@ function smoothPoint<T extends PathPoint>(point: T, neighbours: readonly T[]): T
   const east = shift((p) => p.longitude) * metresPerDegreeEast;
   const up = shift((p) => p.altitude);
   const distance = Math.hypot(north, east);
-  const limit = distance > PATH_MAX_SHIFT_M ? PATH_MAX_SHIFT_M / distance : 1;
+  const limit = distance > pathMaxShiftM ? pathMaxShiftM / distance : 1;
   return {
     ...point,
     latitude: point.latitude + (north * limit) / METRES_PER_DEGREE,
     longitude: point.longitude + (east * limit) / metresPerDegreeEast,
-    altitude: point.altitude + Math.min(Math.max(up, -PATH_MAX_SHIFT_M), PATH_MAX_SHIFT_M),
+    altitude: point.altitude + Math.min(Math.max(up, -pathMaxShiftM), pathMaxShiftM),
   };
 }
 
@@ -58,8 +68,8 @@ function smoothPoint<T extends PathPoint>(point: T, neighbours: readonly T[]): T
  * Weights that give, at time 0, the value of the parabola fitted to samples at the given times.
  * Close samples count more, following a Gaussian curve.
  */
-function computeWeights(times: number[]): number[] {
-  const gaussian = times.map((time) => Math.exp(-0.5 * (time / PATH_SMOOTHING_S) ** 2));
+function computeWeights(times: number[], widthS: number): number[] {
+  const gaussian = times.map((time) => Math.exp(-0.5 * (time / widthS) ** 2));
   const moment = (power: number) =>
     times.reduce((sum, time, i) => sum + gaussian[i]! * time ** power, 0);
   const [m0, m1, m2, m3, m4] = [0, 1, 2, 3, 4].map(moment) as [

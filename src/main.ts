@@ -4,24 +4,42 @@ import type { Viewer } from 'cesium';
 import { CameraModes } from './camera/cameraModes';
 import { createGestures } from './camera/gestures';
 import { smoothMouseInput } from './camera/inputSmoothing';
-import { MAX_FILE_SIZE_MB } from './config';
+import { MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
 import { AppError } from './errors';
 import { type Message, t } from './i18n';
 import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
-import type { Flight } from './igc/types';
+import type { Flight, IgcParseResult } from './igc/types';
 import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
-import { moveParaglider, placeParaglider } from './map/paraglider';
+import { measureHeightAboveGround } from './map/heightAboveGround';
+import { Paraglider } from './map/paraglider';
+import { loadParagliderModel } from './map/paragliderModel';
 import { preloadTilesAround } from './map/tilePreloader';
 import { Track } from './map/track';
 import { Player } from './playback/player';
+import { type SettingKey, SettingsStore } from './settings';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
 import { FlightInfo } from './ui/flightInfo';
 import { Notifications } from './ui/notifications';
 import { createRecordingMode } from './ui/recordingMode';
-import { createSettingsPanel } from './ui/settingsPanel';
+import { createSettingsPage } from './ui/settingsPage';
+
+const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor'];
+const SMOOTHING_KEYS: readonly SettingKey[] = [
+  'pathSeconds',
+  'pathMaxShiftM',
+  'fixesSpikes',
+  'spikeMinSpeedChange',
+];
+
+/** The flight on screen, with the file content needed to prepare it again. */
+interface OpenedFlight {
+  source: IgcParseResult;
+  flight: Flight;
+  offsetM: number;
+}
 
 document.title = t('app.title');
 start();
@@ -39,25 +57,54 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const viewer = createMap(map, notifications);
   const cameraModes = new CameraModes(viewer, createGestures(viewer));
   const player = new Player(viewer);
-  const track = new Track(viewer);
+  const settings = new SettingsStore(localStorage);
+  const track = new Track(viewer, settings.get().trackMode);
+  const paraglider = new Paraglider(viewer);
   player.onTick(() => track.setElapsedSeconds(player.elapsedSeconds()));
-  let currentFlight: Flight | null = null;
+  let opened: OpenedFlight | null = null;
 
   const fileDrop = createFileDrop(document.body, (file) => void openFile(file));
-  const flightInfo = new FlightInfo(document.body, player);
-  const settingsPanel = createSettingsPanel(document.body, {
-    changeTrackMode: (mode) => track.setMode(mode),
-    changeOffset(offsetM) {
-      if (currentFlight) {
-        track.draw(currentFlight, offsetM);
-        moveParaglider(currentFlight, offsetM);
-      }
-    },
+  const flightInfo = new FlightInfo(document.body, player, () =>
+    opened && measureHeightAboveGround(viewer, opened.flight, opened.offsetM),
+  );
+  const settingsPage = createSettingsPage(document.body, settings, (offsetM) => {
+    if (opened) {
+      redrawFlight({ ...opened, offsetM });
+    }
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
     startRecordingMode: createRecordingMode(document.body, map),
-    toggleSettings: settingsPanel.toggle,
+    openSettings: settingsPage.open,
     openFilePicker: fileDrop.openPicker,
+  });
+
+  cameraModes.onChange(() => paraglider.setHeadVisible(cameraModes.getMode() !== 'pilot'));
+
+  void showModel();
+
+  /** Without the 3D model, the site still works with a point. */
+  async function showModel(): Promise<void> {
+    try {
+      const paint = await loadParagliderModel(PARAGLIDER_MODEL_PATH);
+      paraglider.setModel(paint(settings.get()));
+      settings.onChange((changed) => {
+        if (COLOR_KEYS.some((key) => changed.has(key))) {
+          paraglider.setModel(paint(settings.get()));
+        }
+      });
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  settings.onChange((changed) => {
+    track.setMode(settings.get().trackMode);
+    if (opened && SMOOTHING_KEYS.some((key) => changed.has(key))) {
+      const flight = prepareFlight(opened.source, settings.get());
+      redrawFlight({ ...opened, flight });
+      flightInfo.setFlight(flight);
+      controlBar.setFlight(flight, true);
+    }
   });
 
   let lastRequest = 0;
@@ -67,11 +114,12 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     notifications.clear();
     fileDrop.setBusy(true);
     try {
-      const flight = await readFlight(file);
+      const source = await readFile(file);
+      const flight = prepareFlight(source, settings.get());
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight(flight, offsetM);
+        showFlight({ source, flight, offsetM });
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
       }
     } catch (error) {
@@ -85,20 +133,28 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     }
   }
 
-  function showFlight(flight: Flight, offsetM: number): void {
-    if (!currentFlight) {
+  /** Changes the path of the current flight, without moving the camera or the time. */
+  function redrawFlight(changed: OpenedFlight): void {
+    opened = changed;
+    track.draw(changed.flight, changed.offsetM);
+    paraglider.move(changed.flight, changed.offsetM);
+  }
+
+  function showFlight(newFlight: OpenedFlight): void {
+    const { flight, offsetM } = newFlight;
+    if (!opened) {
       // Not earlier, to spare the Cesium ion quota on the welcome screen.
       preloadTilesAround(viewer);
       fileDrop.hideWelcome();
     }
-    currentFlight = flight;
+    opened = newFlight;
     track.draw(flight, offsetM);
-    const paraglider = placeParaglider(viewer, flight, offsetM);
+    const entity = paraglider.place(flight, offsetM);
     player.load(flight);
-    cameraModes.setParaglider(paraglider);
-    settingsPanel.setOffset(offsetM);
+    cameraModes.setParaglider(entity);
+    settingsPage.setOffset(offsetM);
     flightInfo.setFlight(flight);
-    controlBar.setFlight(flight);
+    controlBar.setFlight(flight, false);
   }
 }
 
@@ -114,11 +170,11 @@ function createMap(container: HTMLElement, notifications: Notifications): Viewer
   return viewer;
 }
 
-async function readFlight(file: File): Promise<Flight> {
+async function readFile(file: File): Promise<IgcParseResult> {
   if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
     throw new AppError('errors.fileTooLarge', { max: MAX_FILE_SIZE_MB });
   }
-  return prepareFlight(parseIgc(await file.text()));
+  return parseIgc(await file.text());
 }
 
 function toMessage(error: unknown): Message {

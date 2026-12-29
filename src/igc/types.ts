@@ -28,6 +28,7 @@ export interface FlightPoint {
   longitude: number;
   altitude: number;         // metres, before offset
   verticalSpeed: number;    // m/s, averaged
+  groundSpeed: number;      // m/s, averaged, wind included
 }
 
 export interface Flight {
@@ -37,4 +38,12 @@ export interface Flight {
   pilot: string | null;
   altitudeSource: 'gps' | 'pressure';
   warnings: Message[];      // shown to the user through t()
+}
+
+/** How the errors and the jolts of the GPS are removed. */
+export interface Smoothing {
+  pathSeconds: number;         // width of the path smoothing, 0 to keep the raw path
+  pathMaxShiftM: number;       // the path never moves away from the GPS points by more than this
+  fixesSpikes: boolean;        // removes the sudden altitude errors
+  spikeMinSpeedChange: number; // vertical speed change that reveals an error, in m/s
 }

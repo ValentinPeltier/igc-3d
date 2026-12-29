@@ -36,6 +36,14 @@ export function formatTime(timeMs: number): string {
   return timeFormat.format(timeMs);
 }
 
+/** Formats a duration in hours and minutes. */
+export function formatDuration(seconds: number): string {
+  const totalMinutes = Math.round(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours > 0 ? t('units.hoursAndMinutes', { hours, minutes }) : t('units.minutes', { minutes });
+}
+
 const timeFormat = new Intl.DateTimeFormat(LOCALE, {
   hour: '2-digit',
   minute: '2-digit',

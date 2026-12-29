@@ -36,8 +36,8 @@ Deviations from the plan and tuned settings.
 - Real flights are kept in `flights.local/`, which Git ignores because they hold personal data. The
   automated tests use synthetic errors with the same shape.
 - The path is also smoothed (`src/igc/smoothPath.ts`), at the request of the owner. IGC files round
-  positions to a grid of about 2 m, which drew stairs at low speed. The settings are `PATH_...` in
-  `src/config.ts`.
+  positions to a grid of about 2 m, which drew stairs at low speed. The settings are in
+  `DEFAULT_SMOOTHING` in `src/config.ts`.
 
 ## Milestone 4
 
@@ -68,7 +68,7 @@ Deviations from the plan and tuned settings.
 
 - The seek slider shows the altitude profile of the flight in the colors of the track. The plan asked
   for a plain slider. It follows the frontend-design skill, which the owner asked to use.
-- The settings panel chooses the part of the track to show: already flown (default), whole or hidden,
+- The settings choose the part of the track to show: already flown (default), whole or hidden,
   at the request of the owner. The plan always showed the whole track. The GPU cuts the line at the
   exact playback time (`src/map/trackAppearance.ts`), so nothing is rebuilt during playback.
 - Below 900 px, the camera and other-file buttons show only an icon. Below 600 px, the time is not
@@ -91,6 +91,22 @@ Deviations from the plan and tuned settings.
 - The model was redrawn at the request of the owner: tapered wing with a real profile and cells,
   branching lines, and a pilot with a pod harness, arms and a helmet. Its origin is under the harness
   instead of the top of the wing, so that the pilot, who carries the GPS, is on the track.
+
+## Requests after milestone 9
+
+All of these come from the owner and are not in the plan.
+
+- Ground speed and flight statistics. IGC files have no air speed. The statistics leave out the time
+  on the ground: the flight starts and ends around the first and last moments above `FLYING_SPEED`.
+  Altitudes are those of the file, so a wrong first GPS altitude also shows there.
+- The settings page covers the whole page. The settings are kept in `localStorage`, except the
+  altitude offset, which belongs to one flight. They replace the smoothing constants of
+  `src/config.ts`, which are now the default values.
+- The model is a JSON file with its colors in named materials, so `src/map/paragliderModel.ts` changes
+  them without a 3D library.
+- The pilot view keeps the horizon level and hides the head. The camera only turns.
+- The altitude profile zooms with a pinch or the wheel. Shift + wheel moves it, and a double click
+  shows the whole flight again.
 
 ## Commits
 

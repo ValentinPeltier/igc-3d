@@ -134,30 +134,61 @@ input {
   pointer-events: none;
 }
 
-.flight-info-row {
+.flight-info-values {
+  margin: 0;
+}
+
+.stats-button {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: var(--touch);
+  margin: 4px 0 -8px -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.stats-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.stats-button[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
+.stats {
+  margin: 12px 0 0;
+}
+
+.value-row {
   display: flex;
   gap: 24px;
   align-items: baseline;
   justify-content: space-between;
 }
 
-.flight-info-label {
+.value-row-label {
   color: var(--text-quiet);
 }
 
-.flight-info-value {
+.value-row-value {
   margin: 0;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.flight-info-main .flight-info-value {
+.flight-info-main .value-row-value {
   font-size: 30px;
   font-weight: 700;
   line-height: 1.15;
 }
 
-.flight-info-pilot .flight-info-value {
+.flight-info-pilot .value-row-value {
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -181,7 +212,7 @@ input {
 }
 
 .control-button,
-.control-speed {
+.control-select {
   flex: none;
   min-width: var(--touch);
   height: var(--touch);
@@ -207,11 +238,17 @@ input {
   font-size: 16px;
 }
 
-.control-wide .icon {
+.control-camera {
+  position: relative;
+  flex: none;
+}
+
+.control-wide .icon,
+.control-camera .icon {
   display: none;
 }
 
-.control-speed option {
+.control-select option {
   color: #000;
 }
 
@@ -225,7 +262,7 @@ input {
 
 @media (hover: hover) {
   .control-button:hover,
-  .control-speed:hover {
+  .control-select:hover {
     background: rgba(255, 255, 255, 0.16);
   }
 }
@@ -286,27 +323,165 @@ input {
   box-shadow: 0 0 0 1px #000;
 }
 
-/* Settings */
-
-.settings-panel {
-  position: fixed;
-  z-index: 2;
-  right: max(12px, var(--safe-right));
-  bottom: calc(var(--credits-height) + var(--safe-bottom) + var(--touch) + 10px);
-  padding: 12px 16px;
-  border-radius: 14px 14px 0 0;
-  background: var(--glass);
+/* Position of the zoomed part within the whole flight. */
+.seek-overview {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
 }
 
-.settings-row {
+.seek-overview::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--from) * 100%);
+  width: max(calc(var(--share) * 100%), 6px);
+  background: var(--wing);
+  content: '';
+}
+
+.seek.is-elsewhere .seek-slider::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+.seek.is-elsewhere .seek-slider::-moz-range-thumb {
+  visibility: hidden;
+}
+
+/* Settings */
+
+.settings {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  background: #0b0f14;
+  color: var(--text);
+}
+
+.settings-content {
   display: flex;
-  gap: 16px;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(16px + var(--safe-top)) max(20px, var(--safe-right))
+    calc(40px + var(--safe-bottom)) max(20px, var(--safe-left));
+}
+
+.settings-header {
+  display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.settings-row + .settings-row {
-  margin-top: 12px;
+.settings-title {
+  margin: 0;
+  font-size: 40px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.settings-section-title {
+  margin: 0 0 4px;
+  color: var(--wing);
+  font-size: 20px;
+}
+
+.settings-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.settings-field-text {
+  flex: 1 1 200px;
+}
+
+.settings-field-help {
+  display: block;
+  max-width: 44ch;
+  color: var(--text-quiet);
+  font-size: 14px;
+}
+
+.settings-color {
+  box-sizing: border-box;
+  width: 72px;
+  height: var(--touch);
+  padding: 4px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.settings-slider {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 260px;
+  gap: 12px;
+  align-items: center;
+}
+
+.settings-range {
+  flex: 1;
+  min-width: 0;
+  height: var(--touch);
+  margin: 0;
+  accent-color: var(--wing);
+}
+
+.settings-value {
+  min-width: 3.6em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.settings-switch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  margin: 6px 0;
+  appearance: none;
+  border: 1px solid var(--text-quiet);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.settings-switch::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--text);
+  content: '';
+}
+
+.settings-switch:checked {
+  border-color: var(--wing);
+  background: var(--wing);
+}
+
+.settings-switch:checked::before {
+  left: 27px;
+  background: #000;
 }
 
 .settings-choices {
@@ -350,6 +525,16 @@ input {
   border-radius: 6px;
   background: transparent;
   font-variant-numeric: tabular-nums;
+}
+
+.settings-reset {
+  align-self: flex-start;
+  min-height: var(--touch);
+  padding: 0 20px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 22px;
+  background: transparent;
+  cursor: pointer;
 }
 
 /* Messages */
@@ -406,8 +591,7 @@ input {
 
 /* Recording mode */
 
-.recording-mode .control-bar,
-.recording-mode .settings-panel {
+.recording-mode .control-bar {
   display: none;
 }
 
@@ -429,15 +613,36 @@ input {
 
 /* Phones held sideways: icons instead of texts leave room for the profile. */
 @media (max-width: 899px) {
-  .control-wide .icon {
+  .control-wide .icon,
+  .control-camera .icon {
     display: block;
+  }
+
+  /* The icon stays visible under the list, which opens where the user presses. */
+  .control-camera {
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+  }
+
+  .control-camera .control-select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+
+  .control-camera:has(:focus-visible) {
+    outline: 3px solid var(--wing);
+    outline-offset: 2px;
   }
 
   .control-text {
     display: none;
   }
 
-  .control-wide.is-following {
+  .control-camera.is-following {
     color: var(--wing);
   }
 }
@@ -464,12 +669,8 @@ input {
   }
 
   .control-button,
-  .control-speed {
+  .control-select {
     padding: 0 6px;
-  }
-
-  .settings-panel {
-    bottom: calc(var(--credits-height) + var(--safe-bottom) + 2 * var(--touch) + 14px);
   }
 
   .flight-info {
@@ -477,11 +678,46 @@ input {
     padding-right: 14px;
   }
 
-  .flight-info-row {
+  .value-row {
     gap: 14px;
   }
 
-  .flight-info-main .flight-info-value {
+  .flight-info-main .value-row-value {
     font-size: 24px;
+  }
+}
+
+/* Phones held sideways: the statistics open beside the values. */
+@media (max-height: 499px) {
+  .flight-info {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 28px;
+  }
+
+  .flight-info-main .value-row-value {
+    font-size: 22px;
+  }
+
+  .stats-button {
+    grid-row: 2;
+  }
+
+  .stats {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .stats-rows {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 28px;
+  }
+}
+
+@media (min-width: 600px) {
+  .settings-slider {
+    flex: 0 0 280px;
   }
 }

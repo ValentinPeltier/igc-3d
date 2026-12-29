@@ -8,7 +8,7 @@ import {
   Primitive,
   type Viewer,
 } from 'cesium';
-import { DEFAULT_TRACK_MODE, TRACK_WIDTH_PX } from '../config';
+import { TRACK_WIDTH_PX } from '../config';
 import type { Flight } from '../igc/types';
 import { addElapsedSeconds, createTrackAppearance, createTrackMaterial } from './trackAppearance';
 import { varioColor } from './varioColors';
@@ -25,10 +25,12 @@ export type TrackMode = (typeof TRACK_MODES)[number];
 export class Track {
   private readonly material = createTrackMaterial(0);
   private primitive: Primitive | undefined;
-  private mode: TrackMode = DEFAULT_TRACK_MODE;
   private elapsedSeconds = 0;
 
-  constructor(private readonly viewer: Viewer) {}
+  constructor(
+    private readonly viewer: Viewer,
+    private mode: TrackMode,
+  ) {}
 
   /** Draws a flight in place of the previous one. */
   draw(flight: Flight, offsetM: number): void {
