@@ -18,10 +18,13 @@ import {
   WORLD_IMAGERY_CREDIT,
   WORLD_IMAGERY_URL,
 } from '../config';
-import { findQuarter, isInFrance } from './imageryTiles';
+import { findBlankCells, findQuarter, isInFrance } from './imageryTiles';
+import { findSourceArea } from './terrarium';
 
 const TILE_SIZE = 256;
 const NOT_FOUND = 404;
+/** Side of the small copy of an image where the blank parts are looked for. */
+const CHECK_SIZE = 32;
 
 /**
  * Aerial photos of the IGN in France, and images of Mapterhorn everywhere else.
@@ -55,12 +58,14 @@ export class PhotoImageryProvider implements ImageryProvider {
       return this.watch(requestWorldImage(x, y, level, request));
     }
     const photo = requestBlob(fillUrl(IGN_URL, x, y, level), request);
-    const image = photo?.then(toBitmap).catch((error: unknown) => {
-      if (isNotFound(error)) {
-        return requestWorldImage(x, y, level)!;
-      }
-      throw error;
-    });
+    const image = photo
+      ?.then((blob) => completePhoto(blob, x, y, level))
+      .catch((error: unknown) => {
+        if (isNotFound(error)) {
+          return requestWorldImage(x, y, level)!;
+        }
+        throw error;
+      });
     return this.watch(image);
   }
 
@@ -117,8 +122,54 @@ function requestWorldImage(
 // CesiumJS expects its images upside down.
 const BITMAP_OPTIONS: ImageBitmapOptions = { imageOrientation: 'flipY', premultiplyAlpha: 'none' };
 
-function toBitmap(blob: Blob): Promise<ImageBitmap> {
-  return createImageBitmap(blob, BITMAP_OPTIONS);
+const checkContext = new OffscreenCanvas(CHECK_SIZE, CHECK_SIZE).getContext('2d', {
+  willReadFrequently: true,
+})!;
+
+/** Replaces the blank parts of a photo, which are outside France, with the images of the world. */
+async function completePhoto(
+  blob: Blob,
+  x: number,
+  y: number,
+  level: number,
+): Promise<ImageBitmap> {
+  const photo = await createImageBitmap(blob);
+  checkContext.drawImage(photo, 0, 0, CHECK_SIZE, CHECK_SIZE);
+  const { data } = checkContext.getImageData(0, 0, CHECK_SIZE, CHECK_SIZE);
+  const blankCells = findBlankCells(data, CHECK_SIZE);
+  if (blankCells.length === 0) {
+    photo.close();
+    return createImageBitmap(blob, BITMAP_OPTIONS);
+  }
+  const canvas = new OffscreenCanvas(TILE_SIZE, TILE_SIZE);
+  const context = canvas.getContext('2d')!;
+  context.drawImage(photo, 0, 0);
+  photo.close();
+  const cellSize = TILE_SIZE / CHECK_SIZE;
+  for (const cell of blankCells) {
+    const [column, row] = [cell % CHECK_SIZE, Math.floor(cell / CHECK_SIZE)];
+    context.clearRect(column * cellSize, row * cellSize, cellSize, cellSize);
+  }
+  const { image, area } = await loadBestWorldImage(x, y, level);
+  context.globalCompositeOperation = 'destination-over';
+  context.drawImage(image, area.left, area.top, area.step, area.step, 0, 0, TILE_SIZE, TILE_SIZE);
+  image.close();
+  return createImageBitmap(canvas, BITMAP_OPTIONS);
+}
+
+/** Loads the most detailed image of the world that covers a tile, and finds the tile in it. */
+async function loadBestWorldImage(x: number, y: number, level: number) {
+  for (let sourceLevel = level - 1; ; sourceLevel -= 1) {
+    const area = findSourceArea(x, y, level, sourceLevel, 1);
+    try {
+      const blob = await requestBlob(fillUrl(WORLD_IMAGERY_URL, area.x, area.y, sourceLevel))!;
+      return { image: await createImageBitmap(blob), area };
+    } catch (error) {
+      if (!isNotFound(error) || sourceLevel === 0) {
+        throw error;
+      }
+    }
+  }
 }
 
 /** Without a request from CesiumJS, the image is always requested at once. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findQuarter, isInFrance } from '../src/map/imageryTiles';
+import { findBlankCells, findQuarter, isInFrance } from '../src/map/imageryTiles';
 
 describe('imageryTiles', () => {
   it('asks the IGN for France only', () => {
@@ -10,5 +10,12 @@ describe('imageryTiles', () => {
 
   it('finds the quarter of the larger image', () => {
     expect(findQuarter(5, 8, 4)).toEqual({ x: 2, y: 4, level: 3, left: 256, top: 0 });
+  });
+
+  it('finds the blank part of a photo, with a margin', () => {
+    const pixels = new Uint8ClampedArray(4 * 4 * 4).fill(80);
+    pixels.fill(255, 0, 4);
+    expect(findBlankCells(pixels, 4)).toEqual([0, 1, 4, 5]);
+    expect(findBlankCells(new Uint8ClampedArray(4 * 4 * 4).fill(80), 4)).toEqual([]);
   });
 });
