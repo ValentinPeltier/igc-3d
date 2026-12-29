@@ -3,7 +3,7 @@ import type { Translation } from './fr';
 /** Every string shown to the user, in English. */
 export const en: Translation = {
   app: {
-    title: 'Flight 3D',
+    title: 'IGC 3D',
   },
   fileDrop: {
     prompt: 'Drop your IGC file here',
@@ -120,7 +120,7 @@ export const en: Translation = {
   about: {
     title: 'About',
     purpose:
-      'Flight 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
+      'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     privacy:
       'Your file stays on your device. The site only asks for the images and names of the places ' +
       'you look at, and for the weather on the day of the flight, within 10 km.',

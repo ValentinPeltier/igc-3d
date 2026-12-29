@@ -1,4 +1,4 @@
-# IGC 3D visualizer
+# IGC 3D
 
 A website that turns an IGC file (GPS track of a paragliding flight) into an interactive 3D map,
 with terrain and aerial imagery. The file is processed in the browser and never uploaded.

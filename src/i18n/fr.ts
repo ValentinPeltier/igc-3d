@@ -4,7 +4,7 @@
  */
 export const fr = {
   app: {
-    title: 'Vol 3D',
+    title: 'IGC 3D',
   },
   fileDrop: {
     prompt: 'Déposez votre fichier IGC ici',
@@ -121,7 +121,7 @@ export const fr = {
   about: {
     title: 'À propos',
     purpose:
-      'Vol 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
+      'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     privacy:
       'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
       'des endroits que vous regardez, et la météo du jour du vol, à 10 km près.',
