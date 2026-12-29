@@ -21,7 +21,7 @@ import type { Flight } from '../igc/types';
 import { findDirections } from './flightDirection';
 
 /** Parts of the model that would block the view from the eyes of the pilot. */
-const HEAD_NODES = ['helmet', 'visor'];
+const HEAD_NODES = ['helmet', 'head'];
 /** Not 0, which would make the matrices of the model impossible to invert. */
 const HIDDEN_SCALE = 0.001;
 

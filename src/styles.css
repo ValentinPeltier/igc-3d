@@ -119,31 +119,88 @@ input {
   outline-color: #fff;
 }
 
-/* Flight information */
+/* Flight information: a head-up strip. Its lower edge is a vario gauge in the colors of the track. */
 
 .flight-info {
   position: fixed;
   z-index: 2;
   top: 0;
   left: 0;
-  min-width: 176px;
-  margin: 0;
-  padding: calc(12px + var(--safe-top)) 20px 14px calc(16px + var(--safe-left));
-  border-bottom-right-radius: 14px;
+  box-sizing: border-box;
+  width: 440px;
+  padding: calc(10px + var(--safe-top)) 20px 4px max(20px, var(--safe-left));
   background: var(--glass);
   pointer-events: none;
 }
 
-.flight-info-values {
+.readings {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   margin: 0;
+}
+
+.reading-label {
+  color: var(--text-quiet);
+  font-size: 15px;
+}
+
+.reading-value {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.reading-number {
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.reading-unit {
+  margin-left: 4px;
+  color: var(--text-quiet);
+}
+
+/* Fixed widths: the readings must not move while the numbers change. */
+.reading:nth-child(1) {
+  min-width: 112px;
+}
+
+.reading:nth-child(2) {
+  min-width: 108px;
+}
+
+.reading:nth-child(3) {
+  min-width: 84px;
+}
+
+.flight-info-details {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.flight-info-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.flight-info-pilot {
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stats-button {
   display: flex;
+  flex: none;
   gap: 4px;
   align-items: center;
   height: var(--touch);
-  margin: 4px 0 -8px -8px;
+  margin-right: -8px;
   padding: 0 8px;
   border: 0;
   border-radius: 6px;
@@ -161,37 +218,64 @@ input {
   transform: rotate(180deg);
 }
 
-.stats {
-  margin: 12px 0 0;
+.vario-gauge {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 4px;
+  overflow: hidden;
+  background: var(--glass);
 }
 
-.value-row {
+.vario-gauge::before {
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: currentColor;
+  content: '';
+  transform: scaleX(var(--share, 0));
+  transform-origin: left;
+}
+
+/* The altitudes fill the first column, and the shorter groups stack in the second. */
+.stats {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 32px;
+  padding: 2px 0 14px;
+}
+
+.stats-group:first-child {
+  grid-row: 1 / 4;
+}
+
+.stats-title {
+  margin: 0 0 2px;
+  color: var(--wing);
+  font-size: 16px;
+}
+
+.stats-list {
+  margin: 0;
+}
+
+.stats-row {
   display: flex;
-  gap: 24px;
+  gap: 8px;
   align-items: baseline;
   justify-content: space-between;
+  line-height: 1.55;
 }
 
-.value-row-label {
+.stats-label {
   color: var(--text-quiet);
+  white-space: nowrap;
 }
 
-.value-row-value {
+.stats-value {
   margin: 0;
   font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.flight-info-main .value-row-value {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.flight-info-pilot .value-row-value {
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -410,6 +494,14 @@ input {
 
 .settings-field-text {
   flex: 1 1 200px;
+}
+
+.settings-field.is-disabled {
+  opacity: 0.4;
+}
+
+.settings-field.is-disabled input {
+  cursor: default;
 }
 
 .settings-field-help {
@@ -674,45 +766,69 @@ input {
   }
 
   .flight-info {
-    min-width: 0;
-    padding-right: 14px;
+    width: 100%;
+    padding-right: max(14px, var(--safe-right));
+    padding-left: max(14px, var(--safe-left));
   }
 
-  .value-row {
-    gap: 14px;
-  }
-
-  .flight-info-main .value-row-value {
-    font-size: 24px;
-  }
-}
-
-/* Phones held sideways: the statistics open beside the values. */
-@media (max-height: 499px) {
-  .flight-info {
-    display: grid;
-    grid-template-columns: auto auto;
-    column-gap: 28px;
-  }
-
-  .flight-info-main .value-row-value {
-    font-size: 22px;
-  }
-
-  .stats-button {
-    grid-row: 2;
+  .reading-number {
+    font-size: 34px;
   }
 
   .stats {
-    grid-row: 1 / 3;
-    grid-column: 2;
-    margin: 0;
+    gap: 10px 20px;
+    font-size: 15px;
+  }
+}
+
+/* Phones held sideways: everything on one line, over the whole width. */
+@media (max-height: 499px) and (min-width: 600px) {
+  .flight-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 28px;
+    align-items: center;
+    width: 100%;
+    padding: calc(2px + var(--safe-top)) max(16px, var(--safe-right)) 2px max(16px, var(--safe-left));
   }
 
-  .stats-rows {
-    display: grid;
-    grid-template-columns: auto auto;
-    column-gap: 28px;
+  .readings {
+    justify-content: start;
+    column-gap: 24px;
+  }
+
+  .reading {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .reading-number {
+    display: inline-block;
+    min-width: 2.2em;
+    font-size: 26px;
+    text-align: right;
+  }
+
+  .flight-info-pilot {
+    display: none;
+  }
+
+  .stats {
+    grid-template-rows: none;
+    grid-template-columns: repeat(4, 1fr);
+    grid-column: 1 / -1;
+    padding-bottom: 10px;
+    font-size: 15px;
+  }
+
+  .stats-group:first-child {
+    grid-row: auto;
+  }
+
+  .stats-row {
+    line-height: 1.4;
   }
 }
 

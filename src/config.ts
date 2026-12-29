@@ -53,7 +53,7 @@ export const MANUAL_OFFSET_MAX_M = 300;
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
-export const PILOT_EYES = { forward: -0.08, up: 1.33 } as const;
+export const PILOT_EYES = { forward: -0.18, up: 1.118 } as const;
 /** Angle seen by the pilot along the longest side of the screen. */
 export const PILOT_FIELD_OF_VIEW_DEG = 80;
 /** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
@@ -65,6 +65,7 @@ export const DEFAULT_COLORS: ParagliderColors = {
   sailColor: '#facc15',
   harnessColor: '#1f2937',
   helmetColor: '#f8fafc',
+  clothesColor: '#b91c1c',
 };
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
 /** Speed, in m/s, under which the paraglider keeps its last direction. */
@@ -87,6 +88,9 @@ export const WELCOME_VIEW = {
 /** Maximum refresh rate of the displayed values. */
 export const UI_REFRESH_HZ = 10;
 
+/** Vertical speed that fills the bar under the readings, in m/s. */
+export const VARIO_GAUGE_MAX = 5;
+
 /** Shortest part of the flight that the altitude profile can show, in seconds. */
 export const PROFILE_MIN_SPAN_S = 30;
 /** Zoom of the altitude profile for one wheel notch of 100 px. */
@@ -102,6 +106,19 @@ export const WHEEL_MIN_GAIN = 0.25;
 export const WHEEL_RAMP_PX = 400;
 /** Time after which previous notches are mostly forgotten, in milliseconds. */
 export const WHEEL_MEMORY_MS = 300;
+
+/** Strength of the pinch in the free camera: 1 keeps the ground exactly under the fingers. */
+export const TOUCH_PINCH_POWER = 1.3;
+/** Finger travel that zooms about 2.7 times, after a double tap. */
+export const DOUBLE_TAP_ZOOM_PX = 130;
+/** Tilt of the camera when two fingers slide up or down. */
+export const TOUCH_TILT_DEG_PER_PX = 0.25;
+/** Closest distance of the camera for the touch zoom, in metres. */
+export const TOUCH_MIN_DISTANCE_M = 4;
+/** Finger travel needed to recognize a gesture with two fingers. */
+export const TILT_MIN_MOVE_PX = 10;
+/** Two fingers turn the map only after this angle, because a pinch always turns them a little. */
+export const TWIST_MIN_DEG = 8;
 
 /** Rotation speed of the camera when dragging (Cesium default: 1.77). */
 export const MOUSE_ROTATE_RATE = 2.2;

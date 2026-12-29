@@ -32,17 +32,6 @@ export function setLabel(element: HTMLElement, label: string): void {
   element.title = label;
 }
 
-/** Creates a line with a label and a value, for a `dl` list. */
-export function createValueRow(
-  label: string,
-  className = '',
-): { row: HTMLElement; value: HTMLElement } {
-  const row = createElement('div', `value-row ${className}`);
-  const value = createElement('dd', 'value-row-value');
-  row.append(createElement('dt', 'value-row-label', label), value);
-  return { row, value };
-}
-
 /** Joins a number and its unit so that they stay on the same line. */
 export function withUnit(value: string, unit: string): string {
   return `${value}${NO_BREAK_SPACE}${unit}`;

@@ -1,0 +1,295 @@
+// Triangle meshes: { positions, normals, shades, params, indices }.
+// `shades` darken the color of each vertex, `params` are free values used to cut the mesh.
+import { gradient } from './shapes.mjs';
+import { add, clamp, cross, dot, mix, normalize, perpendicular, scale, subtract } from './vector.mjs';
+
+const AXES = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
+export const createMesh = () => ({
+  positions: [],
+  normals: [],
+  shades: [],
+  params: [],
+  indices: [],
+});
+
+export function addVertex(mesh, position, normal, shade = 1, params = []) {
+  mesh.positions.push(position);
+  mesh.normals.push(normal);
+  mesh.shades.push(shade);
+  mesh.params.push(params);
+  return mesh.positions.length - 1;
+}
+
+export function mergeMeshes(meshes) {
+  const merged = createMesh();
+  for (const mesh of meshes) {
+    const first = merged.positions.length;
+    for (const key of ['positions', 'normals', 'shades', 'params']) {
+      merged[key] = merged[key].concat(mesh[key]);
+    }
+    merged.indices = merged.indices.concat(mesh.indices.map((index) => index + first));
+  }
+  return merged;
+}
+
+/**
+ * Covers a shape with triangles of about `cell` metres, between two corners (surface nets).
+ * The vertices are then moved exactly onto the surface.
+ */
+export function meshShape(shape, min, max, cell) {
+  const size = AXES.map((_, axis) => Math.ceil((max[axis] - min[axis]) / cell) + 1);
+  const strides = [1, size[0], size[0] * size[1]];
+  const at = (index) => {
+    const x = index % size[0];
+    const y = Math.floor(index / strides[1]) % size[1];
+    return [x, y, Math.floor(index / strides[2])];
+  };
+  const toPoint = (grid) => grid.map((value, axis) => min[axis] + value * cell);
+  const distances = Float64Array.from({ length: strides[2] * size[2] }, (_, index) =>
+    shape(toPoint(at(index))),
+  );
+  const mesh = createMesh();
+  const vertexOf = new Map();
+  const corners = Array.from({ length: 8 }, (_, corner) => [corner & 1, (corner >> 1) & 1, corner >> 2]);
+  const offsets = corners.map((corner) => dot(corner, strides));
+
+  for (let index = 0; index < distances.length; index += 1) {
+    const grid = at(index);
+    if (grid.some((value, axis) => value >= size[axis] - 1)) {
+      continue;
+    }
+    const values = offsets.map((offset) => distances[index + offset]);
+    const crossings = findCrossings(corners, values);
+    if (crossings.length > 0) {
+      const middle = scale(crossings.reduce(add), 1 / crossings.length);
+      const position = moveToSurface(shape, toPoint(add(grid, middle)), cell);
+      vertexOf.set(index, addVertex(mesh, position, normalize(gradient(shape, position))));
+    }
+  }
+  joinCells(mesh, vertexOf, distances, strides, at);
+  return mesh;
+}
+
+/** Points where the surface crosses the edges of a cell. */
+function findCrossings(corners, values) {
+  const crossings = [];
+  for (let a = 0; a < 8; a += 1) {
+    for (const bit of [1, 2, 4]) {
+      const b = a | bit;
+      if (b !== a && values[a] < 0 !== values[b] < 0) {
+        crossings.push(mix(corners[a], corners[b], values[a] / (values[a] - values[b])));
+      }
+    }
+  }
+  return crossings;
+}
+
+function moveToSurface(shape, start, cell) {
+  let position = start;
+  for (let step = 0; step < 3; step += 1) {
+    const slope = gradient(shape, position);
+    const move = -shape(position) / Math.max(dot(slope, slope), 0.25);
+    position = add(position, scale(slope, clamp(move, -cell / 3, cell / 3)));
+  }
+  return position;
+}
+
+/** Makes two triangles around each edge of the grid that the surface crosses. */
+function joinCells(mesh, vertexOf, distances, strides, at) {
+  for (let index = 0; index < distances.length; index += 1) {
+    const grid = at(index);
+    for (let axis = 0; axis < 3; axis += 1) {
+      const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+      const isInside = distances[index] < 0;
+      if (grid[u] === 0 || grid[v] === 0 || isInside === distances[index + strides[axis]] < 0) {
+        continue;
+      }
+      const [a, b, c, d] = [
+        index - strides[u] - strides[v],
+        index - strides[v],
+        index,
+        index - strides[u],
+      ].map((cell) => vertexOf.get(cell));
+      if ([a, b, c, d].includes(undefined)) {
+        continue;
+      }
+      mesh.indices.push(...(isInside ? [a, b, c, a, c, d] : [a, c, b, a, d, c]));
+    }
+  }
+}
+
+/** Keeps only the triangles that have at least one vertex accepted by the test. */
+export function keepTriangles(mesh, test) {
+  const isKept = mesh.positions.map(test);
+  const indices = [];
+  for (let index = 0; index < mesh.indices.length; index += 3) {
+    const triangle = mesh.indices.slice(index, index + 3);
+    if (triangle.some((vertex) => isKept[vertex])) {
+      indices.push(...triangle);
+    }
+  }
+  return compact({ ...mesh, indices });
+}
+
+/** Removes the vertices that no triangle uses. */
+export function compact(mesh) {
+  const result = createMesh();
+  const moved = new Map();
+  result.indices = mesh.indices.map((vertex) => {
+    if (!moved.has(vertex)) {
+      moved.set(
+        vertex,
+        addVertex(
+          result,
+          mesh.positions[vertex],
+          mesh.normals[vertex],
+          mesh.shades[vertex],
+          mesh.params[vertex],
+        ),
+      );
+    }
+    return moved.get(vertex);
+  });
+  return result;
+}
+
+/** Cuts a mesh along the line where `field(position, params)` is 0: [negative side, other side]. */
+export function cutMesh(mesh, field) {
+  const values = mesh.positions.map((position, vertex) => field(position, mesh.params[vertex]));
+  if (values.every((value) => value >= 0)) {
+    return [createMesh(), mesh];
+  }
+  const whole = { ...mesh };
+  for (const key of ['positions', 'normals', 'shades', 'params']) {
+    whole[key] = [...mesh[key]];
+  }
+  const crossings = new Map();
+  const cross01 = (a, b) => {
+    const key = a < b ? `${a}/${b}` : `${b}/${a}`;
+    if (!crossings.has(key)) {
+      crossings.set(key, addMiddle(whole, a, b, values[a] / (values[a] - values[b])));
+    }
+    return crossings.get(key);
+  };
+  const sides = [[], []];
+  for (let index = 0; index < mesh.indices.length; index += 3) {
+    const triangle = mesh.indices.slice(index, index + 3);
+    sides.forEach((indices, side) => {
+      const polygon = clipTriangle(triangle, (vertex) => values[vertex] < 0 === (side === 0), cross01);
+      for (let corner = 2; corner < polygon.length; corner += 1) {
+        indices.push(polygon[0], polygon[corner - 1], polygon[corner]);
+      }
+    });
+  }
+  return sides.map((indices) => compact({ ...whole, indices }));
+}
+
+function clipTriangle(triangle, isInside, crossEdge) {
+  return triangle.flatMap((vertex, corner) => {
+    const next = triangle[(corner + 1) % 3];
+    const kept = isInside(vertex) ? [vertex] : [];
+    return isInside(vertex) === isInside(next) ? kept : [...kept, crossEdge(vertex, next)];
+  });
+}
+
+function addMiddle(mesh, a, b, ratio) {
+  const between = (values) => values[a] * (1 - ratio) + values[b] * ratio;
+  return addVertex(
+    mesh,
+    mix(mesh.positions[a], mesh.positions[b], ratio),
+    normalize(mix(mesh.normals[a], mesh.normals[b], ratio)),
+    between(mesh.shades),
+    mesh.params[a].map((_, index) => between(mesh.params.map((params) => params?.[index]))),
+  );
+}
+
+/** Splits a mesh into parts. Each region takes what is negative in its field, in order. */
+export function paint(mesh, regions, restMaterial) {
+  const parts = [];
+  let rest = mesh;
+  for (const { material, field } of regions) {
+    const [inside, outside] = cutMesh(rest, field);
+    parts.push({ material, mesh: inside });
+    rest = outside;
+  }
+  return [...parts, { material: restMaterial, mesh: rest }].filter((part) => part.mesh.indices.length > 0);
+}
+
+/** Darkens the hollows: the closer the other surfaces above a vertex, the less light it gets. */
+export function shadeHollows(mesh, scene) {
+  const reaches = [0.012, 0.03, 0.06, 0.11, 0.18];
+  mesh.shades = mesh.positions.map((position, vertex) => {
+    let hidden = 0;
+    reaches.forEach((reach, step) => {
+      const free = scene(add(position, scale(mesh.normals[vertex], reach)));
+      hidden += (Math.max(reach - free, 0) / reach) * 0.75 ** step;
+    });
+    return mesh.shades[vertex] * clamp(1 - 0.3 * hidden, 0.25, 1);
+  });
+  return mesh;
+}
+
+/** Flat band along a path. `outward[i]` is the direction that the flat side faces. */
+export function createBand(path, outward, width, thickness) {
+  const mesh = createMesh();
+  const corners = [
+    [-1, 1],
+    [1, 1],
+    [1, -1],
+    [-1, -1],
+  ];
+  const rings = path.map((point, index) => {
+    const before = path[Math.max(index - 1, 0)];
+    const after = path[Math.min(index + 1, path.length - 1)];
+    const up = perpendicular(outward[index], normalize(subtract(after, before)));
+    const side = normalize(cross(normalize(subtract(after, before)), up));
+    return { up, side, corners: corners.map(([s, u]) =>
+      add(point, add(scale(side, (s * width) / 2), scale(up, (u * thickness) / 2)))) };
+  });
+  // Each face has its own vertices, to keep sharp edges.
+  const faces = [
+    [0, 1, 'up', 1],
+    [1, 2, 'side', 1],
+    [2, 3, 'up', -1],
+    [3, 0, 'side', -1],
+  ];
+  for (const [a, b, direction, sign] of faces) {
+    rings.forEach((ring, index) => {
+      const normal = scale(ring[direction], sign);
+      const first = addVertex(mesh, ring.corners[a], normal);
+      addVertex(mesh, ring.corners[b], normal);
+      if (index > 0) {
+        mesh.indices.push(first - 2, first - 1, first + 1, first - 2, first + 1, first);
+      }
+    });
+  }
+  return mesh;
+}
+
+/** Round wire along a path. */
+export function createWire(path, radius, steps = 8) {
+  const mesh = createMesh();
+  let side = [0, 0, 1];
+  path.forEach((point, index) => {
+    const before = path[Math.max(index - 1, 0)];
+    const after = path[Math.min(index + 1, path.length - 1)];
+    const axis = normalize(subtract(after, before));
+    side = perpendicular(Math.abs(dot(side, axis)) > 0.95 ? [axis[1], axis[2], axis[0]] : side, axis);
+    const other = cross(axis, side);
+    for (let step = 0; step < steps; step += 1) {
+      const angle = (2 * Math.PI * step) / steps;
+      const normal = add(scale(side, Math.cos(angle)), scale(other, Math.sin(angle)));
+      const vertex = addVertex(mesh, add(point, scale(normal, radius)), normal);
+      const next = vertex - step + ((step + 1) % steps);
+      if (index > 0) {
+        mesh.indices.push(vertex - steps, next - steps, next, vertex - steps, next, vertex);
+      }
+    }
+  });
+  return mesh;
+}

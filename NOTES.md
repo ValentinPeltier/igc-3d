@@ -107,6 +107,18 @@ All of these come from the owner and are not in the plan.
 - The pilot view keeps the horizon level and hides the head. The camera only turns.
 - The altitude profile zooms with a pinch or the wheel. Shift + wheel moves it, and a double click
   shows the whole flight again.
+- The model was redrawn a second time, much more realistic, with a classic seated harness instead of
+  the pod. Its general shape follows photos of a school harness, without any logo or copied file. The
+  bodies and fabrics are distance functions turned into triangles (`scripts/paraglider`), and the
+  panels are cut in these triangles. The fabrics that the user cannot recolor share one material,
+  colored vertex by vertex, because each material costs a draw call.
+- The model uses the glTF extension `KHR_mesh_quantization`, which CesiumJS supports, for a smaller file.
+- Touch gestures of the free camera are those of a map: one finger moves, two fingers zoom, turn and
+  tilt. They are written in `src/camera/touchGestures.ts`, because CesiumJS cannot tell these gestures
+  apart. The touches are held back before CesiumJS sees them.
+- A double tap followed by a slide zooms with one finger, down to get closer. The recording mode now
+  ends when the second tap is released without a slide.
+- A setting that has no effect because of another one is disabled.
 
 ## Commits
 

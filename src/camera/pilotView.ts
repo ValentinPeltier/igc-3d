@@ -12,7 +12,7 @@ import {
 import { PILOT_EYES, PILOT_FIELD_OF_VIEW_DEG, PILOT_NEAR_M } from '../config';
 
 const MAX_PITCH = CesiumMath.toRadians(85);
-const START_PITCH = CesiumMath.toRadians(-12);
+const START_PITCH = CesiumMath.toRadians(-18);
 const EYES = new Cartesian3(PILOT_EYES.forward, 0, PILOT_EYES.up);
 
 /** Camera at the eyes of the pilot: it moves with the paraglider, and the user only turns it. */

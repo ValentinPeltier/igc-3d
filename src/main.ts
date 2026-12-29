@@ -26,7 +26,7 @@ import { Notifications } from './ui/notifications';
 import { createRecordingMode } from './ui/recordingMode';
 import { createSettingsPage } from './ui/settingsPage';
 
-const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor'];
+const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor', 'clothesColor'];
 const SMOOTHING_KEYS: readonly SettingKey[] = [
   'pathSeconds',
   'pathMaxShiftM',

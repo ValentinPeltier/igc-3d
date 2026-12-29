@@ -1,13 +1,14 @@
 import { MANUAL_OFFSET_MAX_M, MANUAL_OFFSET_MIN_M } from '../config';
 import { formatNumber, t } from '../i18n';
+import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
-import type { SettingsStore } from '../settings';
+import type { Settings, SettingsStore } from '../settings';
 import { createButton, createElement, setLabel, withUnit } from './dom';
 import { createIcon } from './icons';
 
 const OFFSET_STEP_M = 5;
 
-type ColorKey = 'sailColor' | 'harnessColor' | 'helmetColor';
+type ColorKey = keyof ParagliderColors;
 type NumberKey = 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange';
 
 interface Slider {
@@ -17,6 +18,8 @@ interface Slider {
   min: number;
   max: number;
   unit: string;
+  /** False when another setting makes this one useless. The line is then disabled. */
+  isUseful?: (settings: Readonly<Settings>) => boolean;
 }
 
 /** A line of the page, and the function that shows the current setting in it. */
@@ -43,6 +46,7 @@ export function createSettingsPage(
     createColorField(store, 'sailColor', t('settings.sailColor')),
     createColorField(store, 'harnessColor', t('settings.harnessColor')),
     createColorField(store, 'helmetColor', t('settings.helmetColor')),
+    createColorField(store, 'clothesColor', t('settings.clothesColor')),
   ];
   const track = [
     createTrackModeField(store),
@@ -61,6 +65,7 @@ export function createSettingsPage(
       min: 1,
       max: 15,
       unit: t('units.metre'),
+      isUseful: ({ pathSeconds }) => pathSeconds > 0,
     }),
     createSpikesField(store),
     createSliderField(store, {
@@ -70,6 +75,7 @@ export function createSettingsPage(
       min: 3,
       max: 20,
       unit: t('units.metrePerSecond'),
+      isUseful: ({ fixesSpikes }) => fixesSpikes,
     }),
   ];
 
@@ -152,9 +158,12 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
   // Only once released, because the whole flight is computed again.
   input.addEventListener('change', () => store.update({ [slider.key]: Number(input.value) }));
   control.append(input, value);
+  const element = createField(slider.label, control, slider.help);
   return {
-    element: createField(slider.label, control, slider.help),
+    element,
     refresh: () => {
+      input.disabled = !(slider.isUseful?.(store.get()) ?? true);
+      element.classList.toggle('is-disabled', input.disabled);
       input.value = String(store.get()[slider.key]);
       showValue();
     },
