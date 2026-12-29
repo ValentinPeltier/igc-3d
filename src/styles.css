@@ -193,15 +193,21 @@ input {
 }
 
 .control-button {
-  font-size: 26px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
 }
 
 .control-wide {
   font-size: 16px;
 }
 
-.control-symbol {
+.control-wide .icon {
   display: none;
 }
 
@@ -421,11 +427,10 @@ input {
   pointer-events: none;
 }
 
-/* Phones held sideways: symbols instead of texts leave room for the profile. */
+/* Phones held sideways: icons instead of texts leave room for the profile. */
 @media (max-width: 899px) {
-  .control-symbol {
-    display: inline;
-    font-size: 24px;
+  .control-wide .icon {
+    display: block;
   }
 
   .control-text {

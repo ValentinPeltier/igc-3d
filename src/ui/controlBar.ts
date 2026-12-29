@@ -5,15 +5,7 @@ import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
 import { createButton, createElement, setLabel, throttleRefresh } from './dom';
 import { drawFlightProfile } from './flightProfile';
-
-// The last character asks for the plain symbol instead of the colored emoji.
-const RESTART_SYMBOL = '⏮\uFE0E';
-const PLAY_SYMBOL = '▶\uFE0E';
-const PAUSE_SYMBOL = '⏸\uFE0E';
-const RECORDING_SYMBOL = '⛶';
-const SETTINGS_SYMBOL = '⚙\uFE0E';
-const CAMERA_SYMBOL = '◎';
-const OTHER_FILE_SYMBOL = '+';
+import { createIcon, type IconName } from './icons';
 
 export interface ControlBarActions {
   startRecordingMode: () => void;
@@ -39,21 +31,21 @@ export function createControlBar(
   const seekSlider = createSeekSlider(player);
   const time = createElement('span', 'control-time');
   const speedSelect = createSpeedSelect(player);
-  const camera = createWideButton(CAMERA_SYMBOL, () =>
+  const camera = createWideButton('camera', () =>
     cameraModes.setCameraMode(cameraModes.getMode() === 'follow' ? 'free' : 'follow'),
   );
-  const otherFile = createWideButton(OTHER_FILE_SYMBOL, actions.openFilePicker);
+  const otherFile = createWideButton('otherFile', actions.openFilePicker);
   otherFile.setText(t('controls.otherFile'));
 
   bar.append(
-    createSymbolButton(RESTART_SYMBOL, t('controls.restart'), () => player.restart()),
+    createIconButton('restart', t('controls.restart'), () => player.restart()),
     playButton,
     seekSlider.element,
     time,
     speedSelect,
     camera.element,
-    createSymbolButton(RECORDING_SYMBOL, t('controls.recordingMode'), actions.startRecordingMode),
-    createSymbolButton(SETTINGS_SYMBOL, t('controls.settings'), actions.toggleSettings),
+    createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
+    createIconButton('settings', t('controls.settings'), actions.toggleSettings),
     otherFile.element,
   );
   parent.append(bar);
@@ -63,7 +55,7 @@ export function createControlBar(
     time.textContent = formatTime(player.currentTimeMs());
   };
   const refreshState = () => {
-    playButton.textContent = player.isPlaying() ? PAUSE_SYMBOL : PLAY_SYMBOL;
+    playButton.replaceChildren(createIcon(player.isPlaying() ? 'pause' : 'play'));
     setLabel(playButton, t(player.isPlaying() ? 'controls.pause' : 'controls.play'));
     speedSelect.value = String(player.speed());
     refreshPosition();
@@ -93,26 +85,25 @@ export function createControlBar(
   };
 }
 
-function createSymbolButton(
-  symbol: string,
+function createIconButton(
+  icon: IconName,
   label: string,
   onClick: () => void,
 ): HTMLButtonElement {
-  const button = createButton('control-button', symbol, onClick);
+  const button = createButton('control-button', '', onClick);
+  button.append(createIcon(icon));
   setLabel(button, label);
   return button;
 }
 
-/** Button that shows its text on wide screens, and only a symbol on phones. */
+/** Button that shows its text on wide screens, and only an icon on phones. */
 function createWideButton(
-  symbol: string,
+  icon: IconName,
   onClick: () => void,
 ): { element: HTMLButtonElement; setText: (text: string) => void } {
   const element = createButton('control-button control-wide', '', onClick);
-  const icon = createElement('span', 'control-symbol', symbol);
-  icon.setAttribute('aria-hidden', 'true');
   const text = createElement('span', 'control-text');
-  element.append(icon, text);
+  element.append(createIcon(icon), text);
   return {
     element,
     setText(value) {

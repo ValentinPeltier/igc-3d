@@ -71,10 +71,12 @@ Deviations from the plan and tuned settings.
 - The settings panel chooses the part of the track to show: already flown (default), whole or hidden,
   at the request of the owner. The plan always showed the whole track. The GPU cuts the line at the
   exact playback time (`src/map/trackAppearance.ts`), so nothing is rebuilt during playback.
-- Below 900 px, the camera and other-file buttons show only a symbol. Below 600 px, the time is not
+- Below 900 px, the camera and other-file buttons show only an icon. Below 600 px, the time is not
   repeated in the bar, because the flight information already shows it.
 - The welcome screen shows the Chartreuse and its real terrain behind the title.
 - `warnings.skippedLine` was added for the singular of `warnings.skippedLines`.
+- The icons are small SVG outlines (`src/ui/icons.ts`) instead of the Unicode symbols of the plan,
+  because the phone of the owner showed the pause symbol as an emoji.
 - Double taps are detected with pointer events in recording mode, because Safari on iPhone does not
   reliably send `dblclick` on the map.
 
