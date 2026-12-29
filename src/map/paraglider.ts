@@ -25,20 +25,9 @@ export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number)
     viewer.entities.remove(paraglider);
   }
 
-  const position = new SampledPositionProperty();
-  position.setInterpolationOptions({
-    interpolationDegree: 1,
-    interpolationAlgorithm: LinearApproximation,
-  });
-  for (const point of flight.points) {
-    position.addSample(
-      JulianDate.fromDate(new Date(point.timeMs)),
-      Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude + offsetM),
-    );
-  }
-
   const start = JulianDate.fromDate(new Date(flight.startMs));
   const stop = JulianDate.fromDate(new Date(flight.endMs));
+  const position = createPosition(flight, offsetM);
   paraglider = viewer.entities.add({
     availability: new TimeIntervalCollection([new TimeInterval({ start, stop })]),
     position,
@@ -60,4 +49,28 @@ export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number)
         }),
   });
   return paraglider;
+}
+
+/** Changes the altitude offset of the paraglider. The camera keeps its angle and its zoom. */
+export function moveParaglider(flight: Flight, offsetM: number): void {
+  if (paraglider) {
+    const position = createPosition(flight, offsetM);
+    paraglider.position = position;
+    paraglider.orientation = new VelocityOrientationProperty(position);
+  }
+}
+
+function createPosition(flight: Flight, offsetM: number): SampledPositionProperty {
+  const position = new SampledPositionProperty();
+  position.setInterpolationOptions({
+    interpolationDegree: 1,
+    interpolationAlgorithm: LinearApproximation,
+  });
+  for (const point of flight.points) {
+    position.addSample(
+      JulianDate.fromDate(new Date(point.timeMs)),
+      Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude + offsetM),
+    );
+  }
+  return position;
 }

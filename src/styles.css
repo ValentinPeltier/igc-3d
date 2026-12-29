@@ -1,9 +1,49 @@
+/*
+ * The interface is an instrument deck laid over the landscape: dark glass along the edges, narrow
+ * lettering as on flight instruments, and one accent, the yellow of the wing.
+ */
+:root {
+  --glass: rgba(0, 0, 0, 0.55);
+  --text: #fff;
+  --text-quiet: rgba(255, 255, 255, 0.78);
+  --wing: #facc15;
+  --alert: #b91c1c;
+  --caution: #c2410c;
+  --touch: 44px;
+  --credits-height: 34px;
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-left: env(safe-area-inset-left);
+  --safe-right: env(safe-area-inset-right);
+  --safe-top: env(safe-area-inset-top);
+  font-family: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'sans-serif-condensed',
+    'Arial Narrow', sans-serif;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
   overflow: hidden;
   background: #000;
+  color: var(--text);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--wing);
+  outline-offset: 2px;
 }
 
 #map {
@@ -11,47 +51,395 @@ body {
   height: 100dvh;
 }
 
-.control-bar {
-  position: fixed;
-  right: 8px;
-  /* Leaves the Cesium credits visible. */
-  bottom: calc(36px + env(safe-area-inset-bottom));
-  left: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font: 16px system-ui, sans-serif;
+.is-loading {
+  cursor: progress;
 }
 
-.control-bar button,
-.control-bar select {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
-  font: inherit;
+/* The yellow frame shows that the whole page accepts the file. */
+.is-dragging::after {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  border: 8px solid var(--wing);
+  content: '';
+  pointer-events: none;
+}
+
+/* Cesium credits: always visible, on the dark strip under the controls. */
+.cesium-viewer-bottom {
+  z-index: 3;
+  bottom: var(--safe-bottom);
+  left: var(--safe-left);
+}
+
+/* Welcome screen */
+
+.welcome {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 24px max(24px, var(--safe-right))
+    calc(var(--credits-height) + var(--safe-bottom) + 20px) max(24px, var(--safe-left));
+  background: var(--glass);
+}
+
+.welcome-title {
+  margin: 0;
+  font-size: clamp(72px, 17vw, 208px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.86;
+}
+
+.welcome-prompt {
+  margin: 20px 0 16px;
+  font-size: 22px;
+}
+
+.welcome-button {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--wing);
+  color: #000;
+  font-size: 20px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.control-bar option {
+.welcome-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.welcome-button:focus-visible {
+  outline-color: #fff;
+}
+
+/* Flight information */
+
+.flight-info {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  min-width: 176px;
+  margin: 0;
+  padding: calc(12px + var(--safe-top)) 20px 14px calc(16px + var(--safe-left));
+  border-bottom-right-radius: 14px;
+  background: var(--glass);
+  pointer-events: none;
+}
+
+.flight-info-row {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.flight-info-label {
+  color: var(--text-quiet);
+}
+
+.flight-info-value {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.flight-info-main .flight-info-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.flight-info-pilot .flight-info-value {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Control bar */
+
+.control-bar {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 10px max(12px, var(--safe-right)) calc(var(--credits-height) + var(--safe-bottom))
+    max(12px, var(--safe-left));
+  background: var(--glass);
+}
+
+.control-button,
+.control-speed {
+  flex: none;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.control-button {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.control-wide {
+  font-size: 16px;
+}
+
+.control-symbol {
+  display: none;
+}
+
+.control-speed option {
   color: #000;
 }
 
-.control-bar input[type='range'] {
-  flex: 1 1 160px;
-  min-width: 0;
-  height: 44px;
-  margin: 0;
+.control-time {
+  flex: none;
+  min-width: 4.4em;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.control-time {
+@media (hover: hover) {
+  .control-button:hover,
+  .control-speed:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* The seek slider is the altitude profile of the flight, in the colors of the track. */
+.seek {
+  --thumb: 4px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--touch);
+  margin: 0 8px;
+}
+
+.seek-profile {
+  position: absolute;
+  inset: 4px calc(var(--thumb) / 2);
+  width: calc(100% - var(--thumb));
+  height: calc(100% - 8px);
+  pointer-events: none;
+}
+
+.seek-upcoming {
+  opacity: 0.4;
+}
+
+.seek-elapsed {
+  clip-path: inset(0 calc((1 - var(--elapsed, 0)) * 100%) 0 0);
+}
+
+.seek-slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.seek-slider::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--touch);
+  appearance: none;
+  border-radius: 2px;
+  background: var(--wing);
+  box-shadow: 0 0 0 1px #000;
+}
+
+.seek-slider::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--touch);
+  border: 0;
+  border-radius: 2px;
+  background: var(--wing);
+  box-shadow: 0 0 0 1px #000;
+}
+
+/* Settings */
+
+.settings-panel {
+  position: fixed;
+  z-index: 2;
+  right: max(12px, var(--safe-right));
+  bottom: calc(var(--credits-height) + var(--safe-bottom) + var(--touch) + 10px);
+  padding: 12px 16px;
+  border-radius: 14px 14px 0 0;
+  background: var(--glass);
+}
+
+.settings-label {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.settings-input {
+  box-sizing: border-box;
+  width: 96px;
+  height: var(--touch);
+  padding: 0 10px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: transparent;
   font-variant-numeric: tabular-nums;
+}
+
+/* Messages */
+
+.notifications {
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.notification {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px max(16px, var(--safe-right)) 8px max(16px, var(--safe-left));
+}
+
+.notification:first-child {
+  padding-top: calc(8px + var(--safe-top));
+}
+
+.notification-error {
+  flex-wrap: nowrap;
+  background: var(--alert);
+}
+
+.notification-warning {
+  background: var(--caution);
+}
+
+.notification-text {
+  margin: 0;
+  padding: 6px 0;
+}
+
+.notification-close {
+  flex: none;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.notification-close:focus-visible {
+  outline-color: #fff;
+}
+
+/* Recording mode */
+
+.recording-mode .control-bar,
+.recording-mode .settings-panel {
+  display: none;
+}
+
+.recording-hint {
+  position: fixed;
+  z-index: 4;
+  bottom: calc(var(--credits-height) + var(--safe-bottom) + 24px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 24px;
+  background: var(--glass);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Phones held sideways: symbols instead of texts leave room for the profile. */
+@media (max-width: 899px) {
+  .control-symbol {
+    display: inline;
+    font-size: 24px;
+  }
+
+  .control-text {
+    display: none;
+  }
+
+  .control-wide.is-following {
+    color: var(--wing);
+  }
+}
+
+/* Phones: the profile takes the whole width, above the buttons. */
+@media (max-width: 599px) {
+  .control-bar {
+    flex-wrap: wrap;
+    gap: 4px 0;
+    justify-content: space-between;
+    padding-right: max(8px, var(--safe-right));
+    padding-left: max(8px, var(--safe-left));
+  }
+
+  .seek {
+    flex-basis: 100%;
+    order: -1;
+    margin: 0;
+  }
+
+  /* The time is already in the flight information. */
+  .control-time {
+    display: none;
+  }
+
+  .control-button,
+  .control-speed {
+    padding: 0 6px;
+  }
+
+  .settings-panel {
+    bottom: calc(var(--credits-height) + var(--safe-bottom) + 2 * var(--touch) + 14px);
+  }
+
+  .flight-info {
+    min-width: 0;
+    padding-right: 14px;
+  }
+
+  .flight-info-row {
+    gap: 14px;
+  }
+
+  .flight-info-main .flight-info-value {
+    font-size: 24px;
+  }
 }

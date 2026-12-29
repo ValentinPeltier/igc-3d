@@ -51,6 +51,7 @@ export const fr = {
   warnings: {
     missingDate: 'Date du vol absente du fichier.',
     pressureAltitudeUsed: 'Altitude GPS absente : altitude barométrique utilisée.',
+    skippedLine: 'Une ligne illisible a été ignorée.',
     skippedLines: '{count} lignes illisibles ont été ignorées.',
     autoOffsetFailed:
       'Calage automatique de l’altitude impossible : réglez le décalage à la main.',

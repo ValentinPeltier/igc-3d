@@ -64,6 +64,17 @@ Deviations from the plan and tuned settings.
   `overview` mode of the plan, which framed the whole track, was removed.
 - The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.
 
+## Milestones 7 and 8
+
+- The seek slider shows the altitude profile of the flight in the colors of the track. The plan asked
+  for a plain slider. It follows the frontend-design skill, which the owner asked to use.
+- Below 900 px, the camera and other-file buttons show only a symbol. Below 600 px, the time is not
+  repeated in the bar, because the flight information already shows it.
+- The welcome screen shows the Chartreuse and its real terrain behind the title.
+- `warnings.skippedLine` was added for the singular of `warnings.skippedLines`.
+- Double taps are detected with pointer events in recording mode, because Safari on iPhone does not
+  reliably send `dblclick` on the map.
+
 ## Commits
 
 - Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or

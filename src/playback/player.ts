@@ -79,6 +79,15 @@ export class Player {
     return JulianDate.secondsDifference(this.clock.stopTime, this.clock.startTime);
   }
 
+  currentTimeMs(): number {
+    return JulianDate.toDate(this.clock.currentTime).getTime();
+  }
+
+  /** Calls the listener at each frame. Returns an unsubscribe function. */
+  onTick(listener: () => void): () => void {
+    return this.clock.onTick.addEventListener(listener);
+  }
+
   /** Calls the listener when the playback state changes. Returns an unsubscribe function. */
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);

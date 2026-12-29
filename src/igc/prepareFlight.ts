@@ -28,7 +28,9 @@ export function prepareFlight(result: IgcParseResult): Flight {
   if (altitudeSource === 'pressure') {
     warnings.push({ key: 'warnings.pressureAltitudeUsed' });
   }
-  if (result.skippedLines > 0) {
+  if (result.skippedLines === 1) {
+    warnings.push({ key: 'warnings.skippedLine' });
+  } else if (result.skippedLines > 1) {
     warnings.push({ key: 'warnings.skippedLines', params: { count: result.skippedLines } });
   }
 

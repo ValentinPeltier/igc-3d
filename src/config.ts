@@ -47,6 +47,18 @@ export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
 
 export const MAX_FILE_SIZE_MB = 20;
 
+export const WARNING_DURATION_S = 8;
+export const RECORDING_HINT_DURATION_S = 3;
+
+/** View behind the welcome screen: the Dent de Crolles, in the French Alps. */
+export const WELCOME_VIEW = {
+  longitude: 5.93,
+  latitude: 45.262,
+  height: 2300,
+  headingDeg: 312,
+  pitchDeg: -9,
+} as const;
+
 /** Maximum refresh rate of the displayed values. */
 export const UI_REFRESH_HZ = 10;
 

@@ -53,9 +53,14 @@ describe('prepareFlight', () => {
     expect(flight.warnings).toContainEqual({ key: 'warnings.missingDate' });
   });
 
-  it('reports the skipped lines', () => {
+  it('reports a single skipped line', () => {
     const flight = prepare(DATE, record('100000'), 'B1000', record('100001'));
-    expect(flight.warnings).toContainEqual({ key: 'warnings.skippedLines', params: { count: 1 } });
+    expect(flight.warnings).toContainEqual({ key: 'warnings.skippedLine' });
+  });
+
+  it('reports the skipped lines', () => {
+    const flight = prepare(DATE, record('100000'), 'B1000', 'B1001', record('100001'));
+    expect(flight.warnings).toContainEqual({ key: 'warnings.skippedLines', params: { count: 2 } });
   });
 
   it('throws when fewer than two points remain', () => {
