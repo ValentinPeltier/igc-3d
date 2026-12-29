@@ -84,7 +84,6 @@ export const en: Translation = {
     stopAtLandingHelp: 'Removes the walking and waiting on the ground after the flight.',
     off: 'None',
     reset: 'Default values',
-    about: 'About this site',
   },
   flightInfo: {
     altitude: 'Altitude',

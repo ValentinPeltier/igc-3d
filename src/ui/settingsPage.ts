@@ -36,7 +36,6 @@ interface Field {
 export interface SettingsActions {
   changeOffset: (offsetM: number) => void;
   changeLanguage: (language: Language) => void;
-  openAbout: () => void;
 }
 
 export interface SettingsPage {
@@ -123,7 +122,6 @@ export function createSettingsPage(
   const buttons = createElement('div', 'settings-buttons');
   buttons.append(
     createButton('settings-button', t('settings.reset'), () => store.reset()),
-    createButton('settings-button', t('settings.about'), actions.openAbout),
   );
   content.append(
     language,

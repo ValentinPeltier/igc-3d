@@ -85,7 +85,6 @@ export const fr = {
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
     reset: 'Valeurs par défaut',
-    about: 'À propos du site',
   },
   flightInfo: {
     altitude: 'Altitude',

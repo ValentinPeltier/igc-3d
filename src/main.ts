@@ -113,7 +113,6 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       }
     },
     changeLanguage,
-    openAbout,
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
     showPlaces: (isShown) => placeLabels.setShown(isShown),
