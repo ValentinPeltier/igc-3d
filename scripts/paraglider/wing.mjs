@@ -1,6 +1,6 @@
 // The sail and its lines, with the proportions of a current beginner to intermediate wing of 26 m2:
 // 44 cells, a flat span of 11.5 m for 9.2 m once curved, and three rows of lines.
-import { addVertex, createMesh, mergeMeshes, paint } from './surface.mjs';
+import { addVertex, createMesh, mergeMeshes, paint, splitMaterials } from './surface.mjs';
 import {
   add,
   average,
@@ -28,19 +28,16 @@ const CAMBER_X = 0.32;
 /** Height of the swollen fabric between two ribs, as a share of the width of the cell. */
 const SWELL = 0.16;
 /** Positions across a cell. The ones next to the ribs keep the shade of the seams narrow. */
-const CELL_STEPS = [0, 0.07, 0.28, 0.5, 0.72, 0.93, 1];
-const CHORD_STEPS = 17;
+const CELL_STEPS = [0, 0.12, 0.5, 0.88, 1];
+const CHORD_STEPS = 13;
 /** Air intakes under the leading edge, as shares of the chord. */
 const INTAKE = [0.006, 0.05];
 const INTAKE_DEPTH = 0.16;
 /** The cells next to the tips are closed. */
 const CLOSED_CELLS = 3;
 
-const ROWS = [
-  { material: 'lineA', x: 0.09 },
-  { material: 'lineB', x: 0.33 },
-  { material: 'lineC', x: 0.6 },
-];
+/** Rows of lines, as shares of the chord. */
+const ROWS = [0.09, 0.33, 0.6];
 const MAIN_LINES = 3;
 const BRAKE_FANS = 4;
 
@@ -128,7 +125,8 @@ function createChordSteps() {
     .toReversed()
     .slice(1)
     .map(({ x }) => ({ x, face: -1 }))
-    .filter(({ x }) => x > INTAKE[1] * 1.3);
+    // The lower side is nearly flat: half of the steps are enough.
+    .filter(({ x }, index, all) => x > INTAKE[1] * 1.3 && (all.length - index) % 2 === 1);
   return [...top, ...INTAKE.map((x) => ({ x, face: -1 })), ...below];
 }
 
@@ -198,11 +196,10 @@ function createTip(side) {
   const steps = createChordSteps();
   const outline = steps.map(({ x, face }) => wingPoint(side, x, face));
   const normal = normalize([0, -0.2, side]);
+  const middle = addVertex(mesh, average(outline), normal, 0.9, [1, 0.5, 1]);
   outline.forEach((point, index) => addVertex(mesh, point, normal, 0.9, [1, steps[index].x, 1]));
-  for (let index = 1; index < outline.length / 2; index += 1) {
-    const [a, b] = [index - 1, index];
-    const [c, d] = [outline.length - 1 - index, outline.length - index];
-    mesh.indices.push(...(side > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]));
+  for (let vertex = middle + 1; vertex < outline.length; vertex += 1) {
+    mesh.indices.push(...(side > 0 ? [middle, vertex, vertex + 1] : [middle, vertex + 1, vertex]));
   }
   return mesh;
 }
@@ -218,7 +215,7 @@ export function createWing() {
   const steps = createChordSteps();
   const cells = Array.from({ length: CELLS }, (_, cell) => createCell(cell, steps));
   const fabric = mergeMeshes([...cells.map(({ mesh }) => mesh), createTip(-1), createTip(1)]);
-  const parts = paint(
+  const painted = paint(
     fabric,
     [
       { material: 'sailTip', field: (_, [span, x]) => designEdge(span, 0.5, 0.94) - x },
@@ -227,25 +224,25 @@ export function createWing() {
     ],
     'sail',
   );
-  return [...parts, { material: 'intake', mesh: mergeMeshes(cells.map(({ intake }) => intake)) }];
+  return [...splitMaterials(painted), { material: 'intake', mesh: mergeMeshes(cells.map(({ intake }) => intake)) }];
 }
 
 /** Creates the lines: main lines from the risers, which split twice before the sail. */
 export function createLines(risers, hands) {
-  const lines = { lineA: [], lineB: [], lineC: [], brake: [] };
+  const lines = [];
   for (const side of [-1, 1]) {
-    ROWS.forEach(({ material, x }, row) => {
+    ROWS.forEach((x, row) => {
       const riser = onSide(risers[row], side);
       const attachments = Array.from({ length: MAIN_LINES * 4 }, (_, index) =>
         wingPoint(side * spanOfRib(CELLS / 2 + 1 + index * 1.75), x, -1),
       );
       for (let main = 0; main < MAIN_LINES; main += 1) {
-        lines[material].push(...createCascade(riser, attachments.slice(main * 4, main * 4 + 4)));
+        lines.push(...createCascade(riser, attachments.slice(main * 4, main * 4 + 4)));
       }
     });
     // The stabilizer line holds the tip.
-    lines.lineB.push([onSide(risers[1], side), wingPoint(side * 0.97, 0.35, -1)]);
-    lines.brake.push(...createBrakeLines(onSide(risers[2], side), hands[side], side));
+    lines.push([onSide(risers[1], side), wingPoint(side * 0.97, 0.35, -1)]);
+    lines.push(...createBrakeLines(onSide(risers[2], side), hands[side], side));
   }
   return lines;
 }

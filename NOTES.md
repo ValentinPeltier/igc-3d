@@ -111,6 +111,13 @@ All of these come from the owner and are not in the plan.
   panels are cut in these triangles. The fabrics that the user cannot recolor share one material,
   colored vertex by vertex, because each material costs a draw call.
 - The model uses the glTF extension `KHR_mesh_quantization`, which CesiumJS supports, for a smaller file.
+- The model was simplified at the request of the owner: the folds of the fabrics looked like bumps. The
+  bodies are now smooth, each arm and leg is one bent tube, and `scripts/paraglider/simplify.mjs` removes
+  the vertices that change neither the shape nor the light. Materials were merged to save draw calls: the
+  trousers use that of the jacket, and the stripes of the harness that of the sail, with darker vertices.
+  From 97,900 triangles and 13 draw calls to about 23,000 and 9.
+- All the lines have one color, at the request of the owner. This light grey shows against the sky and the
+  ground, but little against snow. Orange shows everywhere, but looked like the track from afar.
 - Touch gestures of the free camera are those of a map: one finger moves, two fingers zoom, turn and
   tilt. They are written in `src/camera/touchGestures.ts`, because CesiumJS cannot tell these gestures
   apart. The touches are held back before CesiumJS sees them.

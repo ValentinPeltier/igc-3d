@@ -20,9 +20,15 @@ describe('paintModel', () => {
     expect(find('helmetMaterial').pbrMetallicRoughness.baseColorFactor[0]).toBeCloseTo(0.216, 2);
   });
 
-  it('makes the trousers darker than the jacket', () => {
-    expect(find('jacketMaterial').pbrMetallicRoughness.baseColorFactor[0]).toBe(1);
-    expect(find('trousersMaterial').pbrMetallicRoughness.baseColorFactor[0]).toBe(0.3);
+  it('keeps the model light', () => {
+    const { meshes, accessors } = JSON.parse(modelText);
+    const primitives = meshes.flatMap((mesh: { primitives: { indices: number }[] }) => mesh.primitives);
+    const indices = primitives.reduce(
+      (sum: number, { indices }: { indices: number }) => sum + accessors[indices].count,
+      0,
+    );
+    expect(primitives.length).toBeLessThanOrEqual(9);
+    expect(indices / 3).toBeLessThan(25_000);
   });
 
   it('keeps the other colors', () => {

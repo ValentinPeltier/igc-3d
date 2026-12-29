@@ -21,9 +21,6 @@ interface Gltf {
 /** Share of its color that the sail emits: light shines through the fabric. */
 const SAIL_GLOW = 0.25;
 
-/** The trousers are a darker shade of the jacket. */
-const TROUSERS_SHADE = 0.3;
-
 /** Loads the 3D model, and gives a function that returns the address of a copy in given colors. */
 export async function loadParagliderModel(
   path: string,
@@ -39,29 +36,29 @@ export async function loadParagliderModel(
   };
 }
 
-/** Returns a copy of the model in the given colors. */
+/**
+ * Returns a copy of the model in the given colors. The trousers share the material of the jacket, and
+ * the stripes of the harness that of the sail: their vertices hold a darker shade.
+ */
 export function paintModel(model: Gltf, colors: ParagliderColors): Gltf {
   const colorOf: Record<string, string> = {
     sailMaterial: colors.sailColor,
-    harnessStripeMaterial: colors.sailColor,
     harnessMaterial: colors.harnessColor,
     helmetMaterial: colors.helmetColor,
     jacketMaterial: colors.clothesColor,
-    trousersMaterial: colors.clothesColor,
   };
   return {
     ...model,
     materials: model.materials.map((material) => {
       const hex = colorOf[material.name];
-      const shade = material.name === 'trousersMaterial' ? TROUSERS_SHADE : 1;
-      return hex ? paintMaterial(material, hex, shade) : material;
+      return hex ? paintMaterial(material, hex) : material;
     }),
   };
 }
 
-function paintMaterial(material: GltfMaterial, hex: string, shade: number): GltfMaterial {
+function paintMaterial(material: GltfMaterial, hex: string): GltfMaterial {
   const { red, green, blue } = Color.fromCssColorString(hex);
-  const linear = [red, green, blue].map((value) => toLinear(value) * shade);
+  const linear = [red, green, blue].map((value) => toLinear(value));
   return {
     ...material,
     pbrMetallicRoughness: {

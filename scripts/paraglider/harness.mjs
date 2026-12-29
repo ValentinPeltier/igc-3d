@@ -1,7 +1,7 @@
 // A classic seated harness with a back protector, in the style of school and progression models.
 import { hands, jacket, torso, trousers } from './pilot.mjs';
-import { blend, carve, emboss, extrude, folds, gradient, inflate, intersect, union } from './shapes.mjs';
-import { createBand, createWire, mergeMeshes, paint } from './surface.mjs';
+import { blend, carve, extrude, gradient, inflate, intersect, union } from './shapes.mjs';
+import { createBand, createWire, mergeMeshes } from './surface.mjs';
 import { add, curveThrough, mix, normalize, onSide, scale, smoothStep } from './vector.mjs';
 
 /** Outline seen from the side: back, protector, front of the seat, then the edge of the sides. */
@@ -50,61 +50,40 @@ const halfWidth = ([, y]) => 0.222 - 0.052 * smoothStep(0.42, 0.68, y) - 0.03 * 
 const SMOOTH_OUTLINE = curveThrough([...SIDE_OUTLINE, SIDE_OUTLINE[0]].map(([x, y]) => [x, y, 0]), 4).slice(0, -1);
 const PADDING = 0.024;
 const pilotBody = blend(0.03, torso, trousers);
-const padding = (p) =>
-  0.005 * folds(p, 0.13) +
-  0.0025 * folds(p, 0.065) -
-  0.004 * Math.exp(-((protectorEdge(p) / 0.009) ** 2)) +
-  0.0025 * Math.exp(-((protectorEdge(p) / 0.035) ** 2)) * folds(p, 0.045);
-
 /** Height above the seam between the protector and the harness. */
 function protectorEdge([x, y]) {
   return y - (0.255 + 0.1 * smoothStep(-0.05, -0.42, x) - 0.05 * smoothStep(0, 0.28, x));
 }
 
-export const harness = emboss(
-  carve(
-    0.018,
-    // The padded sides follow the body, so that they keep the same thickness everywhere.
-    blend(
-      0.03,
-      extrude(SMOOTH_OUTLINE, halfWidth, 0.055),
-      intersect(0.012, inflate(pilotBody, PADDING), extrude(SMOOTH_OUTLINE, () => 0.3, 0.02)),
-    ),
-    union(inflate(pilotBody, -0.004), extrude(OPENING_OUTLINE, () => 0.17, 0.03)),
+export const harness = carve(
+  0.014,
+  // The padded sides follow the body, so that they keep the same thickness everywhere.
+  blend(
+    0.03,
+    extrude(SMOOTH_OUTLINE, halfWidth, 0.055),
+    intersect(0.012, inflate(pilotBody, PADDING), extrude(SMOOTH_OUTLINE, () => 0.3, 0.02)),
   ),
-  padding,
+  union(inflate(pilotBody, -0.012), extrude(OPENING_OUTLINE, () => 0.17, 0.03)),
 );
 
 const isBehind = (p) => p[0] + 0.3 - 0.35 * (p[1] - 0.4);
 /** Middle of the colored stripe on each side of the back. */
 const stripeAt = (y) => 0.105 + 0.05 * smoothStep(0.62, 0.36, y);
 
-/** Splits the harness into its fabrics, seams and zips. */
-export function paintHarness(mesh) {
-  const back = (p, field) => Math.max(field, isBehind(p));
-  return paint(
-    mesh,
-    [
-      { material: 'webbing', field: (p) => Math.abs(protectorEdge(p)) - 0.005 },
-      { material: 'webbing', field: (p) => back(p, Math.max(Math.abs(p[1] - 0.2) - 0.004, protectorEdge(p))) },
-      { material: 'protector', field: protectorEdge },
-      { material: 'protector', field: (p) => back(p, p[1] - 0.37 - 1.1 * Math.max(0, Math.abs(p[2]) - 0.15) + 0.25 * Math.max(0, 0.15 - Math.abs(p[2]))) },
-      {
-        material: 'webbing',
-        field: (p) => back(p, Math.max(Math.abs(Math.abs(p[2]) - stripeAt(p[1]) - 0.03) - 0.0045, 0.5 - p[1])),
-      },
-      { material: 'harnessStripe', field: (p) => back(p, Math.abs(Math.abs(p[2]) - stripeAt(p[1])) - 0.027) },
-      { material: 'harnessSeam', field: (p) => Math.abs(isBehind(p) - 0.012) - 0.0022 },
-    ],
-    'harness',
-  );
-}
+/** Fabrics of the harness, as fields that are negative inside. */
+export const harnessRegions = [
+  { material: 'protector', field: protectorEdge },
+  {
+    material: 'harnessStripe',
+    field: (p) => Math.max(Math.abs(Math.abs(p[2]) - stripeAt(p[1])) - 0.027, isBehind(p)),
+  },
+];
 
 const clothes = union(jacket, trousers, harness);
 
 /** Lays a band on a surface along a curve through a few points. */
 function layBand(points, width, surface = clothes, thickness = 0.004) {
-  const path = curveThrough(points, 10);
+  const path = curveThrough(points, 4);
   const outward = path.map((point) => normalize(gradient(surface, point, 0.012)));
   const laid = path.map((point, index) => {
     const depth = surface(point);
@@ -148,8 +127,8 @@ export function createStraps() {
   // Handle of the reserve parachute, on the right side.
   parts.redWebbing.push(
     createBand(
-      curveThrough([[0.06, 0.29, 0.226], [0.03, 0.262, 0.243], [-0.03, 0.258, 0.246], [-0.07, 0.29, 0.23]], 6),
-      Array.from({ length: 19 }, () => [0, 0, 1]),
+      curveThrough([[0.06, 0.29, 0.226], [0.03, 0.262, 0.243], [-0.03, 0.258, 0.246], [-0.07, 0.29, 0.23]], 3),
+      Array.from({ length: 10 }, () => [0, 0, 1]),
       0.024,
       0.007,
     ),
@@ -168,7 +147,7 @@ function createCarabiner(center) {
     [-0.018, 0.034],
     [0.004, 0.045],
   ].map(([x, y]) => add(center, [x, y, 0]));
-  return createWire(curveThrough(loop, 5), 0.0055);
+  return createWire(curveThrough(loop, 3), 0.0055, 6);
 }
 
 function addRisers(parts, side, carabiner) {
@@ -178,7 +157,7 @@ function addRisers(parts, side, carabiner) {
     const start = add(bottom, [0.008 - 0.008 * row, 0, 0.003 * (row - 1)]);
     const split = add(mix(start, top, 0.22), [-0.01 + 0.004 * row, 0, 0]);
     const material = row === 0 ? 'redWebbing' : 'webbing';
-    parts.webbing.push(straightBand([start, split, mix(split, top, 0.72)], [0, 0, side], 0.019));
+    parts.webbing.push(straightBand([start, split, mix(split, top, 0.7)], [0, 0, side], 0.019));
     parts[material].push(straightBand([mix(split, top, 0.7), mix(split, top, 0.98)], [0, 0, side], 0.02));
     const ring = [
       [0, -0.012],
@@ -187,7 +166,7 @@ function addRisers(parts, side, carabiner) {
       [-0.006, 0],
       [0, -0.012],
     ].map(([x, y]) => add(top, [x, y, 0]));
-    parts.metal.push(createWire(curveThrough(ring, 3), 0.002, 6));
+    parts.metal.push(createWire(ring, 0.002, 4));
   });
 }
 
@@ -197,7 +176,7 @@ function createBrakeHandle(side) {
   const top = add(hand, [-0.012, 0.085, 0]);
   const at = (x, y, z) => add(hand, onSide([x, y, z], side));
   const loop = [top, at(0.012, 0.05, 0.05), at(0.022, 0.012, 0.052), at(0.026, 0.01, 0), at(0.018, 0.012, -0.05), at(0.006, 0.05, -0.048), top];
-  const path = curveThrough(loop, 6);
+  const path = curveThrough(loop, 3);
   return createBand(path, path.map((point) => normalize([point[0] - hand[0], point[1] - hand[1] - 0.035, point[2] - hand[2]])), 0.018, 0.005);
 }
 

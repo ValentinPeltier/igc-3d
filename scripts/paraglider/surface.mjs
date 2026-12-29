@@ -158,35 +158,60 @@ export function compact(mesh) {
   return result;
 }
 
-/** Cuts a mesh along the line where `field(position, params)` is 0: [negative side, other side]. */
-export function cutMesh(mesh, field) {
+/**
+ * Gives a material to each triangle, in `mesh.materials`. Each region takes what is negative in its
+ * field, in order. The triangles are cut along the limits, and stay joined to each other.
+ */
+export function paint(mesh, regions, restMaterial) {
+  return regions.reduce(paintRegion, {
+    ...mesh,
+    materials: Array.from({ length: mesh.indices.length / 3 }, () => restMaterial),
+    isRest: Array.from({ length: mesh.indices.length / 3 }, () => true),
+  });
+}
+
+function paintRegion(mesh, { material, field }) {
   const values = mesh.positions.map((position, vertex) => field(position, mesh.params[vertex]));
   if (values.every((value) => value >= 0)) {
-    return [createMesh(), mesh];
+    return mesh;
   }
-  const whole = { ...mesh };
+  const result = { ...mesh, indices: [], materials: [], isRest: [] };
   for (const key of ['positions', 'normals', 'shades', 'params']) {
-    whole[key] = [...mesh[key]];
+    result[key] = [...mesh[key]];
   }
   const crossings = new Map();
-  const cross01 = (a, b) => {
-    const key = a < b ? `${a}/${b}` : `${b}/${a}`;
+  const crossEdge = (a, b) => {
+    const [from, to] = a < b ? [a, b] : [b, a];
+    const key = `${from}/${to}`;
     if (!crossings.has(key)) {
-      crossings.set(key, addMiddle(whole, a, b, values[a] / (values[a] - values[b])));
+      crossings.set(key, addMiddle(result, from, to, values[from] / (values[from] - values[to])));
     }
     return crossings.get(key);
   };
-  const sides = [[], []];
   for (let index = 0; index < mesh.indices.length; index += 3) {
     const triangle = mesh.indices.slice(index, index + 3);
-    sides.forEach((indices, side) => {
-      const polygon = clipTriangle(triangle, (vertex) => values[vertex] < 0 === (side === 0), cross01);
+    const wasRest = mesh.isRest[index / 3];
+    for (const isInside of [true, false]) {
+      const polygon = clipTriangle(triangle, (vertex) => values[vertex] < 0 === isInside, crossEdge);
       for (let corner = 2; corner < polygon.length; corner += 1) {
-        indices.push(polygon[0], polygon[corner - 1], polygon[corner]);
+        result.indices.push(polygon[0], polygon[corner - 1], polygon[corner]);
+        result.materials.push(wasRest && isInside ? material : mesh.materials[index / 3]);
+        result.isRest.push(wasRest && !isInside);
       }
-    });
+    }
   }
-  return sides.map((indices) => compact({ ...whole, indices }));
+  return result;
+}
+
+/** Separates a painted mesh into one part per material. */
+export function splitMaterials(mesh) {
+  return [...new Set(mesh.materials)].map((material) => ({
+    material,
+    mesh: compact({
+      ...mesh,
+      indices: mesh.indices.filter((_, index) => mesh.materials[Math.floor(index / 3)] === material),
+    }),
+  }));
 }
 
 function clipTriangle(triangle, isInside, crossEdge) {
@@ -206,18 +231,6 @@ function addMiddle(mesh, a, b, ratio) {
     between(mesh.shades),
     mesh.params[a].map((_, index) => between(mesh.params.map((params) => params?.[index]))),
   );
-}
-
-/** Splits a mesh into parts. Each region takes what is negative in its field, in order. */
-export function paint(mesh, regions, restMaterial) {
-  const parts = [];
-  let rest = mesh;
-  for (const { material, field } of regions) {
-    const [inside, outside] = cutMesh(rest, field);
-    parts.push({ material, mesh: inside });
-    rest = outside;
-  }
-  return [...parts, { material: restMaterial, mesh: rest }].filter((part) => part.mesh.indices.length > 0);
 }
 
 /** Darkens the hollows: the closer the other surfaces above a vertex, the less light it gets. */

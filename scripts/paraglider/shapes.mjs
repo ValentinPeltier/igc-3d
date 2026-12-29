@@ -1,6 +1,6 @@
 // Solid shapes as distance functions: the distance from a point to the surface, negative inside.
 // Shapes made this way melt into each other, which suits bodies and fabric.
-import { clamp, dot, length, subtract } from './vector.mjs';
+import { clamp, distance, dot, length, mix, subtract } from './vector.mjs';
 
 export const union = (...shapes) => (p) => {
   let result = Infinity;
@@ -27,13 +27,6 @@ export const carve = (radius, shape, hole) => (p) => -smoothMin(-shape(p), hole(
 
 export const inflate = (shape, thickness) => (p) => shape(p) - thickness;
 
-/** Adds `relief(p)` metres to the surface. */
-export const emboss = (shape, relief) => (p) => {
-  const d = shape(p);
-  // Far from the surface, the relief changes nothing and costs time.
-  return Math.abs(d) > 0.06 ? d : d - relief(p);
-};
-
 /** Ellipsoid. The distance is approximate, but right near the surface. */
 export const ellipsoid = (center, [rx, ry, rz]) => ([x, y, z]) => {
   const [dx, dy, dz] = [x - center[0], y - center[1], z - center[2]];
@@ -56,6 +49,32 @@ export const limb = (from, to, radiusFrom, radiusTo) => {
     );
   };
 };
+
+/**
+ * Sleeve or trouser leg: a tube that bends smoothly at each joint. `joints` are [position, radius].
+ * A single tube has no bulge at the joints, unlike limbs blended together.
+ */
+export function bentTube(joints, bend = 0.08, steps = 6) {
+  const path = [joints[0]];
+  for (let index = 1; index < joints.length - 1; index += 1) {
+    const [before, joint, after] = joints.slice(index - 1, index + 2);
+    const enter = mixJoints(joint, before, Math.min(bend / distance(joint[0], before[0]), 0.45));
+    const leave = mixJoints(joint, after, Math.min(bend / distance(joint[0], after[0]), 0.45));
+    for (let step = 0; step <= steps; step += 1) {
+      const t = step / steps;
+      path.push(mixJoints(mixJoints(enter, joint, t), mixJoints(joint, leave, t), t));
+    }
+  }
+  path.push(joints.at(-1));
+  return union(
+    ...path.slice(1).map(([to, radiusTo], index) => limb(path[index][0], to, path[index][1], radiusTo)),
+  );
+}
+
+const mixJoints = ([a, radiusA], [b, radiusB], ratio) => [
+  mix(a, b, ratio),
+  radiusA + (radiusB - radiusA) * ratio,
+];
 
 /** Box with rounded edges, in the axes given by `toLocal`. */
 export const box = (toLocal, [hx, hy, hz], radius) => (p) => {
@@ -103,11 +122,4 @@ export function gradient(shape, [x, y, z], step = 0.002) {
     shape([x, y + step, z]) - shape([x, y - step, z]),
     shape([x, y, z + step]) - shape([x, y, z - step]),
   ].map((value) => value / (2 * step));
-}
-
-/** Soft folds of fabric, between -1 and 1. Always the same for the same point. */
-export function folds([x, y, z], size) {
-  const [a, b, c] = [x / size, y / size, z / size];
-  const bend = Math.sin(1.7 * b + 2.1 * c) + Math.sin(1.3 * a - 1.9 * c + 1);
-  return 0.6 * Math.sin(2.3 * a + 2.9 * b + bend) + 0.4 * Math.sin(3.7 * c - 2.2 * b + 1.6 * bend);
 }

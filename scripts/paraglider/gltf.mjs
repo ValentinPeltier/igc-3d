@@ -1,7 +1,8 @@
 // Writes parts as a glTF 2.0 file with its binary data embedded.
 
-const FLOAT = 5126;
 const BYTE = 5120;
+const UNSIGNED_BYTE = 5121;
+const SHORT = 5122;
 const UNSIGNED_SHORT = 5123;
 const ARRAY_BUFFER = 34962;
 const ELEMENT_ARRAY_BUFFER = 34963;
@@ -16,13 +17,15 @@ class BinaryWriter {
   bufferViews = [];
   accessors = [];
 
-  addPositions(positions) {
-    // Bounds must match the stored 32-bit values exactly.
-    const rounded = positions.map((position) => position.map(Math.fround));
+  /** 16 bits per axis, as shares of `size`: steps of 0.2 mm on the whole wing. */
+  addPositions(positions, size) {
+    const steps = positions.map((position) => position.map((value) => Math.round((value / size) * 32767)));
     const bound = (choose) =>
-      [0, 1, 2].map((axis) => rounded.reduce((best, p) => choose(best, p[axis]), rounded[0][axis]));
-    return this.addVertices(new Float32Array(rounded.flat()), 12, {
-      componentType: FLOAT,
+      [0, 1, 2].map((axis) => steps.reduce((best, p) => choose(best, p[axis]), steps[0][axis]));
+    // A fourth value keeps the vertices aligned on 4 bytes, as glTF requires.
+    return this.addVertices(Int16Array.from(steps.flatMap((step) => [...step, 0])), 8, {
+      componentType: SHORT,
+      normalized: true,
       count: positions.length,
       type: 'VEC3',
       min: bound(Math.min),
@@ -41,11 +44,13 @@ class BinaryWriter {
     });
   }
 
-  /** 16 bits per component: 8 would show steps in the dark colors, which are linear here. */
-  addColors(colors) {
-    const values = colors.flatMap((color) => [...color, 1].map((value) => Math.round(value * 65535)));
-    return this.addVertices(Uint16Array.from(values), 8, {
-      componentType: UNSIGNED_SHORT,
+  /** Dark colors need 16 bits: they are linear here, and 8 would show steps. */
+  addColors(colors, isPrecise) {
+    const max = isPrecise ? 65535 : 255;
+    const values = colors.flatMap((color) => [...color, 1].map((value) => Math.round(value * max)));
+    const data = isPrecise ? Uint16Array.from(values) : Uint8Array.from(values);
+    return this.addVertices(data, isPrecise ? 8 : 4, {
+      componentType: isPrecise ? UNSIGNED_SHORT : UNSIGNED_BYTE,
       normalized: true,
       count: colors.length,
       type: 'VEC4',
@@ -94,7 +99,7 @@ export function toLinearColor(hex) {
   });
 }
 
-function createMaterial(name, { color, roughness = 0.8, metallic = 0, glow = 0, opacity = 1 }) {
+function createMaterial(name, { color, roughness = 0.8, metallic = 0, glow = 0, opacity = 1, isSolid = false }) {
   const linear = color ? toLinearColor(color) : [1, 1, 1];
   return {
     name: `${name}Material`,
@@ -105,7 +110,7 @@ function createMaterial(name, { color, roughness = 0.8, metallic = 0, glow = 0, 
     },
     ...(glow > 0 && { emissiveFactor: linear.map((value) => value * glow) }),
     ...(opacity < 1 && { alphaMode: 'BLEND' }),
-    doubleSided: true,
+    doubleSided: !isSolid,
   };
 }
 
@@ -120,22 +125,27 @@ export function createGltf({ nodes, materials, offset }) {
     }
     return index;
   };
+  const size = Math.max(
+    ...Object.values(nodes)
+      .flat()
+      .flatMap(({ mesh, segments }) => (segments ?? mesh.positions).flat().map(Math.abs)),
+  );
   const createPrimitive = ({ material, mesh, segments }) =>
     segments
       ? {
           attributes: {
-            POSITION: writer.addPositions(segments.positions),
-            COLOR_0: writer.addColors(segments.colors),
+            POSITION: writer.addPositions(segments, size),
           },
-          indices: writer.addIndices(segments.positions.map((_, index) => index)),
+          indices: writer.addIndices(segments.map((_, index) => index)),
           material: findMaterial(material),
           mode: LINES,
         }
       : {
           attributes: {
-            POSITION: writer.addPositions(mesh.positions),
+            POSITION: writer.addPositions(mesh.positions, size),
             NORMAL: writer.addNormals(mesh.normals),
-            COLOR_0: writer.addColors(mesh.colors),
+            // Without a color of its own, the material takes it from the vertices.
+            COLOR_0: writer.addColors(mesh.colors, !materials[material].color),
           },
           indices: writer.addIndices(mesh.indices),
           material: findMaterial(material),
@@ -157,7 +167,7 @@ export function createGltf({ nodes, materials, offset }) {
         rotation: FACE_FORWARD,
         children: meshes.map((_, index) => index + 1),
       },
-      ...meshes.map(({ name }, mesh) => ({ name, mesh })),
+      ...meshes.map(({ name }, mesh) => ({ name, mesh, scale: [size, size, size] })),
     ],
     meshes,
     materials: names.map((name) => createMaterial(name, materials[name])),

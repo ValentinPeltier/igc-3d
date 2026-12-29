@@ -2,25 +2,32 @@
 // Everything is drawn by code, from general proportions. Model axes: +X forward, +Y up, +Z right.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createGltf, toLinearColor } from './paraglider/gltf.mjs';
-import { brakeStarts, createStraps, harness, paintHarness, RISERS } from './paraglider/harness.mjs';
+import { brakeStarts, createStraps, harness, harnessRegions, RISERS } from './paraglider/harness.mjs';
 import {
   boots,
+  createGoggleStrap,
   EYES,
   footHeight,
   gloves,
   goggleLens,
-  goggleStrap,
   hands,
   HEAD,
   head,
   helmetTrim,
   jacket,
   jacketYoke,
-  jacketZip,
   trousers,
 } from './paraglider/pilot.mjs';
 import { inflate, union } from './paraglider/shapes.mjs';
-import { keepTriangles, meshShape, mergeMeshes, paint, shadeHollows } from './paraglider/surface.mjs';
+import { simplify } from './paraglider/simplify.mjs';
+import {
+  keepTriangles,
+  meshShape,
+  mergeMeshes,
+  paint,
+  shadeHollows,
+  splitMaterials,
+} from './paraglider/surface.mjs';
 import { add, scale } from './paraglider/vector.mjs';
 import { createLines, createWing } from './paraglider/wing.mjs';
 
@@ -28,31 +35,39 @@ const OUTPUT = new URL('../public/models/paraglider.gltf', import.meta.url);
 /** Light shines through the fabric of the sail. */
 const SAIL_GLOW = 0.25;
 
+/** The surfaces move by less than this when their triangles are simplified, in metres. */
+const MAX_ERROR = 0.0016;
+
 /**
- * Materials of the file. Those with a color can be changed by the settings of the site. The others
- * hold several fabrics, colored vertex by vertex: fewer materials are faster to draw.
+ * Materials of the file. Those with a color can be changed by the settings of the site, except the
+ * tips, the glass and the lines. `matte` holds the other fabrics, colored vertex by vertex: fewer
+ * materials are faster to draw. The inside of solid parts is never seen, so it is not drawn.
  */
 const MATERIALS = {
   sail: { color: '#FACC15', glow: SAIL_GLOW, roughness: 0.55 },
   sailTip: { color: '#F8FAFC', glow: SAIL_GLOW, roughness: 0.55 },
-  harness: { color: '#1F2937', roughness: 0.7 },
-  harnessStripe: { color: '#FACC15', roughness: 0.7 },
-  jacket: { color: '#B91C1C', roughness: 0.65 },
-  trousers: { color: '#2B3340', roughness: 0.8 },
-  helmet: { color: '#F8FAFC', roughness: 0.25 },
+  harness: { color: '#1F2937', roughness: 0.7, isSolid: true },
+  jacket: { color: '#B91C1C', roughness: 0.7, isSolid: true },
+  helmet: { color: '#F8FAFC', roughness: 0.25, isSolid: true },
   lens: { color: '#F59E0B', roughness: 0.08, metallic: 0.85 },
-  metal: { color: '#C9CED6', roughness: 0.3, metallic: 0.9 },
   matte: { roughness: 0.75 },
-  line: { opacity: 0.5 },
+  // Visible against the sky and the ground, and never mistaken for the colors of the track. More
+  // opaque, the lines would hide the paraglider from afar, where they touch each other.
+  line: { color: '#E5E7EB', opacity: 0.55 },
+};
+/** Parts that take the color of another material, darkened. */
+const SHADES = {
+  harnessStripe: { material: 'sail', shade: 0.8 },
+  trousers: { material: 'jacket', shade: 0.3 },
 };
 const MATTE_COLORS = {
   sailBand: '#111827',
   intake: '#111827',
-  harnessSeam: '#0B0F14',
   protector: '#15171B',
   webbing: '#0C0D10',
   redWebbing: '#C81E1E',
   buckle: '#23262B',
+  metal: '#AEB4BD',
   jacketYoke: '#1B1E24',
   glove: '#111318',
   boot: '#26282D',
@@ -63,7 +78,6 @@ const MATTE_COLORS = {
   helmetTrim: '#15171B',
   goggles: '#15171B',
 };
-const LINE_COLORS = { lineA: '#EF4444', lineB: '#2563EB', lineC: '#22C55E', brake: '#FDE047' };
 
 const scene = union(
   jacket,
@@ -78,101 +92,92 @@ const scene = union(
   head.helmet,
 );
 
-/** Meshes a shape without what `cover` hides, and darkens its hollows. */
-function build(shape, min, max, cell, cover = () => 1) {
+/**
+ * Meshes a shape without what `cover` hides, and darkens its hollows. The fine mesh is cut into the
+ * materials of `regions`, then simplified.
+ */
+function build(shape, [min, max], cell, { cover = () => 1, regions = [], material }) {
   const visible = keepTriangles(meshShape(shape, min, max, cell), (point) => cover(point) > -0.006);
-  return shadeHollows(visible, scene);
+  const painted = paint(shadeHollows(visible, scene), regions, material);
+  return splitMaterials(simplify(painted, MAX_ERROR));
 }
 
 const around = (center, reach) => [center.map((v) => v - reach), center.map((v) => v + reach)];
 const headBounds = around(HEAD, 0.24);
 
 function createBoots() {
-  const mesh = build(boots, [0.36, -0.13, -0.25], [0.8, 0.22, 0.25], 0.011, trousers);
-  return paint(
-    mesh,
-    [
+  return build(boots, [[0.36, -0.13, -0.25], [0.8, 0.22, 0.25]], 0.011, {
+    cover: trousers,
+    regions: [
       { material: 'sole', field: (p) => footHeight(p)[1] + 0.084 },
       { material: 'bootTrim', field: (p) => footHeight(p)[1] + 0.0785 },
-      {
-        // Laces.
-        material: 'webbing',
-        field: (p) => {
-          const [x, y, z] = footHeight(p);
-          const row = Math.abs(((x - y) / 0.024 + 100) % 1) - 0.22;
-          return Math.max(row * 0.024, Math.abs(z) - 0.022, Math.abs(x - y - 0.07) - 0.06, -y - 0.045);
-        },
-      },
     ],
-    'boot',
-  );
+    material: 'boot',
+  });
 }
 
 function createHead() {
   const { face, neckWarmer, goggles, helmet } = head;
-  const covers = union(helmet, goggles, neckWarmer);
   return [
-    { material: 'skin', mesh: build(face, ...headBounds, 0.009, covers) },
-    { material: 'neckWarmer', mesh: build(neckWarmer, ...headBounds, 0.0095, union(helmet, jacket)) },
-    ...paint(
-      build(goggles, ...headBounds, 0.0065, union(helmet, inflate(face, -0.004))),
-      [{ material: 'lens', field: goggleLens }],
-      'goggles',
-    ),
+    ...build(face, headBounds, 0.01, { cover: union(helmet, goggles, neckWarmer), material: 'skin' }),
+    ...build(neckWarmer, headBounds, 0.01, { cover: union(helmet, jacket), material: 'neckWarmer' }),
+    ...build(goggles, headBounds, 0.0075, {
+      cover: union(helmet, inflate(face, -0.004)),
+      regions: [{ material: 'lens', field: goggleLens }],
+      material: 'goggles',
+    }),
+    { material: 'webbing', mesh: createGoggleStrap() },
   ];
 }
 
 function createHelmet() {
-  const { face, helmet } = head;
-  return [
-    ...paint(
-      build(helmet, ...headBounds, 0.0095, inflate(face, -0.002)),
-      [{ material: 'helmetTrim', field: helmetTrim }],
-      'helmet',
-    ),
-    { material: 'webbing', mesh: build(goggleStrap, ...headBounds, 0.0085, helmet) },
-  ];
+  return build(head.helmet, headBounds, 0.0095, {
+    cover: inflate(head.face, -0.002),
+    regions: [{ material: 'helmetTrim', field: helmetTrim }],
+    material: 'helmet',
+  });
 }
 
 function createBody() {
-  const covers = union(harness, trousers, gloves[-1], gloves[1]);
   return [
-    ...paint(
-      build(jacket, [-0.5, 0.2, -0.5], [0.2, 1.08, 0.5], 0.0155, covers),
-      [
-        { material: 'harnessSeam', field: jacketZip },
-        { material: 'jacketYoke', field: jacketYoke },
-      ],
-      'jacket',
-    ),
-    {
+    ...build(jacket, [[-0.5, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
+      cover: union(harness, trousers, gloves[-1], gloves[1]),
+      regions: [{ material: 'jacketYoke', field: jacketYoke }],
+      material: 'jacket',
+    }),
+    ...build(trousers, [[-0.3, -0.05, -0.3], [0.66, 0.56, 0.3]], 0.0135, {
+      cover: union(harness, jacket),
       material: 'trousers',
-      mesh: build(trousers, [-0.3, -0.05, -0.3], [0.66, 0.56, 0.3], 0.0155, union(harness, jacket)),
-    },
-    ...[-1, 1].map((side) => ({
-      material: 'glove',
-      mesh: build(gloves[side], ...around(hands[side], 0.16), 0.0075, jacket),
-    })),
+    }),
+    ...[-1, 1].flatMap((side) =>
+      build(gloves[side], around(hands[side], 0.16), 0.009, { cover: jacket, material: 'glove' }),
+    ),
   ];
 }
 
 function createHarness() {
-  const cover = union(jacket, trousers);
-  const mesh = build(harness, [-0.56, -0.03, -0.27], [0.34, 0.9, 0.27], 0.0165, cover);
+  const fabrics = build(harness, [[-0.56, -0.03, -0.27], [0.34, 0.9, 0.27]], 0.0115, {
+    cover: union(jacket, trousers),
+    regions: harnessRegions,
+    material: 'harness',
+  });
   const straps = createStraps().map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
-  return [...paintHarness(mesh), ...straps];
+  return [...fabrics, ...straps];
 }
 
 /** Joins the parts that share a material, and gives a color to each vertex. */
 function groupByMaterial(parts) {
   const groups = new Map();
-  for (const { material, mesh } of parts) {
-    const matte = MATTE_COLORS[material];
-    const base = matte ? toLinearColor(matte) : [1, 1, 1];
-    const group = groups.get(matte ? 'matte' : material) ?? { meshes: [], colors: [] };
+  for (const { material: name, mesh } of parts) {
+    const matte = MATTE_COLORS[name];
+    const { material, shade: tint } = matte
+      ? { material: 'matte', shade: 1 }
+      : (SHADES[name] ?? { material: name, shade: 1 });
+    const base = matte ? toLinearColor(matte) : [tint, tint, tint];
+    const group = groups.get(material) ?? { meshes: [], colors: [] };
     group.meshes.push(mesh);
     group.colors = group.colors.concat(mesh.shades.map((shade) => scale(base, shade)));
-    groups.set(matte ? 'matte' : material, group);
+    groups.set(material, group);
   }
   return [...groups].map(([material, { meshes, colors }]) => ({
     material,
@@ -180,24 +185,17 @@ function groupByMaterial(parts) {
   }));
 }
 
-function createLinePart() {
-  const segments = { positions: [], colors: [] };
-  for (const [name, lines] of Object.entries(createLines(RISERS, brakeStarts))) {
-    segments.positions.push(...lines.flat());
-    segments.colors.push(...lines.flat().map(() => toLinearColor(LINE_COLORS[name])));
-  }
-  return { material: 'line', segments };
-}
-
 const bootParts = createBoots();
+const headParts = [...createHead(), ...createHelmet()];
+const isShell = ({ material }) => material === 'helmet';
 const nodes = {
   body: [
     ...groupByMaterial([...createWing(), ...createHarness(), ...createBody(), ...bootParts]),
-    createLinePart(),
+    { material: 'line', segments: createLines(RISERS, brakeStarts).flat() },
   ],
   // Apart, because the view from the eyes of the pilot hides them.
-  head: groupByMaterial(createHead()),
-  helmet: groupByMaterial(createHelmet()),
+  head: groupByMaterial(headParts.filter((part) => !isShell(part))),
+  helmet: groupByMaterial(headParts.filter(isShell)),
 };
 
 // The origin is under the feet, so that the pilot stands on the ground at take-off and landing.
