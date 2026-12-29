@@ -1,14 +1,11 @@
 import { type Entity, ScreenSpaceEventType, type Viewer } from 'cesium';
-import { getTrackBoundingSphere } from '../map/track';
 import type { Gestures } from './gestures';
 
-export type CameraMode = 'overview' | 'follow' | 'free';
+export type CameraMode = 'follow' | 'free';
 
-const OVERVIEW_DURATION_S = 1.5;
-
-/** Switches between the view of the whole track, the paraglider, and a free camera. */
+/** Switches between a camera that follows the paraglider and a free one. */
 export class CameraModes {
-  private mode: CameraMode = 'overview';
+  private mode: CameraMode = 'follow';
   private paraglider: Entity | undefined;
   private readonly listeners = new Set<() => void>();
 
@@ -20,14 +17,13 @@ export class CameraModes {
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
       ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
-    gestures.applyFreeGestures();
+    gestures.applyFollowGestures();
   }
 
+  /** Follows the paraglider of a new flight. */
   setParaglider(entity: Entity): void {
     this.paraglider = entity;
-    if (this.mode === 'follow') {
-      this.viewer.trackedEntity = entity;
-    }
+    this.setCameraMode('follow');
   }
 
   getMode(): CameraMode {
@@ -37,25 +33,14 @@ export class CameraModes {
   setCameraMode(mode: CameraMode): void {
     this.mode = mode;
     if (mode === 'follow') {
-      this.viewer.camera.cancelFlight();
       this.gestures.applyFollowGestures();
       this.viewer.trackedEntity = this.paraglider;
     } else {
       this.viewer.trackedEntity = undefined;
       this.gestures.applyFreeGestures();
     }
-    if (mode === 'overview') {
-      this.showWholeTrack();
-    }
     for (const listener of this.listeners) {
       listener();
-    }
-  }
-
-  /** Follows the paraglider when playback starts, unless the user has released the camera. */
-  followOnPlay(): void {
-    if (this.mode === 'overview') {
-      this.setCameraMode('follow');
     }
   }
 
@@ -63,12 +48,5 @@ export class CameraModes {
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
-  }
-
-  private showWholeTrack(): void {
-    const sphere = getTrackBoundingSphere();
-    if (sphere) {
-      this.viewer.camera.flyToBoundingSphere(sphere, { duration: OVERVIEW_DURATION_S });
-    }
   }
 }

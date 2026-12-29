@@ -1,6 +1,5 @@
 import {
   ArcType,
-  BoundingSphere,
   Cartesian3,
   Color,
   GeometryInstance,
@@ -16,7 +15,6 @@ import { varioColor } from './varioColors';
 const MIN_POINT_DISTANCE_M = 0.05;
 
 let trackPrimitive: Primitive | undefined;
-let boundingSphere: BoundingSphere | undefined;
 
 /** Draws the flight in the air, colored by vertical speed, in place of the previous one. */
 export function drawTrack(viewer: Viewer, flight: Flight, offsetM: number): void {
@@ -26,7 +24,6 @@ export function drawTrack(viewer: Viewer, flight: Flight, offsetM: number): void
   }
 
   const { positions, colors } = createVertices(flight, offsetM);
-  boundingSphere = BoundingSphere.fromPoints(positions);
   // A line needs two distinct points: a recording that never moves has none.
   if (positions.length < 2) {
     return;
@@ -45,11 +42,6 @@ export function drawTrack(viewer: Viewer, flight: Flight, offsetM: number): void
     appearance: new PolylineColorAppearance(),
   });
   viewer.scene.primitives.add(trackPrimitive);
-}
-
-/** Returns the sphere around the current track, used to frame it. */
-export function getTrackBoundingSphere(): BoundingSphere | undefined {
-  return boundingSphere;
 }
 
 function createVertices(

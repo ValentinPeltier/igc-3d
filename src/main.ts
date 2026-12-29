@@ -30,11 +30,6 @@ async function start(): Promise<void> {
     const player = new Player(viewer);
     await showFlight(viewer, player, cameraModes, await loadSampleText());
     createControlBar(document.body, viewer, player, cameraModes);
-    player.onChange(() => {
-      if (player.isPlaying()) {
-        cameraModes.followOnPlay();
-      }
-    });
   } catch (error) {
     if (!(error instanceof AppError)) {
       throw error;
@@ -54,7 +49,6 @@ async function showFlight(
   drawTrack(viewer, flight, offsetM);
   cameraModes.setParaglider(placeParaglider(viewer, flight, offsetM));
   player.load(flight);
-  cameraModes.setCameraMode('overview');
 }
 
 // Temporary, until the file picker of milestone 7: in development, ?flight=1 opens the first file of
