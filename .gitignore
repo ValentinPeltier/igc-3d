@@ -12,3 +12,6 @@ dist
 .vscode
 .idea
 .DS_Store
+
+# Real flights hold personal data
+flights.local

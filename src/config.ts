@@ -10,6 +10,17 @@ export const VARIO_COLOR_STOPS = [
 /** Averaging window of the vertical speed, in seconds. */
 export const VARIO_WINDOW_S = 5;
 
+/** Vertical speed change between two points, in m/s, that reveals a GPS altitude error. */
+export const SPIKE_MIN_SPEED_CHANGE = 8;
+/** Longest altitude error that can be corrected, in seconds. */
+export const SPIKE_MAX_DURATION_S = 20;
+/** Number of points used to measure the vertical speed before and after an error. */
+export const SPIKE_CONTEXT_POINTS = 3;
+/** Speed mismatch, in m/s, under which the altitude is considered back to normal. */
+export const SPIKE_GOOD_MISMATCH = 2;
+/** Speed mismatch, in m/s, above which the change is a real manoeuvre and is kept. */
+export const SPIKE_MAX_MISMATCH = 6;
+
 export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
 

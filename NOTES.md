@@ -25,6 +25,18 @@ Deviations from the plan and tuned settings.
   - The map is drawn at the screen density, up to 2 (`MAX_PIXEL_RATIO`), for smoother lines.
 - Milestone 6 must keep these settings when it restores the default Cesium gestures.
 
+## Milestone 3
+
+- GPS altitude errors are corrected now, at the request of the owner, instead of later. The step is
+  in `src/igc/smoothAltitude.ts`, called by `prepareFlight` once the altitude source is known. The
+  raw points of `parseIgc` are unchanged. The thresholds are in `src/config.ts` (`SPIKE_...`).
+- Shape of the errors in the three real flights provided: the altitude jumps by 50 to 280 m in one
+  second, then returns in 3 to 10 s, slower and slower. Horizontal positions are fine.
+- Check against the barometer, which the correction does not use: on the longest flight, 99 % of the
+  vertical speeds are within 1.7 m/s of the barometer after correction, against 18.8 m/s before.
+- Real flights are kept in `flights.local/`, which Git ignores because they hold personal data. The
+  automated tests use synthetic errors with the same shape.
+
 ## Commits
 
 - Commit titles follow Conventional Commits with a gitmoji as the scope, such as
