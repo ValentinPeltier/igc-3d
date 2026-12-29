@@ -23,9 +23,14 @@ export const fr = {
     },
     hideInfo: 'Masquer les informations du vol',
     showInfo: 'Afficher les informations du vol',
+    hidePlaces: 'Masquer les noms des lieux',
+    showPlaces: 'Afficher les noms des lieux',
     recordingMode: 'Mode enregistrement',
     settings: 'Paramètres',
     otherFile: 'Autre fichier',
+  },
+  places: {
+    altitude: '{altitude} m',
   },
   recording: {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
@@ -114,5 +119,6 @@ export const fr = {
     skippedLines: '{count} lignes illisibles ont été ignorées.',
     autoOffsetFailed:
       'Calage automatique de l’altitude impossible : réglez le décalage à la main.',
+    placesNotLoaded: 'Noms des lieux indisponibles pour le moment.',
   },
 } as const;

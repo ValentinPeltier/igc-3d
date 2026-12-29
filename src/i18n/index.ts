@@ -1,5 +1,6 @@
 import { fr } from './fr';
 
+export const LANGUAGE = 'fr';
 export const LOCALE = 'fr-FR';
 
 type LeafPaths<T> = {

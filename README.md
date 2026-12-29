@@ -22,6 +22,7 @@ No account, key or token is needed.
 | --- | --- | --- |
 | Terrain, worldwide | [Mapterhorn](https://mapterhorn.com/faq/) | No rate limit today, and no promise for the future |
 | Photos of France | [IGN, Géoplateforme](https://cartes.gouv.fr/cgu/?lang=fr) | Tiles are exempt from the rate limits |
+| Names of places | [OpenFreeMap](https://openfreemap.org/), from OpenStreetMap | No limit of requests |
 | Images elsewhere | [Mapterhorn](https://mapterhorn.com/attribution): Sentinel-2, 10 m per pixel, and swisstopo photos in Switzerland | Same as the terrain |
 
 These are free public services, without any guarantee of availability. Their credits must stay on the map.
@@ -43,6 +44,7 @@ These are free public services, without any guarantee of availability. Their cre
 | `src/i18n` | French texts and formatting helpers |
 | `src/igc` | IGC parsing and flight preparation |
 | `src/map` | Cesium viewer, track, altitude calibration, paraglider |
+| `src/places` | Names and altitudes of the summits, passes, towns and villages |
 | `src/playback` | Clock and playback controls |
 | `src/camera` | Camera modes and gestures |
 | `src/ui` | User interface |

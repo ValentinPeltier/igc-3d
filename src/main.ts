@@ -6,7 +6,7 @@ import { createGestures } from './camera/gestures';
 import { smoothMouseInput } from './camera/inputSmoothing';
 import { EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
 import { AppError } from './errors';
-import { type Message, t } from './i18n';
+import { LANGUAGE, type Message, t } from './i18n';
 import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
 import type { Flight, IgcParseResult } from './igc/types';
@@ -17,6 +17,8 @@ import { Paraglider } from './map/paraglider';
 import { loadParagliderModel } from './map/paragliderModel';
 import { preloadTilesAround } from './map/tilePreloader';
 import { Track } from './map/track';
+import { PlaceLabels } from './places/placeLabels';
+import { PlaceLoader } from './places/placeLoader';
 import { Player } from './playback/player';
 import { type SettingKey, SettingsStore } from './settings';
 import { createControlBar } from './ui/controlBar';
@@ -74,12 +76,19 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const flightInfo = new FlightInfo(document.body, player, () =>
     opened && measureHeightAboveGround(viewer, opened.flight, opened.offsetM),
   );
+  const placeLabels = new PlaceLabels(
+    viewer,
+    new PlaceLoader(viewer.terrainProvider, LANGUAGE),
+    findPanels,
+    () => notifications.showWarnings([{ key: 'warnings.placesNotLoaded' }]),
+  );
   const settingsPage = createSettingsPage(document.body, settings, (offsetM) => {
     if (opened) {
       redrawFlight({ ...opened, offsetM });
     }
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
+    showPlaces: (isShown) => placeLabels.setShown(isShown),
     showInfo: (isShown) => flightInfo.setShown(isShown),
     startRecordingMode: createRecordingMode(document.body, map),
     openSettings: settingsPage.open,
@@ -192,6 +201,12 @@ async function readExample(): Promise<IgcParseResult> {
     throw new AppError('errors.exampleNotLoaded');
   }
   return parseIgc(await response.text());
+}
+
+/** Parts of the screen that the interface covers. */
+function findPanels(): DOMRect[] {
+  const panels = document.querySelectorAll('.flight-info, .control-bar');
+  return [...panels].map((panel) => panel.getBoundingClientRect());
 }
 
 function toMessage(error: unknown): Message {

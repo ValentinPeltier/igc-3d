@@ -3,13 +3,6 @@
 Requests of the owner that are not in the plan and not implemented yet, in this order. All date from
 2026-12-29.
 
-## Names of the summits, passes and other points of interest
-
-A button shows the names and altitudes of the summits, passes and other points around the flight. The most
-important ones come first, and more appear when zooming in. Villages and towns are all wanted too. To check
-on the flight of 21 August 2026: Dent de Crolles with its altitude, Lumbin and Saint-Hilaire-du-Touvet, a
-village that is now part of a larger municipality.
-
 ## Clouds and sun of the day of the flight
 
 - Clouds that roughly match the weather and the cloud base of the place, day and hour. The owner accepts the

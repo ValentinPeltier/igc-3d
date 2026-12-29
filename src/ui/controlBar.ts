@@ -9,6 +9,7 @@ import { SeekSlider } from './seekSlider';
 
 export interface ControlBarActions {
   showInfo: (isShown: boolean) => void;
+  showPlaces: (isShown: boolean) => void;
   startRecordingMode: () => void;
   openSettings: () => void;
   openFilePicker: () => void;
@@ -41,7 +42,8 @@ export function createControlBar(
     time,
     speedSelect,
     camera.element,
-    createInfoButton(actions.showInfo),
+    createToggleButton('places', false, actions.showPlaces),
+    createToggleButton('info', true, actions.showInfo),
     createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
     createIconButton('settings', t('controls.settings'), actions.openSettings),
     createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
@@ -89,16 +91,33 @@ function createIconButton(
   return button;
 }
 
-/** Button that shows or hides the flight information at the top of the screen. */
-function createInfoButton(showInfo: (isShown: boolean) => void): HTMLButtonElement {
-  let isShown = true;
+const TOGGLES = {
+  info: {
+    icons: { shown: 'infoShown', hidden: 'infoHidden' },
+    labels: { shown: 'controls.hideInfo', hidden: 'controls.showInfo' },
+  },
+  places: {
+    icons: { shown: 'placesShown', hidden: 'placesHidden' },
+    labels: { shown: 'controls.hidePlaces', hidden: 'controls.showPlaces' },
+  },
+} as const;
+
+/** Button that shows or hides something on the screen. */
+function createToggleButton(
+  name: keyof typeof TOGGLES,
+  isShownAtStart: boolean,
+  show: (isShown: boolean) => void,
+): HTMLButtonElement {
+  const { icons, labels } = TOGGLES[name];
+  let isShown = isShownAtStart;
   const refresh = () => {
-    button.replaceChildren(createIcon(isShown ? 'infoShown' : 'infoHidden'));
-    setLabel(button, t(isShown ? 'controls.hideInfo' : 'controls.showInfo'));
+    const state = isShown ? 'shown' : 'hidden';
+    button.replaceChildren(createIcon(icons[state]));
+    setLabel(button, t(labels[state]));
   };
   const button = createButton('control-button', '', () => {
     isShown = !isShown;
-    showInfo(isShown);
+    show(isShown);
     refresh();
   });
   refresh();

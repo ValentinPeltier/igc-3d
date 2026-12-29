@@ -171,13 +171,17 @@ export const TERRAIN_MAX_PENDING_TILES = 24;
 /** Decoded images kept in memory, 1 MB each. */
 export const TERRAIN_IMAGE_CACHE_SIZE = 48;
 
-/** Aerial photos of France. */
+/**
+ * Aerial photos of France. The layer without HR changes to a satellite image below level 13, with
+ * other colors: the limit was visible on the map.
+ */
 export const IGN_URL =
   'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0' +
-  '&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM' +
+  '&LAYER=HR.ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM' +
   '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 export const IGN_CREDIT =
   '<a href="https://cartes.gouv.fr" target="_blank" rel="noopener">© IGN</a>';
+export const IGN_MIN_LEVEL = 9;
 export const IGN_MAX_LEVEL = 19;
 /** Bounds of France, in degrees: mainland, West Indies, Guiana, Reunion and Mayotte. */
 export const FRENCH_AREAS = [
@@ -194,3 +198,47 @@ export const WORLD_IMAGERY_CREDIT =
   '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">' +
   'Copernicus, swisstopo</a>';
 export const IMAGERY_MAX_LEVEL = 19;
+
+/** Names of the places, from OpenStreetMap. The service has no limit of requests. */
+export const PLACES_URL = 'https://tiles.openfreemap.org/planet';
+export const PLACES_CREDIT =
+  '<a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> ' +
+  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+/** The near tiles have every pass and summit, and the far ones only the main ones. */
+export const PLACES_LEVELS = { near: 12, far: 10 } as const;
+/** Tiles loaded on each side of the camera: about 7 km each for the near ones, and 28 km for the others. */
+export const PLACES_TILE_RADIUS = 1;
+/** Terrain level used to measure altitudes, above the level of the tile. */
+export const PLACES_TERRAIN_SHIFT = 3;
+/** The altitudes measured on the terrain are rounded, because they are not exact. */
+export const SAMPLED_ALTITUDE_STEP_M = 10;
+export const PLACES_RELOAD_DISTANCE_M = 2500;
+export const PLACES_REFRESH_MS = 150;
+/** Checks of whether a mountain hides a place, at each refresh: more would slow phones down. */
+export const PLACES_MAX_CHECKS = 3;
+export const PLACES_MAX_LABELS = 40;
+export const PLACES_MAX_LABELS_PHONE = 18;
+/** Height of the names above the ground, so that the terrain does not cut them. */
+export const PLACE_LIFT_M = 25;
+/**
+ * Farthest distance of a name: `first` for the most important place of its area, whose rank is
+ * `firstRank`, then less for each rank. `local` is for the places missing from the map of the region.
+ */
+export const PLACE_REACH_M = {
+  city: { first: 80_000, local: 80_000, firstRank: 1, decrease: 0 },
+  town: { first: 30_000, local: 15_000, firstRank: 11, decrease: 0.1 },
+  peak: { first: 50_000, local: 6_000, firstRank: 1, decrease: 0.5 },
+  lake: { first: 30_000, local: 6_000, firstRank: 1, decrease: 0 },
+  pass: { first: 15_000, local: 5_000, firstRank: 1, decrease: 0.2 },
+  village: { first: 14_000, local: 6_000, firstRank: 11, decrease: 0.06 },
+  hamlet: { first: 2_500, local: 2_500, firstRank: 11, decrease: 0 },
+} as const;
+export const PLACE_COLORS = {
+  city: '#ffffff',
+  town: '#ffffff',
+  village: '#ffffff',
+  hamlet: '#ffffff',
+  peak: '#fde68a',
+  pass: '#fde68a',
+  lake: '#bae6fd',
+} as const;

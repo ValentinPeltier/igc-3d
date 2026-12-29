@@ -70,6 +70,8 @@ input {
   z-index: 3;
   bottom: var(--safe-bottom);
   left: var(--safe-left);
+  /* On phones, the credits of the place names need a second line. */
+  line-height: 1.2;
 }
 
 /* Welcome screen */
@@ -844,15 +846,15 @@ input {
     text-align: right;
   }
 
-  /* Narrower than usual, to keep the eight controls on one line. */
+  /* Narrower than usual, to keep the nine controls on one line. */
   .control-button,
   .control-select {
-    min-width: 38px;
-    padding: 0 4px;
+    min-width: 34px;
+    padding: 0 2px;
   }
 
   .control-camera {
-    width: 38px;
+    width: 34px;
   }
 
   .flight-info {

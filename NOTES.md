@@ -148,6 +148,10 @@ README lists the new sources and what they promise.
   worker, to keep the animation smooth.
 - The heights are above sea level, not above the ellipsoid. The offsets computed for the altitudes are
   therefore close to 0 instead of 50 m. The offsets listed under milestone 4 are the old ones.
+- The IGN layer `HR.ORTHOIMAGERY.ORTHOPHOTOS` has the same photos at every zoom level. The usual one,
+  `ORTHOIMAGERY.ORTHOPHOTOS`, changes to a satellite image below level 13, with other colors: the owner saw
+  the limit a few kilometres from the paraglider. The HR layer is white outside France, so
+  `src/map/imageryProvider.ts` replaces the white parts with the images of the world.
 - One imagery provider chooses between the two sources. With two layers, CesiumJS would stretch a blurry
   IGN image over the better one below.
 - Checked with the three real flights and the example flight: the paraglider is 0 to 7 m above the ground
@@ -155,6 +159,18 @@ README lists the new sources and what they promise.
   Thin lines can show between these stretched images.
 - Drawing a frame takes about as long as before: 22 ms against 19 ms on average, on one computer with a
   phone-sized window, waiting for the graphics card at each frame. Not measured on a phone.
+
+## Names of the places
+
+- They come from the vector tiles of OpenFreeMap, made from OpenStreetMap. The service has no limit of
+  requests, and covers the world, so there is nothing to host or to update. It gives no guarantee.
+- `src/places/vectorTile.ts` reads the tiles without a library, as only named points are needed.
+- The tiles rank the places of each area. The rank of a summit comes from its altitude and from its
+  Wikipedia page, and that of a town from its population. It decides how far the name shows
+  (`PLACE_REACH_M`): 50 km for the Dent de Crolles, about 9 km for Lumbin.
+- The data has no altitude for villages: it is measured on the terrain and rounded to 10 m.
+- The names overlap neither each other nor the panels, and a mountain hides them. This last check is slow,
+  so only a few are done at a time.
 
 ## Commits
 
