@@ -23,7 +23,6 @@ Deviations from the plan and tuned settings.
     upgrading CesiumJS.
   - Zoom inertia is off. `inertiaZoom` is set to 1, because 0 still leaves a short drift.
   - The map is drawn at the screen density, up to 2 (`MAX_PIXEL_RATIO`), for smoother lines.
-- Milestone 6 must keep these settings when it restores the default Cesium gestures.
 
 ## Milestone 3
 
@@ -36,6 +35,22 @@ Deviations from the plan and tuned settings.
   vertical speeds are within 1.7 m/s of the barometer after correction, against 18.8 m/s before.
 - Real flights are kept in `flights.local/`, which Git ignores because they hold personal data. The
   automated tests use synthetic errors with the same shape.
+
+## Milestone 4
+
+- The altitude offset uses both ends of the flight, not only the takeoff, and keeps the higher one.
+  With the takeoff alone, the landings of the three real flights were 13 to 78 m underground,
+  because the first GPS altitudes were too high. The offsets are now 54, 55 and 47 m, close to the
+  known difference of about 50 m between the two altitude references in France.
+- Consequence: the takeoffs float 78, 21 and 11 m above the ground.
+- Horizontal positions were checked from above on the takeoff and landing sites: no shift.
+- `viewer.terrainProvider` is undefined until the world terrain is loaded, so the calibration waits
+  for it, up to `TERRAIN_TIMEOUT_S`.
+
+## Milestone 6
+
+- The wheel and the mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the
+  owner. It replays the real events in small steps, so Cesium keeps doing all the camera work.
 
 ## Commits
 

@@ -28,6 +28,8 @@ export const TRACK_WIDTH_PX = 3;
 
 /** Beyond this offset, the automatic altitude calibration is rejected. */
 export const MAX_AUTO_OFFSET_M = 150;
+/** Without terrain after this delay, the automatic altitude calibration gives up. */
+export const TERRAIN_TIMEOUT_S = 15;
 export const MANUAL_OFFSET_MIN_M = -300;
 export const MANUAL_OFFSET_MAX_M = 300;
 
@@ -53,3 +55,6 @@ export const TOUCH_ROTATE_RATE = 1.77;
 
 /** Rendering density limit: sharper lines on phones without drawing every physical pixel. */
 export const MAX_PIXEL_RATIO = 2;
+
+/** Time constant of the mouse smoothing, in milliseconds: higher is softer but lags more. */
+export const MOUSE_SMOOTHING_MS = 60;

@@ -1,33 +1,27 @@
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import './styles.css';
-import {
-  ArcType,
-  Cartesian3,
-  ClockRange,
-  Color,
-  GeometryInstance,
-  JulianDate,
-  PolylineColorAppearance,
-  PolylineGeometry,
-  Primitive,
-  SampledPositionProperty,
-  type Viewer,
-} from 'cesium';
-import { tuneCameraSensitivity } from './camera/gestures';
-import { FOLLOW_VIEW_OFFSET, TRACK_WIDTH_PX } from './config';
+import type { Viewer } from 'cesium';
+import shortFlight from '../tests/fixtures/short-flight.igc?raw';
+import { createGestures } from './camera/gestures';
+import { smoothMouseInput } from './camera/inputSmoothing';
 import { AppError } from './errors';
 import { t } from './i18n';
+import { parseIgc } from './igc/parseIgc';
+import { prepareFlight } from './igc/prepareFlight';
+import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
+import { drawTrack, getTrackBoundingSphere } from './map/track';
 
 document.title = t('app.title');
-start();
+void start();
 
-function start(): void {
+async function start(): Promise<void> {
   const container = document.querySelector<HTMLElement>('#map')!;
   try {
     const viewer = createViewer(container);
-    tuneCameraSensitivity(viewer);
-    showPrototype(viewer);
+    smoothMouseInput(viewer);
+    createGestures(viewer).applyFreeGestures();
+    await showFlight(viewer, await loadSampleText());
   } catch (error) {
     if (!(error instanceof AppError)) {
       throw error;
@@ -36,54 +30,27 @@ function start(): void {
   }
 }
 
-// Temporary prototype, removed in milestone 4: a line in the air above Annecy and a followed point.
-function showPrototype(viewer: Viewer): void {
-  const durationS = 60;
-  const positions = [
-    [6.11, 45.89],
-    [6.12, 45.905],
-    [6.13, 45.9],
-    [6.14, 45.91],
-    [6.15, 45.9],
-  ].map(([longitude, latitude]) => Cartesian3.fromDegrees(longitude!, latitude!, 2500));
-  const colors = [Color.BLUE, Color.CYAN, Color.WHITE, Color.ORANGE, Color.RED];
+async function showFlight(viewer: Viewer, text: string): Promise<void> {
+  const flight = prepareFlight(parseIgc(text));
+  const { offsetM } = await computeAltitudeOffset(viewer, flight);
+  drawTrack(viewer, flight, offsetM);
+  const sphere = getTrackBoundingSphere();
+  if (sphere) {
+    viewer.camera.flyToBoundingSphere(sphere, { duration: 1.5 });
+  }
+}
 
-  viewer.scene.primitives.add(
-    new Primitive({
-      geometryInstances: new GeometryInstance({
-        geometry: new PolylineGeometry({
-          positions,
-          colors,
-          colorsPerVertex: true,
-          width: TRACK_WIDTH_PX,
-          arcType: ArcType.NONE,
-        }),
-      }),
-      appearance: new PolylineColorAppearance(),
-    }),
-  );
-
-  const startTime = JulianDate.now();
-  const atRatio = (ratio: number) =>
-    JulianDate.addSeconds(startTime, ratio * durationS, new JulianDate());
-  const position = new SampledPositionProperty();
-  positions.forEach((sample, index) =>
-    position.addSample(atRatio(index / (positions.length - 1)), sample),
-  );
-
-  viewer.trackedEntity = viewer.entities.add({
-    position,
-    point: { pixelSize: 14, color: Color.YELLOW, outlineColor: Color.BLACK, outlineWidth: 2 },
-    viewFrom: new Cartesian3(
-      FOLLOW_VIEW_OFFSET.east,
-      FOLLOW_VIEW_OFFSET.north,
-      FOLLOW_VIEW_OFFSET.up,
-    ),
+// Temporary, until the file picker of milestone 7: in development, ?flight=1 opens the first file of
+// flights.local/. Real flights must not end up in the production build.
+async function loadSampleText(): Promise<string> {
+  if (!import.meta.env.DEV) {
+    return shortFlight;
+  }
+  const files = import.meta.glob<string>('../flights.local/*.igc', {
+    query: '?raw',
+    import: 'default',
   });
-
-  viewer.clock.startTime = startTime;
-  viewer.clock.stopTime = atRatio(1);
-  viewer.clock.currentTime = startTime;
-  viewer.clock.clockRange = ClockRange.LOOP_STOP;
-  viewer.clock.shouldAnimate = true;
+  const index = Number(new URLSearchParams(location.search).get('flight') ?? 1) - 1;
+  const load = Object.values(files)[index];
+  return load ? load() : shortFlight;
 }
