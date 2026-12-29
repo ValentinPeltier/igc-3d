@@ -3,7 +3,7 @@
 A website that turns an IGC file (GPS track of a paragliding flight) into an interactive 3D map,
 with terrain and aerial imagery. The file is processed in the browser and never uploaded.
 
-The user interface is in French. Non-commercial use only.
+The user interface is in French and English. Non-commercial use only.
 
 ## Setup
 
@@ -41,7 +41,7 @@ These are free public services, without any guarantee of availability. Their cre
 
 | Folder | Content |
 | --- | --- |
-| `src/i18n` | French texts and formatting helpers |
+| `src/i18n` | French and English texts, choice of the language, formatting helpers |
 | `src/igc` | IGC parsing and flight preparation |
 | `src/map` | Cesium viewer, track, altitude calibration, paraglider |
 | `src/places` | Names and altitudes of the summits, passes, towns and villages |

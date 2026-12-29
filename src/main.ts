@@ -6,7 +6,8 @@ import { createGestures } from './camera/gestures';
 import { smoothMouseInput } from './camera/inputSmoothing';
 import { EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
 import { AppError } from './errors';
-import { LANGUAGE, type Message, t } from './i18n';
+import { getLanguage, type Language, type Message, setLanguage, t } from './i18n';
+import { findLanguage, storeLanguage } from './i18n/language';
 import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
 import type { Flight, IgcParseResult } from './igc/types';
@@ -21,7 +22,9 @@ import { setViewDetail } from './map/viewDetail';
 import { PlaceLabels } from './places/placeLabels';
 import { PlaceLoader } from './places/placeLoader';
 import { Player } from './playback/player';
+import { keepForReload, type ReloadState, takeReloadState } from './reloadState';
 import { type SettingKey, SettingsStore } from './settings';
+import { createAboutPage } from './ui/aboutPage';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
 import { FlightInfo } from './ui/flightInfo';
@@ -40,11 +43,14 @@ const PREPARATION_KEYS: readonly SettingKey[] = [
 
 /** The flight on screen, with the file content needed to prepare it again. */
 interface OpenedFlight {
+  igc: string;
   source: IgcParseResult;
   flight: Flight;
   offsetM: number;
 }
 
+setLanguage(findLanguage());
+document.documentElement.lang = getLanguage();
 document.title = t('app.title');
 start();
 
@@ -70,23 +76,32 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     track.setPilotDirection(isPilotView ? paraglider.findDirection(viewer.clock.currentTime) : null);
   });
   let opened: OpenedFlight | null = null;
+  let lastRequest = 0;
 
-  const fileDrop = createFileDrop(document.body, (file) => void open(() => readFile(file)), () =>
-    void open(readExample),
-  );
+  const openAbout = createAboutPage(document.body);
+  const fileDrop = createFileDrop(document.body, {
+    openFile: (file) => void open(() => readFile(file)),
+    openExample: () => void open(readExample),
+    openAbout,
+    changeLanguage: (language) => changeLanguage(language, false),
+  });
   const flightInfo = new FlightInfo(document.body, player, () =>
     opened && measureHeightAboveGround(viewer, opened.flight, opened.offsetM),
   );
   const placeLabels = new PlaceLabels(
     viewer,
-    new PlaceLoader(viewer.terrainProvider, LANGUAGE),
+    new PlaceLoader(viewer.terrainProvider, getLanguage()),
     findPanels,
     () => notifications.showWarnings([{ key: 'warnings.placesNotLoaded' }]),
   );
-  const settingsPage = createSettingsPage(document.body, settings, (offsetM) => {
-    if (opened) {
-      redrawFlight({ ...opened, offsetM });
-    }
+  const settingsPage = createSettingsPage(document.body, settings, {
+    changeOffset: (offsetM) => {
+      if (opened) {
+        redrawFlight({ ...opened, offsetM });
+      }
+    },
+    changeLanguage: (language) => changeLanguage(language, true),
+    openAbout,
   });
   const controlBar = createControlBar(document.body, player, cameraModes, {
     showPlaces: (isShown) => placeLabels.setShown(isShown),
@@ -103,6 +118,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   });
 
   void showModel();
+  restore(takeReloadState(sessionStorage));
 
   /** Without the 3D model, the site still works with a point. */
   async function showModel(): Promise<void> {
@@ -130,19 +146,47 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     }
   });
 
-  let lastRequest = 0;
-  async function open(read: () => Promise<IgcParseResult>): Promise<void> {
+  /** Loads the page again, because its texts are written once, then shows the same flight. */
+  function changeLanguage(language: Language, showsSettings: boolean): void {
+    storeLanguage(language);
+    keepForReload(sessionStorage, {
+      flight: opened && {
+        igc: opened.igc,
+        offsetM: opened.offsetM,
+        elapsedSeconds: player.elapsedSeconds(),
+      },
+      showsSettings,
+    });
+    location.reload();
+  }
+
+  function restore(state: ReloadState | null): void {
+    if (state?.showsSettings) {
+      settingsPage.open();
+    }
+    if (state?.flight) {
+      const { igc, offsetM, elapsedSeconds } = state.flight;
+      void open(async () => igc, { offsetM, elapsedSeconds });
+    }
+  }
+
+  async function open(
+    read: () => Promise<string>,
+    previous?: { offsetM: number; elapsedSeconds: number },
+  ): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
     fileDrop.setBusy(true);
     try {
-      const source = await read();
+      const igc = await read();
+      const source = parseIgc(igc);
       const flight = prepareFlight(source, settings.get());
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ source, flight, offsetM });
+        showFlight({ igc, source, flight, offsetM: previous?.offsetM ?? offsetM });
+        player.seek(previous?.elapsedSeconds ?? 0);
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
       }
     } catch (error) {
@@ -193,19 +237,19 @@ function createMap(container: HTMLElement, notifications: Notifications): Viewer
   return viewer;
 }
 
-async function readFile(file: File): Promise<IgcParseResult> {
+async function readFile(file: File): Promise<string> {
   if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
     throw new AppError('errors.fileTooLarge', { max: MAX_FILE_SIZE_MB });
   }
-  return parseIgc(await file.text());
+  return file.text();
 }
 
-async function readExample(): Promise<IgcParseResult> {
+async function readExample(): Promise<string> {
   const response = await fetch(EXAMPLE_FLIGHT_PATH);
   if (!response.ok) {
     throw new AppError('errors.exampleNotLoaded');
   }
-  return parseIgc(await response.text());
+  return response.text();
 }
 
 /** Parts of the screen that the interface covers. */

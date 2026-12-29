@@ -255,3 +255,6 @@ export const PLACE_COLORS = {
   pass: '#fde68a',
   lake: '#bae6fd',
 } as const;
+
+/** The clouds of the day of the flight, from Open-Meteo: also shows their credit and their limits. */
+export const SHOWS_WEATHER: boolean = false;

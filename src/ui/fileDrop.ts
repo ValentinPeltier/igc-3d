@@ -1,5 +1,6 @@
-import { t } from '../i18n';
+import { getLanguage, type Language, LANGUAGES, t } from '../i18n';
 import { createButton, createElement } from './dom';
+import { LANGUAGE_NAMES } from './settingsPage';
 
 export interface FileDrop {
   /** Opens the file picker. */
@@ -10,11 +11,17 @@ export interface FileDrop {
   hideWelcome: () => void;
 }
 
+export interface FileDropActions {
+  openFile: (file: File) => void;
+  openExample: () => void;
+  openAbout: () => void;
+  changeLanguage: (language: Language) => void;
+}
+
 /** Shows the welcome screen, and accepts a file dropped anywhere on the page. */
 export function createFileDrop(
   parent: HTMLElement,
-  onFile: (file: File) => void,
-  onExample: () => void,
+  actions: FileDropActions,
 ): FileDrop {
   const input = createElement('input', 'file-input');
   input.type = 'file';
@@ -25,22 +32,34 @@ export function createFileDrop(
     // Allows choosing the same file again.
     input.value = '';
     if (file) {
-      onFile(file);
+      actions.openFile(file);
     }
   });
 
   const welcome = createElement('main', 'welcome');
   const button = createButton('welcome-button', t('fileDrop.button'), () => input.click());
-  const example = createButton('welcome-example', t('fileDrop.example'), onExample);
-  const actions = createElement('div', 'welcome-actions');
-  actions.append(button, example);
+  const example = createButton('welcome-example', t('fileDrop.example'), actions.openExample);
+  const buttons = createElement('div', 'welcome-actions');
+  buttons.append(button, example);
+  const links = createElement('div', 'welcome-links');
+  links.append(
+    ...LANGUAGES.filter((language) => language !== getLanguage()).map((language) => {
+      const link = createButton('welcome-link', LANGUAGE_NAMES[language], () =>
+        actions.changeLanguage(language),
+      );
+      link.lang = language;
+      return link;
+    }),
+    createButton('welcome-link', t('welcome.about'), actions.openAbout),
+  );
   welcome.append(
     createElement('h1', 'welcome-title', t('app.title')),
     createElement('p', 'welcome-prompt', t('fileDrop.prompt')),
-    actions,
+    buttons,
+    links,
   );
   parent.append(welcome, input);
-  acceptDrops(onFile);
+  acceptDrops(actions.openFile);
 
   return {
     openPicker: () => input.click(),

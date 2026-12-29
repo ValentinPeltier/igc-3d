@@ -189,6 +189,26 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - The names overlap neither each other nor the panels, and a mountain hides them. This last check is slow,
   so only a few are done at a time.
 
+## Languages
+
+- French browsers get French, and all the others get English, unless the user chose a language. The choice
+  has its own key in `localStorage`, so that the default values of the settings do not change it.
+- `src/i18n/fr.ts` is the reference: a text missing from `en.ts`, or left there by mistake, fails the type
+  check. A test compares the parameters of the texts.
+- English uses the British formats: metric units, day before month and a 24-hour clock.
+- The texts are written once, so a new language loads the page again. The flight, its altitude offset and its
+  position are kept in `sessionStorage` meanwhile (`src/reloadState.ts`). A file of several megabytes can
+  exceed this storage: it must then be opened again.
+- The welcome screen has a link to the other language, because the settings only open with a flight.
+
+## About page
+
+- Checked at the source on 2026-12-29: the lists of Mapterhorn (`attribution.json` for the terrain and the
+  images), the description of the IGN layer, and the licences of the libraries.
+- Outside France, the images of 11 flying sites stop at level 13, except in Switzerland, where they go up to
+  level 19. The terrain stops at level 12 in India, Mexico, Colombia, New Caledonia and Tahiti.
+- The IGN has photos of Saint-Pierre too, but `FRENCH_AREAS` leaves this area out.
+
 ## Commits
 
 - Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or

@@ -1,18 +1,36 @@
-import { fr } from './fr';
+import { en } from './en';
+import { fr, type Translation } from './fr';
 
-export const LANGUAGE = 'fr';
-export const LOCALE = 'fr-FR';
+export const LANGUAGES = ['fr', 'en'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+const TRANSLATIONS: Record<Language, Translation> = { fr, en };
+/** British English: metric units, days before months and a 24-hour clock, as in flight files. */
+const LOCALES: Record<Language, string> = { fr: 'fr-FR', en: 'en-GB' };
 
 type LeafPaths<T> = {
   [K in keyof T & string]: T[K] extends string ? K : `${K}.${LeafPaths<T[K]>}`;
 }[keyof T & string];
 
 /** Dot-separated path of a string in the translation file. */
-export type MessageKey = LeafPaths<typeof fr>;
+export type MessageKey = LeafPaths<Translation>;
 export type MessageParams = Record<string, string | number>;
 export interface Message {
   key: MessageKey;
   params?: MessageParams;
+}
+
+let language: Language = 'fr';
+let dateFormats = createDateFormats();
+
+/** Chooses the language of the texts, numbers and dates. To call before anything is shown. */
+export function setLanguage(newLanguage: Language): void {
+  language = newLanguage;
+  dateFormats = createDateFormats();
+}
+
+export function getLanguage(): Language {
+  return language;
 }
 
 /** Returns the translated text, with each {name} replaced by params.name. */
@@ -34,12 +52,12 @@ export function formatSignedNumber(value: number, fractionDigits: number): strin
 
 /** Formats a timestamp as HH:MM:SS in the local time zone. */
 export function formatTime(timeMs: number): string {
-  return timeFormat.format(timeMs);
+  return dateFormats.time.format(timeMs);
 }
 
 /** Formats the day of a timestamp in the local time zone, with a short month. */
 export function formatDate(timeMs: number): string {
-  return dateFormat.format(timeMs);
+  return dateFormats.day.format(timeMs);
 }
 
 /** Formats a duration in hours and minutes. */
@@ -50,24 +68,27 @@ export function formatDuration(seconds: number): string {
   return hours > 0 ? t('units.hoursAndMinutes', { hours, minutes }) : t('units.minutes', { minutes });
 }
 
-const timeFormat = new Intl.DateTimeFormat(LOCALE, {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-});
-
-const dateFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+function createDateFormats() {
+  return {
+    time: new Intl.DateTimeFormat(LOCALES[language], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    }),
+    day: new Intl.DateTimeFormat(LOCALES[language], {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }),
+  };
+}
 
 function createNumberFormat(
   fractionDigits: number,
   signDisplay: 'negative' | 'exceptZero',
 ): Intl.NumberFormat {
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(LOCALES[language], {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
     signDisplay,
@@ -75,7 +96,7 @@ function createNumberFormat(
 }
 
 function findText(key: MessageKey): string {
-  let node: unknown = fr;
+  let node: unknown = TRANSLATIONS[language];
   for (const part of key.split('.')) {
     node = (node as Record<string, unknown>)[part];
   }

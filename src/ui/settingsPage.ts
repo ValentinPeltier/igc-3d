@@ -1,13 +1,15 @@
 import { MANUAL_OFFSET_MAX_M, MANUAL_OFFSET_MIN_M } from '../config';
-import { formatNumber, t } from '../i18n';
+import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
 import type { Settings, SettingsStore } from '../settings';
 import { ColorPicker } from './colorPicker';
-import { createButton, createElement, setLabel, withUnit } from './dom';
-import { createIcon } from './icons';
+import { createButton, createElement, withUnit } from './dom';
+import { createPage, createSection } from './page';
 
 const OFFSET_STEP_M = 5;
+/** In their own language, for those who cannot read the current one. */
+export const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
 type ColorKey = keyof ParagliderColors;
 type NumberKey = 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange';
@@ -29,6 +31,12 @@ interface Field {
   refresh: () => void;
 }
 
+export interface SettingsActions {
+  changeOffset: (offsetM: number) => void;
+  changeLanguage: (language: Language) => void;
+  openAbout: () => void;
+}
+
 export interface SettingsPage {
   open: () => void;
   /** Shows the offset computed for a new flight. */
@@ -39,10 +47,11 @@ export interface SettingsPage {
 export function createSettingsPage(
   parent: HTMLElement,
   store: SettingsStore,
-  onOffsetChange: (offsetM: number) => void,
+  actions: SettingsActions,
 ): SettingsPage {
-  const page = createElement('dialog', 'settings');
-  const offset = createOffsetField(onOffsetChange);
+  const { dialog, content } = createPage(parent, 'settings', t('settings.title'));
+  const offset = createOffsetField(actions.changeOffset);
+  const language = createLanguageField(actions.changeLanguage);
   const appearance = [
     createColorField(store, 'sailColor', t('settings.sailColor')),
     createColorField(store, 'harnessColor', t('settings.harnessColor')),
@@ -91,15 +100,17 @@ export function createSettingsPage(
     }),
   ];
 
-  const content = createElement('div', 'settings-content');
+  const buttons = createElement('div', 'settings-buttons');
+  buttons.append(
+    createButton('settings-button', t('settings.reset'), () => store.reset()),
+    createButton('settings-button', t('settings.about'), actions.openAbout),
+  );
   content.append(
-    createHeader(page),
+    language,
     createSection(t('settings.appearance'), appearance.map((field) => field.element)),
     createSection(t('settings.track'), [...track.map((field) => field.element), offset.element]),
-    createButton('settings-reset', t('settings.reset'), () => store.reset()),
+    buttons,
   );
-  page.append(content);
-  parent.append(page);
 
   const refresh = () => {
     for (const field of [...appearance, ...track]) {
@@ -108,25 +119,7 @@ export function createSettingsPage(
   };
   store.onChange(refresh);
   refresh();
-  return { open: () => page.showModal(), setOffset: offset.set };
-}
-
-function createHeader(page: HTMLDialogElement): HTMLElement {
-  const header = createElement('header', 'settings-header');
-  const title = createElement('h1', 'settings-title', t('settings.title'));
-  title.id = 'settings-title';
-  page.setAttribute('aria-labelledby', title.id);
-  const close = createButton('control-button', '', () => page.close());
-  close.append(createIcon('close'));
-  setLabel(close, t('common.close'));
-  header.append(title, close);
-  return header;
-}
-
-function createSection(title: string, fields: HTMLElement[]): HTMLElement {
-  const section = createElement('section', 'settings-section');
-  section.append(createElement('h2', 'settings-section-title', title), ...fields);
-  return section;
+  return { open: () => dialog.showModal(), setOffset: offset.set };
 }
 
 /** Creates a line with its label on the left and its control on the right. */
@@ -193,26 +186,55 @@ function createSwitchField(
 }
 
 function createTrackModeField(store: SettingsStore): Field {
+  const { element, select } = createChoiceField(
+    'track-mode',
+    t('settings.trackMode'),
+    TRACK_MODES.map((mode) => [mode, t(`settings.trackModes.${mode}`)]),
+    (trackMode) => store.update({ trackMode }),
+  );
+  return { element, refresh: () => select(store.get().trackMode) };
+}
+
+function createLanguageField(onChange: (language: Language) => void): HTMLElement {
+  const { element, select } = createChoiceField(
+    'language',
+    t('settings.language'),
+    LANGUAGES.map((language) => [language, LANGUAGE_NAMES[language]]),
+    onChange,
+  );
+  select(getLanguage());
+  return element;
+}
+
+/** Creates a line where the user picks one of a few choices, all visible. */
+function createChoiceField<T extends string>(
+  name: string,
+  label: string,
+  options: readonly (readonly [value: T, text: string])[],
+  onChange: (value: T) => void,
+) {
   const element = createElement('div', 'settings-field');
   element.setAttribute('role', 'radiogroup');
-  element.setAttribute('aria-label', t('settings.trackMode'));
+  element.setAttribute('aria-label', label);
   const choices = createElement('div', 'settings-choices');
-  const radios = TRACK_MODES.map((mode) => {
+  const radios = options.map(([value, text]) => {
     const choice = createElement('label', 'settings-choice');
     const radio = createElement('input', 'settings-radio');
     radio.type = 'radio';
-    radio.name = 'track-mode';
-    radio.addEventListener('change', () => store.update({ trackMode: mode }));
-    choice.append(radio, t(`settings.trackModes.${mode}`));
+    radio.name = name;
+    // Without this, Firefox restores the previous choice when the page is loaded again.
+    radio.autocomplete = 'off';
+    radio.addEventListener('change', () => onChange(value));
+    choice.append(radio, text);
     choices.append(choice);
-    return { mode, radio };
+    return { value, radio };
   });
-  element.append(createElement('span', 'settings-field-text', t('settings.trackMode')), choices);
+  element.append(createElement('span', 'settings-field-text', label), choices);
   return {
     element,
-    refresh: () => {
-      for (const { mode, radio } of radios) {
-        radio.checked = store.get().trackMode === mode;
+    select: (selected: T) => {
+      for (const { value, radio } of radios) {
+        radio.checked = value === selected;
       }
     },
   };

@@ -128,6 +128,24 @@ input {
   cursor: pointer;
 }
 
+.welcome-links {
+  display: flex;
+  gap: 24px;
+  margin: 10px 0 -8px;
+}
+
+.welcome-link {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 .welcome-example:disabled,
 .welcome-button:disabled {
   opacity: 0.6;
@@ -447,9 +465,9 @@ input {
   visibility: hidden;
 }
 
-/* Settings */
+/* Pages over the whole screen: settings and about */
 
-.settings {
+.page {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
@@ -463,7 +481,7 @@ input {
   color: var(--text);
 }
 
-.settings-content {
+.page-content {
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -473,20 +491,20 @@ input {
     calc(40px + var(--safe-bottom)) max(20px, var(--safe-left));
 }
 
-.settings-header {
+.page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.settings-title {
+.page-title {
   margin: 0;
   font-size: 40px;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
-.settings-section-title {
+.page-section-title {
   margin: 0 0 4px;
   color: var(--wing);
   font-size: 20px;
@@ -717,7 +735,7 @@ input {
 }
 
 .photo-button,
-.settings-reset {
+.settings-button {
   align-self: flex-start;
   min-height: var(--touch);
   padding: 0 20px;
@@ -725,6 +743,90 @@ input {
   border-radius: 22px;
   background: transparent;
   cursor: pointer;
+}
+
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* About */
+
+.about-introduction,
+.about-countries {
+  display: grid;
+  gap: 12px;
+}
+
+.about-purpose {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.about-text {
+  max-width: 62ch;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* The same ground as each map shows it: the difference is what the text explains. */
+.about-countries {
+  gap: 20px;
+  margin: 16px 0 20px;
+}
+
+.about-country {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.about-country-title {
+  margin: -3px 0 4px;
+  font-size: 18px;
+}
+
+.ground-sample {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+
+.about-list {
+  margin: 0;
+}
+
+.about-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 2px 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  line-height: 1.45;
+}
+
+.about-subject {
+  font-weight: 700;
+}
+
+.about-description {
+  margin: 0;
+}
+
+.about-note {
+  display: block;
+  color: var(--text-quiet);
+  font-size: 14px;
+}
+
+.about-link {
+  color: inherit;
+  white-space: nowrap;
+  text-underline-offset: 3px;
 }
 
 /* Messages */
@@ -880,10 +982,18 @@ input {
     gap: 10px 20px;
     font-size: 15px;
   }
+
+  .about-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Phones held sideways: everything on one line, over the whole width. */
 @media (max-height: 499px) and (min-width: 600px) {
+  .welcome-title {
+    font-size: 88px;
+  }
+
   .flight-info {
     display: grid;
     grid-template-columns: 1fr auto;

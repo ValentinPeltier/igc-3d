@@ -190,7 +190,7 @@ function formatFile(points) {
   return [
     'AXXXEXAMPLE',
     'HFDTE120726',
-    'HFPLTPILOTINCHARGE:Vol fictif',
+    'HFPLTPILOTINCHARGE:Demo',
     'LXXXInvented flight, written by scripts/generateExampleFlight.mjs',
     ...points.map(formatFix),
     '',

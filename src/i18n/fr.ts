@@ -1,4 +1,7 @@
-/** Every string shown to the user. This is the only file that contains French. */
+/**
+ * Every string shown to the user, in French. This is the only file that contains French.
+ * A string added here must be added to `en.ts` too: the type check fails until then.
+ */
 export const fr = {
   app: {
     title: 'Vol 3D',
@@ -7,6 +10,9 @@ export const fr = {
     prompt: 'Déposez votre fichier IGC ici',
     button: 'Choisir un fichier',
     example: 'Essayer un vol d’exemple',
+  },
+  welcome: {
+    about: 'À propos',
   },
   controls: {
     restart: 'Revenir au début',
@@ -37,6 +43,7 @@ export const fr = {
   },
   settings: {
     title: 'Paramètres',
+    language: 'Langue',
     appearance: 'Apparence',
     sailColor: 'Couleur de la voile',
     harnessColor: 'Couleur de la sellette',
@@ -69,6 +76,7 @@ export const fr = {
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
     reset: 'Valeurs par défaut',
+    about: 'À propos du site',
   },
   flightInfo: {
     altitude: 'Altitude',
@@ -101,6 +109,72 @@ export const fr = {
     minutes: '{minutes} min',
     hoursAndMinutes: '{hours} h {minutes} min',
   },
+  about: {
+    title: 'À propos',
+    purpose:
+      'Vol 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
+    privacy:
+      'Votre fichier reste sur votre appareil. Le site demande seulement aux services de carte ' +
+      'les images et les noms des endroits que vous regardez.',
+    privacyWithWeather:
+      'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
+      'des endroits que vous regardez, et la météo du lieu et du jour du vol.',
+    countries: 'La carte selon le pays',
+    scale: 'Le même carré de 30 m au sol, avec une voile de 10 m.',
+    sharpTitle: 'France et Suisse',
+    sharp:
+      'Photos aériennes à 20 cm par pixel. En France : la métropole, la Corse, les Antilles, la ' +
+      'Guyane, La Réunion et Mayotte.',
+    blurryTitle: 'Partout ailleurs',
+    blurry:
+      'Images satellite à 10 m par pixel : nettes de loin, floues près du sol. C’est le cas en ' +
+      'Italie, en Autriche et en Espagne, mais aussi en Nouvelle-Calédonie et en Polynésie.',
+    terrainByCountry:
+      'Le relief vient de relevés nationaux en France, en Suisse et dans une grande partie de ' +
+      'l’Europe. Ailleurs, il a souvent un point tous les 30 m : les petites crêtes sont adoucies.',
+    limits: 'Les limites',
+    altitude: 'Altitude',
+    altitudeLimit:
+      'Le vol entier est monté ou descendu pour se poser sur le terrain. Le décollage ou ' +
+      'l’atterrissage peut rester quelques mètres trop haut. Le décalage se règle dans les paramètres.',
+    track: 'Trace',
+    trackLimit:
+      'Elle est lissée, et les sauts d’altitude du GPS sont corrigés. Ces corrections se règlent ' +
+      'dans les paramètres.',
+    speed: 'Vitesse',
+    speedLimit: 'C’est la vitesse par rapport au sol. Le site ne connaît ni le vent, ni la vitesse air.',
+    wing: 'Voile',
+    wingLimit: 'Le fichier ne donne que des positions : l’orientation de la voile est déduite de la trace.',
+    time: 'Heure',
+    timeLimit: 'Elle suit le fuseau horaire de votre appareil, pas celui du lieu du vol.',
+    landscape: 'Paysage',
+    landscapeLimit:
+      'Les photos et le relief ne datent pas du jour du vol. Les arbres et les bâtiments sont à plat.',
+    places: 'Noms des lieux',
+    placesLimit:
+      'Il peut en manquer. L’altitude des villages est mesurée sur le relief et arrondie à 10 m.',
+    weather: 'Nuages',
+    weatherLimit:
+      'Ils viennent d’un modèle météo. Ils ressemblent au ciel de ce jour-là, sans le reproduire.',
+    availability: 'Connexion',
+    availabilityLimit:
+      'La carte vient d’internet, par des services gratuits et sans garantie. Elle peut être lente ' +
+      'ou manquer par moments.',
+    credits: 'Crédits',
+    terrain: 'Relief',
+    terrainSources: 'Liste des relevés',
+    photosOfFrance: 'Photos de la France',
+    photosOfSwitzerland: 'Photos de la Suisse',
+    worldImages: 'Images du reste du monde',
+    worldImagesNote: 'Contient des données Copernicus Sentinel modifiées, diffusées par Mapterhorn.',
+    weatherData: 'Météo',
+    globe: 'Affichage en 3D',
+    imageDecoding: 'Lecture du relief',
+    ownWork: 'Parapente et vol d’exemple',
+    ownWorkNote: 'Créés pour ce site. Le vol d’exemple est inventé.',
+    licence: 'Licence :',
+    openData: 'données publiques ouvertes',
+  },
   common: {
     close: 'Fermer',
   },
@@ -122,3 +196,8 @@ export const fr = {
     placesNotLoaded: 'Noms des lieux indisponibles pour le moment.',
   },
 } as const;
+
+type Texts<T> = { readonly [K in keyof T]: T[K] extends string ? string : Texts<T[K]> };
+
+/** What each language must provide. */
+export type Translation = Texts<typeof fr>;
