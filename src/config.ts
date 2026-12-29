@@ -1,5 +1,6 @@
 import type { Preparation, Smoothing } from './igc/types';
 import type { ParagliderColors } from './map/paragliderModel';
+import type { Weather, WeatherChoice } from './sky/weather';
 
 /** Vertical speed gradient, in m/s. */
 export const VARIO_COLOR_STOPS = [
@@ -256,5 +257,50 @@ export const PLACE_COLORS = {
   lake: '#bae6fd',
 } as const;
 
-/** The clouds of the day of the flight, from Open-Meteo: also shows their credit and their limits. */
-export const SHOWS_WEATHER: boolean = false;
+/** Weather of the past. Free without a key, below 10,000 requests a day: one is sent for each flight. */
+export const WEATHER_URL = 'https://historical-forecast-api.open-meteo.com/v1/forecast';
+/** Less detailed, for the flights before the first year of the other one. */
+export const WEATHER_ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
+export const WEATHER_FIRST_YEAR = 2016;
+export const WEATHER_CREDIT =
+  '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>';
+/** The position of the flight is rounded before it is sent, to about 10 km. */
+export const WEATHER_GRID_DEG = 0.1;
+
+/** Height that rising air needs to make a cloud, for each degree between its temperature and dew point. */
+export const CLOUD_BASE_M_PER_DEGREE = 125;
+/** Lowest base of the clouds above the valley. */
+export const CLOUD_MIN_HEIGHT_M = 150;
+/** Smallest height of the clouds above the highest point of the flight. */
+export const CLOUD_CLEARANCE_M = 150;
+/** Below this difference between temperature and dew point, in degrees, low clouds are fog. */
+export const FOG_MAX_SPREAD = 2.5;
+
+/** Height of the biggest cumulus, from their base to their top. */
+export const CLOUD_DEPTH_M = 900;
+export const MIDDLE_CLOUDS_M = 4500;
+export const MIDDLE_CLOUDS_MIN_GAP_M = 1500;
+export const HIGH_CLOUDS_M = 9000;
+/** Distance after which the low clouds are lost in the haze. */
+export const CLOUD_REACH_M = 70_000;
+/** Size of the square of clouds that repeats. */
+export const CLOUD_NOISE_PERIOD_M = 64_000;
+/** Readings along each line of sight through the low clouds: more is finer but slower. */
+export const CLOUD_STEPS = 12;
+/** Seen from higher, the clouds fade out: they would be on the ground. */
+export const CLOUD_FADE_ALTITUDES_M = [9_000, 14_000] as const;
+
+/** Sky shown until the user changes it in the settings. The hour is only used when it is imposed. */
+export const DEFAULT_SKY = { weather: 'real', usesFlightTime: true, lightHour: 12 } as const;
+export const IMPOSED_WEATHERS: Record<Exclude<WeatherChoice, 'real'>, Weather | null> = {
+  clear: null,
+  cumulus: { low: 0.35, middle: 0, high: 0.1, baseM: 2800 },
+  overcast: { low: 1, middle: 1, high: 0, baseM: 2800 },
+};
+/** The example flight is invented, and so is its weather. */
+export const EXAMPLE_WEATHER: Weather = { low: 0.3, middle: 0, high: 0.3, baseM: 2700 };
+/** Moment of the light behind the welcome screen: an afternoon of June. */
+export const WELCOME_LIGHT_TIME = Date.UTC(2026, 5, 21, 15);
+/** Light on the paraglider, by day and by night. */
+export const SUN_LIGHT_INTENSITY = 2;
+export const NIGHT_LIGHT_INTENSITY = 1;

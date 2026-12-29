@@ -61,6 +61,17 @@ export const en: Translation = {
       full: 'Whole',
       hidden: 'Hidden',
     },
+    sky: 'Sky',
+    weather: 'Weather',
+    weatherChoices: {
+      real: 'Real',
+      clear: 'Clear',
+      cumulus: 'Cumulus',
+      overcast: 'Overcast',
+    },
+    flightTimeLight: 'Sun at the time of the flight',
+    flightTimeLightHelp: 'Otherwise, the sun stays at the time you choose, on the day of the flight.',
+    lightHour: 'Time of the sun',
     altitudeOffset: 'Altitude offset (m)',
     altitudeOffsetHelp: 'For this flight only. Matched to the terrain when the file is opened.',
     pathSmoothing: 'Track smoothing',
@@ -106,6 +117,7 @@ export const en: Translation = {
     kilometrePerHour: 'km/h',
     second: 's',
     minutes: '{minutes} min',
+    timeOfDay: '{hours}:{minutes}',
     hoursAndMinutes: '{hours} h {minutes} min',
   },
   about: {
@@ -113,11 +125,8 @@ export const en: Translation = {
     purpose:
       'Flight 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     privacy:
-      'Your file stays on your device. The site only asks the map services for the images and names ' +
-      'of the places you look at.',
-    privacyWithWeather:
       'Your file stays on your device. The site only asks for the images and names of the places ' +
-      'you look at, and for the weather at the place and on the day of the flight.',
+      'you look at, and for the weather on the day of the flight, within 10 km.',
     countries: 'The map in each country',
     scale: 'The same 30 m square of ground, with a 10 m wing.',
     sharpTitle: 'France and Switzerland',
@@ -152,9 +161,14 @@ export const en: Translation = {
     places: 'Place names',
     placesLimit:
       'Some may be missing. The altitude of villages is measured on the terrain and rounded to 10 m.',
+    light: 'Light',
+    lightLimit:
+      'The sun is at its real place, but mountains cast no shadow on the valleys. The photos keep the ' +
+      'shadows of the day when they were taken.',
     weather: 'Clouds',
     weatherLimit:
-      'They come from a weather model. They resemble the sky of that day, without reproducing it.',
+      'They come from a weather model. They resemble the sky of that day, without reproducing it. ' +
+      'They never hide the ground, even when the camera is higher than they are.',
     availability: 'Connection',
     availabilityLimit:
       'The map comes from the internet, through free services without any guarantee. It can be slow ' +
@@ -191,6 +205,7 @@ export const en: Translation = {
     skippedLine: 'One unreadable line was ignored.',
     skippedLines: '{count} unreadable lines were ignored.',
     autoOffsetFailed: 'The altitude could not be matched to the terrain: set the offset by hand.',
+    weatherNotLoaded: 'The weather of the flight is not available: the sky is shown without clouds.',
     placesNotLoaded: 'Place names are unavailable for now.',
   },
 };

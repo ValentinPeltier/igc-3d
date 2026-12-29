@@ -3,6 +3,7 @@ import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n'
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
 import type { Settings, SettingsStore } from '../settings';
+import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
 import { createButton, createElement, withUnit } from './dom';
 import { createPage, createSection } from './page';
@@ -12,15 +13,16 @@ const OFFSET_STEP_M = 5;
 export const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
 type ColorKey = keyof ParagliderColors;
-type NumberKey = 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange';
+type NumberKey = 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
 
 interface Slider {
   key: NumberKey;
   label: string;
-  help: string;
+  help?: string;
   min: number;
   max: number;
-  unit: string;
+  step?: number;
+  format: (value: number) => string;
   /** False when another setting makes this one useless. The line is then disabled. */
   isUseful?: (settings: Readonly<Settings>) => boolean;
 }
@@ -58,6 +60,24 @@ export function createSettingsPage(
     createColorField(store, 'helmetColor', t('settings.helmetColor')),
     createColorField(store, 'clothesColor', t('settings.clothesColor')),
   ];
+  const sky = [
+    createWeatherField(store),
+    createSwitchField(
+      store,
+      'usesFlightTime',
+      t('settings.flightTimeLight'),
+      t('settings.flightTimeLightHelp'),
+    ),
+    createSliderField(store, {
+      key: 'lightHour',
+      label: t('settings.lightHour'),
+      min: 0,
+      max: 23.75,
+      step: 0.25,
+      format: formatHour,
+      isUseful: ({ usesFlightTime }) => !usesFlightTime,
+    }),
+  ];
   const track = [
     createTrackModeField(store),
     createSwitchField(
@@ -72,7 +92,7 @@ export function createSettingsPage(
       help: t('settings.pathSmoothingHelp'),
       min: 0,
       max: 8,
-      unit: t('units.second'),
+      format: formatWithUnit(t('units.second')),
     }),
     createSliderField(store, {
       key: 'pathMaxShiftM',
@@ -80,7 +100,7 @@ export function createSettingsPage(
       help: t('settings.pathMaxShiftHelp'),
       min: 1,
       max: 15,
-      unit: t('units.metre'),
+      format: formatWithUnit(t('units.metre')),
       isUseful: ({ pathSeconds }) => pathSeconds > 0,
     }),
     createSwitchField(
@@ -95,7 +115,7 @@ export function createSettingsPage(
       help: t('settings.spikeThresholdHelp'),
       min: 3,
       max: 20,
-      unit: t('units.metrePerSecond'),
+      format: formatWithUnit(t('units.metrePerSecond')),
       isUseful: ({ fixesSpikes }) => fixesSpikes,
     }),
   ];
@@ -108,12 +128,13 @@ export function createSettingsPage(
   content.append(
     language,
     createSection(t('settings.appearance'), appearance.map((field) => field.element)),
+    createSection(t('settings.sky'), sky.map((field) => field.element)),
     createSection(t('settings.track'), [...track.map((field) => field.element), offset.element]),
     buttons,
   );
 
   const refresh = () => {
-    for (const field of [...appearance, ...track]) {
+    for (const field of [...appearance, ...sky, ...track]) {
       field.refresh();
     }
   };
@@ -144,12 +165,10 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
   input.type = 'range';
   input.min = String(slider.min);
   input.max = String(slider.max);
+  input.step = String(slider.step ?? 1);
   const value = createElement('output', 'settings-value');
   const showValue = () => {
-    const isOff = Number(input.value) === 0;
-    value.textContent = isOff
-      ? t('settings.off')
-      : withUnit(formatNumber(Number(input.value), 0), slider.unit);
+    value.textContent = slider.format(Number(input.value));
   };
   input.addEventListener('input', showValue);
   // Only once released, because the whole flight is computed again.
@@ -169,7 +188,7 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
 
 function createSwitchField(
   store: SettingsStore,
-  key: 'fixesSpikes' | 'stopsAtLanding',
+  key: 'fixesSpikes' | 'stopsAtLanding' | 'usesFlightTime',
   label: string,
   help: string,
 ): Field {
@@ -193,6 +212,16 @@ function createTrackModeField(store: SettingsStore): Field {
     (trackMode) => store.update({ trackMode }),
   );
   return { element, refresh: () => select(store.get().trackMode) };
+}
+
+function createWeatherField(store: SettingsStore): Field {
+  const { element, select } = createChoiceField(
+    'weather',
+    t('settings.weather'),
+    WEATHER_CHOICES.map((choice) => [choice, t(`settings.weatherChoices.${choice}`)]),
+    (weather) => store.update({ weather }),
+  );
+  return { element, refresh: () => select(store.get().weather) };
 }
 
 function createLanguageField(onChange: (language: Language) => void): HTMLElement {
@@ -238,6 +267,16 @@ function createChoiceField<T extends string>(
       }
     },
   };
+}
+
+/** Formats the value of a slider where 0 means that the feature is off. */
+function formatWithUnit(unit: string): (value: number) => string {
+  return (value) => (value === 0 ? t('settings.off') : withUnit(formatNumber(value, 0), unit));
+}
+
+function formatHour(value: number): string {
+  const minutes = String(Math.round((value % 1) * 60)).padStart(2, '0');
+  return t('units.timeOfDay', { hours: Math.floor(value), minutes });
 }
 
 function createOffsetField(onChange: (offsetM: number) => void) {

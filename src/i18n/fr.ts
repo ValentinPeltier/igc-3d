@@ -62,6 +62,17 @@ export const fr = {
       full: 'Entier',
       hidden: 'Masqué',
     },
+    sky: 'Ciel',
+    weather: 'Météo',
+    weatherChoices: {
+      real: 'Réelle',
+      clear: 'Dégagé',
+      cumulus: 'Cumulus',
+      overcast: 'Couvert',
+    },
+    flightTimeLight: 'Soleil à l’heure du vol',
+    flightTimeLightHelp: 'Sinon, le soleil reste à l’heure choisie, le jour du vol.',
+    lightHour: 'Heure du soleil',
     altitudeOffset: 'Décalage d’altitude (m)',
     altitudeOffsetHelp: 'Pour ce vol seulement. Calé sur le terrain à l’ouverture du fichier.',
     pathSmoothing: 'Lissage de la trace',
@@ -107,6 +118,7 @@ export const fr = {
     kilometrePerHour: 'km/h',
     second: 's',
     minutes: '{minutes} min',
+    timeOfDay: '{hours} h {minutes}',
     hoursAndMinutes: '{hours} h {minutes} min',
   },
   about: {
@@ -114,11 +126,8 @@ export const fr = {
     purpose:
       'Vol 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     privacy:
-      'Votre fichier reste sur votre appareil. Le site demande seulement aux services de carte ' +
-      'les images et les noms des endroits que vous regardez.',
-    privacyWithWeather:
       'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
-      'des endroits que vous regardez, et la météo du lieu et du jour du vol.',
+      'des endroits que vous regardez, et la météo du jour du vol, à 10 km près.',
     countries: 'La carte selon le pays',
     scale: 'Le même carré de 30 m au sol, avec une voile de 10 m.',
     sharpTitle: 'France et Suisse',
@@ -153,9 +162,14 @@ export const fr = {
     places: 'Noms des lieux',
     placesLimit:
       'Il peut en manquer. L’altitude des villages est mesurée sur le relief et arrondie à 10 m.',
+    light: 'Lumière',
+    lightLimit:
+      'Le soleil est à sa vraie place, mais les montagnes ne font pas d’ombre sur les vallées. Les ' +
+      'photos gardent les ombres du jour où elles ont été prises.',
     weather: 'Nuages',
     weatherLimit:
-      'Ils viennent d’un modèle météo. Ils ressemblent au ciel de ce jour-là, sans le reproduire.',
+      'Ils viennent d’un modèle météo. Ils ressemblent au ciel de ce jour-là, sans le reproduire. ' +
+      'Ils ne cachent jamais le sol, même quand la caméra est plus haute qu’eux.',
     availability: 'Connexion',
     availabilityLimit:
       'La carte vient d’internet, par des services gratuits et sans garantie. Elle peut être lente ' +
@@ -193,6 +207,7 @@ export const fr = {
     skippedLines: '{count} lignes illisibles ont été ignorées.',
     autoOffsetFailed:
       'Calage automatique de l’altitude impossible : réglez le décalage à la main.',
+    weatherNotLoaded: 'Météo du vol indisponible : le ciel est affiché sans nuages.',
     placesNotLoaded: 'Noms des lieux indisponibles pour le moment.',
   },
 } as const;

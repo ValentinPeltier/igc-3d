@@ -4,8 +4,9 @@ import {
   TERRAIN_IMAGE_CACHE_SIZE,
   TERRAIN_URL,
 } from '../config';
+import { createTerrainMesh, type TerrainMeshData } from './terrainMesh';
 import type { TerrainRequest, TerrainResponse } from './terrainMessages';
-import { decodeHeights, findSourceArea, findSourceLevel, sampleHeights } from './terrarium';
+import { decodeHeights, findSourceArea, findSourceLevel } from './terrarium';
 
 const NOT_FOUND = 404;
 
@@ -13,18 +14,20 @@ const NOT_FOUND = 404;
 const images = new Map<string, Promise<Float32Array | null>>();
 
 self.addEventListener('message', async ({ data }: MessageEvent<TerrainRequest>) => {
-  const heights = await loadTile(data).catch(() => null);
-  const response: TerrainResponse = { id: data.id, heights };
-  self.postMessage(response, { transfer: heights ? [heights.buffer] : [] });
+  const mesh = await loadTile(data).catch(() => null);
+  const response: TerrainResponse = { id: data.id, mesh };
+  self.postMessage(response, {
+    transfer: mesh ? [mesh.vertices.buffer, mesh.normals.buffer] : [],
+  });
 });
 
 /** Loads a tile from the most detailed image that exists there. */
-async function loadTile({ x, y, level }: TerrainRequest): Promise<Float32Array<ArrayBuffer>> {
+async function loadTile({ x, y, level }: TerrainRequest): Promise<TerrainMeshData> {
   for (let sourceLevel = findSourceLevel(level); sourceLevel >= 0; sourceLevel -= 1) {
     const area = findSourceArea(x, y, level, sourceLevel, TERRAIN_CELLS);
     const image = await loadImage(area.level, area.x, area.y);
     if (image) {
-      return sampleHeights(image, area, TERRAIN_CELLS) as Float32Array<ArrayBuffer>;
+      return createTerrainMesh(image, area, { x, y, level }, TERRAIN_CELLS);
     }
   }
   throw new Error('No terrain');

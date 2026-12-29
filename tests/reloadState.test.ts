@@ -16,7 +16,7 @@ function createStorage(maxLength = Infinity) {
 }
 
 const STATE = {
-  flight: { igc: 'B1234'.repeat(100), offsetM: 5, elapsedSeconds: 60 },
+  flight: { igc: 'B1234'.repeat(100), isExample: false, offsetM: 5, elapsedSeconds: 60 },
   showsSettings: true,
 };
 

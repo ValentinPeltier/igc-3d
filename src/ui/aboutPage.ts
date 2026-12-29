@@ -1,4 +1,3 @@
-import { SHOWS_WEATHER } from '../config';
 import { type MessageKey, t } from '../i18n';
 import { createElement } from './dom';
 import { createGroundSample } from './groundSample';
@@ -24,11 +23,10 @@ const COPERNICUS_TERRAIN_NOTICE =
 /** Creates the page with the limits and the credits of the site. Returns the function that opens it. */
 export function createAboutPage(parent: HTMLElement): () => void {
   const { dialog, content } = createPage(parent, 'about', t('about.title'));
-  const privacy = SHOWS_WEATHER ? 'about.privacyWithWeather' : 'about.privacy';
   const introduction = createElement('div', 'about-introduction');
   introduction.append(
     createElement('p', 'about-purpose', t('about.purpose')),
-    createElement('p', 'about-text', t(privacy)),
+    createElement('p', 'about-text', t('about.privacy')),
   );
   content.append(
     introduction,
@@ -75,7 +73,8 @@ function describeLimits(): HTMLElement {
     ['about.wing', 'about.wingLimit'],
     ['about.time', 'about.timeLimit'],
     ['about.landscape', 'about.landscapeLimit'],
-    ...(SHOWS_WEATHER ? [['about.weather', 'about.weatherLimit'] as [MessageKey, MessageKey]] : []),
+    ['about.light', 'about.lightLimit'],
+    ['about.weather', 'about.weatherLimit'],
     ['about.places', 'about.placesLimit'],
     ['about.availability', 'about.availabilityLimit'],
   ];
@@ -137,7 +136,7 @@ function listCredits(): HTMLElement {
       ],
       licences: [{ text: 'ODbL', url: 'https://opendatacommons.org/licenses/odbl/' }],
     },
-    ...(SHOWS_WEATHER ? [WEATHER_CREDIT] : []),
+    WEATHER_CREDIT,
     {
       subject: 'about.globe',
       sources: [{ text: 'CesiumJS', url: 'https://cesium.com/platform/cesiumjs/' }],

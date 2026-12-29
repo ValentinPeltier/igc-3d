@@ -24,6 +24,7 @@ import { PlaceLoader } from './places/placeLoader';
 import { Player } from './playback/player';
 import { keepForReload, type ReloadState, takeReloadState } from './reloadState';
 import { type SettingKey, SettingsStore } from './settings';
+import { Sky } from './sky/sky';
 import { createAboutPage } from './ui/aboutPage';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
@@ -47,6 +48,14 @@ interface OpenedFlight {
   source: IgcParseResult;
   flight: Flight;
   offsetM: number;
+  isExample: boolean;
+}
+
+interface OpeningOptions {
+  isExample: boolean;
+  /** Where the flight was before the page was loaded again. */
+  offsetM: number;
+  elapsedSeconds: number;
 }
 
 setLanguage(findLanguage());
@@ -81,7 +90,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const openAbout = createAboutPage(document.body);
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
-    openExample: () => void open(readExample),
+    openExample: () => void open(readExample, { isExample: true }),
     openAbout,
     changeLanguage: (language) => changeLanguage(language, false),
   });
@@ -93,6 +102,9 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     new PlaceLoader(viewer.terrainProvider, getLanguage()),
     findPanels,
     () => notifications.showWarnings([{ key: 'warnings.placesNotLoaded' }]),
+  );
+  const sky = new Sky(viewer, settings, () =>
+    notifications.showWarnings([{ key: 'warnings.weatherNotLoaded' }]),
   );
   const settingsPage = createSettingsPage(document.body, settings, {
     changeOffset: (offsetM) => {
@@ -152,6 +164,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     keepForReload(sessionStorage, {
       flight: opened && {
         igc: opened.igc,
+        isExample: opened.isExample,
         offsetM: opened.offsetM,
         elapsedSeconds: player.elapsedSeconds(),
       },
@@ -165,14 +178,14 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       settingsPage.open();
     }
     if (state?.flight) {
-      const { igc, offsetM, elapsedSeconds } = state.flight;
-      void open(async () => igc, { offsetM, elapsedSeconds });
+      const { igc, ...previous } = state.flight;
+      void open(async () => igc, previous);
     }
   }
 
   async function open(
     read: () => Promise<string>,
-    previous?: { offsetM: number; elapsedSeconds: number },
+    { isExample = false, offsetM: previousOffsetM, elapsedSeconds = 0 }: Partial<OpeningOptions> = {},
   ): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
@@ -185,8 +198,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ igc, source, flight, offsetM: previous?.offsetM ?? offsetM });
-        player.seek(previous?.elapsedSeconds ?? 0);
+        showFlight({ igc, source, flight, offsetM: previousOffsetM ?? offsetM, isExample });
+        player.seek(elapsedSeconds);
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
       }
     } catch (error) {
@@ -208,7 +221,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   }
 
   function showFlight(newFlight: OpenedFlight): void {
-    const { flight, offsetM } = newFlight;
+    const { flight, offsetM, isExample } = newFlight;
     if (!opened) {
       // Not earlier, to download little on the welcome screen.
       preloadTilesAround(viewer, () => cameraModes.getMode() !== 'pilot');
@@ -218,6 +231,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     track.draw(flight, offsetM);
     const entity = paraglider.place(flight, offsetM);
     player.load(flight);
+    sky.setFlight(flight, offsetM, isExample);
     cameraModes.setParaglider(entity);
     settingsPage.setOffset(offsetM);
     flightInfo.setFlight(flight);

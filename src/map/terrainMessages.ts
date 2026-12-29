@@ -1,3 +1,5 @@
+import type { TerrainMeshData } from './terrainMesh';
+
 /** Asks the terrain worker for the heights of a tile. */
 export interface TerrainRequest {
   id: number;
@@ -6,8 +8,8 @@ export interface TerrainRequest {
   level: number;
 }
 
-/** Heights of the tile, or null when they could not be loaded. */
+/** Shape of the tile, or null when it could not be loaded. */
 export interface TerrainResponse {
   id: number;
-  heights: Float32Array<ArrayBuffer> | null;
+  mesh: TerrainMeshData | null;
 }

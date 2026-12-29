@@ -2,7 +2,7 @@ const STORAGE_KEY = 'reload';
 
 /** What the page needs to look the same after it is loaded again. */
 export interface ReloadState {
-  flight: { igc: string; offsetM: number; elapsedSeconds: number } | null;
+  flight: { igc: string; isExample: boolean; offsetM: number; elapsedSeconds: number } | null;
   showsSettings: boolean;
 }
 

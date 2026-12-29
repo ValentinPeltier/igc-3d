@@ -220,3 +220,24 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 
 - Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or
   `🎉: set up the project`, instead of the `Milestone N: ...` titles of the plan.
+
+## Sun and clouds
+
+- The terrain is now a `QuantizedMeshTerrainData` built by the worker, with a normal for each point. The
+  `HeightmapTerrainData` used before has no normals, so the sun could not light the slopes. The mesh is the
+  same grid of 65 x 65 points.
+- CesiumJS places the sun, the moon and the stars at the time given to `scene.render`. `src/sky/sky.ts`
+  replaces that method to pass the time of the light, which can differ from the time of the flight.
+- At night, the sun is below the horizon, so a soft light from above lights the map. Without it, the relief
+  would be black. The moon stays removed: by day it was a black dot.
+- The weather comes from Open-Meteo, one request for each opened flight, with the position rounded to 0.1
+  degree. Its data is a model, not an observation. The cloud base is estimated from the temperature and the
+  dew point in the valley, then raised above the flight.
+- The clouds are drawn by one shader on a dome 900 km away, so they can never hide the ground. Their place
+  in the sky is computed from their altitude, so they move like real ones when the pilot moves.
+- Drawing the clouds costs about 5 ms per frame on an Intel integrated GPU, in a phone-sized window.
+  `CLOUD_STEPS` is the setting to lower if a phone is slow.
+- The noise texture of the clouds uses `Texture` and `Sampler` of CesiumJS, which are not documented: check
+  `src/sky/clouds.ts` when upgrading.
+- The example flight and the files without a date get no request: the first one has an invented weather, and
+  the others have a clear sky and the sun of June.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_COLORS, DEFAULT_PREPARATION } from '../src/config';
+import { DEFAULT_COLORS, DEFAULT_PREPARATION, DEFAULT_SKY } from '../src/config';
 import { SettingsStore } from '../src/settings';
 
 function createStorage(content: string | null = null) {
@@ -25,9 +25,25 @@ describe('SettingsStore', () => {
     'ignores a damaged content: %s',
     (content) => {
       const settings = new SettingsStore(createStorage(content)).get();
-      expect(settings).toEqual({ ...DEFAULT_COLORS, ...DEFAULT_PREPARATION, trackMode: 'flown' });
+      expect(settings).toEqual({
+        ...DEFAULT_COLORS,
+        ...DEFAULT_PREPARATION,
+        ...DEFAULT_SKY,
+        trackMode: 'flown',
+      });
     },
   );
+
+  it('keeps the chosen weather and hour', () => {
+    const storage = createStorage();
+    new SettingsStore(storage).update({ weather: 'overcast', usesFlightTime: false, lightHour: 6.5 });
+    const restored = new SettingsStore(storage).get();
+    expect([restored.weather, restored.usesFlightTime, restored.lightHour]).toEqual([
+      'overcast',
+      false,
+      6.5,
+    ]);
+  });
 
   it('only reports what changed', () => {
     const store = new SettingsStore(createStorage());
