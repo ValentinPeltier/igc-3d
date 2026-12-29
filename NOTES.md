@@ -80,6 +80,14 @@ Deviations from the plan and tuned settings.
 - Double taps are detected with pointer events in recording mode, because Safari on iPhone does not
   reliably send `dblclick` on the map.
 
+## Milestone 9
+
+- Cesium expects models to face +Z, while the plan builds this one facing +X. The root node of the
+  model therefore turns by a quarter turn around Y.
+- `VelocityOrientationProperty` was replaced by `src/map/flightDirection.ts`. It turned the wing in
+  steps of up to 56 degrees at each recorded point, and gave no direction to a paraglider that does
+  not move. The direction is now measured over two intervals and changes smoothly between points.
+
 ## Commits
 
 - Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or

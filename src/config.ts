@@ -44,8 +44,10 @@ export const MANUAL_OFFSET_MAX_M = 300;
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
 /** Path of the 3D model, or null to show a yellow point. */
-export const PARAGLIDER_MODEL_PATH: string | null = null;
+export const PARAGLIDER_MODEL_PATH: string | null = 'models/paraglider.gltf';
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
+/** Speed, in m/s, under which the paraglider keeps its last direction. */
+export const MIN_DIRECTION_SPEED = 1.5;
 
 export const MAX_FILE_SIZE_MB = 20;
 

@@ -4,10 +4,12 @@ import {
   type Entity,
   JulianDate,
   LinearApproximation,
+  Quaternion,
   SampledPositionProperty,
+  SampledProperty,
   TimeInterval,
   TimeIntervalCollection,
-  VelocityOrientationProperty,
+  Transforms,
   type Viewer,
 } from 'cesium';
 import {
@@ -16,6 +18,7 @@ import {
   PARAGLIDER_MODEL_PATH,
 } from '../config';
 import type { Flight } from '../igc/types';
+import { findDirections } from './flightDirection';
 
 let paraglider: Entity | undefined;
 
@@ -27,11 +30,9 @@ export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number)
 
   const start = JulianDate.fromDate(new Date(flight.startMs));
   const stop = JulianDate.fromDate(new Date(flight.endMs));
-  const position = createPosition(flight, offsetM);
   paraglider = viewer.entities.add({
     availability: new TimeIntervalCollection([new TimeInterval({ start, stop })]),
-    position,
-    orientation: new VelocityOrientationProperty(position),
+    ...createMotion(flight, offsetM),
     viewFrom: new Cartesian3(
       FOLLOW_VIEW_OFFSET.east,
       FOLLOW_VIEW_OFFSET.north,
@@ -54,23 +55,42 @@ export function placeParaglider(viewer: Viewer, flight: Flight, offsetM: number)
 /** Changes the altitude offset of the paraglider. The camera keeps its angle and its zoom. */
 export function moveParaglider(flight: Flight, offsetM: number): void {
   if (paraglider) {
-    const position = createPosition(flight, offsetM);
+    const { position, orientation } = createMotion(flight, offsetM);
     paraglider.position = position;
-    paraglider.orientation = new VelocityOrientationProperty(position);
+    paraglider.orientation = orientation;
   }
 }
 
-function createPosition(flight: Flight, offsetM: number): SampledPositionProperty {
+interface Motion {
+  position: SampledPositionProperty;
+  orientation: SampledProperty;
+}
+
+function createMotion(flight: Flight, offsetM: number): Motion {
   const position = new SampledPositionProperty();
-  position.setInterpolationOptions({
-    interpolationDegree: 1,
-    interpolationAlgorithm: LinearApproximation,
-  });
-  for (const point of flight.points) {
-    position.addSample(
-      JulianDate.fromDate(new Date(point.timeMs)),
-      Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude + offsetM),
-    );
+  const orientation = new SampledProperty(Quaternion);
+  for (const property of [position, orientation]) {
+    property.setInterpolationOptions({
+      interpolationDegree: 1,
+      interpolationAlgorithm: LinearApproximation,
+    });
   }
-  return position;
+  const positions = flight.points.map((point) =>
+    Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude + offsetM),
+  );
+  const directions = findDirections(
+    positions,
+    flight.points.map((point) => point.timeMs),
+  );
+  flight.points.forEach((point, index) => {
+    const time = JulianDate.fromDate(new Date(point.timeMs));
+    position.addSample(time, positions[index]!);
+    orientation.addSample(time, createOrientation(positions[index]!, directions[index]!));
+  });
+  return { position, orientation };
+}
+
+function createOrientation(position: Cartesian3, direction: Cartesian3): Quaternion {
+  const rotation = Transforms.rotationMatrixFromPositionVelocity(position, direction);
+  return Quaternion.fromRotationMatrix(rotation);
 }

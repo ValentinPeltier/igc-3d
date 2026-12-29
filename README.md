@@ -35,6 +35,7 @@ website needs its own token, restricted to the address of the site.
 | `npm run build` | Type check and production build in `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Automated tests |
+| `npm run generate:model` | Build the 3D model in `public/models` |
 
 ## Structure
 
@@ -46,6 +47,7 @@ website needs its own token, restricted to the address of the site.
 | `src/playback` | Clock and playback controls |
 | `src/camera` | Camera modes and gestures |
 | `src/ui` | User interface |
+| `scripts` | Generator of the 3D model |
 | `tests` | Automated tests and sample files |
 
 `src/config.ts` holds every tunable value.

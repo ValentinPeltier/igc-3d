@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "generate:model": "node scripts/generateParagliderModel.mjs",
     "test": "vitest run"
   },
   "dependencies": {
