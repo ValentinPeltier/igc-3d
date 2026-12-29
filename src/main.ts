@@ -17,6 +17,7 @@ import { Paraglider } from './map/paraglider';
 import { loadParagliderModel } from './map/paragliderModel';
 import { preloadTilesAround } from './map/tilePreloader';
 import { Track } from './map/track';
+import { setViewDetail } from './map/viewDetail';
 import { PlaceLabels } from './places/placeLabels';
 import { PlaceLoader } from './places/placeLoader';
 import { Player } from './playback/player';
@@ -95,7 +96,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     openFilePicker: fileDrop.openPicker,
   });
 
-  cameraModes.onChange(() => paraglider.setHeadVisible(cameraModes.getMode() !== 'pilot'));
+  cameraModes.onChange(() => {
+    const isPilotView = cameraModes.getMode() === 'pilot';
+    paraglider.setHeadVisible(!isPilotView);
+    setViewDetail(viewer, isPilotView ? 'pilot' : 'normal');
+  });
 
   void showModel();
 
@@ -162,7 +167,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     const { flight, offsetM } = newFlight;
     if (!opened) {
       // Not earlier, to download little on the welcome screen.
-      preloadTilesAround(viewer);
+      preloadTilesAround(viewer, () => cameraModes.getMode() !== 'pilot');
       fileDrop.hideWelcome();
     }
     opened = newFlight;

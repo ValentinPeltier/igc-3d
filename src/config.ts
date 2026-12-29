@@ -136,6 +136,17 @@ export const MAX_PIXEL_RATIO = 2;
 /** Time constant of the mouse smoothing, in milliseconds: higher is softer but lags more. */
 export const MOUSE_SMOOTHING_MS = 60;
 
+/**
+ * Detail of the map for each view. `error` is the accepted error in pixels: more is less detailed.
+ * `haze` hides the distance, where `distantError` adds up to that many pixels to the error.
+ */
+export const VIEW_DETAILS = {
+  /** Behind the welcome text: loading less leaves the network to the flight. */
+  welcome: { error: 4, haze: 0.0006, distantError: 2 },
+  normal: { error: 2, haze: 0.0006, distantError: 2 },
+  /** The pilot looks at the horizon, so at many distant tiles. */
+  pilot: { error: 2.5, haze: 0.0012, distantError: 8 },
+} as const;
 /** Directions loaded in advance around the view, on top of the current one. */
 export const PRELOAD_DIRECTIONS = 5;
 /** Tile detail of these directions, as a multiple of the normal error: 2 loads 4 times less. */
@@ -164,6 +175,8 @@ export const TERRAIN_CREDIT =
 export const TERRAIN_CELLS = 64;
 /** An image of 512 pixels gives the heights of 8 x 8 tiles, 3 levels below. */
 export const TERRAIN_SOURCE_SHIFT = 3;
+/** Below this level, tiles are seen from kilometres away: images twice coarser are 4 times fewer. */
+export const TERRAIN_FULL_DETAIL_LEVEL = 15;
 /** Most detailed images used, about 3 m per pixel in the Alps. */
 export const TERRAIN_MAX_SOURCE_LEVEL = 14;
 export const TERRAIN_MAX_LEVEL = TERRAIN_MAX_SOURCE_LEVEL + TERRAIN_SOURCE_SHIFT;

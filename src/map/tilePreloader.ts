@@ -22,9 +22,10 @@ const TRACKING_SETTLE_MS = 1000;
  *
  * Cesium only loads what the camera sees. Once the current view is complete, the scene is also
  * rendered from the other directions, just before the normal rendering of the frame: only the last
- * one reaches the screen. These views use less detail, to download less.
+ * one reaches the screen. These views use less detail, to download less. `isEnabled` is false in the
+ * pilot view, where the camera turns on itself.
  */
-export function preloadTilesAround(viewer: Viewer): void {
+export function preloadTilesAround(viewer: Viewer, isEnabled: () => boolean): void {
   const { scene, camera, clock } = viewer;
   scene.globe.tileCacheSize = TILE_CACHE_SIZE;
 
@@ -50,6 +51,7 @@ export function preloadTilesAround(viewer: Viewer): void {
     const nowMs = performance.now();
     if (
       isPreloading ||
+      !isEnabled() ||
       nowMs - lastPassMs < PRELOAD_INTERVAL_MS ||
       // Cesium places the camera itself just after a change of tracked entity.
       nowMs - trackingChangedMs < TRACKING_SETTLE_MS ||

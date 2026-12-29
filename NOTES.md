@@ -133,6 +133,12 @@ All of these come from the owner and are not in the plan.
   `scripts/generateExampleFlight.mjs`, and its height above the ground was checked against the terrain.
 - A button of the control bar hides the flight information, until the page is loaded again. With the
   recording mode, only the view and the map credits remain: their licences require them.
+- The control bar shows the date of the flight under the time. The view button has a single icon, and the
+  buttons that show the flight information and the names of the places are yellow while they are on.
+- CesiumJS ignores pointer events in Firefox because of a bug of 2018, so the gestures of the site had no
+  effect there: one finger turned the free camera. `src/map/createViewer.ts` turns them on. Test the
+  gestures in Firefox too.
+- Shift + drag, which tilted the horizon, is off.
 - A setting that has no effect because of another one is disabled.
 
 ## Map data without a quota
@@ -159,6 +165,17 @@ README lists the new sources and what they promise.
   Thin lines can show between these stretched images.
 - Drawing a frame takes about as long as before: 22 ms against 19 ms on average, on one computer with a
   phone-sized window, waiting for the graphics card at each frame. Not measured on a phone.
+
+## Speed
+
+Measured on the example flight, on a computer slowed down 4 times, with a phone-sized window.
+
+- The detail of the map depends on the view (`VIEW_DETAILS`). The pilot view lowers it faster with the
+  distance, at the request of the owner: 81 tiles instead of 120 at take-off, 34 instead of 63 later.
+- The pilot view does not load other directions in advance. Finding the point under the camera took 15 % of
+  the time there.
+- Distant terrain uses images twice coarser (`TERRAIN_FULL_DETAIL_LEVEL`), 6.8 to 5.7 MB until the first
+  view of the flight is complete.
 
 ## Names of the places
 

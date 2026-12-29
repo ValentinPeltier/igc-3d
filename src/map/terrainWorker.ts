@@ -2,12 +2,10 @@ import decodeWebp from '@jsquash/webp/decode';
 import {
   TERRAIN_CELLS,
   TERRAIN_IMAGE_CACHE_SIZE,
-  TERRAIN_MAX_SOURCE_LEVEL,
-  TERRAIN_SOURCE_SHIFT,
   TERRAIN_URL,
 } from '../config';
 import type { TerrainRequest, TerrainResponse } from './terrainMessages';
-import { decodeHeights, findSourceArea, sampleHeights } from './terrarium';
+import { decodeHeights, findSourceArea, findSourceLevel, sampleHeights } from './terrarium';
 
 const NOT_FOUND = 404;
 
@@ -22,8 +20,7 @@ self.addEventListener('message', async ({ data }: MessageEvent<TerrainRequest>) 
 
 /** Loads a tile from the most detailed image that exists there. */
 async function loadTile({ x, y, level }: TerrainRequest): Promise<Float32Array<ArrayBuffer>> {
-  let sourceLevel = Math.max(Math.min(level - TERRAIN_SOURCE_SHIFT, TERRAIN_MAX_SOURCE_LEVEL), 0);
-  for (; sourceLevel >= 0; sourceLevel -= 1) {
+  for (let sourceLevel = findSourceLevel(level); sourceLevel >= 0; sourceLevel -= 1) {
     const area = findSourceArea(x, y, level, sourceLevel, TERRAIN_CELLS);
     const image = await loadImage(area.level, area.x, area.y);
     if (image) {

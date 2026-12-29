@@ -9,6 +9,7 @@ import {
 } from 'cesium';
 import { MAX_PIXEL_RATIO, WELCOME_VIEW } from '../config';
 import { PhotoImageryProvider } from './imageryProvider';
+import { setViewDetail } from './viewDetail';
 import { MapterhornTerrainProvider } from './terrainProvider';
 
 const CESIUM_CREDIT =
@@ -60,5 +61,6 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
       roll: 0,
     },
   });
+  setViewDetail(viewer, 'welcome');
   return viewer;
 }

@@ -78,7 +78,7 @@ export class Track {
       return this.elapsedSeconds;
     }
     const limit = this.elapsedSeconds - PILOT_TRACK_GAP_S;
-    return this.pointSeconds.findLast((seconds) => seconds <= limit) ?? -1;
+    return findLastAtMost(this.pointSeconds, limit) ?? -1;
   }
 
   private refresh(): void {
@@ -89,6 +89,20 @@ export class Track {
       this.primitive.show = this.mode !== 'hidden';
     }
   }
+}
+
+/** Last value of a sorted list that is not above a limit. Runs at each frame, so by halves. */
+function findLastAtMost(values: readonly number[], limit: number): number | undefined {
+  let [low, high] = [0, values.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (values[middle]! <= limit) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+  return values[low - 1];
 }
 
 function createPrimitive(flight: Flight, offsetM: number): Primitive | undefined {

@@ -1,3 +1,9 @@
+import {
+  TERRAIN_FULL_DETAIL_LEVEL,
+  TERRAIN_MAX_SOURCE_LEVEL,
+  TERRAIN_SOURCE_SHIFT,
+} from '../config';
+
 /** Pixels on each side of a terrain image. */
 export const SOURCE_SIZE = 512;
 
@@ -10,6 +16,12 @@ export interface SourceArea {
   left: number;
   top: number;
   step: number;
+}
+
+/** Level of the most detailed image worth loading for a tile. */
+export function findSourceLevel(level: number): number {
+  const shift = TERRAIN_SOURCE_SHIFT + (level < TERRAIN_FULL_DETAIL_LEVEL ? 1 : 0);
+  return Math.max(Math.min(level - shift, TERRAIN_MAX_SOURCE_LEVEL), 0);
 }
 
 /** Finds the part of the image of a lower level, or of the same one, that covers a tile. */
