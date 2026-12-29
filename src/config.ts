@@ -31,3 +31,14 @@ export const MAX_FILE_SIZE_MB = 20;
 
 /** Maximum refresh rate of the displayed values. */
 export const UI_REFRESH_HZ = 10;
+
+/** Zoom speed of the mouse wheel and of the two-finger pinch (Cesium default: 5). */
+export const MOUSE_ZOOM_FACTOR = 5;
+export const TOUCH_ZOOM_FACTOR = 15;
+
+/** Rotation speed of the camera when dragging (Cesium default: 1.77). */
+export const MOUSE_ROTATE_RATE = 2.7;
+export const TOUCH_ROTATE_RATE = 1.77;
+
+/** Rendering density limit: sharper lines on phones without drawing every physical pixel. */
+export const MAX_PIXEL_RATIO = 2;
