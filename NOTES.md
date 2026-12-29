@@ -88,6 +88,10 @@ Deviations from the plan and tuned settings.
   steps of up to 56 degrees at each recorded point, and gave no direction to a paraglider that does
   not move. The direction is now measured over two intervals and changes smoothly between points.
 
+- The model was redrawn at the request of the owner: tapered wing with a real profile and cells,
+  branching lines, and a pilot with a pod harness, arms and a helmet. Its origin is under the harness
+  instead of the top of the wing, so that the pilot, who carries the GPS, is on the track.
+
 ## Commits
 
 - Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or
