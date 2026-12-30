@@ -892,8 +892,11 @@ button[title] {
   position: relative;
   display: flex;
   align-items: center;
+  box-sizing: border-box;
   min-height: var(--touch);
-  padding: 0 12px;
+  /* A long name takes two lines, which need room around them. */
+  padding: 8px 12px;
+  line-height: 1.3;
   border: 1px solid var(--line);
   border-radius: 8px;
   cursor: pointer;
