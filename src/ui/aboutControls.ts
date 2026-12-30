@@ -97,11 +97,10 @@ export function describeControls(): HTMLElement[] {
     chosenView = mode;
     write();
   });
-  const header = createElement('div', 'about-introduction');
-  header.append(picker, createElement('p', 'about-text', t('about.guide.byView')), ...views);
-  const chosen = createElement('section', 'page-section about-chosen');
-  chosen.append(header, view);
-  return [chosen, others];
+  // The card shows where what depends on the chosen view ends.
+  const card = createElement('section', 'about-card');
+  card.append(createElement('p', 'about-text', t('about.guide.byView')), ...views, view);
+  return [picker, card, others];
 }
 
 const detectDevice = (): Device => (matchMedia('(pointer: coarse)').matches ? 'mobile' : 'computer');

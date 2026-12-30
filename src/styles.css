@@ -1407,7 +1407,7 @@ button[title] {
 
 .about-devices,
 .about-view-button {
-  justify-self: start;
+  align-self: flex-start;
 }
 
 .control-button.about-view-button {
@@ -1418,7 +1418,14 @@ button[title] {
   border: 1px solid var(--outline);
 }
 
-.about-chosen,
+.about-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.about-card,
 .about-view {
   display: flex;
   flex-direction: column;
