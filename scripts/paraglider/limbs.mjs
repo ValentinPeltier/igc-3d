@@ -85,8 +85,8 @@ export const bareLegs = () =>
         [mix(hip, knee, 0.55), 0.069],
         [knee, 0.053],
         [mix(knee, ankle, 0.28), 0.051],
-        [mix(knee, ankle, 0.75), 0.034],
-        [ankle, 0.033],
+        [mix(knee, ankle, 0.75), 0.043],
+        [ankle, 0.038],
       ]),
     ),
   );

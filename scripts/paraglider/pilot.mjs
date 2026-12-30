@@ -37,11 +37,12 @@ const FOREARM = 0.27;
 
 /**
  * The knees are apart, and the legs cross at the ankles, with the feet side by side. The right leg goes in front
- * of the left one.
+ * of the left one:
+ * the shins touch where they cross, with trousers as with bare legs.
  */
 export const LIMBS = {
   [-1]: { knee: [0.31, 0.41, 0.175], ankle: [0.19, 0.06, -0.042], hand: [-0.04, 0.965, 0.285] },
-  1: { knee: [0.33, 0.425, 0.18], ankle: [0.34, 0.055, -0.042], hand: [-0.03, 0.98, 0.285] },
+  1: { knee: [0.33, 0.425, 0.18], ankle: [0.296, 0.055, -0.042], hand: [-0.03, 0.98, 0.285] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
@@ -199,7 +200,7 @@ function createTrousers() {
     return bentTube([
       [onSide(HIP, side), 0.078],
       [knee, 0.069],
-      [mix(knee, ankle, 0.855), 0.049],
+      [mix(knee, ankle, 0.89), 0.043],
     ]);
   });
   const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.135]);
