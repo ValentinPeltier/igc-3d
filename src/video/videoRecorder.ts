@@ -1,15 +1,21 @@
 import type { Viewer } from 'cesium';
-import { VIDEO_BITS_PER_SECOND, VIDEO_FRAMES_PER_SECOND } from '../config';
+import { VIDEO_FRAMES_PER_SECOND } from '../config';
 import type { VideoChoices } from './videoChoices';
-import { findVideoName, findVideoType } from './videoFormat';
+import { VideoFile } from './videoFile';
+import { findVideoName } from './videoFormat';
 import { type VideoContent, VideoFrame } from './videoFrame';
 
 /** A little under the time between two frames, as renderings do not come at exact intervals. */
 const MIN_FRAME_DELAY_MS = 900 / VIDEO_FRAMES_PER_SECOND;
 
+interface Recording {
+  file: VideoFile;
+  stopDrawing: () => void;
+}
+
 /** Records the map and what goes over it, without the controls, then downloads the video. */
 export class VideoRecorder {
-  private stopRecording: (() => void) | null = null;
+  private recording: Recording | null = null;
 
   constructor(
     private readonly viewer: Viewer,
@@ -17,67 +23,41 @@ export class VideoRecorder {
   ) {}
 
   isRecording(): boolean {
-    return this.stopRecording !== null;
+    return this.recording !== null;
   }
 
-  /** False when the browser cannot record videos. */
-  isSupported(): boolean {
-    return findType() !== null;
-  }
-
-  /** Returns false when the browser cannot record videos. */
-  start(choices: VideoChoices): boolean {
-    const type = findType();
-    if (!type) {
-      return false;
-    }
+  /** Starts once the encoder is loaded. Fails without a network the first time. */
+  async start(choices: VideoChoices): Promise<void> {
     const frame = new VideoFrame(this.viewer, this.content, choices);
-    const stopDrawing = this.drawFrames(frame);
-    const stream = frame.canvas.captureStream(VIDEO_FRAMES_PER_SECOND);
-    const recorder = new MediaRecorder(stream, {
-      mimeType: type,
-      videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
-    });
-    const chunks: Blob[] = [];
-    recorder.addEventListener('dataavailable', ({ data }) => chunks.push(data));
-    recorder.addEventListener('stop', () => {
-      download(new Blob(chunks, { type }), findVideoName(new Date(), type));
-    });
-    recorder.start();
-    this.stopRecording = () => {
-      stopDrawing();
-      recorder.stop();
-      stream.getTracks().forEach((track) => track.stop());
-    };
-    return true;
+    const file = await VideoFile.create(frame.canvas);
+    this.recording = { file, stopDrawing: this.drawFrames(frame, file) };
   }
 
-  stop(): void {
-    this.stopRecording?.();
-    this.stopRecording = null;
+  /** Finishes the video and downloads it. */
+  async stop(): Promise<void> {
+    const { recording } = this;
+    this.recording = null;
+    if (recording) {
+      recording.stopDrawing();
+      download(await recording.file.finish(), findVideoName(new Date()));
+    }
   }
 
   /**
-   * Draws the frame after the renderings of the map, no more often than the video takes frames, and
-   * returns the function that stops.
+   * Takes a frame after the renderings of the map, no more often than the video needs, and returns the
+   * function that stops.
    */
-  private drawFrames(frame: VideoFrame): () => void {
+  private drawFrames(frame: VideoFrame, file: VideoFile): () => void {
     let drawnMs = -Infinity;
     return this.viewer.scene.postRender.addEventListener(() => {
       const nowMs = performance.now();
-      if (nowMs - drawnMs >= MIN_FRAME_DELAY_MS) {
+      if (nowMs - drawnMs >= MIN_FRAME_DELAY_MS && file.isReady()) {
         drawnMs = nowMs;
         frame.draw(nowMs);
+        file.addFrame(nowMs);
       }
     });
   }
-}
-
-function findType(): string | null {
-  if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
-    return null;
-  }
-  return findVideoType((candidate) => MediaRecorder.isTypeSupported(candidate));
 }
 
 function download(blob: Blob, name: string): void {

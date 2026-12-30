@@ -218,6 +218,7 @@ export const en: Translation = {
     worldImagesNote: 'Contains modified Copernicus Sentinel data, distributed by Mapterhorn.',
     weatherData: 'Weather',
     globe: '3D display',
+    videoEncoding: 'Video encoding',
     imageDecoding: 'Terrain decoding',
     ownWork: 'Paraglider and demo flight',
     ownWorkNote: 'Made for this site. The demo flight is invented.',
@@ -243,7 +244,7 @@ export const en: Translation = {
     unexpected: 'An unexpected error occurred.',
   },
   warnings: {
-    videoNotSupported: 'This browser cannot record videos.',
+    videoFailed: 'The video could not be recorded. Check your connection and try again.',
     sitesNotLoaded: 'Take-offs and landings are unavailable for now.',
     missingDate: 'The file does not give the date of the flight.',
     pressureAltitudeUsed: 'No GPS altitude: the barometric altitude is used.',

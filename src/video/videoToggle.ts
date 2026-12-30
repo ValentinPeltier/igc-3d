@@ -1,6 +1,7 @@
 import type { FlightInfo } from '../ui/flightInfo';
 import type { Notifications } from '../ui/notifications';
 import { openRecordPopup } from '../ui/recordPopup';
+import type { VideoChoices } from './videoChoices';
 import type { VideoRecorder } from './videoRecorder';
 
 /**
@@ -12,23 +13,36 @@ export function createVideoToggle(
   flightInfo: FlightInfo,
   notifications: Notifications,
 ): (show: (isRecording: boolean) => void) => void {
-  const warn = () => notifications.showWarnings([{ key: 'warnings.videoNotSupported' }]);
+  // Loading the encoder and finishing the file take a moment, when the button must do nothing.
+  let isBusy = false;
+  let recordsStatistics = false;
+  const run = async (action: () => Promise<void>, show: (isRecording: boolean) => void) => {
+    isBusy = true;
+    try {
+      await action();
+    } catch (error) {
+      console.warn(error);
+      notifications.showWarnings([{ key: 'warnings.videoFailed' }]);
+    } finally {
+      isBusy = false;
+      flightInfo.setRecorded(recorder.isRecording() && recordsStatistics);
+      show(recorder.isRecording());
+    }
+  };
+  const start = (choices: VideoChoices) => {
+    recordsStatistics = choices.statistics;
+    // Before the first frame, which must already have them.
+    flightInfo.setRecorded(recordsStatistics);
+    return recorder.start(choices);
+  };
   return (show) => {
+    if (isBusy) {
+      return;
+    }
     if (recorder.isRecording()) {
-      recorder.stop();
-      flightInfo.setRecorded(false);
-      show(false);
-    } else if (!recorder.isSupported()) {
-      warn();
+      void run(() => recorder.stop(), show);
     } else {
-      openRecordPopup((choices) => {
-        flightInfo.setRecorded(choices.statistics);
-        if (!recorder.start(choices)) {
-          flightInfo.setRecorded(false);
-          warn();
-        }
-        show(recorder.isRecording());
-      });
+      openRecordPopup((choices) => void run(() => start(choices), show));
     }
   };
 }

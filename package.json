@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@jsquash/webp": "^1.5.0",
-    "cesium": "^1.148.1"
+    "cesium": "^1.148.1",
+    "h264-mp4-encoder": "2.0.0"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

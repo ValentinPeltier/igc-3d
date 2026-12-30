@@ -276,8 +276,12 @@ second does not copy half of them for nothing.
 The record button first asks whether to show the statistics, the altitude profile and the time, and
 remembers the answer. The statistics are the top panel, with its details when they are open, even if the
 user hid it. The profile and the time are drawn from the flight itself, not from the control bar: the
-profile is the one of the whole flight. `videoFrame.ts` composes the picture and `videoRecorder.ts`
+profile is the one of the whole flight. `videoFrame.ts` composes the picture and `videoFile.ts`
 encodes it.
+
+The owner wants MP4 files only. Firefox cannot record them, and has no video encoder at all on Android, so
+`h264-mp4-encoder` does it in WebAssembly, or with the encoder of the device where that is faster. When it is
+late, frames are left out and the others last longer: the video keeps the right speed.
 
 ## Loading
 

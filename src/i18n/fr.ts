@@ -219,6 +219,7 @@ export const fr = {
     worldImagesNote: 'Contient des données Copernicus Sentinel modifiées, diffusées par Mapterhorn.',
     weatherData: 'Météo',
     globe: 'Affichage en 3D',
+    videoEncoding: 'Encodage des vidéos',
     imageDecoding: 'Lecture du relief',
     ownWork: 'Parapente et vol de démo',
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
@@ -244,7 +245,7 @@ export const fr = {
     unexpected: 'Une erreur inattendue est survenue.',
   },
   warnings: {
-    videoNotSupported: 'Ce navigateur ne permet pas d’enregistrer de vidéo.',
+    videoFailed: 'La vidéo n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez.',
     sitesNotLoaded: 'Décollages et atterrissages indisponibles pour le moment.',
     missingDate: 'Date du vol absente du fichier.',
     pressureAltitudeUsed: 'Altitude GPS absente : altitude barométrique utilisée.',

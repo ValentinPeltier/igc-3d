@@ -23,8 +23,9 @@ export default defineConfig({
   worker: { format: 'es' },
   resolve: { alias: { '@spz-loader/core': `${import.meta.dirname}/scripts/noSpzLoader.mjs` } },
   build: {
-    // CesiumJS apart: a new version of the site does not download it again.
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'cesium', test: /node_modules.*\.m?js$/ }] } } },
+    // CesiumJS apart: a new version of the site does not download it again. The video encoder is left out,
+    // because it is only loaded for the first video.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'cesium', test: /node_modules\/(?!h264-mp4-encoder).*\.m?js$/ }] } } },
     // CesiumJS is that large, and it all runs from the start.
     chunkSizeWarningLimit: 4500,
   },

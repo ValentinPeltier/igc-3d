@@ -343,7 +343,13 @@ export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';
 
 /** Video of the map: more frames or pixels would slow phones down. */
 export const VIDEO_FRAMES_PER_SECOND = 30;
-export const VIDEO_MAX_SIZE_PX = 1920;
+export const VIDEO_MAX_SIZE_PX = { touch: 1280, computer: 1920 } as const;
 export const VIDEO_BITS_PER_SECOND = 8_000_000;
+/** From 0, the best quality, to 10, the fastest. */
+export const VIDEO_ENCODING_SPEED = 4;
+/** Each of them keeps many frames in memory. */
+export const VIDEO_MAX_WORKERS = 4;
+/** A frame that stays longer comes from a pause of the map. */
+export const VIDEO_MAX_FRAME_S = 0.5;
 /** The values drawn on the video change less often than the map, and are slow to read. */
 export const VIDEO_OVERLAY_REFRESH_MS = 200;

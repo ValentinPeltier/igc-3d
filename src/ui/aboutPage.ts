@@ -178,6 +178,19 @@ function listCredits(): HTMLElement {
         { text: 'BSD', url: 'https://github.com/webmproject/libwebp/blob/main/COPYING' },
       ],
     },
+    {
+      subject: 'about.videoEncoding',
+      sources: [
+        { text: 'h264-mp4-encoder', url: 'https://github.com/TrevorSundberg/h264-mp4-encoder' },
+        { text: 'minih264', url: 'https://github.com/lieff/minih264' },
+      ],
+      licences: [
+        {
+          text: 'MIT',
+          url: 'https://github.com/TrevorSundberg/h264-mp4-encoder/blob/master/LICENSE.md',
+        },
+      ],
+    },
     { subject: 'about.ownWork', sources: [], note: t('about.ownWorkNote') },
   ];
   return createDescriptions(credits.map((credit) => [t(credit.subject), describeCredit(credit)]));

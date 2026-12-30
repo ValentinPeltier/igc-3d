@@ -1,5 +1,5 @@
 import type { Viewer } from 'cesium';
-import { VIDEO_OVERLAY_REFRESH_MS } from '../config';
+import { VIDEO_MAX_SIZE_PX, VIDEO_OVERLAY_REFRESH_MS } from '../config';
 import { drawPanels } from './drawPanels';
 import type { VideoChoices } from './videoChoices';
 import { findVideoSize } from './videoFormat';
@@ -27,7 +27,8 @@ export class VideoFrame {
     private readonly choices: VideoChoices,
   ) {
     const map = viewer.scene.canvas;
-    Object.assign(this.canvas, findVideoSize(map.width, map.height));
+    const maxSize = VIDEO_MAX_SIZE_PX[matchMedia('(pointer: coarse)').matches ? 'touch' : 'computer'];
+    Object.assign(this.canvas, findVideoSize(map.width, map.height, maxSize));
     Object.assign(this.overlay, { width: this.canvas.width, height: this.canvas.height });
     this.context = this.canvas.getContext('2d')!;
     this.timeline = new VideoTimeline(choices);
