@@ -16,12 +16,18 @@ const STEPS = [
   { kind: 'run', headingDeg: 285, seconds: 5 },
   { kind: 'glide', latitude: 45.8175, longitude: 6.2415, altitude: 1215 },
   { kind: 'circle', until: 1800, climb: 4.8, turn: 1 },
-  // North to the Dents de Lanfon, then a run along their rocks.
+  // North to the Dents de Lanfon.
   { kind: 'glide', latitude: 45.851, longitude: 6.2455, altitude: 1560 },
-  { kind: 'circle', until: 2130, climb: 5.4, turn: -1 },
-  { kind: 'glide', latitude: 45.8585, longitude: 6.2515, altitude: 1960 },
-  { kind: 'glide', latitude: 45.868, longitude: 6.2415, altitude: 1840 },
-  { kind: 'glide', latitude: 45.86, longitude: 6.251, altitude: 1900 },
+  { kind: 'circle', until: 1780, climb: 5.4, turn: -1 },
+  // Soaring up and down their west face, each turn made away from the rocks.
+  { kind: 'glide', latitude: 45.855, longitude: 6.2548, altitude: 1790 },
+  { kind: 'glide', latitude: 45.8645, longitude: 6.2556, altitude: 1850 },
+  { kind: 'glide', latitude: 45.8648, longitude: 6.2532, altitude: 1855 },
+  { kind: 'glide', latitude: 45.8505, longitude: 6.2552, altitude: 1920 },
+  { kind: 'glide', latitude: 45.8502, longitude: 6.2525, altitude: 1925 },
+  { kind: 'glide', latitude: 45.8645, longitude: 6.2556, altitude: 2000 },
+  { kind: 'glide', latitude: 45.8648, longitude: 6.2532, altitude: 2005 },
+  { kind: 'glide', latitude: 45.849, longitude: 6.2552, altitude: 2070 },
   // The strongest thermal leads over the summit of the Tournette.
   { kind: 'glide', latitude: 45.838, longitude: 6.275, altitude: 1800 },
   { kind: 'circle', until: 2620, climb: 5.9, turn: 1 },

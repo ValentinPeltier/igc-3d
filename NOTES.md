@@ -160,7 +160,7 @@ All of these come from the owner and are not in the plan.
   some phones only offers a few colors. A color can also come from a photo: its dominant color, where
   the middle of the photo weighs more, or the point that the user touches. The photo is not sent.
 - The welcome screen offers an invented flight of 50 minutes around Lake Annecy, from the Col de la
-  Forclaz: strong thermals, the Dents de Lanfon, the Tournette, a crossing of the lake, wingovers and a spiral.
+  Forclaz: strong thermals, soaring on the Dents de Lanfon, the Tournette, a crossing of the lake, wingovers and a spiral.
   It is written by `scripts/generateExampleFlight.mjs`, and its height above the ground was checked against the terrain.
 - A button of the control bar hides the flight information, until the page is loaded again. With the
   recording mode, only the view and the map credits remain: their licences require them.
