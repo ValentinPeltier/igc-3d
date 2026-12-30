@@ -32,10 +32,15 @@ export const WING_MODELS: readonly WingModel[] = [
         colors: { wingUpper: '#c6e86b', wingPatches: '#000000', wingLower: '#c6e86b' },
       },
       {
-        // Sold on the Sola GT, which has the same pattern: the owner wants it here.
+        // The last two are sold on the Sola GT, which has the same pattern: the owner wants them here.
         id: 'dark-blue--black',
         name: 'Dark blue / Black',
         colors: { wingUpper: '#0f52ba', wingPatches: '#101820', wingLower: '#0f52ba' },
+      },
+      {
+        id: 'orange--black',
+        name: 'Orange / Black',
+        colors: { wingUpper: '#ff6a00', wingPatches: '#101820', wingLower: '#ff6a00' },
       },
     ],
   },
