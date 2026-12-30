@@ -214,16 +214,14 @@ const createWheel = (center, radius, halfWidth) =>
 function addBrakeHandle(parts, side) {
   const [hand, start] = [hands[side], strapStarts[side]];
   const loop = createWristLoop(side, start);
-  // Loose on the sides, and laid on the back of the wrist.
-  const round = [50, 80, 115, 150, 180, 210, 245, 280, 310].map((angle) =>
-    loop(angle, 0.003 + 0.011 * Math.abs(Math.sin((angle * Math.PI) / 180))),
-  );
+  // Close to the glove all around.
+  const round = [40, 65, 90, 120, 150, 180, 210, 240, 270, 295, 320].map((angle) => loop(angle, 0.0022));
   const center = mix(loop(0, 0).point, loop(180, 0).point, 0.5);
-  const path = curveThrough([start, ...round.map(({ point }) => point), start], 4);
+  const path = curveThrough([start, ...round.map(({ point }) => point), start], 3);
   const outward = path.map((point) => normalize(subtract(point, center)));
-  parts.redWebbing.push(createBand(path, outward, 0.026, 0.003));
+  parts.redWebbing.push(createBand(path, outward, 0.019, 0.003));
   const up = normalize(subtract(hand, start));
   const facing = normalize(subtract(start, center));
-  parts.webbing.push(createBand([add(start, scale(up, -0.006)), add(start, scale(up, 0.02))], [facing, facing], 0.022, 0.009));
+  parts.webbing.push(createBand([add(start, scale(up, -0.006)), add(start, scale(up, 0.02))], [facing, facing], 0.017, 0.008));
   parts.cord.push(createWire([add(start, scale(up, 0.02)), hand], 0.0018, 5), createWire([hand, BRAKE_PULLEYS[side]], 0.0018, 5));
 }
