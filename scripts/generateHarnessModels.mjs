@@ -34,6 +34,7 @@ import {
   bareLegs,
   bareWrist,
   longSleeve,
+  pastHems,
   shortsCaps,
   sleeveCaps,
   sleeveHems,
@@ -105,7 +106,7 @@ const wear = (part) => ({ ...part, material: WORN[part.material] ?? part.materia
  * The jacket and the gloves, and the legs when the harness does not hide them, with what a short or bare outfit
  * shows instead.
  */
-function createBody(scene, { shell, hasLegs }, body) {
+function createBody(scene, { shell, hasLegs, isString }, body) {
   const { jacket, collar } = body;
   // The two colors part along a straight line, whatever the way the jacket and the trousers cross.
   const under = hasLegs ? [{ material: 'trousers', field: overHem }] : [];
@@ -116,7 +117,8 @@ function createBody(scene, { shell, hasLegs }, body) {
     ? [
         ...trouserPieces().flatMap((piece) =>
           build(scene, piece, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
-            cover: union(shell, jacket),
+            // The thin fabric of a string harness does not close what would be cut under it.
+            cover: isString ? jacket : union(shell, jacket),
             regions: [{ material: 'jacket', field: (point) => -overHem(point) }, { material: 'trousersShin', field: trouserLegs }],
             material: 'trousers',
           }),
@@ -137,9 +139,9 @@ function createBody(scene, { shell, hasLegs }, body) {
   return [
     ...build(scene, jacket, [[hasLegs ? -0.5 : -0.65, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
       cover: hasLegs ? union(shell, trousers, ...cuffs) : union(shell, ...cuffs),
-      regions: [...under, { material: 'jacketSleeve', field: longSleeve(body) }],
+      regions: [{ material: 'cut', field: pastHems(body) }, ...under, { material: 'jacketSleeve', field: longSleeve(body) }],
       material: 'jacket',
-    }),
+    }).filter(({ material }) => material !== 'cut'),
     { material: 'jacket', mesh: createTrim(jacket, { ...collar, center: add(collar.center, collar.axis.map((v) => -0.004 * v)) }, 0.0028) },
     ...(hasLegs ? [{ material: 'jacket', mesh: createTrim(union(jacket, trousers), HEM, 0.0028) }] : []),
     ...sleeveHems(body).map((mesh) => ({ material: 'jacketSleeve', mesh: shadeHollows(mesh, scene) })),

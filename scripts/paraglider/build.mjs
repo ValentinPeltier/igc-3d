@@ -1,7 +1,6 @@
 // Turns shapes into the parts of a model, shared by the generators of the pilot and of the harnesses.
 import { toLinearColor } from './gltf.mjs';
 import {
-  createHem,
   hands,
   gloves,
   pastCuffs,
@@ -17,7 +16,7 @@ const FAR_MIN_SIZE = 0.25;
 /** The surfaces move by less than this when their triangles are simplified, in metres. */
 const MAX_ERROR = 0.0016;
 /** The hands are close to the eyes in the pilot view. */
-const HAND_MAX_ERROR = 0.0013;
+const HAND_MAX_ERROR = 0.001;
 
 /** The corners of a box of a given reach around a point. */
 export const around = (center, reach) => [center.map((v) => v - reach), center.map((v) => v + reach)];
@@ -63,10 +62,7 @@ export function createGlove(scene, side) {
     material: 'glove',
     maxError: HAND_MAX_ERROR,
   });
-  return [
-    ...parts.filter(({ material }) => material !== 'cut'),
-    { material: 'glovesCuff', mesh: createHem(side) },
-  ];
+  return parts.filter(({ material }) => material !== 'cut');
 }
 
 /** Keeps what shows from far away: the large parts, with few triangles. */

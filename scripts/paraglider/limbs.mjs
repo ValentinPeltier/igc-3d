@@ -11,7 +11,7 @@ const SLEEVE_END = 0.65;
 const SHORTS_END = 0.8;
 /** Length of the bare forearm that shows between a long sleeve and a bare hand, in metres. */
 const WRIST_LENGTH = 0.075;
-/** Where the hem of a long sleeve is, behind the wrist: hidden in the cuff of a glove. */
+/** Where the hem of a long sleeve is, behind the wrist: it covers the end of a glove. */
 const WRIST_HEM = 0.058;
 /** How far inside an opening its cap is, in the middle, and how dark it is. */
 const CAP_DEPTH = 0.012;
@@ -66,8 +66,8 @@ export const bareArms = (body) =>
           [mix(shoulder, elbow, 0.45), 0.047],
           [elbow, 0.042],
           [mix(elbow, wrist, 0.3), 0.037],
-          [wrist, 0.026],
-          [add(wrist, scale(forearm, 0.02)), 0.024],
+          [wrist, 0.0275],
+          [add(wrist, scale(forearm, 0.02)), 0.0235],
         ],
         0.06,
       ),
@@ -80,11 +80,14 @@ export const bareWrist = (body) => (p) => {
   return distance(arm.shoulder, arm.elbow) + distance(arm.elbow, arm.wrist) - WRIST_LENGTH - along;
 };
 
-/** Bare legs, from inside the shorts to inside the boots: one shape each, so that each is meshed on its own. */
+/**
+ * Bare legs, from just inside the opening of the shorts to inside the boots: higher up, the skin would show through
+ * what a harness presses on the thighs. One shape each, so that each is meshed on its own.
+ */
 export const bareLegs = () =>
   legPaths().map(([hip, knee, ankle]) =>
     bentTube([
-      [mix(hip, knee, 0.55), 0.069],
+      [mix(hip, knee, 0.74), 0.059],
       [knee, 0.053],
       [mix(knee, ankle, 0.28), 0.051],
       [mix(knee, ankle, 0.75), 0.043],
@@ -126,6 +129,14 @@ export const sleeveCaps = (body) =>
 /** What closes the shorts around the legs. */
 export const shortsCaps = (trousers) =>
   legPaths().map(([hip, knee]) => createCap(trousers, ...along(hip, knee, SHORTS_END)));
+
+/** Negative past the hem of a long sleeve, toward the hand: the jacket is cut there. */
+export const pastHems = (body) => (p) => {
+  const ends = body.arms.map(({ wrist, forearm }) =>
+    Math.max(dot(subtract(wrist, p), forearm) - WRIST_HEM, distance(p, wrist) - 0.09),
+  );
+  return Math.min(...ends);
+};
 
 /** The ends of long sleeves, closed around the wrists, with a thin hem. */
 export const sleeveHems = (body) =>

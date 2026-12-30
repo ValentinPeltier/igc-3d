@@ -70,6 +70,8 @@ export const WING_SHIFT = -0.035;
 export const BRAKE_PULLEYS = { [-1]: [-0.068, 1.09, -0.258], 1: [-0.068, 1.09, 0.258] };
 /** Wrist from the point where the fingers hold the line: along the thumb, the forearm and the palm. */
 const WRIST = [0.034, -0.132, -0.034];
+/** Size of the hands around the point that they pinch: their joints below are given for a larger hand. */
+const HAND_SCALE = 0.87;
 
 /**
  * Each hand has its own axes, centered on the point of the brake line that it pinches: from the thumb to the
@@ -86,10 +88,13 @@ function placeArm(side) {
     const up = forearm;
     const across = perpendicular([1, 0, 0.3 * side], up);
     const front = scale(cross(up, across), side);
-    const at = (a, b, c) => add(hand, add(scale(across, a), add(scale(up, b), scale(front, c))));
+    const at = (a, b, c) =>
+      add(hand, scale(add(scale(across, a), add(scale(up, b), scale(front, c))), HAND_SCALE));
     const wrist = at(...WRIST);
     const elbow = findElbow(shoulder, wrist, side);
-    arm = { shoulder, elbow, wrist, forearm, at, toLocal: createAxes(hand, [across, up, front]) };
+    const axes = createAxes(hand, [across, up, front]);
+    const toLocal = (p) => scale(axes(p), 1 / HAND_SCALE);
+    arm = { shoulder, elbow, wrist, forearm, at, toLocal };
     forearm = normalize(add(forearm, normalize(subtract(wrist, elbow))));
   }
   return arm;
@@ -385,16 +390,16 @@ const FINGERS = [
   [[0.065, -0.05, -0.033, 0.0094], [0.0635, -0.033, -0.012, 0.009], [0.0585, -0.052, 0.001, 0.0084], [0.051, -0.071, -0.008, 0.0076]],
 ];
 const THUMB = [
-  [0.012, -0.102, -0.026, 0.0135],
-  [-0.004, -0.07, -0.015, 0.0112],
-  [-0.0095, -0.035, -0.008, 0.01],
-  [-0.009, -0.001, -0.0015, 0.0083],
+  [0.022, -0.096, -0.03, 0.014],
+  [0.002, -0.066, -0.02, 0.0115],
+  [-0.0085, -0.036, -0.01, 0.01],
+  [-0.009, -0.008, -0.0025, 0.0084],
 ];
 /** Where the strap of the brake leaves the closed hand, under the little finger. */
 const PALM_HEEL = [0.036, -0.088, -0.004];
 
-/** Length of the gloves behind the wrist. */
-const CUFF_LENGTH = 0.043;
+/** Length of the gloves behind the wrist: their end stays under a long sleeve. */
+const CUFF_LENGTH = 0.065;
 
 /** The digits of a hand, as joints in the axes of the model. */
 const placeDigits = (side) =>
@@ -409,18 +414,21 @@ function createPalm(side) {
     // Narrower at the wrist, and slightly domed.
     return [x / (1 - 0.24 * smoothStep(-0.065, -0.125, b)), b + 0.085 + 3 * x * x, c + 0.036 + 3.2 * x * x];
   }, [0.041, 0.041, 0.0155], 0.015);
+  // The box is drawn in the axes of the larger hand.
+  const scaledPalm = (p) => palm(p) * HAND_SCALE;
   const cuff = bentTube(
     [
-      [add(wrist, scale(forearm, 0.03)), 0.027],
-      [wrist, 0.0295],
-      [subtract(wrist, scale(forearm, 0.025)), 0.0355],
-      [subtract(wrist, scale(forearm, CUFF_LENGTH)), 0.041],
-      [subtract(wrist, scale(forearm, CUFF_LENGTH + 0.02)), 0.043],
+      [add(wrist, scale(forearm, 0.025)), 0.026],
+      [wrist, 0.028],
+      // Close around the forearm, so that no ring floats around a bare arm.
+      [subtract(wrist, scale(forearm, 0.03)), 0.0305],
+      [subtract(wrist, scale(forearm, CUFF_LENGTH)), 0.0325],
+      [subtract(wrist, scale(forearm, CUFF_LENGTH + 0.02)), 0.0335],
     ],
     0.02,
     3,
   );
-  return blend(0.022, palm, cuff);
+  return blend(0.022, scaledPalm, cuff);
 }
 const palms = { [-1]: createPalm(-1), 1: createPalm(1) };
 
@@ -438,13 +446,6 @@ export const pastCuffs = Object.fromEntries(
     return [side, (p) => CUFF_LENGTH - dot(subtract(wrist, p), forearm)];
   }),
 );
-
-/** Hem at the end of a glove. */
-export function createHem(side) {
-  const { wrist } = arms[side];
-  const loop = createWristLoop(side, add(wrist, [1, 0, 0]), CUFF_LENGTH);
-  return createWire(Array.from({ length: 19 }, (_, step) => loop(step * 20, -0.0004).point), 0.0012, 5);
-}
 
 /** Point where the strap of the brake leaves each hand. */
 export const strapStarts = { [-1]: arms[-1].at(...PALM_HEEL), 1: arms[1].at(...PALM_HEEL) };
