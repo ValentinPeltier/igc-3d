@@ -2,8 +2,8 @@ import { AppError } from '../errors';
 import type { FlightDetail, FlightDetails, IgcFix, IgcHeader, IgcParseResult } from './types';
 
 const DATE_RECORD = /^HFDTE(?:DATE:)?(\d{2})(\d{2})(\d{2})/;
-/** Header lines: a source (F, O or P), a code of three letters, a name, then the value after a colon. */
-const HEADER_RECORD = /^H[FOP]([A-Z]{3})[^:]*:(.*)$/i;
+/** Header lines: a source (F, O or P), a code of three letters or digits, a name, then the value after a colon. */
+const HEADER_RECORD = /^H[FOP]([A-Z0-9]{3})[^:]*:(.*)$/i;
 const DETAIL_CODES: Record<string, FlightDetail> = {
   PLT: 'pilot',
   CM2: 'passenger',

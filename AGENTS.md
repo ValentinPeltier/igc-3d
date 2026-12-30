@@ -34,7 +34,7 @@ time: if `develop` moves in the meantime, start again from step 1.
 
 1. In the worktree, commit everything, then `git rebase develop`. When resolving conflicts, keep the work of the
    others.
-2. Run `npm run build` and `npm test`, and try the change in the browser.
+2. Run `npm run build`, `npm test` and `npm run test:e2e`, and try the change in the browser.
 3. In the main folder, check that `develop` is checked out and that `git status --short` shows nothing. Uncommitted
    changes there belong to someone else: never commit, stash or discard them. Wait, or ask their author.
 4. Still in the main folder, check that `develop` has not moved, then merge:

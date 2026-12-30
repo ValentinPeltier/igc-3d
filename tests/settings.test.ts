@@ -62,6 +62,39 @@ describe('SettingsStore', () => {
     expect([store.isChanged(['sailColor']), store.isChanged(['pathSeconds'])]).toEqual([false, true]);
   });
 
+  it('starts with the choices of the owner', () => {
+    expect(new SettingsStore(createStorage()).get()).toMatchObject({
+      trackMode: 'flown',
+      leans: true,
+      modelSize: 100,
+      startsAtTakeoff: true,
+      stopsAtLanding: true,
+      fixesSpikes: true,
+      usesFlightTime: true,
+    });
+  });
+
+  it.each(['flown', 'full', 'hidden'] as const)('keeps the chosen part of the track: %s', (trackMode) => {
+    const storage = createStorage('{"trackMode":"full"}');
+    new SettingsStore(storage).update({ trackMode });
+    expect(new SettingsStore(storage).get().trackMode).toBe(trackMode);
+  });
+
+  it('drops a paraglider smaller than its real size, which was offered before', () => {
+    const readSize = (size: number) =>
+      new SettingsStore(createStorage(`{"modelSize":${size}}`)).get().modelSize;
+    expect([readSize(50), readSize(99), readSize(100), readSize(5000)]).toEqual([100, 100, 100, 5000]);
+  });
+
+  it('works when the browser blocks the storage', () => {
+    const block = () => {
+      throw new Error('blocked');
+    };
+    const store = new SettingsStore({ getItem: block, setItem: block });
+    store.update({ leans: false });
+    expect(store.get().leans).toBe(false);
+  });
+
   it('only reports what changed', () => {
     const store = new SettingsStore(createStorage());
     const listener = vi.fn();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_BANK_DEG } from '../src/config';
+import { MAX_BANK_DEG, MAX_PITCH_DEG } from '../src/config';
 import { findTilts } from '../src/map/tilt';
 
 const DEGREES = 180 / Math.PI;
@@ -51,6 +51,23 @@ describe('findTilts', () => {
     expect(highest).toBeGreaterThan(31);
     expect(highest).toBeLessThan(34);
     expect(pitches[28]!).toBeLessThan(pitches[highest]! / 4);
+  });
+
+  it('never pitches more than the limit, up or down', () => {
+    const pitches = tiltsOf(60, (second) => ({ climb: second < 20 || second > 40 ? -8 : 8 })).map(
+      ({ pitch }) => pitch,
+    );
+    expect(Math.max(...pitches)).toBeCloseTo(MAX_PITCH_DEG);
+    expect(Math.min(...pitches)).toBeCloseTo(-MAX_PITCH_DEG);
+  });
+
+  it('pitches gently: the owner found it too strong', () => {
+    // From level flight to a good thermal, in 3 seconds.
+    const pitches = tiltsOf(60, (second) => ({ climb: Math.min(Math.max(second - 30, 0), 3) })).map(
+      ({ pitch }) => pitch,
+    );
+    expect(Math.max(...pitches)).toBeGreaterThan(8);
+    expect(Math.max(...pitches)).toBeLessThan(12.01);
   });
 
   it('lifts its nose when it enters a thermal, then comes back', () => {

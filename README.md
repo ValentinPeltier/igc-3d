@@ -59,8 +59,12 @@ These are free public services, without any guarantee of availability. Their cre
 | `npm run dev` | Development server (`-- --host` to open it from a phone) |
 | `npm run build` | Type check and production build in `dist/` |
 | `npm run preview` | Serve the production build locally |
-| `npm test` | Automated tests |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | Tests in a browser, on the production build |
 | `npm run generate:model` | Build the 3D model in `public/models` |
+
+The browser tests need their own browsers, installed once with
+`npx playwright install firefox chromium --only-shell`.
 
 ## Structure
 
@@ -78,7 +82,8 @@ These are free public services, without any guarantee of availability. Their cre
 | `src/boot.ts` | Shows the welcome screen while the 3D engine loads |
 | `public` | Files served as they are: 3D model, demo flight, headers of the hosting |
 | `scripts` | Generators of the 3D model and of the demo flight, and the stub of an unused decoder |
-| `tests` | Automated tests and sample files |
+| `tests` | Unit tests and sample files |
+| `e2e` | Tests in Firefox and Chromium, with invented flights and without the map services |
 
 `src/config.ts` holds every tunable value. [NOTES.md](NOTES.md) explains the technical choices.
 

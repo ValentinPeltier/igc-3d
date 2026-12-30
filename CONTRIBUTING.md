@@ -26,7 +26,8 @@ The demo flight is enough for most changes. To open the site from a phone on the
 
 For a large change, open an issue first, to agree on it before you spend time on it. Then:
 
-1. Run `npm run build`, which also checks the types, and `npm test`.
+1. Run `npm run build`, which also checks the types, `npm test`, and `npm run test:e2e` for the tests in a browser.
+   These need `npx playwright install firefox chromium --only-shell` once.
 2. Try the change in a browser: first in Firefox on a phone, or in a phone-sized window with touch events, then
    in Chromium and on a wide screen.
 3. Check that no real flight and no secret is in your commits.

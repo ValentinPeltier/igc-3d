@@ -34,6 +34,21 @@ describe('translations', () => {
   });
 });
 
+describe('the texts', () => {
+  it.each([
+    ['French', fr],
+    ['English', en],
+  ])('are never empty: %s', (_language, texts) => {
+    expect(listTexts(texts).filter((text) => !text.trim())).toEqual([]);
+  });
+
+  it('explain the natural movements with the words of the owner', () => {
+    expect(fr.settings.lean).toBe('Mouvements naturels');
+    expect(fr.settings.leanHelp).toMatch(/roulis.*tangage/);
+    expect(en.settings.leanHelp).toMatch(/roll.*pitch/);
+  });
+});
+
 describe('chooseLanguage', () => {
   it.each([
     ['fr', 'fr'],
@@ -86,4 +101,10 @@ function listParameters(node: object, path = ''): Record<string, string[]> {
         : listParameters(value as object, `${path}${key}.`),
     ),
   ) as Record<string, string[]>;
+}
+
+function listTexts(node: object): string[] {
+  return Object.values(node).flatMap((value: unknown) =>
+    typeof value === 'string' ? [value] : listTexts(value as object),
+  );
 }

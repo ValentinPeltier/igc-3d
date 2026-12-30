@@ -3,6 +3,10 @@ dist
 *.local
 *.log
 
+# Reports of the browser tests
+test-results
+playwright-report
+
 # Secrets
 .env
 .env.*

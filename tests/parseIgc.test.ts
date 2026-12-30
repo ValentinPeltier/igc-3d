@@ -23,6 +23,11 @@ describe('parseIgc', () => {
     });
   });
 
+  it('reads the passenger', () => {
+    const { header } = parseIgc(['HFCM2CREW2:Dominique Exemple', FIX].join('\n'));
+    expect(header.details.passenger).toBe('Dominique Exemple');
+  });
+
   it('ignores the values that the instrument does not know', () => {
     const headers = ['HFGIDGLIDERID:N/A', 'HFCIDCOMPETITIONID:', 'HFPLTPILOT:NIL', 'HFPLTPILOT:Nila', 'HFDTM100GPSDATUM:WGS-84'];
     expect(parseIgc([...headers, FIX].join('\n')).header.details).toEqual({ pilot: 'Nila' });
