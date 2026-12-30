@@ -102,7 +102,7 @@ export function createStraps() {
     parts.buckle.push(
       layBand([at(-0.185, 0.71, 0.114), at(-0.16, 0.665, 0.116)], 0.05, jacket, 0.02),
     );
-    parts.metal.push(createCarabiner(carabiner));
+    addCarabiner(parts, carabiner);
     addLegStrap(parts, side);
     addRisers(parts, side, carabiner);
     addBrakeHandle(parts, side);
@@ -154,18 +154,25 @@ function addChestStrap(parts) {
   parts.buckle.push(straightBand([add(middle, [0, 0, -0.034]), add(middle, [0, 0, 0.034])], facing, 0.052, 0.018));
 }
 
-function createCarabiner(center) {
+/** Carabiner closed by a screw sleeve, which is on the side of the pilot and at the bottom of the gate. */
+function addCarabiner(parts, center) {
   const loop = [
     [0.004, 0.045],
     [0.022, 0.034],
     [0.02, -0.02],
     [0.008, -0.04],
     [-0.012, -0.038],
-    [-0.02, -0.02],
-    [-0.018, 0.034],
+    [-0.021, -0.024],
+    [-0.021, 0.03],
     [0.004, 0.045],
   ].map(([x, y]) => add(center, [x, y, 0]));
-  return createWire(curveThrough(loop, 3), 0.0055, 6);
+  const onGate = (y) => add(center, [-0.0235, y, 0]);
+  parts.metal.push(createWire(curveThrough(loop, 3), 0.0055, 6), createRod([onGate(-0.022), onGate(0.008)], 0.0098, 10));
+  // The grooves for the fingers, and the thread that the sleeve leaves free above it.
+  for (const y of [-0.016, -0.007, 0.002]) {
+    parts.buckle.push(createRod([onGate(y - 0.0012), onGate(y + 0.0012)], 0.0102, 10));
+  }
+  parts.buckle.push(createRod([onGate(0.008), onGate(0.014)], 0.0064, 8));
 }
 
 /** Three flat straps sewn together at the carabiner, each with its link to the lines at the top. */
