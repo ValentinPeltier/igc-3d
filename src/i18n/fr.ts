@@ -342,7 +342,7 @@ export const fr = {
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
     contribute: 'Participer',
     contributeText:
-      'Le code du site est public. Pour proposer une idée ou signaler un défaut, ouvrez une issue. ' +
+      'Pour proposer une idée ou signaler un défaut, ouvrez une issue. ' +
       'Vous pouvez aussi envoyer une pull request.',
     repository: 'Voir le projet sur GitHub',
     projectLicence: 'Le code est libre.',

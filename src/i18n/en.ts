@@ -341,7 +341,7 @@ export const en: Translation = {
     ownWorkNote: 'Made for this site. The demo flight is invented.',
     contribute: 'Take part',
     contributeText:
-      'The code of the site is public. To suggest an idea or report a problem, open an issue. You can ' +
+      'To suggest an idea or report a problem, open an issue. You can ' +
       'also send a pull request.',
     repository: 'See the project on GitHub',
     projectLicence: 'The code is open source.',
