@@ -234,18 +234,24 @@ function addLegStrap(parts, side) {
   parts.buckle.push(bandAlong(band, 2, 4, 0.046, 0.014));
 }
 
-/** Strap across the belly, pulled tight from one carabiner to the other, with its buckle in the middle. */
+/** Strap across the belly, pulled tight from the bar of one carabiner to the other, with its buckle in the middle. */
 function addChestStrap(parts) {
   // Its wide side is seen from the front, and by the pilot who looks down.
   const facing = normalize([1, 1, 0]);
-  const [x, y, z] = CARABINER;
-  const end = [x + 0.002, y - 0.022, z - 0.002];
-  const middle = [x - 0.022, y - 0.034, 0];
-  const quarter = [x - 0.016, y - 0.031, z / 2];
+  const bar = placeInCarabiner(1, 0, CARABINER_BAR_Y);
+  const end = add(bar, [0, 0, -0.011]);
+  const middle = [bar[0] - 0.004, bar[1], 0];
+  const quarter = [bar[0] - 0.002, bar[1], bar[2] / 2];
   const path = [end, quarter, middle, onSide(quarter, -1), onSide(end, -1)];
   parts.webbing.push(straightBand(path, facing, 0.034, 0.005));
+  // Around the bar, over the loop of the main strap: narrower, to fit between the sides of the carabiner.
+  const turns = Array.from({ length: 13 }, (_, step) => Math.PI + (2 * Math.PI * step) / 12);
+  const loop = turns.map((angle) => add(bar, [0, 0.011 * Math.sin(angle), 0.011 * Math.cos(angle)]));
+  const around = turns.map((angle) => [0, Math.sin(angle), Math.cos(angle)]);
   for (const side of [-1, 1]) {
-    // The strap goes around the carabiner and is sewn back on itself.
+    const mirror = (points) => points.map((point) => onSide(point, side));
+    parts.webbing.push(createBand(mirror(loop), mirror(around), 0.022, 0.004));
+    // Then sewn back on itself.
     const [from, to] = [onSide(end, side), mix(onSide(end, side), onSide(quarter, side), 0.45)];
     parts.webbing.push(straightBand([from, to], facing, 0.034, 0.011));
     parts.stitching.push(straightBand([mix(from, to, 0.62), mix(from, to, 0.8)], facing, 0.026, 0.0125));
