@@ -537,7 +537,7 @@ function addBrakeHandle(parts, side) {
   const [hand, start] = [hands[side], strapStarts[side]];
   const loop = createWristLoop(side, start);
   // Close to the glove all around.
-  const round = [40, 65, 90, 120, 150, 180, 210, 240, 270, 295, 320].map((angle) => loop(angle, 0.0022));
+  const round = [40, 65, 90, 120, 150, 180, 210, 240, 270, 295, 320].map((angle) => loop(angle, 0.0017));
   const center = mix(loop(0, 0).point, loop(180, 0).point, 0.5);
   const path = curveThrough([start, ...round.map(({ point }) => point), start], 3);
   const outward = path.map((point) => normalize(subtract(point, center)));

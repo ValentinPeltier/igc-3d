@@ -12,7 +12,7 @@ import {
   limb,
   union,
 } from './shapes.mjs';
-import { addVertex, createBand, createFinger, keepTriangles, createMesh, createWire, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
+import { addVertex, createBand, createMesh, createWire, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
 import {
   add,
   cross,
@@ -244,6 +244,9 @@ export const thighs = union(
   ...[-1, 1].map((side) => limb(onSide(HIP, side), onSide(LIMBS[side].knee, side), 0.093, 0.069)),
 );
 
+/** How far above the ankle the collar of a boot is cut. */
+export const BOOT_COLLAR = 0.034;
+
 /** Axes of a foot: forward, up, and to the side. */
 const feet = [-1, 1].map((side) => {
   const forward = normalize([1, side > 0 ? -0.1 : -0.16, -0.03 * side]);
@@ -299,8 +302,8 @@ const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
   const flat = intersect(0.004, inFoot(upper), inFoot((p) => SOLE_TOP - 0.006 - p[1]));
   // The collar is cut flat across the shin, lower than the round end of the shaft.
   const shin = normalize(subtract(shaftTop, ankle));
-  const collar = (p) => dot(subtract(p, ankle), shin) - 0.034;
-  return intersect(0.004, blend(0.03, limb(shaftTop, ankle, 0.043, 0.041), flat), collar);
+  const collar = (p) => dot(subtract(p, ankle), shin) - BOOT_COLLAR;
+  return intersect(0.004, blend(0.03, limb(shaftTop, ankle, 0.046, 0.043), flat), collar);
 };
 
 /** Point of the axes of a foot: forward, up and outward. */
@@ -397,9 +400,13 @@ const THUMB = [
   [-0.009, -0.007, -0.0025, 0.0082],
 ];
 /** The ball of the thumb, from the wrist to its first knuckle. */
-const THENAR = [[0.022, -0.108, -0.033, 0.016], [-0.001, -0.066, -0.023, 0.0115]];
+const THENAR = [[0.024, -0.104, -0.033, 0.012], [-0.001, -0.066, -0.023, 0.0115]];
 /** How far inside the palm each finger starts, so that its open end does not show. */
 const FINGER_ROOT = 0.024;
+/** Radius of the round junction between a digit and the palm. */
+const DIGIT_FILLET = 0.007;
+/** Thickness of the digits, against the radius of their joints. */
+const DIGIT_SLIM = 0.84;
 /** Where the strap of the brake leaves the closed hand, under the little finger. */
 const PALM_HEEL = [0.036, -0.088, -0.004];
 
@@ -433,9 +440,9 @@ function createPalm(side) {
   const cuff = bentTube(
     [
       [add(wrist, scale(forearm, 0.02)), 0.026],
-      [wrist, 0.0275],
-      // Close around the forearm, so that no ring floats around a bare arm.
-      [subtract(wrist, scale(forearm, 0.03)), 0.0303],
+      // Close around the forearm: a bare hand meets it under the strap of the brake.
+      [wrist, 0.0272],
+      [subtract(wrist, scale(forearm, 0.03)), 0.03],
       [subtract(wrist, scale(forearm, CUFF_LENGTH)), 0.0325],
       [subtract(wrist, scale(forearm, CUFF_LENGTH + 0.02)), 0.0335],
     ],
@@ -443,26 +450,42 @@ function createPalm(side) {
     3,
   );
   const [[from, fromRadius], [to, toRadius]] = THENAR.map(([a, b, c, radius]) => [at(a, b, c), radius]);
-  // A small fillet only: a large one would swell the wrist, thicker than the forearm.
-  return blend(0.008, blend(0.012, scaledPalm, limb(from, to, fromRadius, toRadius)), cuff);
+  // The hand leaves the wrist no thicker than the forearm, and widens from there.
+  const cone = (p) => {
+    const beyond = dot(subtract(p, wrist), forearm);
+    const away = distance(subtract(p, wrist), scale(forearm, beyond));
+    return away - 0.0272 - 0.3 * Math.max(beyond, 0);
+  };
+  const hand = intersect(0.006, blend(0.012, scaledPalm, limb(from, to, fromRadius, toRadius)), cone);
+  // A small fillet only: a large one would swell the wrist.
+  return blend(0.002, hand, cuff);
 }
 const palms = { [-1]: createPalm(-1), 1: createPalm(1) };
 
 /**
- * Gloved hand, which pinches the brake line, as a shape: what the straps go around and the sleeves stop at. The
- * model draws each digit as its own tube.
+ * Gloved hand, which pinches the brake line. Each digit melts into the palm on its own: a fillet shared by the
+ * digits would web them together. They are a little thinner than their joints say, to leave a gap between them.
  */
 const createHand = (side) =>
-  union(palms[side], ...placeDigits(side).map((joints) => bentTube(joints, 0.014, 4)));
-
-/** The fingers and the thumb, each on its own: meshed with the palm, small triangles would join them. */
-export function createDigits(side) {
-  return mergeMeshes(
-    placeDigits(side).map((joints) =>
-      keepTriangles(createFinger(joints, 9, 3), (point) => palms[side](point) > -0.002),
+  union(
+    ...placeDigits(side).map((joints) =>
+      blend(DIGIT_FILLET, palms[side], bentTube(joints.map(([point, radius]) => [point, radius * DIGIT_SLIM]), 0.012, 5)),
     ),
   );
-}
+
+/** The box around each glove, for its mesh. */
+export const handBounds = Object.fromEntries(
+  [-1, 1].map((side) => {
+    const { wrist, forearm } = arms[side];
+    const points = [
+      ...placeDigits(side).flat().map(([point]) => point),
+      add(wrist, scale(forearm, 0.02)),
+      subtract(wrist, scale(forearm, CUFF_LENGTH + 0.02)),
+    ];
+    const edge = (axis, pick, margin) => pick(...points.map((point) => point[axis])) + margin;
+    return [side, [[0, 1, 2].map((axis) => edge(axis, Math.min, -0.045)), [0, 1, 2].map((axis) => edge(axis, Math.max, 0.045))]];
+  }),
+);
 
 /** Negative past the end of each glove, on the sleeve: the glove is cut there. */
 export const pastCuffs = Object.fromEntries(
@@ -605,7 +628,6 @@ export const jacket = seatedBody.jacket;
 export const trousers = createTrousers();
 export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };
-export { palms };
 export const head = { face, neck, neckWarmer, glasses, earPads, helmet };
 
 

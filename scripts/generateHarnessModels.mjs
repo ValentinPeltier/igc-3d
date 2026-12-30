@@ -36,6 +36,7 @@ import {
   longSleeve,
   pastHems,
   shortsCaps,
+  bootHems,
   sleeveCaps,
   sleeveHems,
   trouserLegs,
@@ -132,6 +133,7 @@ function createBody(scene, { shell, hasLegs, isString }, body) {
         ),
         ...shortsCaps(trousers).map((mesh) => ({ material: 'shortsCap', mesh })),
         ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { material: 'boot' }),
+        ...bootHems(boots).map((mesh) => ({ material: 'boot', mesh })),
         { material: 'sole', mesh: createSoles() },
         { material: 'laces', mesh: createLaces() },
       ]

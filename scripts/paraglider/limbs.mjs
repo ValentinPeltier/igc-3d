@@ -1,6 +1,6 @@
 // What the clothes of the pilot can leave bare: the arms under short sleeves, the legs under shorts, and the
 // wrists without gloves. The files hold both, and the site hides the one that the pilot does not wear.
-import { arms, legs } from './pilot.mjs';
+import { arms, BOOT_COLLAR, legs } from './pilot.mjs';
 import { bentTube, union } from './shapes.mjs';
 import { addVertex, createMesh, createWire } from './surface.mjs';
 import { add, cross, distance, dot, mix, normalize, perpendicular, scale, subtract } from './vector.mjs';
@@ -13,6 +13,8 @@ const SHORTS_END = 0.87;
 const THIGH_REACH = 0.08;
 /** Length of the bare forearm that shows between a long sleeve and a bare hand, in metres. */
 const WRIST_LENGTH = 0.075;
+/** How far behind the wrist a bare hand ends, under the strap of the brake. */
+const BARE_END = 0.018;
 /** Where the hem of a long sleeve is, behind the wrist: it covers the end of a glove. */
 const WRIST_HEM = 0.058;
 /** How far inside an opening its cap is, in the middle, and how dark it is. */
@@ -53,15 +55,19 @@ const legPaths = () => [-1, 1].map((side) => [legs[side].hip, legs[side].knee, l
 
 /**
  * Negative on the part of the trousers that shorts leave out: past a plane across the thigh, the same one as their
- * hem, and on what is away from the thigh under the bent knee.
+ * hem, on what is away from the thigh under the bent knee, and on what is around the shin.
  */
 export function trouserLegs(p) {
   const [nearest] = legPaths()
-    .map(([hip, knee]) => ({ ...follow([hip, knee], p), hip, knee }))
+    .map(([hip, knee, ankle]) => ({ ...follow([hip, knee], p), hip, knee, ankle }))
     .sort((a, b) => a.away - b.away);
-  const length = distance(nearest.hip, nearest.knee);
-  const along = dot(subtract(p, nearest.hip), normalize(subtract(nearest.knee, nearest.hip)));
-  return Math.min(SHORTS_END * length - along, Math.max(0.5 * length - along, THIGH_REACH - nearest.away));
+  const { hip, knee, away } = nearest;
+  const length = distance(hip, knee);
+  const along = dot(subtract(p, hip), normalize(subtract(knee, hip)));
+  const thigh = Math.min(SHORTS_END * length - along, Math.max(0.5 * length - along, THIGH_REACH - away));
+  // The foot comes back under the thigh: the lower shin is told by how near it is.
+  const shin = Math.min(...legPaths().map((path) => follow([mix(path[1], path[2], 0.4), path[2]], p).away));
+  return Math.min(thigh, Math.max(shin - 0.08, shin - away));
 }
 
 /** Bare forearms, from inside the upper part of the sleeves to inside the hands. */
@@ -152,6 +158,16 @@ export const shortsCaps = (trousers) =>
     return [createCap(edge, center, axis), createWire([...edge, edge[0]], 0.0016, 5)];
   });
 
+/** A round hem around the top of each boot, which keeps its edge clean. */
+export const bootHems = (boots) =>
+  legPaths().map(([, knee, ankle]) => {
+    const axis = normalize(subtract(knee, ankle));
+    // Just under the cut: its rounded edge has no surface exactly there.
+    const center = add(ankle, scale(axis, BOOT_COLLAR - 0.004));
+    const edge = findEdge(boots, center, axis, 0.06);
+    return createWire([...edge, edge[0]], 0.0038, 6);
+  });
+
 /** Negative past the hem of a long sleeve, toward the hand: the jacket is cut there. */
 export const pastHems = (body) => (p) => {
   const ends = body.arms.map(({ wrist, forearm }) =>
@@ -169,4 +185,4 @@ export const sleeveHems = (body) =>
   });
 
 /** Gloves without their fingers: negative behind the wrist, on the cuff that a bare hand does not have. */
-export const gloveCuff = (side) => (p) => 0.004 - dot(subtract(arms[side].wrist, p), arms[side].forearm);
+export const gloveCuff = (side) => (p) => BARE_END - dot(subtract(arms[side].wrist, p), arms[side].forearm);

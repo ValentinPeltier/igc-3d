@@ -1,9 +1,8 @@
 // Turns shapes into the parts of a model, shared by the generators of the pilot and of the harnesses.
 import { toLinearColor } from './gltf.mjs';
 import {
-  hands,
-  createDigits,
-  palms,
+  gloves,
+  handBounds,
   pastCuffs,
 } from './pilot.mjs';
 import { gloveCuff } from './limbs.mjs';
@@ -18,6 +17,8 @@ const FAR_MIN_SIZE = 0.25;
 const MAX_ERROR = 0.0016;
 /** The hands are close to the eyes in the pilot view. */
 const HAND_MAX_ERROR = 0.001;
+/** Cell of the mesh of a hand: small enough to keep the digits apart. */
+const HAND_CELL = 0.0017;
 
 /** The corners of a box of a given reach around a point. */
 export const around = (center, reach) => [center.map((v) => v - reach), center.map((v) => v + reach)];
@@ -55,7 +56,7 @@ export function build(scene, shape, [min, max], cell, { cover = () => 1, regions
 
 /** A glove and its cuff, cut where the sleeve goes on. */
 export function createGlove(scene, side) {
-  const parts = build(scene, palms[side], around(hands[side], 0.19), 0.004, {
+  const parts = build(scene, gloves[side], handBounds[side], HAND_CELL, {
     regions: [
       { material: 'cut', field: pastCuffs[side] },
       { material: 'glovesCuff', field: gloveCuff(side) },
@@ -63,10 +64,7 @@ export function createGlove(scene, side) {
     material: 'glove',
     maxError: HAND_MAX_ERROR,
   });
-  return [
-    ...parts.filter(({ material }) => material !== 'cut'),
-    { material: 'glove', mesh: shadeHollows(createDigits(side), scene) },
-  ];
+  return parts.filter(({ material }) => material !== 'cut');
 }
 
 /** Keeps what shows from far away: the large parts, with few triangles. */
