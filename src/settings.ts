@@ -64,8 +64,14 @@ export class SettingsStore {
     }
   }
 
-  reset(): void {
-    this.update(DEFAULT_SETTINGS);
+  /** Gives back their default values to some of the settings. */
+  reset(keys: readonly SettingKey[]): void {
+    this.update(Object.fromEntries(keys.map((key) => [key, DEFAULT_SETTINGS[key]])));
+  }
+
+  /** Tells whether some of the settings are not at their default values. */
+  isChanged(keys: readonly SettingKey[]): boolean {
+    return keys.some((key) => this.values[key] !== DEFAULT_SETTINGS[key]);
   }
 
   /** Calls the listener with the settings that changed. Returns an unsubscribe function. */

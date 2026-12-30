@@ -73,6 +73,8 @@ If `package-lock.json` changed, run `npm ci` in the main folder after the merge.
 ## Interface
 
 - Follow `.agents/skills/frontend-design/SKILL.md` for any change to the interface.
+- The interface on a computer is almost the same as on a phone: same buttons, icons and texts. Only the layout
+  of the elements changes.
 - The owner uses Firefox on an Android phone. Test there first, or in Firefox with a phone-sized window and touch
   events, then in Chromium and on a wide screen. CesiumJS does not handle gestures in the same way in each
   browser.

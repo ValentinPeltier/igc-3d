@@ -116,8 +116,8 @@ export const fr = {
     stopAtLanding: 'Arrêter la trace à l’atterrissage',
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
-    reset: 'Valeurs par défaut',
-    resetQuestion: 'Revenir aux valeurs par défaut ? Vos réglages actuels seront perdus.',
+    reset: 'Réinitialiser « {section} »',
+    resetQuestion: 'Vos réglages de cette section seront perdus.',
     resetConfirm: 'Réinitialiser',
   },
   flightInfo: {

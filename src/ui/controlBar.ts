@@ -11,7 +11,7 @@ import {
   setText,
   throttleRefresh,
 } from './dom';
-import { createIcon, type IconName } from './icons';
+import { createIcon } from './icons';
 import { SeekSlider } from './seekSlider';
 
 export interface ControlBarActions {
@@ -56,7 +56,7 @@ export function createControlBar(
   const pages = createElement('div', 'control-pages');
   pages.append(
     createRecordButton(actions.toggleVideo),
-    createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
+    createIconButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
     createIconButton('settings', t('controls.settings'), actions.openSettings),
     createIconButton('about', t('controls.about'), actions.openAbout),
   );
@@ -147,19 +147,7 @@ function createToggleButton(
   return button;
 }
 
-/** Button that shows its text on wide screens, and only an icon on phones. */
-function createWideButton(
-  icon: IconName,
-  label: string,
-  onClick: () => void,
-): HTMLButtonElement {
-  const button = createButton('control-button control-wide', '', onClick);
-  button.append(createIcon(icon), createElement('span', 'control-text', label));
-  setLabel(button, label);
-  return button;
-}
-
-/** List of camera modes, reduced to an icon on phones. */
+/** List of camera modes, reduced to an icon. */
 function createCameraSelect(cameraModes: CameraModes) {
   const element = createElement('label', 'control-camera');
   const select = createElement('select', 'control-select');

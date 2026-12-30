@@ -1,16 +1,17 @@
 import { t } from '../i18n';
 import { createButton, createElement } from './dom';
 
-/** A window over the page, with its buttons at the bottom. */
+/** A window over the page, with its title at the top and its buttons at the bottom. */
 export interface Popup {
   dialog: HTMLDialogElement;
   actions: HTMLElement;
 }
 
 /** Creates a popup that already has a button to cancel. It is removed from the page once closed. */
-export function createPopup(label: string): Popup {
+export function createPopup(title: string): Popup {
   const dialog = createElement('dialog', 'popup');
-  dialog.setAttribute('aria-label', label);
+  dialog.setAttribute('aria-label', title);
+  dialog.append(createElement('h2', 'popup-title', title));
   const actions = createElement('div', 'popup-actions');
   actions.append(createButton('popup-action', t('common.cancel'), () => dialog.close()));
   dialog.addEventListener('close', () => dialog.remove());

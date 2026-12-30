@@ -53,13 +53,22 @@ describe('SettingsStore', () => {
     ]);
   });
 
+  it('resets a part of the settings only', () => {
+    const store = new SettingsStore(createStorage());
+    store.update({ sailColor: '#123456', pathSeconds: 0 });
+    store.reset(['sailColor', 'helmetColor']);
+    expect(store.get().sailColor).toBe(DEFAULT_COLORS.sailColor);
+    expect(store.get().pathSeconds).toBe(0);
+    expect([store.isChanged(['sailColor']), store.isChanged(['pathSeconds'])]).toEqual([false, true]);
+  });
+
   it('only reports what changed', () => {
     const store = new SettingsStore(createStorage());
     const listener = vi.fn();
     store.onChange(listener);
     store.update({ sailColor: '#123456', trackMode: 'flown' });
-    store.reset();
-    store.reset();
+    store.reset(['sailColor']);
+    store.reset(['sailColor']);
     expect(listener.mock.calls).toEqual([[new Set(['sailColor'])], [new Set(['sailColor'])]]);
   });
 });

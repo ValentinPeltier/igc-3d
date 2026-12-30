@@ -1,4 +1,8 @@
 import {
+  DEFAULT_COLORS,
+  DEFAULT_MODEL_LOOK,
+  DEFAULT_PREPARATION,
+  DEFAULT_SKY,
   MANUAL_OFFSET_MAX_M,
   MANUAL_OFFSET_MIN_M,
   MODEL_SIZES,
@@ -7,10 +11,10 @@ import {
 import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
-import type { Settings, SettingsStore } from '../settings';
+import type { SettingKey, Settings, SettingsStore } from '../settings';
 import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
-import { createButton, createElement, withUnit } from './dom';
+import { createElement, createIconButton, withUnit } from './dom';
 import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage, createSection } from './page';
 
@@ -27,6 +31,14 @@ const PLACE_KEYS = [
   'showsTowns',
   'showsLakes',
 ] as const;
+
+/** Settings of each section, which its button resets. */
+const SECTION_KEYS = {
+  appearance: [...keysOf(DEFAULT_COLORS), ...keysOf(DEFAULT_MODEL_LOOK)],
+  places: PLACE_KEYS,
+  sky: keysOf(DEFAULT_SKY),
+  track: ['trackMode', ...keysOf(DEFAULT_PREPARATION)],
+} satisfies Record<string, readonly SettingKey[]>;
 
 type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'sunPosition';
 
@@ -159,21 +171,20 @@ export function createSettingsPage(
     }),
   ];
 
-  const buttons = createElement('div', 'settings-buttons');
-  buttons.append(
-    createButton('settings-button', t('settings.reset'), () => confirmReset(store)),
-  );
-  content.append(
-    language,
-    createSection(t('settings.appearance'), [...appearance, ...model].map((field) => field.element)),
-    createSection(t('settings.places'), places.map((field) => field.element)),
-    createSection(t('settings.sky'), sky.map((field) => field.element)),
-    createSection(t('settings.track'), [...track.map((field) => field.element), offset.element]),
-    buttons,
-  );
+  const resets: Field[] = [];
+  const addSection = (name: keyof typeof SECTION_KEYS, elements: HTMLElement[]) => {
+    const reset = createResetButton(store, t(`settings.${name}`), SECTION_KEYS[name]);
+    resets.push(reset);
+    content.append(createSection(t(`settings.${name}`), elements, reset.element));
+  };
+  content.append(language);
+  addSection('appearance', [...appearance, ...model].map((field) => field.element));
+  addSection('places', places.map((field) => field.element));
+  addSection('sky', sky.map((field) => field.element));
+  addSection('track', [...track.map((field) => field.element), offset.element]);
 
   const refresh = () => {
-    for (const field of [...appearance, ...model, ...places, ...sky, ...track]) {
+    for (const field of [...appearance, ...model, ...places, ...sky, ...track, ...resets]) {
       field.refresh();
     }
   };
@@ -190,12 +201,34 @@ export function createSettingsPage(
   };
 }
 
+/** Button that resets one section. It is off while there is nothing to reset. */
+function createResetButton(
+  store: SettingsStore,
+  section: string,
+  keys: readonly SettingKey[],
+): Field {
+  const element = createIconButton('reset', t('settings.reset', { section }), () =>
+    confirmReset(section, () => store.reset(keys)),
+  );
+  element.classList.add('page-section-action');
+  return {
+    element,
+    refresh: () => {
+      element.disabled = !store.isChanged(keys);
+    },
+  };
+}
+
 /** Asks before the choices of the user are lost. */
-function confirmReset(store: SettingsStore): void {
-  const popup = createPopup(t('settings.reset'));
+function confirmReset(section: string, reset: () => void): void {
+  const popup = createPopup(t('settings.reset', { section }));
   popup.dialog.append(createElement('p', 'popup-text', t('settings.resetQuestion')));
-  addConfirmation(popup, t('settings.resetConfirm'), () => store.reset());
+  addConfirmation(popup, t('settings.resetConfirm'), reset);
   showPopup(popup);
+}
+
+function keysOf<T extends object>(values: T): (keyof T)[] {
+  return Object.keys(values) as (keyof T)[];
 }
 
 /** Creates a line with its label on the left and its control on the right. */

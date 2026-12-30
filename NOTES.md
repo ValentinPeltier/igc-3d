@@ -73,8 +73,8 @@ Deviations from the plan and tuned settings.
 - The settings choose the part of the track to show: already flown (default), whole or hidden,
   at the request of the owner. The plan always showed the whole track. The GPU cuts the line at the
   exact playback time (`src/map/trackAppearance.ts`), so nothing is rebuilt during playback.
-- Below 900 px, the camera and other-file buttons show only an icon. Below 600 px, the time is not
-  repeated in the bar, because the flight information already shows it.
+- The control bar has the same icons on every screen, at the request of the owner: on one line on a computer,
+  and with the profile and the time above the buttons on phones and in narrow windows.
 - The welcome screen shows the Chartreuse and its real terrain behind the title.
 - `warnings.skippedLine` was added for the singular of `warnings.skippedLines`.
 - The icons are small SVG outlines (`src/ui/icons.ts`) instead of the Unicode symbols of the plan,

@@ -7,6 +7,11 @@
   --text: #fff;
   --text-quiet: rgba(255, 255, 255, 0.78);
   --wing: #facc15;
+  /* Pages and popups: a lifted surface, thin lines between its parts, and soft outlines of the controls. */
+  --sheet: #11161d;
+  --line: rgba(255, 255, 255, 0.12);
+  --outline: rgba(255, 255, 255, 0.42);
+  --sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 64px rgba(0, 0, 0, 0.6);
   --alert: #b91c1c;
   --caution: #c2410c;
   --touch: 44px;
@@ -329,23 +334,32 @@ input {
   fill: currentColor;
 }
 
-.control-wide {
-  font-size: 16px;
-}
-
 .control-pages {
   display: flex;
   gap: 4px;
 }
 
+/* The icon stays visible under the list, which opens where the user presses. */
 .control-camera {
   position: relative;
+  display: grid;
   flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
 }
 
-.control-wide .icon,
-.control-camera .icon {
-  display: none;
+.control-camera .control-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.control-camera:has(:focus-visible) {
+  border-radius: 6px;
+  outline: 3px solid var(--wing);
+  outline-offset: 2px;
 }
 
 .control-select option {
@@ -376,8 +390,10 @@ input {
 }
 
 @media (hover: hover) {
-  .control-button:hover,
+  .control-button:hover:enabled,
+  .control-camera:hover,
   .control-select:hover {
+    border-radius: 6px;
     background: rgba(255, 255, 255, 0.16);
   }
 }
@@ -479,7 +495,7 @@ input {
   padding: 0;
   border: 0;
   overflow-y: auto;
-  background: #0b0f14;
+  background: var(--sheet);
   color: var(--text);
 }
 
@@ -506,8 +522,37 @@ input {
   line-height: 1.1;
 }
 
+.page-section-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+
+/* Its icon ends where the controls under it do. */
+.page-section-action {
+  margin-right: -10px;
+}
+
+.page-section-action .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.page-section-action:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* The last line needs no line under it. */
+.page-section > :last-child,
+.about-list > :last-child {
+  border-bottom: 0;
+}
+
 .page-section-title {
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--wing);
   font-size: 20px;
 }
@@ -520,7 +565,7 @@ input {
   justify-content: space-between;
   min-height: 64px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid var(--line);
 }
 
 .settings-field-text {
@@ -555,7 +600,7 @@ input {
   width: 72px;
   height: var(--touch);
   box-sizing: border-box;
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 6px;
   background: var(--color);
 }
@@ -569,7 +614,7 @@ input {
   display: grid;
   gap: 16px;
   padding: 16px 0 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid var(--line);
 }
 
 /* Saturation from left to right, brightness from bottom to top. */
@@ -671,7 +716,7 @@ input {
   height: 32px;
   margin: 6px 0;
   appearance: none;
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 16px;
   cursor: pointer;
 }
@@ -699,7 +744,7 @@ input {
 
 .settings-choices {
   display: flex;
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 6px;
 }
 
@@ -734,27 +779,20 @@ input {
   width: 96px;
   height: var(--touch);
   padding: 0 10px;
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 6px;
   background: transparent;
   font-variant-numeric: tabular-nums;
 }
 
-.photo-button,
-.settings-button {
+.photo-button {
   align-self: flex-start;
   min-height: var(--touch);
   padding: 0 20px;
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 22px;
   background: transparent;
   cursor: pointer;
-}
-
-.settings-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 
 .settings-soon {
@@ -815,7 +853,7 @@ input {
   grid-template-columns: 180px 1fr;
   gap: 2px 24px;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid var(--line);
   line-height: 1.45;
 }
 
@@ -849,14 +887,15 @@ input {
     height: fit-content;
     max-height: calc(100dvh - 48px);
     margin: auto;
-    border: 1px solid var(--text-quiet);
-    border-radius: 12px;
+    border-radius: 16px;
+    box-shadow: var(--sheet-shadow);
     overscroll-behavior: contain;
     color-scheme: dark;
+    scrollbar-width: thin;
   }
 
   .page::backdrop {
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(0, 0, 0, 0.6);
   }
 
   .page-content {
@@ -870,7 +909,8 @@ input {
     top: 0;
     margin: 0 -24px -16px;
     padding: 12px 16px 12px 24px;
-    background: #0b0f14;
+    border-bottom: 1px solid var(--line);
+    background: var(--sheet);
   }
 
   .page-title {
@@ -958,40 +998,29 @@ input {
   pointer-events: none;
 }
 
-/* Phones held sideways: icons instead of texts leave room for the profile. */
-@media (max-width: 899px) {
-  .control-wide .icon,
-  .control-camera .icon {
-    display: block;
+/* Phones held sideways: closer buttons leave room for the profile. */
+@media (max-width: 899px) and (max-height: 499px) {
+  .control-bar {
+    gap: 0;
   }
 
-  /* The icon stays visible under the list, which opens where the user presses. */
+  .control-button,
+  .control-select {
+    min-width: 36px;
+    padding: 0 4px;
+  }
+
   .control-camera {
-    display: grid;
-    place-items: center;
-    width: var(--touch);
-    height: var(--touch);
+    width: 36px;
   }
 
-  .control-camera .control-select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-  }
-
-  .control-camera:has(:focus-visible) {
-    outline: 3px solid var(--wing);
-    outline-offset: 2px;
-  }
-
-  .control-text {
-    display: none;
+  .control-pages {
+    gap: 0;
   }
 }
 
-/* Phones: the profile and the time are above the buttons. */
-@media (max-width: 599px) {
+/* Phones and narrow windows: the profile and the time are above the buttons. */
+@media (max-width: 599px), (max-width: 799px) and (min-height: 500px) {
   .control-bar {
     flex-wrap: wrap;
     gap: 0;
@@ -1036,7 +1065,9 @@ input {
     min-width: var(--touch);
     height: 36px;
   }
+}
 
+@media (max-width: 599px) {
   .flight-info {
     width: 100%;
     padding-right: max(14px, var(--safe-right));
@@ -1131,30 +1162,54 @@ input {
 
 .popup {
   box-sizing: border-box;
-  width: min(560px, 100vw - 24px);
-  max-height: calc(100dvh - 24px);
-  padding: 16px;
-  border: 1px solid var(--text-quiet);
-  border-radius: 12px;
-  background: #0b0f14;
+  width: min(440px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 20px 24px 24px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
   color: var(--text);
-  text-align: center;
+}
+
+.popup-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
 }
 
 .popup::backdrop {
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .popup > * + * {
-  margin-top: 12px;
+  margin-top: 16px;
+}
+
+.popup > .popup-title + .popup-text {
+  margin-top: 8px;
 }
 
 .popup-text {
   margin: 0;
+  color: var(--text-quiet);
 }
 
 .popup .settings-field {
-  text-align: left;
+  flex-wrap: nowrap;
+  min-height: 56px;
+}
+
+.popup .settings-field-text {
+  flex-basis: auto;
+}
+
+.popup .settings-field + .settings-field {
+  margin-top: 0;
+}
+
+.popup .settings-field:has(+ .popup-actions) {
+  border-bottom: 0;
 }
 
 .photo-image {
@@ -1170,7 +1225,6 @@ input {
 .photo-colors {
   display: flex;
   gap: 12px;
-  justify-content: center;
 }
 
 .popup-actions {
@@ -1178,6 +1232,10 @@ input {
   gap: 12px;
   align-items: center;
   justify-content: flex-end;
+}
+
+.popup > .popup-actions {
+  margin-top: 24px;
 }
 
 .photo-preview {
@@ -1191,7 +1249,7 @@ input {
 .popup-action {
   min-height: var(--touch);
   padding: 0 20px;
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 22px;
   background: transparent;
   cursor: pointer;
@@ -1201,12 +1259,13 @@ input {
   border-color: var(--wing);
   background: var(--wing);
   color: #000;
+  font-weight: 700;
 }
 
 .photo-color {
   width: var(--touch);
   height: var(--touch);
-  border: 1px solid var(--text-quiet);
+  border: 1px solid var(--outline);
   border-radius: 6px;
   cursor: pointer;
 }
