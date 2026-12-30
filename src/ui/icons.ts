@@ -9,6 +9,9 @@ const ICON_PATHS = {
     'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14z ' +
     'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
   stop: 'M6 6h12v12H6z',
+  film:
+    'M3 4h18v16H3z M5 6v2h2V6z M5 11v2h2v-2z M5 16v2h2v-2z M17 6v2h2V6z M17 11v2h2v-2z M17 16v2h2v-2z ' +
+    'M9 6v5h6V6z M9 13v5h6v-5z',
   pause: 'M6.5 5h4v14h-4z M13.5 5h4v14h-4z',
   fullscreen:
     'M4 4h6v2H6v4H4z M14 4h6v6h-2V6h-4z M4 14h2v4h4v2H4z M18 14h2v6h-6v-2h4z',

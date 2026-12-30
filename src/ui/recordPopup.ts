@@ -9,6 +9,7 @@ import { VIDEO_FORMATS } from '../video/videoFormat';
 import type { VideoPreview } from '../video/videoRecorder';
 import { createChoiceField } from './choiceField';
 import { createElement, setLabel } from './dom';
+import { createIcon } from './icons';
 import { addConfirmation, createPopup, showPopup } from './popup';
 
 export interface RecordPopupActions {
@@ -50,7 +51,9 @@ export function openRecordPopup({ createPreview, start, cancel }: RecordPopupAct
   );
   format.element.classList.add('video-format');
   format.select(choices.format);
-  popup.dialog.append(format.element, createElement('p', 'popup-text video-stop-hint', t('video.stopHint')));
+  const stopHint = createElement('p', 'popup-text video-stop-hint', t('video.stopHint'));
+  stopHint.prepend(createIcon('stop'));
+  popup.dialog.append(format.element, stopHint);
   let isStarted = false;
   addConfirmation(popup, t('video.start'), () => {
     isStarted = true;

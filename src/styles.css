@@ -1519,7 +1519,15 @@ button[title] {
 }
 
 .about-replay {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   justify-self: start;
+}
+
+.about-replay .icon {
+  width: 20px;
+  height: 20px;
 }
 
 .about-text {
@@ -2064,10 +2072,19 @@ button[title] {
 
 /* Boxed and set apart: it says what to do once the window is gone. */
 .popup > .video-stop-hint {
+  display: flex;
+  gap: 12px;
+  align-items: center;
   margin-top: 24px;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
+}
+
+/* The square of the button that stops, in the same red. */
+.video-stop-hint .icon {
+  flex: none;
+  color: #ff5a4f;
 }
 
 /*

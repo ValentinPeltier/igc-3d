@@ -6,6 +6,7 @@ import { describeCredits } from './aboutCredits';
 import { createDescriptions } from './aboutList';
 import { createButton, createElement } from './dom';
 import { createGroundSample } from './groundSample';
+import { createIcon } from './icons';
 import { createPage, createSection } from './page';
 import { createTabs } from './tabs';
 
@@ -33,9 +34,11 @@ export function createAboutPage(parent: HTMLElement, showIntroduction: () => voi
 
 function describeApp(showIntroduction: () => void): HTMLElement[] {
   const introduction = createElement('div', 'about-introduction');
+  const replay = createButton('outline-button about-replay', t('about.replayIntroduction'), showIntroduction);
+  replay.prepend(createIcon('film'));
   introduction.append(
     createElement('p', 'about-text', t('about.purpose')),
-    createButton('outline-button about-replay', t('about.replayIntroduction'), showIntroduction),
+    replay,
   );
   return [
     introduction,
