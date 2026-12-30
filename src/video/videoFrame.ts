@@ -1,8 +1,9 @@
 import type { Viewer } from 'cesium';
-import { VIDEO_MAX_SIZE_PX, VIDEO_OVERLAY_REFRESH_MS } from '../config';
+import { VIDEO_MAX_SIZE_PX, VIDEO_OVERLAY_REFRESH_MS, VIDEO_SHORT_SIDE_PX } from '../config';
 import { drawPanels } from './drawPanels';
 import type { VideoChoices } from './videoChoices';
-import { findVideoSize } from './videoFormat';
+import { findFormatSize, findPanelScale, findVideoSize } from './videoFormat';
+import { findVideoDevice } from './videoFraming';
 import { type VideoMoment, VideoTimeline } from './videoTimeline';
 
 /** The parts of the page that go over the map in a video. */
@@ -26,17 +27,30 @@ export class VideoFrame {
     private readonly content: VideoContent,
     private readonly choices: VideoChoices,
   ) {
-    const map = viewer.scene.canvas;
-    const maxSize = VIDEO_MAX_SIZE_PX[matchMedia('(pointer: coarse)').matches ? 'touch' : 'computer'];
-    Object.assign(this.canvas, findVideoSize(map.width, map.height, maxSize));
-    Object.assign(this.overlay, { width: this.canvas.width, height: this.canvas.height });
+    this.resize();
     this.context = this.canvas.getContext('2d')!;
     this.timeline = new VideoTimeline(choices);
   }
 
   /** Shows a change of the choices at the next picture. */
   refresh(): void {
+    this.resize();
     this.overlayDrawnMs = -Infinity;
+  }
+
+  private resize(): void {
+    const { format } = this.choices;
+    const map = this.viewer.scene.canvas;
+    const device = findVideoDevice();
+    const size =
+      format === 'screen'
+        ? findVideoSize(map.width, map.height, VIDEO_MAX_SIZE_PX[device])
+        : findFormatSize(format, VIDEO_SHORT_SIDE_PX[device]);
+    // Writing the same size would empty the canvas.
+    if (size.width !== this.canvas.width || size.height !== this.canvas.height) {
+      Object.assign(this.canvas, size);
+      Object.assign(this.overlay, size);
+    }
   }
 
   /** Copies the map as it is now. To call right after one of its renderings. */
@@ -61,14 +75,22 @@ export class VideoFrame {
     context.clearRect(0, 0, this.overlay.width, this.overlay.height);
     const scale = this.overlay.width / width;
     context.scale(scale, scale);
+    const map = this.viewer.scene.canvas.getBoundingClientRect();
     const credits = this.viewer.bottomContainer as HTMLElement;
     const moment = this.content.moment();
     if (moment) {
+      const panelScale = this.choices.format === 'screen' ? 1 : findPanelScale(map);
       const height = this.overlay.height / scale;
-      const bottom = Math.min(credits.getBoundingClientRect().top, height);
-      this.timeline.draw(context, moment, { width, height, bottom }, scale);
+      const bottom = Math.min(credits.getBoundingClientRect().top - map.top, height);
+      const room = { width: width / panelScale, height: height / panelScale, bottom: bottom / panelScale };
+      context.save();
+      context.scale(panelScale, panelScale);
+      this.timeline.draw(context, moment, room, scale * panelScale);
+      context.restore();
     }
     const statistics = this.choices.statistics ? this.content.statistics() : null;
+    // The panels are read where they are on the page.
+    context.translate(-map.left, -map.top);
     drawPanels(context, [statistics, credits]);
   }
 }

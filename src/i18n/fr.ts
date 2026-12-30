@@ -90,6 +90,8 @@ export const fr = {
     statistics: 'Les statistiques',
     profile: 'La barre de relief',
     time: 'L’heure',
+    format: 'Format',
+    formats: { screen: 'Écran', story: 'Story', square: 'Carré', classic: '4:3', wide: '16:9' },
     start: 'Démarrer',
     tutorial: {
       title: 'Avant d’enregistrer',

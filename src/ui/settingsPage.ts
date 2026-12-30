@@ -20,8 +20,9 @@ import type { ModelUris } from '../map/paraglider';
 import type { SettingKey, Settings, SettingsStore } from '../settings';
 import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
+import { createChoiceField } from './choiceField';
 import { createColorwayField } from './colorwayField';
-import { createElement, createIconButton, keepTranslated, type Text, withUnit } from './dom';
+import { createElement, createIconButton, type Text, withUnit } from './dom';
 import { createGearList, type GearChoice } from './gearList';
 import { createGearPreview } from './gearPreview';
 import { addConfirmation, createPopup, showPopup } from './popup';
@@ -626,40 +627,6 @@ function createLanguageField(onChange: (language: Language) => void): Field {
     onChange,
   );
   return { element, refresh: () => select(getLanguage()) };
-}
-
-/** Creates a line where the user picks one of a few choices, all visible. */
-function createChoiceField<T extends string>(
-  name: string,
-  label: () => string,
-  options: readonly (readonly [value: T, text: Text])[],
-  onChange: (value: T) => void,
-) {
-  const element = createElement('div', 'settings-field');
-  element.setAttribute('role', 'radiogroup');
-  keepTranslated(element, () => element.setAttribute('aria-label', label()));
-  const choices = createElement('div', 'settings-choices');
-  const radios = options.map(([value, text]) => {
-    const choice = createElement('label', 'settings-choice');
-    const radio = createElement('input', 'settings-radio');
-    radio.type = 'radio';
-    radio.name = name;
-    // Without this, Firefox restores the previous choice when the user loads the page again.
-    radio.autocomplete = 'off';
-    radio.addEventListener('change', () => onChange(value));
-    choice.append(radio, createElement('span', '', text));
-    choices.append(choice);
-    return { value, radio };
-  });
-  element.append(createElement('span', 'settings-field-text', label), choices);
-  return {
-    element,
-    select: (selected: T) => {
-      for (const { value, radio } of radios) {
-        radio.checked = value === selected;
-      }
-    },
-  };
 }
 
 /** Position of the value of a list that is the closest to the given one. */

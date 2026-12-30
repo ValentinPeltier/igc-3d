@@ -89,6 +89,8 @@ export const en: Translation = {
     statistics: 'Statistics',
     profile: 'Altitude profile',
     time: 'Time',
+    format: 'Format',
+    formats: { screen: 'Screen', story: 'Story', square: 'Square', classic: '4:3', wide: '16:9' },
     start: 'Start',
     tutorial: {
       title: 'Before you record',

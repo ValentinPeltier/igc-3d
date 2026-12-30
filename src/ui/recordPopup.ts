@@ -5,7 +5,9 @@ import {
   VIDEO_CHOICE_KEYS,
   type VideoChoices,
 } from '../video/videoChoices';
+import { VIDEO_FORMATS } from '../video/videoFormat';
 import type { VideoPreview } from '../video/videoRecorder';
+import { createChoiceField } from './choiceField';
 import { createElement, setLabel } from './dom';
 import { addConfirmation, createPopup, showPopup } from './popup';
 
@@ -37,6 +39,18 @@ export function openRecordPopup({ createPreview, start, cancel }: RecordPopupAct
     field.append(createElement('span', 'settings-field-text', t(`video.${key}`)), input);
     popup.dialog.append(field);
   }
+  const format = createChoiceField(
+    'video-format',
+    () => t('video.format'),
+    VIDEO_FORMATS.map((id) => [id, () => t(`video.formats.${id}`)] as const),
+    (id) => {
+      choices.format = id;
+      preview.refresh();
+    },
+  );
+  format.element.classList.add('video-format');
+  format.select(choices.format);
+  popup.dialog.append(format.element);
   let isStarted = false;
   addConfirmation(popup, t('video.start'), () => {
     isStarted = true;

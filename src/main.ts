@@ -45,6 +45,7 @@ import { isOnboardingDone, markOnboardingDone, showOnboarding } from './ui/onboa
 import { FlightInfo } from './ui/flightInfo';
 import { createWelcomeGlider } from './ui/welcomeGlider';
 import { Notifications } from './ui/notifications';
+import { VideoFraming } from './video/videoFraming';
 import { VideoRecorder } from './video/videoRecorder';
 import { createVideoToggle } from './video/videoToggle';
 import { createFullscreenMode } from './ui/fullscreenMode';
@@ -183,9 +184,11 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     () => welcomeGlider.isFlying(),
   );
   // The popup of the video shows a preview, whose size is that of the video.
+  const videoFraming = new VideoFraming(viewer);
   adaptSharpness(
     viewer,
     () => videoRecorder.isRecording() || document.querySelector('dialog.popup:not(.onboarding)[open]') !== null,
+    () => videoFraming.minResolutionScale(),
   );
   const controlBar = createControlBar(document.body, player, cameraModes, settings.get().trackMode, settings.get().showsClouds, {
     changeTrackMode: (trackMode) => settings.update({ trackMode }),
@@ -193,7 +196,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     showClouds: (showsClouds) => settings.update({ showsClouds }),
     showInfo: (isShown) => flightInfo.setShown(isShown),
     startFullscreenMode: createFullscreenMode(document.body, map),
-    toggleVideo: createVideoToggle(videoRecorder, flightInfo, notifications),
+    toggleVideo: createVideoToggle(videoRecorder, videoFraming, flightInfo, notifications),
     openSettings: settingsPage.open,
     openAbout,
     openFilePicker: fileDrop.openPicker,
@@ -341,7 +344,12 @@ async function readExample(): Promise<string> {
 /** Parts of the screen that the interface covers. */
 function findPanels(): DOMRect[] {
   const panels = document.querySelectorAll('.flight-info:not(.is-concealed), .control-bar');
-  return [...panels].map((panel) => panel.getBoundingClientRect());
+  // From the corner of the map, which a video format moves away from that of the page.
+  const map = document.querySelector('#map')!.getBoundingClientRect();
+  return [...panels].map((panel) => {
+    const { x, y, width, height } = panel.getBoundingClientRect();
+    return new DOMRect(x - map.x, y - map.y, width, height);
+  });
 }
 
 function toMessage(error: unknown): Message {

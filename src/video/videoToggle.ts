@@ -3,6 +3,7 @@ import type { Notifications } from '../ui/notifications';
 import { openRecordPopup } from '../ui/recordPopup';
 import { openVideoTutorial } from '../ui/videoTutorial';
 import type { VideoChoices } from './videoChoices';
+import type { VideoFraming } from './videoFraming';
 import type { VideoRecorder } from './videoRecorder';
 
 /**
@@ -11,6 +12,7 @@ import type { VideoRecorder } from './videoRecorder';
  */
 export function createVideoToggle(
   recorder: VideoRecorder,
+  framing: VideoFraming,
   flightInfo: FlightInfo,
   notifications: Notifications,
 ): (show: (isRecording: boolean) => void) => void {
@@ -27,6 +29,9 @@ export function createVideoToggle(
     } finally {
       isBusy = false;
       flightInfo.setRecorded(recorder.isRecording() && recordsStatistics);
+      if (!recorder.isRecording()) {
+        framing.set('screen');
+      }
       show(recorder.isRecording());
     }
   };
@@ -40,9 +45,20 @@ export function createVideoToggle(
     // The preview reads the panel of the statistics, even if the user has hidden it.
     flightInfo.setRecorded(true);
     openRecordPopup({
-      createPreview: (choices) => recorder.preview(choices),
+      createPreview: (choices) => {
+        framing.set(choices.format);
+        const preview = recorder.preview(choices);
+        const refresh = () => {
+          framing.set(choices.format);
+          preview.refresh();
+        };
+        return { ...preview, refresh };
+      },
       start: (choices) => void run(() => start(choices), show),
-      cancel: () => flightInfo.setRecorded(false),
+      cancel: () => {
+        flightInfo.setRecorded(false);
+        framing.set('screen');
+      },
     });
   };
   return (show) => {

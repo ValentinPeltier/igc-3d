@@ -329,6 +329,11 @@ second does not copy half of them for nothing.
 The first time, the record button explains that what is done on the screen shows in the video. The
 explanation comes back until the user presses "Don't show again", which is kept in the browser.
 
+The video can also have the format of a story, a square, 4:3 or 16:9. The map then takes that shape on the screen,
+above the control bar, with black around: what is seen is what is recorded, and nothing is cut off. It is drawn
+with enough pixels for the standard size of the format, even in a small frame. Over a small frame, the panels are
+drawn smaller.
+
 The record button first asks whether to show the statistics, the altitude profile and the time, and
 remembers the answer. The statistics are the top panel, with its details when they are open, even if the
 user hid it. The profile and the time are drawn from the flight itself, not from the control bar: the

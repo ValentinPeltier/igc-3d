@@ -1,3 +1,33 @@
+import { VIDEO_PANELS_ROOM_PX, VIDEO_RATIOS } from '../config';
+
+export const VIDEO_FORMATS = ['screen', 'story', 'square', 'classic', 'wide'] as const;
+export type VideoFormat = (typeof VIDEO_FORMATS)[number];
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/** Size of the video in a format that does not follow the screen. */
+export function findFormatSize(format: keyof typeof VIDEO_RATIOS, shortSide: number): Size {
+  const ratio = VIDEO_RATIOS[format];
+  const long = 2 * Math.round((shortSide * Math.max(ratio, 1 / ratio)) / 2);
+  return ratio < 1 ? { width: shortSide, height: long } : { width: long, height: shortSide };
+}
+
+/** The largest rectangle of a format in the middle of an area. */
+export function findFrame(format: keyof typeof VIDEO_RATIOS, area: Size): Size & { left: number; top: number } {
+  const ratio = VIDEO_RATIOS[format];
+  const width = Math.round(Math.min(area.width, area.height * ratio));
+  const height = Math.round(width / ratio);
+  return { left: Math.round((area.width - width) / 2), top: Math.round((area.height - height) / 2), width, height };
+}
+
+/** Size of the panels over a frame, from 1 in a frame large enough for them. */
+export function findPanelScale({ width, height }: Size): number {
+  return Math.min(width / VIDEO_PANELS_ROOM_PX.width, height / VIDEO_PANELS_ROOM_PX.height, 1);
+}
+
 /** Size of the video of a map: not too large, and even, as video encoders require. */
 export function findVideoSize(
   width: number,

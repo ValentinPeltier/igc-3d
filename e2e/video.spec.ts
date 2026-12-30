@@ -44,6 +44,24 @@ test('the video first asks what to show, with a preview, and can be cancelled', 
   await expect(control(page, RECORD)).toBeVisible();
 });
 
+test('the map takes the format of the video, until the video is cancelled', async ({ page, press }) => {
+  await hideTutorial(page);
+  await openFlight(page);
+  const screen = page.viewportSize()!;
+  const map = page.locator('#map');
+  const ratio = async () => {
+    const box = (await map.boundingBox())!;
+    return box.width / box.height;
+  };
+  await press(control(page, RECORD));
+  await press(question(page).getByText('Story', { exact: true }));
+  await expect.poll(ratio).toBeCloseTo(9 / 16, 1);
+  await press(question(page).getByText('16:9', { exact: true }));
+  await expect.poll(ratio).toBeCloseTo(16 / 9, 1);
+  await press(question(page).getByRole('button', { name: 'Annuler' }));
+  await expect.poll(ratio).toBeCloseTo(screen.width / screen.height, 1);
+});
+
 test('the video is an MP4 file, and the choices are kept for the next one', async ({ page, press }) => {
   await hideTutorial(page);
   await page.addInitScript(() => {

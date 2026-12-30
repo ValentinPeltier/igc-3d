@@ -542,6 +542,12 @@ export const LICENCE = {
 /** Video of the map: more frames or pixels would slow phones down. */
 export const VIDEO_FRAMES_PER_SECOND = 30;
 export const VIDEO_MAX_SIZE_PX = { touch: 1280, computer: 1920 } as const;
+/** Width over height of the formats that do not follow the screen. */
+export const VIDEO_RATIOS = { story: 9 / 16, square: 1, classic: 4 / 3, wide: 16 / 9 } as const;
+/** Short side of the video in these formats. */
+export const VIDEO_SHORT_SIDE_PX = { touch: 720, computer: 1080 } as const;
+/** In a frame smaller than this, the panels of the video are drawn smaller to keep the map in sight. */
+export const VIDEO_PANELS_ROOM_PX = { width: 400, height: 500 } as const;
 export const VIDEO_BITS_PER_SECOND = 8_000_000;
 /** From 0, the best quality, to 10, the fastest. */
 export const VIDEO_ENCODING_SPEED = 4;

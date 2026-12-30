@@ -2042,6 +2042,59 @@ button[title] {
   border-bottom: 0;
 }
 
+/* The formats take a whole line under their name. */
+.popup .video-format {
+  flex-wrap: wrap;
+  padding-bottom: 0;
+}
+
+.video-format .settings-choices {
+  display: grid;
+  flex: 1 0 100%;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.video-format .settings-choice {
+  justify-content: center;
+  padding: 0 4px;
+}
+
+/*
+ * A video in another shape than the screen (`src/video/videoFraming.ts`): the map takes that shape, with the
+ * panel of the flight and the credits inside it, and black around.
+ */
+body.is-framed #map {
+  position: fixed;
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  height: var(--frame-height);
+}
+
+body.is-framed .cesium-viewer-bottom {
+  bottom: 0;
+  left: 0;
+}
+
+body.is-framed .flight-info {
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: min(440px, var(--frame-width) / var(--panel-scale));
+  padding: 10px 14px 11px;
+  transform: scale(var(--panel-scale));
+  transform-origin: top left;
+}
+
+body.is-framed .stats {
+  max-height: calc(var(--frame-height) / var(--panel-scale) - 170px);
+}
+
+/* The credits are no longer under it. */
+body.is-framed .control-bar {
+  padding-bottom: calc(8px + var(--safe-bottom));
+}
+
 /* First visit: the steps are in one cell, so that the buttons stay in place from one to the next. */
 .onboarding-steps {
   display: grid;

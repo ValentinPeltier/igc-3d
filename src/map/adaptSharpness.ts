@@ -4,9 +4,13 @@ import { Sharpness } from './sharpness';
 
 /**
  * Draws the map with fewer pixels while it moves, on a device too slow for all of them, and sharp once it
- * stops. `mustBeSharp` is true for a video.
+ * stops. `mustBeSharp` is true for a video, and `findVideoScale` then tells the pixels that it needs.
  */
-export function adaptSharpness(viewer: Viewer, mustBeSharp: () => boolean): void {
+export function adaptSharpness(
+  viewer: Viewer,
+  mustBeSharp: () => boolean,
+  findVideoScale: () => number,
+): void {
   const { scene, camera, clock } = viewer;
   const full = viewer.resolutionScale;
   const sharpness = new Sharpness(full);
@@ -27,7 +31,9 @@ export function adaptSharpness(viewer: Viewer, mustBeSharp: () => boolean): void
       }
     }
     const isAtRest = nowMs - movedMs > SHARPNESS.restMs;
-    const scale = isAtRest || mustBeSharp() ? full : sharpness.scale;
+    // A video in a small frame on the screen still needs all its pixels.
+    const sharp = Math.max(full, findVideoScale());
+    const scale = isAtRest || mustBeSharp() ? sharp : sharpness.scale;
     if (viewer.resolutionScale !== scale) {
       viewer.resolutionScale = scale;
       scene.requestRender();

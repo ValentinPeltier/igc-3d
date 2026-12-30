@@ -23,13 +23,15 @@ function drawBackground(context: CanvasRenderingContext2D, panel: HTMLElement): 
 function drawTexts(context: CanvasRenderingContext2D, panel: HTMLElement): void {
   const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
+  // A panel can be drawn smaller on the page, which the sizes of its style do not tell.
+  const scale = panel.getBoundingClientRect().width / panel.offsetWidth;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const element = node.parentElement!;
     const text = node.textContent?.replace(/\s+/g, ' ').trim();
     range.selectNodeContents(node);
     const box = range.getBoundingClientRect();
     if (text && box.width > 0 && !element.closest('button') && !isScrolledOut(box, element)) {
-      drawText(context, text, box, element);
+      drawText(context, text, box, element, scale);
     }
   }
 }
@@ -45,10 +47,11 @@ function drawText(
   text: string,
   box: DOMRect,
   element: HTMLElement,
+  scale: number,
 ): void {
   const style = getComputedStyle(element);
-  context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+  context.font = `${style.fontStyle} ${style.fontWeight} ${parseFloat(style.fontSize) * scale}px ${style.fontFamily}`;
+  context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : `${parseFloat(style.letterSpacing) * scale}px`;
   context.fillStyle = style.color;
   context.textBaseline = 'middle';
   // Some texts stand on the map without a background.
