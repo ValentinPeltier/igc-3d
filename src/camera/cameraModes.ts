@@ -37,8 +37,9 @@ export class CameraModes {
     private readonly findTarget: FindTarget,
   ) {
     // Cesium only follows what is drawn on the map: an invisible point is enough.
+    // Its outline is black by default, and shows as a dark dot even without a width.
     this.target = viewer.entities.add({
-      point: { color: Color.TRANSPARENT },
+      point: { color: Color.TRANSPARENT, outlineColor: Color.TRANSPARENT },
       position: new CallbackPositionProperty(
         (time) => time && this.findTarget(time, this.measureDistance()),
         false,
