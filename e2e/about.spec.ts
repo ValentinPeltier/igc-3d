@@ -22,7 +22,10 @@ test('the About page gives the licence, the project and the credits', async ({ p
     await expect(about.getByRole('link', { name: source, exact: true })).toBeVisible();
   }
   await expect(about.getByRole('link', { name: 'Weather data by Open-Meteo.com' })).toBeVisible();
-  await expect(about).toContainText('Valentin Peltier');
+  await expect(about.getByRole('link', { name: 'Valentin Peltier' })).toHaveAttribute(
+    'href',
+    'https://github.com/ValentinPeltier',
+  );
   await press(about.getByRole('tab', { name: 'Contrôles' }));
   for (const view of ['Suivre le parapente', 'Vue du pilote', 'Caméra libre']) {
     await expect(about.getByRole('heading', { name: view })).toBeVisible();

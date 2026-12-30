@@ -479,7 +479,7 @@ export const SUN_LIGHT_INTENSITY = 2;
 export const NIGHT_LIGHT_INTENSITY = 1;
 
 /** Where the code is, for those who want to take part. */
-export const AUTHOR = 'Valentin Peltier';
+export const AUTHOR = { text: 'Valentin Peltier', url: 'https://github.com/ValentinPeltier' };
 export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';
 export const LICENCE = {
   text: 'MIT',

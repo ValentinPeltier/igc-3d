@@ -137,7 +137,7 @@ function listCredits(): HTMLElement {
     { subject: 'about.ownWork', sources: [], note: t('about.ownWorkNote') },
   ];
   return createDescriptions([
-    [t('about.author'), [AUTHOR]],
+    [t('about.author'), [createLink(AUTHOR)]],
     ...credits.map((credit): [string, (Node | string)[]] => [t(credit.subject), describeCredit(credit)]),
   ]);
 }
