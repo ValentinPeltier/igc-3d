@@ -55,6 +55,8 @@ export const RISERS = [
   [-0.04, 1.145, 0.252],
 ];
 const WEBBING = 0.026;
+/** Where the speed cord of the right side goes into the harness, before it is moved onto the shell. */
+const SPEED_ENTRY = [0.085, 0.43, 0.24];
 /** Bar of the accelerator at rest, on the right side: under the seat, behind the heels. */
 const SPEED_BAR_END = [0.04, -0.035, 0.135];
 /** Half width of the harness: wide around the hips, narrow behind the arms. */
@@ -166,8 +168,9 @@ const SHOULDER_STRAP = pullTight(
 /**
  * Straps, buckles, carabiners, risers and handles. `surface` is the harness that the speed cords go through.
  * The pod of a cocoon hides the leg straps and the bar. The seams and pockets fit the classic harness only.
+ * Without `hasRisers`, the risers and their speed system come from the file of the wing.
  */
-export function createStraps({ surface = harness, hasLegs = true, hasDetails = true } = {}) {
+export function createStraps({ surface = harness, hasLegs = true, hasDetails = true, hasRisers = true } = {}) {
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
     const shoulderStrap = mirrorBand(SHOULDER_STRAP, side);
@@ -179,7 +182,11 @@ export function createStraps({ surface = harness, hasLegs = true, hasDetails = t
     if (hasLegs) {
       addLegStrap(parts, side);
     }
-    addRisers(parts, side, surface);
+    if (hasRisers) {
+      addRisers(parts, side, surface);
+    } else {
+      addSpeedEntry(parts, side, surface, hasLegs);
+    }
     addBrakeHandle(parts, side);
   }
   if (hasLegs) {
@@ -362,12 +369,25 @@ function addSpeedSystem(parts, side, joint, surface) {
   const end = add(hook, [0, -0.022, 0]);
   parts.buckle.push(createRod([hook, end], 0.0048, 6));
   // Through the harness: in below the carabiner, and out at the front of the seat, down to the bar.
-  const entry = addEyelet(parts, onSide([0.085, 0.43, 0.24], side), surface);
+  const entry = addEyelet(parts, onSide(SPEED_ENTRY, side), surface);
+  parts.cord.push(createWire([end, entry], 0.0018, 5));
+  addSpeedExit(parts, side, surface);
+}
+
+/** Cord that comes out at the front of the seat, down to the bar. */
+function addSpeedExit(parts, side, surface) {
   const exit = addEyelet(parts, onSide([0.13, 0.15, 0.2], side), surface);
-  parts.cord.push(
-    createWire([end, entry], 0.0018, 5),
-    createWire([exit, onSide(SPEED_BAR_END, side)], 0.0018, 5),
-  );
+  parts.cord.push(createWire([exit, onSide(SPEED_BAR_END, side)], 0.0018, 5));
+}
+
+/** The harness side of the speed system, whose cord from the risers of the wing stops at `SPEED_ENTRY`. */
+function addSpeedEntry(parts, side, surface, hasBar) {
+  const fixed = onSide(SPEED_ENTRY, side);
+  parts.cord.push(createWire([fixed, addEyelet(parts, fixed, surface)], 0.0018, 5));
+  // The pod of a cocoon hides the bar and its cord.
+  if (hasBar) {
+    addSpeedExit(parts, side, surface);
+  }
 }
 
 /** Band sewn on the harness through a few points, each moved onto its surface. */

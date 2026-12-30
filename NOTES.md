@@ -345,13 +345,15 @@ late, frames are left out and the others last longer: the video keeps the right 
 ## Harness models
 
 - `scripts/generateHarnessModels.mjs` writes one file per harness, in `public/models/harnesses/`: the pilot and
-  the harness, without wing, lines nor helmet. They use the axes, origin, carabiners and risers of
+  the harness, without wing, lines nor helmet. They use the axes, origin, carabiners and riser positions of
   `paraglider.gltf`, so that the other files line up with them. The head does not move either.
 - The harnesses and their colorways are listed in `src/gear/harnesses.ts`. The site does not offer them yet.
 - The shapes and colors follow the photos of the makers, without their logos. The colorways are those sold on
   2026-12-30, and the color codes are estimated from the photos. No photo of the Black and Sand versions of the
   Access 3 was found: those two are guesses.
 - A cocoon draws no legs nor boots: its pod hides them.
+- The risers are in the files of the wings. The harness files stop at the carabiners, and take the speed cord
+  from the point where the one of the wing ends.
 - The jacket, trousers, gloves and boots have their own materials, for the user to color each of them.
 
 ## Wing models

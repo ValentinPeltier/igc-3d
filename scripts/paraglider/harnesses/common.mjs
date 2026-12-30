@@ -70,5 +70,6 @@ export const reserveHandle = (surface, x, y, z) => ({
   mesh: sew(surface, [[x + 0.07, y + 0.035, z], [x + 0.04, y, z], [x - 0.02, y - 0.004, z], [x - 0.06, y + 0.03, z]], 0.024, 0.008),
 });
 
-/** Straps, carabiners, risers and handles, fitted to a shell. */
-export const rig = (shell, hasLegs) => createStraps({ surface: shell, hasLegs, hasDetails: false });
+/** Straps, carabiners and handles, fitted to a shell. The risers are in the files of the wings. */
+export const rig = (shell, hasLegs) =>
+  createStraps({ surface: shell, hasLegs, hasDetails: false, hasRisers: false });
