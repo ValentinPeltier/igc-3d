@@ -32,6 +32,7 @@ import { createFileDrop } from './ui/fileDrop';
 import { FlightInfo } from './ui/flightInfo';
 import { Notifications } from './ui/notifications';
 import { VideoRecorder } from './video/videoRecorder';
+import { createVideoToggle } from './video/videoToggle';
 import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
 
@@ -131,15 +132,20 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     },
     changeLanguage,
   });
-  const videoRecorder = new VideoRecorder(viewer, () => [
-    document.querySelector<HTMLElement>('.flight-info'),
-    viewer.bottomContainer as HTMLElement,
-  ]);
+  const videoRecorder = new VideoRecorder(viewer, {
+    statistics: () => flightInfo.element,
+    moment: () =>
+      opened && {
+        flight: opened.flight,
+        elapsedSeconds: player.elapsedSeconds(),
+        timeMs: player.currentTimeMs(),
+      },
+  });
   const controlBar = createControlBar(document.body, player, cameraModes, {
     showPlaces: (isShown) => placeLabels.setShown(isShown),
     showInfo: (isShown) => flightInfo.setShown(isShown),
     startFullscreenMode: createFullscreenMode(document.body, map),
-    toggleVideo: () => toggleVideo(videoRecorder, notifications),
+    toggleVideo: createVideoToggle(videoRecorder, flightInfo, notifications),
     openSettings: settingsPage.open,
     openAbout,
     openFilePicker: fileDrop.openPicker,
@@ -296,7 +302,7 @@ async function readExample(): Promise<string> {
 
 /** Parts of the screen that the interface covers. */
 function findPanels(): DOMRect[] {
-  const panels = document.querySelectorAll('.flight-info, .control-bar');
+  const panels = document.querySelectorAll('.flight-info:not(.is-concealed), .control-bar');
   return [...panels].map((panel) => panel.getBoundingClientRect());
 }
 
@@ -306,14 +312,4 @@ function toMessage(error: unknown): Message {
   }
   console.error(error);
   return { key: 'errors.unexpected' };
-}
-
-/** Starts or stops the video, and tells whether it is now recording. */
-function toggleVideo(recorder: VideoRecorder, notifications: Notifications): boolean {
-  if (recorder.isRecording()) {
-    recorder.stop();
-  } else if (!recorder.start()) {
-    notifications.showWarnings([{ key: 'warnings.videoNotSupported' }]);
-  }
-  return recorder.isRecording();
 }

@@ -1,39 +1,39 @@
 import type { Viewer } from 'cesium';
-import {
-  VIDEO_BITS_PER_SECOND,
-  VIDEO_FRAMES_PER_SECOND,
-  VIDEO_OVERLAY_REFRESH_MS,
-} from '../config';
-import { drawPanels } from './drawPanels';
-import { findVideoName, findVideoSize, findVideoType } from './videoFormat';
+import { VIDEO_BITS_PER_SECOND, VIDEO_FRAMES_PER_SECOND } from '../config';
+import type { VideoChoices } from './videoChoices';
+import { findVideoName, findVideoType } from './videoFormat';
+import { type VideoContent, VideoFrame } from './videoFrame';
 
-/** Records the map and the panels over it, without the controls, then downloads the video. */
+/** A little under the time between two frames, as renderings do not come at exact intervals. */
+const MIN_FRAME_DELAY_MS = 900 / VIDEO_FRAMES_PER_SECOND;
+
+/** Records the map and what goes over it, without the controls, then downloads the video. */
 export class VideoRecorder {
   private stopRecording: (() => void) | null = null;
 
   constructor(
     private readonly viewer: Viewer,
-    private readonly findPanels: () => (HTMLElement | null)[],
+    private readonly content: VideoContent,
   ) {}
 
   isRecording(): boolean {
     return this.stopRecording !== null;
   }
 
+  /** False when the browser cannot record videos. */
+  isSupported(): boolean {
+    return findType() !== null;
+  }
+
   /** Returns false when the browser cannot record videos. */
-  start(): boolean {
-    if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
-      return false;
-    }
-    const type = findVideoType((candidate) => MediaRecorder.isTypeSupported(candidate));
+  start(choices: VideoChoices): boolean {
+    const type = findType();
     if (!type) {
       return false;
     }
-    const map = this.viewer.scene.canvas;
-    const video = document.createElement('canvas');
-    Object.assign(video, findVideoSize(map.width, map.height));
-    const stopDrawing = this.drawFrames(video);
-    const stream = video.captureStream(VIDEO_FRAMES_PER_SECOND);
+    const frame = new VideoFrame(this.viewer, this.content, choices);
+    const stopDrawing = this.drawFrames(frame);
+    const stream = frame.canvas.captureStream(VIDEO_FRAMES_PER_SECOND);
     const recorder = new MediaRecorder(stream, {
       mimeType: type,
       videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
@@ -57,36 +57,27 @@ export class VideoRecorder {
     this.stopRecording = null;
   }
 
-  /** Copies the map after each of its renderings, and returns the function that stops. */
-  private drawFrames(video: HTMLCanvasElement): () => void {
-    const context = video.getContext('2d')!;
-    const panels = document.createElement('canvas');
+  /**
+   * Draws the frame after the renderings of the map, no more often than the video takes frames, and
+   * returns the function that stops.
+   */
+  private drawFrames(frame: VideoFrame): () => void {
     let drawnMs = -Infinity;
     return this.viewer.scene.postRender.addEventListener(() => {
-      const map = this.viewer.scene.canvas;
-      const { width, height } = map.getBoundingClientRect();
-      if (performance.now() - drawnMs > VIDEO_OVERLAY_REFRESH_MS) {
-        drawnMs = performance.now();
-        this.drawOverlay(panels, video, width);
+      const nowMs = performance.now();
+      if (nowMs - drawnMs >= MIN_FRAME_DELAY_MS) {
+        drawnMs = nowMs;
+        frame.draw(nowMs);
       }
-      // The screen may have turned: the whole map stays in the video.
-      const scale = Math.min(video.width / width, video.height / height);
-      context.clearRect(0, 0, video.width, video.height);
-      context.drawImage(map, 0, 0, width * scale, height * scale);
-      context.drawImage(panels, 0, 0);
     });
   }
+}
 
-  /** The panels keep their own canvas, so that they are not read again for each frame. */
-  private drawOverlay(panels: HTMLCanvasElement, video: HTMLCanvasElement, width: number): void {
-    // Also clears the canvas.
-    panels.width = video.width;
-    panels.height = video.height;
-    const context = panels.getContext('2d')!;
-    const scale = video.width / width;
-    context.scale(scale, scale);
-    drawPanels(context, this.findPanels());
+function findType(): string | null {
+  if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+    return null;
   }
+  return findVideoType((candidate) => MediaRecorder.isTypeSupported(candidate));
 }
 
 function download(blob: Blob, name: string): void {

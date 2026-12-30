@@ -8,6 +8,7 @@ import {
   createElement,
   createIconButton,
   setLabel,
+  setText,
   throttleRefresh,
 } from './dom';
 import { createIcon, type IconName } from './icons';
@@ -17,8 +18,8 @@ export interface ControlBarActions {
   showInfo: (isShown: boolean) => void;
   showPlaces: (isShown: boolean) => void;
   startFullscreenMode: () => void;
-  /** Starts or stops the video, and tells whether it is now recording. */
-  toggleVideo: () => boolean;
+  /** Starts or stops the video, then calls `show` with whether it is recording. */
+  toggleVideo: (show: (isRecording: boolean) => void) => void;
   openSettings: () => void;
   openAbout: () => void;
   openFilePicker: () => void;
@@ -77,7 +78,7 @@ export function createControlBar(
 
   const refreshPosition = () => {
     seekSlider.refresh();
-    time.textContent = formatTime(player.currentTimeMs());
+    setText(time, formatTime(player.currentTimeMs()));
   };
   const refreshState = () => {
     playButton.replaceChildren(createIcon(player.isPlaying() ? 'pause' : 'play'));
@@ -109,8 +110,8 @@ export function createControlBar(
 }
 
 /** Starts the video, then shows how to stop it. */
-function createRecordButton(toggle: () => boolean): HTMLButtonElement {
-  const button = createButton('control-button', '', () => show(toggle()));
+function createRecordButton(toggle: ControlBarActions['toggleVideo']): HTMLButtonElement {
+  const button = createButton('control-button', '', () => toggle(show));
   const show = (isRecording: boolean) => {
     button.classList.toggle('is-recording', isRecording);
     button.replaceChildren(createIcon(isRecording ? 'stop' : 'record'));

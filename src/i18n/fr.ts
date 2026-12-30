@@ -36,6 +36,13 @@ export const fr = {
     about: 'À propos',
     otherFile: 'Autre fichier',
   },
+  video: {
+    question: 'Que montrer dans la vidéo ?',
+    statistics: 'Les statistiques',
+    profile: 'La barre de relief',
+    time: 'L’heure',
+    start: 'Démarrer',
+  },
   places: {
     takeoff: 'Déco',
     landing: 'Atterro',

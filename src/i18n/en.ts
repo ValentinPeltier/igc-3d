@@ -35,6 +35,13 @@ export const en: Translation = {
     about: 'About',
     otherFile: 'Other file',
   },
+  video: {
+    question: 'What should the video show?',
+    statistics: 'Statistics',
+    profile: 'Altitude profile',
+    time: 'Time',
+    start: 'Start',
+  },
   places: {
     takeoff: 'Take-off',
     landing: 'Landing',

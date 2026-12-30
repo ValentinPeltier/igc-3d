@@ -15,6 +15,13 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** Writes a text only when it changes: the browser would lay out and paint the same one again. */
+export function setText(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) {
+    element.textContent = text;
+  }
+}
+
 /** Creates a button with a text or a symbol. */
 export function createButton(
   className: string,

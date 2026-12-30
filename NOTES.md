@@ -97,7 +97,8 @@ All of these come from the owner and are not in the plan.
 - Ground speed and flight statistics. IGC files have no air speed. The statistics leave out the time
   on the ground: the flight starts and ends around the first and last moments above `FLYING_SPEED`.
   Altitudes are those of the file, so a wrong first GPS altitude also shows there.
-- The settings page covers the whole page. The settings are kept in `localStorage`, except the
+- The settings page covers the whole screen of a phone, and the map then stops being drawn. On a
+  computer, the settings and about pages are windows, and the map stays live around them. The settings are kept in `localStorage`, except the
   altitude offset, which belongs to one flight. They replace the smoothing constants of
   `src/config.ts`, which are now the default values.
 - The model is a JSON file with its colors in named materials, so `src/map/paragliderModel.ts` changes
@@ -268,6 +269,15 @@ of the map is copied to a canvas, and the texts of the statistics and of the map
 licences require, are drawn over it from where they are on the page. The preloading of the tiles stops
 meanwhile, as its renderings would appear in the video. The former recording mode, which only hides the
 interface, is now named full screen.
+
+The map is copied no more often than the video takes frames, so that a screen that draws 60 times a
+second does not copy half of them for nothing.
+
+The record button first asks whether to show the statistics, the altitude profile and the time, and
+remembers the answer. The statistics are the top panel, with its details when they are open, even if the
+user hid it. The profile and the time are drawn from the flight itself, not from the control bar: the
+profile is the one of the whole flight. `videoFrame.ts` composes the picture and `videoRecorder.ts`
+encodes it.
 
 ## Loading
 

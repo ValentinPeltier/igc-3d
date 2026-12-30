@@ -2,7 +2,13 @@ import { t } from '../i18n';
 import { createButton, createElement, setLabel } from './dom';
 import { createIcon } from './icons';
 
-/** A page over the whole screen, which leaves the flight as it was once closed. */
+/**
+ * Screens large enough for a page to be a window over the map, unlike those of phones, even held
+ * sideways. The same query is in styles.css.
+ */
+export const WINDOWED_PAGES_QUERY = '(min-width: 600px) and (min-height: 500px)';
+
+/** A page over the whole screen of a phone, or in a window on a computer, which leaves the flight as it was once closed. */
 export interface Page {
   dialog: HTMLDialogElement;
   content: HTMLElement;

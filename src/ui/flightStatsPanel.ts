@@ -1,7 +1,7 @@
 import { formatDuration, formatNumber, formatSignedNumber, t } from '../i18n';
 import { computeFlightStats, type FlightStats } from '../igc/flightStats';
 import type { Flight } from '../igc/types';
-import { createButton, createElement, withUnit } from './dom';
+import { createButton, createElement, setLabel, setText, withUnit } from './dom';
 import { createIcon } from './icons';
 
 const KMH_PER_MS = 3.6;
@@ -11,12 +11,14 @@ type Row = [label: string, value: string | HTMLElement];
 
 /** Statistics of the flight, hidden until the user opens them. */
 export class FlightStatsPanel {
-  readonly button = createButton('stats-button', t('stats.title'), () => this.toggle());
+  /** An arrow next to the readings, to keep the panel low. */
+  readonly button = createButton('stats-button', '', () => this.toggle());
   readonly element = createElement('div', 'stats');
   private readonly height = createElement('span', '', UNKNOWN);
 
   constructor(private readonly onOpen: () => void) {
     this.button.append(createIcon('chevron'));
+    setLabel(this.button, t('stats.title'));
     this.button.setAttribute('aria-expanded', 'false');
     this.element.hidden = true;
   }
@@ -28,6 +30,7 @@ export class FlightStatsPanel {
   setFlight(flight: Flight): void {
     const stats = computeFlightStats(flight.points);
     this.element.replaceChildren(
+      ...(flight.pilot ? [createElement('p', 'stats-pilot', flight.pilot)] : []),
       createGroup(t('stats.altitude'), [
         [t('stats.heightAboveGround'), this.height],
         [t('stats.takeoff'), metres(stats.takeoffAltitude)],
@@ -49,7 +52,7 @@ export class FlightStatsPanel {
 
   /** Shows the current height above the ground, or a dash when the terrain is not loaded. */
   showHeight(heightM: number | null): void {
-    this.height.textContent = heightM === null ? UNKNOWN : metres(Math.max(heightM, 0));
+    setText(this.height, heightM === null ? UNKNOWN : metres(Math.max(heightM, 0)));
   }
 
   private toggle(): void {

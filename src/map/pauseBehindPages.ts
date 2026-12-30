@@ -1,12 +1,15 @@
 import type { Viewer } from 'cesium';
+import { WINDOWED_PAGES_QUERY } from '../ui/page';
 
 /**
  * Stops drawing the map while a page covers it: on a phone, it would make the scroll of the page
- * jerky. The flight waits, and goes on from the same moment.
+ * jerky. The flight waits, and goes on from the same moment. Around the window of a computer, the map
+ * stays live, to show what the settings change.
  */
 export function pauseBehindPages(viewer: Viewer): void {
-  const observer = new MutationObserver(() => {
-    const isCovered = document.querySelector('dialog.page[open]') !== null;
+  const windowed = window.matchMedia(WINDOWED_PAGES_QUERY);
+  const update = () => {
+    const isCovered = !windowed.matches && document.querySelector('dialog.page[open]') !== null;
     if (isCovered !== viewer.useDefaultRenderLoop) {
       return;
     }
@@ -14,8 +17,10 @@ export function pauseBehindPages(viewer: Viewer): void {
       forgetPause(viewer);
     }
     viewer.useDefaultRenderLoop = !isCovered;
-  });
-  observer.observe(document.body, { subtree: true, attributeFilter: ['open'] });
+  };
+  new MutationObserver(update).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+  // The window can be resized while a page is open.
+  windowed.addEventListener('change', update);
 }
 
 /** The clock of Cesium would otherwise jump ahead by the whole time of the pause. */

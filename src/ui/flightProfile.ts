@@ -6,6 +6,15 @@ import type { ProfileWindow } from './profileWindow';
 /** Height of the lowest point of the flight, as a share of the drawing. */
 const LOWEST_POINT_RATIO = 0.18;
 
+/** Copies a drawing into another canvas of the same size on screen, which is faster than drawing it again. */
+export function copyFlightProfile(from: HTMLCanvasElement, to: HTMLCanvasElement): void {
+  if (from.width > 0 && from.height > 0) {
+    to.width = from.width;
+    to.height = from.height;
+    to.getContext('2d')?.drawImage(from, 0, 0);
+  }
+}
+
 /** Draws the altitude of a part of the flight over time, in the colors of the track. */
 export function drawFlightProfile(
   canvas: HTMLCanvasElement,
@@ -20,7 +29,17 @@ export function drawFlightProfile(
   }
   canvas.width = width;
   canvas.height = height;
+  paintFlightProfile(context, flight, { start, end }, width, height);
+}
 
+/** Paints the profile over a whole area of `width` by `height` pixels. */
+export function paintFlightProfile(
+  context: CanvasRenderingContext2D,
+  flight: Flight,
+  { start, end }: ProfileWindow,
+  width: number,
+  height: number,
+): void {
   const altitudes = flight.points.map((point) => point.altitude);
   const lowest = altitudes.reduce((a, b) => Math.min(a, b));
   const range = altitudes.reduce((a, b) => Math.max(a, b)) - lowest || 1;

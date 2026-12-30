@@ -4,7 +4,7 @@ import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
 import { createElement, setLabel } from './dom';
 import { onDoubleTap } from './doubleTap';
-import { drawFlightProfile } from './flightProfile';
+import { copyFlightProfile, drawFlightProfile } from './flightProfile';
 import { panWindow, type ProfileWindow, revealTime, zoomWindow } from './profileWindow';
 
 const WHEEL_NOTCH_PX = 100;
@@ -84,7 +84,7 @@ export class SeekSlider {
       return;
     }
     drawFlightProfile(this.upcoming, this.flight, this.window);
-    drawFlightProfile(this.elapsed, this.flight, this.window);
+    copyFlightProfile(this.upcoming, this.elapsed);
     const duration = this.player.durationSeconds();
     const { start, end } = this.window;
     this.overview.hidden = end - start >= duration;

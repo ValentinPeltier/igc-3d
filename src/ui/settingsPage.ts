@@ -190,7 +190,6 @@ export function createSettingsPage(
   };
 }
 
-/** Creates a line with its label on the left and its control on the right. */
 /** Asks before the choices of the user are lost. */
 function confirmReset(store: SettingsStore): void {
   const popup = createPopup(t('settings.reset'));
@@ -199,6 +198,7 @@ function confirmReset(store: SettingsStore): void {
   showPopup(popup);
 }
 
+/** Creates a line with its label on the left and its control on the right. */
 function createField(label: string, control: HTMLElement, help = ''): HTMLElement {
   const field = createElement('label', 'settings-field');
   const text = createElement('span', 'settings-field-text', label);

@@ -154,7 +154,7 @@ input {
   left: 0;
   box-sizing: border-box;
   width: 440px;
-  padding: calc(10px + var(--safe-top)) 20px 4px max(20px, var(--safe-left));
+  padding: calc(10px + var(--safe-top)) 20px 8px max(20px, var(--safe-left));
   background: var(--glass);
   pointer-events: none;
 }
@@ -202,28 +202,28 @@ input {
   min-width: 84px;
 }
 
-.flight-info-details {
+.flight-info.is-concealed {
+  visibility: hidden;
+}
+
+.flight-info-row {
   display: flex;
-  gap: 16px;
+  gap: 8px;
   align-items: center;
 }
 
-.flight-info-pilot {
+.flight-info-row .readings {
   flex: 1;
-  overflow: hidden;
-  color: var(--text-quiet);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .stats-button {
-  display: flex;
+  display: grid;
   flex: none;
-  gap: 4px;
-  align-items: center;
+  place-items: center;
+  width: var(--touch);
   height: var(--touch);
-  margin-right: -8px;
-  padding: 0 8px;
+  margin-right: -10px;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -232,8 +232,8 @@ input {
 }
 
 .stats-button .icon {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 
 .stats-button[aria-expanded='true'] .icon {
@@ -243,14 +243,22 @@ input {
 /* The altitudes fill the first column, and the shorter groups stack in the second. */
 .stats {
   display: grid;
-  grid-template-rows: repeat(3, auto);
   grid-template-columns: 1fr 1fr;
   gap: 10px 32px;
   padding: 2px 0 14px;
 }
 
-.stats-group:first-child {
-  grid-row: 1 / 4;
+.stats-group:first-of-type {
+  grid-row: span 3;
+}
+
+.stats-pilot {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stats-title {
@@ -459,7 +467,7 @@ input {
   visibility: hidden;
 }
 
-/* Pages over the whole screen: settings and about */
+/* Pages over the whole screen of a phone: settings and about */
 
 .page {
   box-sizing: border-box;
@@ -631,6 +639,10 @@ input {
   justify-content: space-between;
 }
 
+.settings-input.color-code {
+  width: 7em;
+}
+
 .settings-slider {
   box-sizing: border-box;
   display: flex;
@@ -745,6 +757,10 @@ input {
   gap: 12px;
 }
 
+.settings-soon {
+  color: var(--text-quiet);
+}
+
 /* About */
 
 .about-introduction,
@@ -817,14 +833,49 @@ input {
   font-size: 14px;
 }
 
-.settings-soon {
-  color: var(--text-quiet);
-}
-
 .about-link {
   color: inherit;
   white-space: nowrap;
   text-underline-offset: 3px;
+}
+
+/*
+ * On a computer, a page is a window over the map, which stays in sight. The same query is in
+ * ui/page.ts.
+ */
+@media (min-width: 600px) and (min-height: 500px) {
+  .page {
+    width: min(640px, 100vw - 48px);
+    height: fit-content;
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    border: 1px solid var(--text-quiet);
+    border-radius: 12px;
+    overscroll-behavior: contain;
+    color-scheme: dark;
+  }
+
+  .page::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .page-content {
+    padding: 0 24px 24px;
+  }
+
+  /* The title and the button to close stay while the page scrolls. Above the positioned controls. */
+  .page-header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    margin: 0 -24px -16px;
+    padding: 12px 16px 12px 24px;
+    background: #0b0f14;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
 }
 
 /* Messages */
@@ -1006,6 +1057,22 @@ input {
   }
 }
 
+/* The narrowest phones: the arrow keeps its place next to the values. */
+@media (max-width: 359px) {
+  .reading-number {
+    font-size: 29px;
+  }
+
+  .reading:nth-child(n) {
+    min-width: 0;
+  }
+
+  .stats {
+    gap: 8px 12px;
+    font-size: 13px;
+  }
+}
+
 /* Phones held sideways: everything on one line, over the whole width. */
 @media (max-height: 499px) and (min-width: 600px) {
   .welcome-title {
@@ -1013,15 +1080,16 @@ input {
   }
 
   .flight-info {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: 28px;
-    align-items: center;
     width: 100%;
     padding: calc(2px + var(--safe-top)) max(16px, var(--safe-right)) 2px max(16px, var(--safe-left));
   }
 
-  .readings {
+  .flight-info-row {
+    gap: 20px;
+  }
+
+  .flight-info-row .readings {
+    flex: none;
     justify-content: start;
     column-gap: 24px;
   }
@@ -1040,19 +1108,13 @@ input {
     text-align: right;
   }
 
-  .flight-info-pilot {
-    display: none;
-  }
-
   .stats {
-    grid-template-rows: none;
     grid-template-columns: repeat(4, 1fr);
-    grid-column: 1 / -1;
     padding-bottom: 10px;
     font-size: 15px;
   }
 
-  .stats-group:first-child {
+  .stats-group:first-of-type {
     grid-row: auto;
   }
 
@@ -1065,10 +1127,6 @@ input {
   .settings-slider {
     flex: 0 0 280px;
   }
-}
-
-.settings-input.color-code {
-  width: 7em;
 }
 
 .popup {
@@ -1093,6 +1151,10 @@ input {
 
 .popup-text {
   margin: 0;
+}
+
+.popup .settings-field {
+  text-align: left;
 }
 
 .photo-image {
@@ -1132,8 +1194,6 @@ input {
   border: 1px solid var(--text-quiet);
   border-radius: 22px;
   background: transparent;
-  color: inherit;
-  font: inherit;
   cursor: pointer;
 }
 
