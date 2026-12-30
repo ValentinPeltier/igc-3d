@@ -11,37 +11,36 @@ import {
 const COLOR_OUTPUT = 'v_color = color;';
 
 const VERTEX_VARIABLES = `
-in float elapsed;
-out float v_elapsedByDepth;
-out vec3 v_positionByDepth;
-out float v_inverseDepth;
+in vec3 elapsed;
+out float v_elapsed;
+out vec3 v_positionEC;
 `;
-// Cesium draws the line flat on the screen, so the depth must be taken into account here. Otherwise
-// the cut would be metres away from the paraglider when the camera is close.
+// Cesium gives each vertex the w of its projection, so the graphics card already takes the depth into
+// account between two points: the values are passed as they are.
 const ELAPSED_OUTPUT = `
     vec3 positionEC = (czm_modelViewRelativeToEye * p).xyz;
     vec3 otherEC = (czm_modelViewRelativeToEye * (usePrev ? prev : next)).xyz;
+    float ownElapsed = elapsed.y;
     float near = czm_currentFrustum.x;
     // Cesium cuts the segments that go behind the camera: the same point is needed here.
     if (positionEC.z > -near && otherEC.z < -near) {
-        positionEC = mix(positionEC, otherEC, (positionEC.z + near) / (positionEC.z - otherEC.z));
+        float share = (positionEC.z + near) / (positionEC.z - otherEC.z);
+        positionEC = mix(positionEC, otherEC, share);
+        ownElapsed = mix(ownElapsed, usePrev ? elapsed.x : elapsed.z, share);
     }
-    float depth = max(-positionEC.z, near);
-    v_inverseDepth = 1.0 / depth;
-    v_elapsedByDepth = elapsed / depth;
-    v_positionByDepth = positionEC / depth;`;
+    v_elapsed = ownElapsed;
+    v_positionEC = positionEC;`;
 
 const FRAGMENT_SHADER = `
 in vec4 v_color;
-in float v_elapsedByDepth;
-in vec3 v_positionByDepth;
-in float v_inverseDepth;
+in float v_elapsed;
+in vec3 v_positionEC;
 
 void main()
 {
     czm_materialInput materialInput;
-    materialInput.s = v_elapsedByDepth / v_inverseDepth;
-    materialInput.positionToEyeEC = -v_positionByDepth / v_inverseDepth;
+    materialInput.s = v_elapsed;
+    materialInput.positionToEyeEC = -v_positionEC;
     czm_getMaterial(materialInput);
     out_FragColor = czm_gammaCorrect(v_color);
 }
@@ -82,20 +81,32 @@ export function createTrackAppearance(material: Material): Appearance {
   return appearance;
 }
 
-/** Stores in the line the elapsed seconds of each of its points. */
+/**
+ * Stores in the line the elapsed seconds of each of its points, with those of its two neighbors: the
+ * shader needs them when it cuts a segment.
+ */
 export function addElapsedSeconds(geometry: Geometry, elapsedSeconds: readonly number[]): void {
   const attributes = geometry.attributes as unknown as Record<string, GeometryAttribute>;
   attributes.elapsed = new GeometryAttribute({
     componentDatatype: ComponentDatatype.FLOAT,
-    componentsPerAttribute: 1,
-    values: new Float32Array(expandToVertices(elapsedSeconds)),
+    componentsPerAttribute: 3,
+    values: new Float32Array(expandToVertices(withNeighbors(elapsedSeconds)).flat()),
   });
 }
 
+/** Gives each value with the previous and the next one. The ends are their own neighbors. */
+export function withNeighbors(values: readonly number[]): [number, number, number][] {
+  return values.map((value, index) => [
+    values[index - 1] ?? value,
+    value,
+    values[index + 1] ?? value,
+  ]);
+}
+
 /** Repeats the value of each point for its vertices: two at both ends of the line, else four. */
-export function expandToVertices(values: readonly number[]): number[] {
+export function expandToVertices<T>(values: readonly T[]): T[] {
   return values.flatMap((value, index) => {
     const isEnd = index === 0 || index === values.length - 1;
-    return Array<number>(isEnd ? 2 : 4).fill(value);
+    return Array<T>(isEnd ? 2 : 4).fill(value);
   });
 }
