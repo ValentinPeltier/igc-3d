@@ -47,7 +47,7 @@ export function createControlBar(
   const camera = createCameraSelect(cameraModes);
   const recenter = createIconButton('recenter', t('controls.recenter'), actions.recenter);
   const refreshRecenter = () => {
-    recenter.disabled = cameraModes.getMode() !== 'free';
+    recenter.hidden = cameraModes.getMode() !== 'free';
   };
 
   const pages = createElement('div', 'control-pages');

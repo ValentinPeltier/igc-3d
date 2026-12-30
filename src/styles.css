@@ -363,11 +363,6 @@ input {
   font-size: 13px;
 }
 
-.control-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
 .control-button.is-active {
   color: var(--wing);
 }
