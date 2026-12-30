@@ -8,8 +8,8 @@ import { groupByMaterial as groupMatte } from './paraglider/build.mjs';
 import { BRAKE_PULLEYS } from './paraglider/pilot.mjs';
 import { outlineDistance } from './paraglider/shapes.mjs';
 import { simplify } from './paraglider/simplify.mjs';
-import { mergeMeshes, paint, splitMaterials } from './paraglider/surface.mjs';
-import { scale } from './paraglider/vector.mjs';
+import { compact, mergeMeshes, paint, splitMaterials } from './paraglider/surface.mjs';
+import { add, normalize, scale } from './paraglider/vector.mjs';
 import { DESIGNS } from './paraglider/wings/designs.mjs';
 import { createCell, createFin, createLines, createShape, createTip } from './paraglider/wings/geometry.mjs';
 import { createRisers } from './paraglider/wings/risers.mjs';
@@ -20,12 +20,32 @@ const OUTPUT = new URL('../public/models/wings/', import.meta.url);
 const OFFSET = [0, -0.451, 0];
 /** How much the surface may move when its triangles are simplified, in metres: seen near, and far away. */
 const MAX_ERROR = 0.004;
-const FAR_MAX_ERROR = 0.03;
+const FAR_MAX_ERROR = 0.038;
 /** Light shines through the fabric of the sail. */
 const SAIL = { glow: 0.25, roughness: 0.55 };
 
-/** Cuts a side of the sail into its zones. Its vertices have their place on the flat wing as parameters. */
-function paintSide(mesh, shape, zones, rest) {
+/**
+ * Joins the vertices that two cells have at the same place. Apart, each cell loses its own vertices along
+ * their seam when simplified, and slits open between them.
+ */
+function weld(mesh) {
+  const places = Map.groupBy(mesh.positions.keys(), (vertex) => mesh.positions[vertex].map((v) => v.toFixed(5)).join());
+  const target = [];
+  const normals = [...mesh.normals];
+  for (const [first, ...others] of places.values()) {
+    for (const vertex of [first, ...others]) {
+      target[vertex] = first;
+    }
+    normals[first] = normalize(others.reduce((sum, vertex) => add(sum, mesh.normals[vertex]), mesh.normals[first]));
+  }
+  return compact({ ...mesh, normals, indices: mesh.indices.map((vertex) => target[vertex]) });
+}
+
+/**
+ * Cuts a side of the sail into its zones and simplifies it whole, for two zones to keep the same limit. Its
+ * vertices have their place on the flat wing as parameters.
+ */
+function paintSide(mesh, shape, zones, rest, maxError) {
   const toMetres = ([u, c]) => [u * shape.halfSpan, c * shape.rootChord];
   const regions = zones.map(({ name, outlines }) => {
     const scaled = outlines.map((outline) => outline.map(toMetres));
@@ -34,32 +54,33 @@ function paintSide(mesh, shape, zones, rest) {
       field: (_, params) => Math.min(...scaled.map((points) => outlineDistance(points, ...toMetres(params)))),
     };
   });
-  return splitMaterials(paint(mesh, regions, rest));
+  return splitMaterials(simplify(paint(weld(mesh), regions, rest), maxError));
 }
 
 /** The sail, as one mesh per zone, and the dark pockets of its air intakes. */
-function createSail(shape, design) {
+function createSail(shape, design, maxError) {
   const cells = Array.from({ length: shape.cells }, (_, cell) => createCell(shape, cell));
   const top = mergeMeshes(cells.map((cell) => cell.top));
   const below = mergeMeshes(cells.flatMap((cell) => [cell.below, cell.lip]));
   const parts = [
-    ...paintSide(top, shape, design.top, design.topRest),
-    ...paintSide(below, shape, design.below, design.belowRest),
-    ...[-1, 1].map((side) => ({ material: design.topRest, mesh: createTip(shape, side) })),
+    ...paintSide(top, shape, design.top, design.topRest, maxError),
+    ...paintSide(below, shape, design.below, design.belowRest, maxError),
   ];
+  const others = [-1, 1].map((side) => ({ material: design.topRest, mesh: createTip(shape, side) }));
   if (design.fin) {
     const { name, span, ...outline } = design.fin;
-    parts.push(...[-1, 1].map((side) => ({ material: name, mesh: createFin(shape, side, span, outline) })));
+    others.push(...[-1, 1].map((side) => ({ material: name, mesh: createFin(shape, side, span, outline) })));
   }
   const intakes = cells.flatMap((cell) => (cell.intake ? [cell.intake] : []));
-  return [...parts, { material: 'wingIntake', mesh: mergeMeshes(intakes) }];
+  others.push({ material: 'wingIntake', mesh: mergeMeshes(intakes) });
+  return [...parts, ...others.map(({ material, mesh }) => ({ material, mesh: simplify(mesh, maxError) }))];
 }
 
-/** Joins the parts that share a material, simplifies them and darkens their vertices. */
-function groupByMaterial(parts, maxError) {
+/** Joins the parts that share a material, and darkens their vertices. */
+function groupByMaterial(parts) {
   const groups = Map.groupBy(parts, ({ material }) => material);
   return [...groups].map(([material, members]) => {
-    const mesh = simplify(mergeMeshes(members.map((member) => member.mesh)), maxError);
+    const mesh = mergeMeshes(members.map((member) => member.mesh));
     return { material, mesh: { ...mesh, colors: mesh.shades.map((shade) => scale([1, 1, 1], shade)) } };
   });
 }
@@ -88,16 +109,15 @@ mkdirSync(OUTPUT, { recursive: true });
 for (const { id, risers, colorways } of WING_MODELS) {
   const shape = createShape(SPECS[id]);
   const design = DESIGNS[id];
-  const sail = createSail(shape, design);
   const lines = { material: 'line', segments: createLines(shape, design.rows, RISERS, BRAKE_PULLEYS).flat() };
-  const materials = createMaterials(colorways[0], sail);
+  const materials = createMaterials(colorways[0], createSail(shape, design, MAX_ERROR));
   // Too small to show from far away.
   const riserNode = { risers: groupMatte(createRisers(risers)) };
   const sizes = [
     [`${id}.gltf`, MAX_ERROR, riserNode],
     [`${id}-far.gltf`, FAR_MAX_ERROR, {}],
   ].map(([file, maxError, extra]) => {
-    const parts = groupByMaterial(sail, maxError);
+    const parts = groupByMaterial(createSail(shape, design, maxError));
     const model = createGltf({ nodes: { wing: [...parts, lines], ...extra }, materials, offset: OFFSET });
     const text = `${JSON.stringify(model)}\n`;
     writeFileSync(new URL(file, OUTPUT), text);
