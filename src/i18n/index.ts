@@ -57,6 +57,13 @@ export function formatSignedNumber(value: number, fractionDigits: number): strin
   return createNumberFormat(fractionDigits, 'exceptZero').format(value);
 }
 
+/** Formats a share, from 0 to 1, as a whole percentage, never ahead of it. */
+export function formatPercent(share: number): string {
+  // The margin makes up for the rounding of sums such as 0.6 + 0.3.
+  const percent = Math.floor(share * 100 + 1e-6);
+  return new Intl.NumberFormat(LOCALES[language], { style: 'percent' }).format(percent / 100);
+}
+
 /** Formats a timestamp as HH:MM:SS in the local time zone. */
 export function formatTime(timeMs: number): string {
   return dateFormats.time.format(timeMs);

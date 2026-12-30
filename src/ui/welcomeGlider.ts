@@ -17,6 +17,8 @@ import { createViewLight, ModelScene } from './modelScene';
 import { WINDOWED_PAGES_QUERY } from './page';
 
 export interface WelcomeGlider {
+  /** Resolves once the paraglider is drawn, or when there is none to wait for. */
+  ready: Promise<void>;
   /** Follows the settings: the gear, the lean, and whether the model is shown. */
   update: () => void;
   /** Tells whether it moves on the screen. */
@@ -47,6 +49,7 @@ export function createWelcomeGlider(
     console.warn(error);
   }
   return {
+    ready: stage?.ready ?? Promise.resolve(),
     update: () => stage?.update(),
     isFlying: () => stage?.isFlying() ?? false,
     remove() {
@@ -77,6 +80,7 @@ class Stage {
   private readonly scene: ModelScene;
   private turned = 0;
   private previousMs: number | undefined;
+  readonly ready: Promise<void>;
 
   constructor(
     private readonly view: HTMLElement,
@@ -88,7 +92,10 @@ class Stage {
     this.scene = new ModelScene(view, load, CesiumMath.toDegrees(fov!), findFrame(), WELCOME_GLIDER.scale);
     // The camera takes the axes of the map, those of the Earth.
     this.scene.widget.camera.lookAtTransform(Matrix4.IDENTITY);
-    this.update();
+    const shown = this.update();
+    this.ready = settings().showsModel
+      ? shown.then((isShown) => (isShown ? this.scene.firstModel : undefined))
+      : Promise.resolve();
     // Just before each frame of this canvas is drawn: a frame of its own would show one frame late.
     this.scene.widget.scene.preUpdate.addEventListener(this.animate);
   }
@@ -99,10 +106,11 @@ class Stage {
     );
   }
 
-  update(): void {
+  /** Resolves as `ModelScene.show`. */
+  update(): Promise<boolean> {
     this.view.style.visibility = this.settings().showsModel ? '' : 'hidden';
     this.fly();
-    void this.scene.show(this.settings());
+    return this.scene.show(this.settings());
   }
 
   destroy(): void {

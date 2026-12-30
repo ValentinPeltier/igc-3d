@@ -41,10 +41,16 @@ export const test = base.extend<Fixtures>({
   },
 });
 
-/** Opens the site, and waits for the 3D engine. */
+/** Opens the site, and waits for the loader to leave. */
 export async function openSite(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.locator('.welcome-example')).toBeEnabled();
+  await waitForSite(page);
+}
+
+/** Waits until the welcome screen is ready, after a load of the page. */
+export async function waitForSite(page: Page): Promise<void> {
+  await expect(page.locator('.welcome-example')).toBeVisible();
+  await expect(page.locator('.loader')).toHaveCount(0, { timeout: 30_000 });
 }
 
 /** Opens the site, then the invented flight that it offers. */

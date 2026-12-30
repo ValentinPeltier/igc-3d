@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { control, expect, openDemo, openSettings, seek, test } from './support/app';
+import { control, expect, openDemo, openSettings, seek, test, waitForSite } from './support/app';
 
 const RESET_GENERAL = 'Réinitialiser « Général »';
 
@@ -44,7 +44,7 @@ test('the values are kept on the device', async ({ page, press }) => {
   await press(settings.getByRole('switch', { name: 'Lacs' }));
 
   await page.reload();
-  await expect(page.locator('.welcome-example')).toBeEnabled();
+  await waitForSite(page);
   await press(page.locator('.welcome').getByRole('button', { name: 'Paramètres' }));
   await press(helmet.getByRole('button'));
   await expect(code).toHaveValue('#123456');
@@ -86,7 +86,7 @@ test('the gear is chosen under a 3D preview, with the colorways of its maker', a
   await expect(settings.locator('.gear-preview canvas')).toHaveCount(0);
 
   await page.reload();
-  await expect(page.locator('.welcome-example')).toBeEnabled();
+  await waitForSite(page);
   await press(page.locator('.welcome').getByRole('button', { name: 'Paramètres' }));
   await expect(wing).toBeChecked();
   await expect(second.getByRole('radio')).toBeChecked();

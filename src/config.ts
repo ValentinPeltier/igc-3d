@@ -554,3 +554,8 @@ export const VIDEO_OVERLAY_REFRESH_MS = 200;
 
 /** Name of the file that carries the settings to another device. */
 export const SETTINGS_FILE_NAME = 'igc-3d-settings.json';
+
+/** Share of each part of the loading in the bar of the loader, by the time it usually takes. They add up to 1. */
+export const LOADING_WEIGHTS = { engine: 0.6, map: 0.3, glider: 0.1 } as const;
+/** The loader leaves after this time, even if the map is not complete: a slow network must not hold the site. */
+export const LOADER_MAX_MS = 15_000;

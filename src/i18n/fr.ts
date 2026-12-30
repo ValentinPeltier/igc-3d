@@ -6,6 +6,9 @@ export const fr = {
   app: {
     title: 'IGC 3D',
   },
+  loader: {
+    text: 'Chargement en cours',
+  },
   fileDrop: {
     prompt: 'Déposez votre fichier IGC ici',
     button: 'Choisir un fichier',

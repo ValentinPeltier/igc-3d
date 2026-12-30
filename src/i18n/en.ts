@@ -5,6 +5,9 @@ export const en: Translation = {
   app: {
     title: 'IGC 3D',
   },
+  loader: {
+    text: 'Loading',
+  },
   fileDrop: {
     prompt: 'Drop your IGC file here',
     button: 'Choose a file',

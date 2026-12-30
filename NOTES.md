@@ -341,9 +341,12 @@ late, frames are left out and the others last longer: the video keeps the right 
 
 ## Loading
 
-- `src/boot.ts` shows the welcome screen, its buttons off, then loads `main.ts` and CesiumJS. On a computer
-  slowed down 4 times with a 10 Mbit/s network, the title shows after 0.25 s instead of 1.8 s, and the
-  buttons work after 1.35 s instead of 1.6 s. Not measured on a phone.
+- `src/boot.ts` shows a loader, then loads `main.ts` and CesiumJS. At the request of the owner, the loader
+  stays until the map has the tiles of its first view and the paraglider of the welcome screen is drawn, at
+  most `LOADER_MAX_MS` after the engine. It replaces a welcome screen with its buttons off, shown meanwhile.
+- Its bar follows real steps, weighted in `LOADING_WEIGHTS`: the engine, then the tiles and the paraglider.
+  The engine counts all at once, because the browser does not tell the progress of an imported script:
+  until then, the bar stays at 0 %, with a light sweeping over it.
 - CesiumJS is in its own file, which a new version of the site does not change unless it uses other parts of
   it.
 - `@spz-loader/core`, a decoder of Gaussian splats that CesiumJS always bundles, is replaced by an empty

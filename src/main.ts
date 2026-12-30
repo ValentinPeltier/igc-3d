@@ -11,6 +11,7 @@ import {
   DEFAULT_OUTFIT,
   DEFAULT_PLACE_CHOICES,
   EXAMPLE_FLIGHT_PATH,
+  LOADER_MAX_MS,
   MAX_FILE_SIZE_MB,
 } from './config';
 import { AppError } from './errors';
@@ -19,9 +20,11 @@ import { findLanguage, storeLanguage } from './i18n/language';
 import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
 import type { Flight, IgcParseResult } from './igc/types';
+import type { LoadingStep } from './loadingProgress';
 import { adaptSharpness } from './map/adaptSharpness';
 import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
+import { waitForFirstView } from './map/firstView';
 import { measureHeightAboveGround } from './map/heightAboveGround';
 import { Paraglider } from './map/paraglider';
 import { createModelLoader } from './map/paragliderModel';
@@ -65,8 +68,9 @@ interface OpenedFlight {
   offsetM: number;
 }
 
+type Report = (step: LoadingStep, share: number) => void;
+
 showLanguage(findLanguage());
-start();
 
 function showLanguage(language: Language): void {
   setLanguage(language);
@@ -74,18 +78,23 @@ function showLanguage(language: Language): void {
   document.title = t('app.title');
 }
 
-function start(): void {
+/** Builds the site, and resolves once its first screen is ready to be seen. */
+export async function startSite(report: Report): Promise<void> {
+  report('engine', 1);
   const notifications = new Notifications(document.body);
   showNamesOnLongPress(document.body);
   try {
-    startApp(document.querySelector<HTMLElement>('#map')!, notifications);
+    const ready = startApp(document.querySelector<HTMLElement>('#map')!, notifications, report);
+    await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, LOADER_MAX_MS))]);
   } catch (error) {
     notifications.showError(toMessage(error));
   }
 }
 
-function startApp(map: HTMLElement, notifications: Notifications): void {
+/** Returns a promise that resolves once the map and the paraglider of the welcome screen are drawn. */
+function startApp(map: HTMLElement, notifications: Notifications, report: Report): Promise<void> {
   const viewer = createMap(map, notifications);
+  const mapReady = waitForFirstView(viewer, (share) => report('map', share));
   pauseBehindPages(viewer);
   const paraglider = new Paraglider(viewer);
   const cameraModes = new CameraModes(
@@ -199,6 +208,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   });
 
   void showModel();
+  const gliderReady = welcomeGlider.ready.then(() => report('glider', 1));
 
   /** Without the 3D model, the site still works with a point, or keeps the previous gear. */
   async function showModel(): Promise<void> {
@@ -297,6 +307,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       presentFeatures();
     }
   }
+
+  return Promise.all([mapReady, gliderReady]).then(() => {});
 }
 
 function createMap(container: HTMLElement, notifications: Notifications): Viewer {

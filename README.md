@@ -120,7 +120,7 @@ The browser tests need their own browsers, installed once with
 | `src/video` | Video of the flight |
 | `src/pwa` | Service worker, to open the app without a network |
 | `src/settings.ts`, `src/settingsFile.ts` | Choices of the user, and the file that copies them |
-| `src/boot.ts` | Shows the welcome screen while the 3D engine loads |
+| `src/boot.ts` | Shows the loader until the site is ready |
 | `public` | Files served as they are: 3D models, demo flight, headers of the hosting |
 | `scripts` | Generators of the 3D models and of the demo flight, and the stub of an unused decoder |
 | `tests` | Unit tests and sample files |

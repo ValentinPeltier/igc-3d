@@ -28,6 +28,9 @@ export class ModelScene {
   private model: Model | undefined;
   private matrix: Matrix4;
   private latest = 0;
+  private resolveFirstModel!: () => void;
+  /** Resolves once a first model is ready to be drawn. */
+  readonly firstModel = new Promise<void>((resolve) => (this.resolveFirstModel = resolve));
 
   constructor(
     view: HTMLElement,
@@ -120,7 +123,10 @@ export class ModelScene {
         scene.primitives.remove(previous);
       }
       scene.requestRender();
+      this.resolveFirstModel();
     });
+    // A file that the graphics card refuses never gets ready.
+    model.errorEvent.addEventListener(() => this.resolveFirstModel());
     scene.primitives.add(model);
     this.renderUntilReady(model);
   }
