@@ -953,6 +953,8 @@ button[title] {
 /* The name, then a whole line of colorways: the height stays the same whatever their number. */
 .colorways {
   flex-direction: column;
+  /* Wrapping, a column is as wide as its content, and the line would not scroll. */
+  flex-wrap: nowrap;
   align-items: stretch;
 }
 
@@ -986,7 +988,7 @@ button[title] {
   flex: none;
 }
 
-/* A white glow on the side where more is waiting. */
+/* The content fades into the page on the side where more is waiting. */
 .scroll-row-arrow {
   position: absolute;
   top: 0;
@@ -1001,16 +1003,15 @@ button[title] {
 
 .scroll-row-arrow.is-left {
   left: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(90deg, var(--sheet) 35%, transparent);
 }
 
 .scroll-row-arrow.is-right {
   right: 0;
-  background: linear-gradient(270deg, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(270deg, var(--sheet) 35%, transparent);
 }
 
 .scroll-row-arrow svg {
-  filter: drop-shadow(0 0 3px #000);
   rotate: -90deg;
 }
 

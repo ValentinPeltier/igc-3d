@@ -13,7 +13,7 @@ export interface ScrollRow {
 const PRESS_SHARE = 0.8;
 
 /**
- * A single line that scrolls sideways, so that its height never changes. An arrow on a glow shows each side where
+ * A single line that scrolls sideways, so that its height never changes. An arrow on a fade shows each side where
  * more is waiting, and scrolls to it: a mouse cannot drag a line.
  */
 export function createScrollRow(className: string): ScrollRow {
