@@ -50,12 +50,17 @@ function createHead(scene, bare) {
   const headBounds = around(HEAD, 0.24);
   return [
     ...build(bare, blend(0.02, skull, neck), headBounds, 0.01, { cover: union(glasses, jacket), material: 'face' }),
-    // The nose is thinner than the cells of the head: it has its own, finer mesh, where it leaves the skull.
-    ...build(bare, face, around(add(HEAD, [0.1, -0.012, 0]), 0.035), 0.003, {
-      cover: (point) => Math.min(skull(point) - 0.0075, glasses(point)),
+    // The nose and the lips are finer than the cells of the head: they have their own meshes, simplified less.
+    ...build(bare, face, around(add(HEAD, [0.1, -0.014, 0]), 0.033), 0.0016, {
+      cover: (point) => Math.min(skull(point) - 0.0062, glasses(point)),
       material: 'face',
+      maxError: 0.0003,
     }),
-    ...build(bare, lips, around(add(HEAD, [0.08, -0.057, 0]), 0.04), 0.003, { cover: face, material: 'lips' }),
+    ...build(bare, lips, around(add(HEAD, [0.085, -0.057, 0]), 0.03), 0.0012, {
+      cover: face,
+      material: 'lips',
+      maxError: 0.00025,
+    }),
     ...build(scene, neckWarmer, headBounds, 0.01, { cover: jacket, material: 'gaiter' }),
     ...build(scene, glasses, headBounds, 0.0045, {
       cover: inflate(face, -0.004),

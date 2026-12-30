@@ -403,19 +403,40 @@ export const skull = blend(
   ellipsoid(add(HEAD, [-0.012, 0.028, 0]), [0.103, 0.1, 0.08]),
   ellipsoid(add(HEAD, [0.022, -0.045, 0]), [0.074, 0.08, 0.063]),
 );
-const nose = limb(add(HEAD, [0.092, 0.008, 0]), add(HEAD, [0.11, -0.029, 0]), 0.0055, 0.0095);
-const face = blend(0.014, skull, nose);
-
-/** The two lips, barely raised above the face, so that the gaiter still covers them. */
-export const lips = union(
-  ...[[-0.0525, 0.018], [-0.0615, 0.015]].map(([height, halfWidth]) => {
-    let forward = 0.14;
-    for (let pass = 0; pass < 12; pass += 1) {
-      forward -= face(add(HEAD, [forward, height, 0]));
-    }
-    return ellipsoid(add(HEAD, [forward - 0.004, height, 0]), [0.0065, 0.0042, halfWidth]);
-  }),
+/** Point of the face from the bridge of the nose: forward, up and to the side of the head. */
+const onHead = (forward, up, across = 0) => add(HEAD, [forward, up, across]);
+/** A narrow bridge down to a small tip, with a wing on each side, flat underneath. */
+export const nose = intersect(
+  0.0025,
+  blend(
+    0.011,
+    limb(onHead(0.092, 0.008), onHead(0.11, -0.028), 0.0042, 0.0066),
+    ...[-1, 1].map((side) => ellipsoid(onHead(0.101, -0.032, 0.0058 * side), [0.0068, 0.0048, 0.0048])),
+  ),
+  (p) => HEAD[1] - 0.0365 - 0.25 * (p[0] - HEAD[0] - 0.1) - p[1],
 );
+const face = blend(0.009, skull, nose);
+
+/** Height of the line where the two lips meet, under the eyes, and half the width of the mouth. */
+const MOUTH = { height: -0.057, halfWidth: 0.021 };
+
+/**
+ * Lips drawn on the face: a bow on the upper one, a fuller lower one and a groove between them. They stay thin
+ * enough for the gaiter to cover them.
+ */
+export const lips = (p) => {
+  const [, up, across] = subtract(p, HEAD);
+  const taper = Math.max(1 - (across / MOUTH.halfWidth) ** 2, 0);
+  const line = up - MOUTH.height;
+  const bow = 0.0016 * Math.exp(-((across / 0.0042) ** 2));
+  const outline = Math.max(line - (0.0062 * taper - bow), -0.0075 * taper - line, Math.abs(across) - MOUTH.halfWidth);
+  // Each lip is rounded, the upper one less than the lower one.
+  const fullness = line > 0 ? 0.0016 : 0.0022;
+  const round = Math.sin(Math.PI * Math.min(Math.abs(line) / (line > 0 ? 0.0062 : 0.0075), 1) * 0.8 + 0.3);
+  const relief = 0.0004 + fullness * Math.max(round, 0) * Math.sqrt(taper);
+  const skin = face(p);
+  return Math.max(skin - relief, -0.004 - skin, outline);
+};
 
 /** Under the gaiter, and seen when the pilot wears none. */
 const neck = limb(add(NECK, [0.01, 0.01, 0]), add(HEAD, [-0.008, -0.065, 0]), 0.056, 0.052);
