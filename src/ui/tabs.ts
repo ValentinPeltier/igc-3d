@@ -1,4 +1,6 @@
+import { onLanguageChange } from '../i18n';
 import { createButton, createElement, type Text } from './dom';
+import { createScrollRow } from './scrollRow';
 
 /** A part of a page shown on its own. `action` is a button beside the tabs, about this part only. */
 export interface Tab {
@@ -13,9 +15,18 @@ export function createTabs(tabs: readonly Tab[]): HTMLElement {
   const element = createElement('div', 'tabs');
   const bar = createElement('div', 'tabs-bar');
   const body = createElement('div', 'tabs-body');
-  const list = createElement('div', 'tabs-list');
+  const row = createScrollRow('tabs-list');
+  const { list } = row;
   list.setAttribute('role', 'tablist');
-  const parts = tabs.map((tab) => createPart(tab, () => select(tab.name)));
+  const parts = tabs.map((tab) =>
+    createPart(tab, () => {
+      select(tab.name);
+      // A tab half out of sight comes into view.
+      list.querySelector(`#tab-${tab.name}`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }),
+  );
+  // The names change width with the language, which the size of the row does not tell.
+  onLanguageChange(() => requestAnimationFrame(row.refresh));
 
   const select = (name: string) => {
     for (const part of parts) {
@@ -42,7 +53,7 @@ export function createTabs(tabs: readonly Tab[]): HTMLElement {
   });
 
   list.append(...parts.map(({ button }) => button));
-  bar.append(list, ...parts.flatMap(({ action }) => action ?? []));
+  bar.append(row.element, ...parts.flatMap(({ action }) => action ?? []));
   body.append(...parts.map(({ panel }) => panel));
   element.append(bar, body);
   select(parts[0]!.name);
