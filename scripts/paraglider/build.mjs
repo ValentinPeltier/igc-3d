@@ -7,6 +7,7 @@ import {
   palms,
   pastCuffs,
 } from './pilot.mjs';
+import { gloveCuff } from './limbs.mjs';
 import { simplify } from './simplify.mjs';
 import { keepTriangles, meshShape, mergeMeshes, paint, shadeHollows, splitMaterials } from './surface.mjs';
 import { scale } from './vector.mjs';
@@ -56,14 +57,17 @@ export function build(scene, shape, [min, max], cell, { cover = () => 1, regions
 /** Both parts of a glove, cut at the cuff. */
 export function createGlove(scene, side) {
   const parts = build(scene, palms[side], around(hands[side], 0.19), 0.0055, {
-    regions: [{ material: 'cut', field: pastCuffs[side] }],
+    regions: [
+      { material: 'cut', field: pastCuffs[side] },
+      { material: 'glovesCuff', field: gloveCuff(side) },
+    ],
     material: 'glove',
     maxError: HAND_MAX_ERROR,
   });
   return [
     ...parts.filter(({ material }) => material !== 'cut'),
     { material: 'glove', mesh: shadeHollows(createFingers(side), scene) },
-    { material: 'glove', mesh: createHem(side) },
+    { material: 'glovesCuff', mesh: createHem(side) },
   ];
 }
 

@@ -410,6 +410,9 @@ late, frames are left out and the others last longer: the video keeps the right 
   moves and changes size with the view. It is always drawn 20 times larger than life, whatever the settings of the
   size. Mountains do not hide it.
 - The skin of the face is chosen among eight tones (`SKIN_TONES`), the neck gaiter takes any color.
+- The gloves can be taken off, and the sleeves and the legs cut short. The files hold both the clothes and the
+  bare limbs (`limbs.mjs`), and the site hides what is not worn, so no model is made in the browser. Bare hands
+  are the gloved ones without their cuffs, painted with the skin tone.
 
 ## Pilot in a cocoon
 

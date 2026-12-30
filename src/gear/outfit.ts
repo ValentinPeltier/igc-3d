@@ -15,7 +15,13 @@ export interface Outfit {
   helmetFinish: HelmetFinish;
   jacketColor: string;
   trousersColor: string;
+  /** The gloves, without which the hands are bare. */
+  hasGloves: boolean;
   glovesColor: string;
+  /** The jacket has short sleeves instead of long ones. */
+  hasShortSleeves: boolean;
+  /** Shorts instead of trousers. */
+  hasShorts: boolean;
   bootsColor: string;
   /** The neck gaiter, which the pilot can leave at home. */
   hasGaiter: boolean;
@@ -99,8 +105,15 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
     ...findColorway(findHarness(outfit.harnessId), outfit.harnessColorway).colors,
     helmet: outfit.helmetColor,
     jacket: outfit.jacketColor,
+    jacketSleeve: outfit.jacketColor,
     trousers: outfit.trousersColor,
-    gloves: outfit.glovesColor,
+    trousersShin: outfit.trousersColor,
+    // Without gloves, the same hands are bare.
+    gloves: outfit.hasGloves ? outfit.glovesColor : outfit.skinColor,
+    glovesCuff: outfit.glovesColor,
+    bareArm: outfit.skinColor,
+    bareWrist: outfit.skinColor,
+    bareLeg: outfit.skinColor,
     boots: outfit.bootsColor,
     gaiter: outfit.gaiterColor,
     face: outfit.skinColor,
@@ -118,8 +131,20 @@ export function findMaterialRoughness(outfit: Outfit): Record<string, number> {
 
 /** Materials of the parts that the pilot does not wear. */
 export function findHiddenMaterials(outfit: Outfit): string[] {
+  const { hasGaiter, hasGloves, hasShortSleeves, hasShorts } = outfit;
   const { hasSpeedBar = true } = findHarness(outfit.harnessId);
-  // The chin strap of a helmet goes over the gaiter, or tighter on the skin without it.
-  const gaiter = outfit.hasGaiter ? ['bareStrapMaterial'] : ['gaiterMaterial', 'gaiterStrapMaterial'];
-  return [...gaiter, ...(hasSpeedBar ? [] : ['speedMaterial'])];
+  const hidden = {
+    // The chin strap of a helmet goes over the gaiter, or tighter on the skin without it.
+    gaiter: !hasGaiter,
+    gaiterStrap: !hasGaiter,
+    bareStrap: hasGaiter,
+    speed: !hasSpeedBar,
+    glovesCuff: !hasGloves,
+    jacketSleeve: hasShortSleeves,
+    bareArm: !hasShortSleeves,
+    bareWrist: !hasShortSleeves && hasGloves,
+    trousersShin: hasShorts,
+    bareLeg: !hasShorts,
+  };
+  return Object.entries(hidden).flatMap(([part, isHidden]) => (isHidden ? [`${part}Material`] : []));
 }

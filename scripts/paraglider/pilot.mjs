@@ -87,7 +87,14 @@ function placeArm(side) {
   }
   return arm;
 }
-const arms = { [-1]: placeArm(-1), 1: placeArm(1) };
+export const arms = { [-1]: placeArm(-1), 1: placeArm(1) };
+/** Joints of each leg, for what shorts leave bare. */
+export const legs = Object.fromEntries(
+  [-1, 1].map((side) => [
+    side,
+    { hip: onSide(HIP, side), knee: onSide(LIMBS[side].knee, side), ankle: onSide(LIMBS[side].ankle, side) },
+  ]),
+);
 
 // Flattened from front to back: a chest is wider than it is deep.
 const HIP_CENTER = [-0.1, 0.34, 0];
@@ -156,9 +163,14 @@ export function createUpperBody(recline = 0) {
     const radial = Math.hypot(...subtract(from, scale(collar.axis, height)));
     return Math.max(cloth(p), Math.min(height, collar.reach - radial));
   };
-  return { torso, jacket, collar, lean, headShift: subtract(neck, NECK) };
+  // The upper arms follow the shoulders, and the forearms stay on the brakes.
+  const bodyArms = [-1, 1].map((side) => {
+    const { elbow, wrist, forearm } = arms[side];
+    return { shoulder: lean(onSide(SHOULDER, side)), elbow, wrist, forearm };
+  });
+  return { torso, jacket, collar, lean, arms: bodyArms, headShift: subtract(neck, NECK) };
 }
-const seated = createUpperBody();
+export const seatedBody = createUpperBody();
 /** Where the jacket stops over the trousers: a plane across the trunk, above the thighs. */
 const HEM_AXIS = normalize(subtract(WAIST, HIP_CENTER));
 export const HEM = { center: add(HIP_CENTER, scale(HEM_AXIS, 0.055)), axis: HEM_AXIS, reach: 0.2 };
@@ -180,8 +192,8 @@ export function createTrim(surface, { center, axis, reach }, radius) {
   });
   return createWire(path, radius, 6);
 }
-const { torso } = seated;
-export const { collar } = seated;
+const { torso } = seatedBody;
+export const { collar } = seatedBody;
 
 function createTrousers() {
   const legs = [-1, 1].map((side) => {
@@ -551,7 +563,7 @@ const earPads = blend(
 
 export { torso };
 
-export const jacket = seated.jacket;
+export const jacket = seatedBody.jacket;
 export const trousers = createTrousers();
 export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };

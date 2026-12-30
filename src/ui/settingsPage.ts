@@ -338,18 +338,21 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
   const color = (key: ColorKey) => createColorField(store, key, () => t(`settings.${key}`));
   const trousers = color('trousersColor');
   const boots = color('bootsColor');
+  const legs = createCutField(store, 'hasShorts', 'legs');
   const fields: Record<GearPart, Field[]> = {
     wing: [createWingField(store)],
     harness: [createHarnessField(store)],
     helmet: [createHelmetField(store), color('helmetColor'), createFinishField(store)],
     outfit: [
       createSkin(store),
-      ...createGaiter(store, color('gaiterColor')),
+      ...createWorn(store, 'hasGaiter', color('gaiterColor')),
+      createCutField(store, 'hasShortSleeves', 'sleeves'),
       color('jacketColor'),
-      color('glovesColor'),
+      ...createWorn(store, 'hasGloves', color('glovesColor')),
+      legs,
       trousers,
       boots,
-      createPodNote(store, [trousers, boots]),
+      createPodNote(store, [legs, trousers, boots]),
     ],
   };
   const panels = GEAR_PARTS.map((part) => {
@@ -466,20 +469,31 @@ function createGroup(content: HTMLElement[], refresh: () => void): Field {
   return { element, refresh };
 }
 
-/** The neck gaiter, and its color while it is worn. */
-function createGaiter(store: SettingsStore, color: Field): Field[] {
-  const worn = createSwitchField(store, 'hasGaiter', () => t('settings.hasGaiter'));
+/** A piece that the pilot can leave at home, and its color while it is worn. */
+function createWorn(store: SettingsStore, key: 'hasGaiter' | 'hasGloves', color: Field): Field[] {
+  const worn = createSwitchField(store, key, () => t(`settings.${key}`));
   const shown: Field = {
     element: color.element,
     refresh: () => {
       color.refresh();
-      color.element.hidden = !store.get().hasGaiter;
+      color.element.hidden = !store.get()[key];
     },
   };
   return [worn, shown];
 }
 
-/** A pod hides the legs: their two colors give way to a line that says so. */
+/** Long or short: the sleeves of the jacket, or the legs of the trousers. */
+function createCutField(store: SettingsStore, key: 'hasShortSleeves' | 'hasShorts', name: 'sleeves' | 'legs'): Field {
+  const { element, select } = createChoiceField(
+    name,
+    () => t(`settings.${name}`),
+    (['long', 'short'] as const).map((cut) => [cut, () => t(`settings.${name}Cuts.${cut}`)]),
+    (cut) => store.update({ [key]: cut === 'short' }),
+  );
+  return { element, refresh: () => select(store.get()[key] ? 'short' : 'long') };
+}
+
+/** A pod hides the legs: their choices give way to a line that says so. */
 function createPodNote(store: SettingsStore, hidden: readonly Field[]): Field {
   const element = createElement('p', 'gear-note', () => t('settings.podHidesLegs'));
   return {
@@ -553,6 +567,7 @@ function createSwitchField(
     | (typeof PLACE_KEYS)[number]
     | 'showsClouds'
     | 'hasGaiter'
+    | 'hasGloves'
     | 'showsModel'
     | 'scalesModel'
     | 'leans'

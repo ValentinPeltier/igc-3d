@@ -92,3 +92,20 @@ describe('a harness without speed bar', () => {
     expect(materialsShown(outfit)).not.toContain('speedMaterial');
   });
 });
+
+describe('the clothes of the pilot', () => {
+  const bare = { ...DEFAULT_OUTFIT, hasGloves: false, hasShortSleeves: true, hasShorts: true };
+
+  it('hides the long sleeves and legs by default, and shows no bare limb', () => {
+    expect(findHiddenMaterials(DEFAULT_OUTFIT)).toEqual(['bareStrapMaterial', 'bareArmMaterial', 'bareWristMaterial', 'bareLegMaterial']);
+  });
+
+  it('gives way to the skin without gloves, with short sleeves and shorts', () => {
+    expect(findHiddenMaterials(bare)).toEqual(['bareStrapMaterial', 'glovesCuffMaterial', 'jacketSleeveMaterial', 'trousersShinMaterial']);
+    expect(findMaterialColors(bare).glovesMaterial).toBe(bare.skinColor);
+  });
+
+  it('shows bare wrists between long sleeves and bare hands', () => {
+    expect(findHiddenMaterials({ ...DEFAULT_OUTFIT, hasGloves: false })).not.toContain('bareWristMaterial');
+  });
+});

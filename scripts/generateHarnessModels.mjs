@@ -24,9 +24,18 @@ import {
   head,
   jacket,
   pastCuffs,
+  seatedBody,
   sunglassLens,
   trousers,
 } from './paraglider/pilot.mjs';
+import {
+  bareArms,
+  bareLegs,
+  bareWrist,
+  longSleeve,
+  sleeveHems,
+  trouserLegs,
+} from './paraglider/limbs.mjs';
 import { add } from './paraglider/vector.mjs';
 import { inflate, intersect, blend, union } from './paraglider/shapes.mjs';
 import { shadeHollows } from './paraglider/surface.mjs';
@@ -35,12 +44,17 @@ import { HARNESSES } from '../src/gear/harnesses.ts';
 const OUTPUT = new URL('../public/models/harnesses/', import.meta.url);
 /** Shared by all the files: the origin is at the buttocks. */
 const TRACK_HEIGHT = 0.26;
-/** Clothes that the user colors freely, apart from the colorways of the harness. */
 /** What the user colors besides the harness: the clothes, the neck gaiter and the skin of the face. */
 const CLOTHES = {
   jacket: '#B91C1C',
+  jacketSleeve: '#B91C1C',
   trousers: '#B91C1C',
+  trousersShin: '#B91C1C',
   gloves: '#30343C',
+  glovesCuff: '#30343C',
+  bareArm: '#D9A07C',
+  bareWrist: '#D9A07C',
+  bareLeg: '#D9A07C',
   boots: '#2B2D32',
   face: '#D9A07C',
   lips: '#B87260',
@@ -86,19 +100,30 @@ const shift = (part, by) => ({
 /** Gives the gloves and the boots their own materials, so that the user colors them like the other clothes. */
 const wear = (part) => ({ ...part, material: WORN[part.material] ?? part.material });
 
-/** The jacket and the gloves, and the legs when the harness does not hide them. */
-function createBody(scene, { shell, hasLegs }, { jacket, collar }) {
+/**
+ * The jacket and the gloves, and the legs when the harness does not hide them, with what a short or bare outfit
+ * shows instead.
+ */
+function createBody(scene, { shell, hasLegs }, body) {
+  const { jacket, collar } = body;
   // The two colors part along a straight line, whatever the way the jacket and the trousers cross.
   const under = hasLegs ? [{ material: 'trousers', field: overHem }] : [];
   const cuffs = [-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)));
+  const skin = union(shell, bareArms(body), ...(hasLegs ? [bareLegs(), boots] : []), gloves[-1], gloves[1]);
+  const armsBounds = [[-0.5, 0.45, -0.4], [0.1, 1.05, 0.4]];
   const legs = hasLegs
     ? [
         ...build(scene, trousers, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
           cover: union(shell, jacket),
-          regions: [{ material: 'jacket', field: (point) => -overHem(point) }],
+          regions: [{ material: 'jacket', field: (point) => -overHem(point) }, { material: 'trousersShin', field: trouserLegs }],
           material: 'trousers',
         }),
-        ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { cover: trousers, material: 'boot' }),
+        ...build(skin, bareLegs(), [[-0.05, 0, -0.3], [0.45, 0.55, 0.3]], 0.015, {
+          cover: union(shell, boots),
+          maxError: 0.004,
+          material: 'bareLeg',
+        }),
+        ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { material: 'boot' }),
         { material: 'sole', mesh: createSoles() },
         { material: 'laces', mesh: createLaces() },
       ]
@@ -106,11 +131,18 @@ function createBody(scene, { shell, hasLegs }, { jacket, collar }) {
   return [
     ...build(scene, jacket, [[hasLegs ? -0.5 : -0.65, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
       cover: hasLegs ? union(shell, trousers, ...cuffs) : union(shell, ...cuffs),
-      regions: under,
+      regions: [...under, { material: 'jacketSleeve', field: longSleeve(body) }],
       material: 'jacket',
     }),
     { material: 'jacket', mesh: createTrim(jacket, { ...collar, center: add(collar.center, collar.axis.map((v) => -0.004 * v)) }, 0.005) },
     ...(hasLegs ? [{ material: 'jacket', mesh: createTrim(union(jacket, trousers), HEM, 0.006) }] : []),
+    ...sleeveHems(body).map((mesh) => ({ material: 'jacketSleeve', mesh: shadeHollows(mesh, scene) })),
+    ...build(skin, bareArms(body), armsBounds, 0.012, {
+      cover: shell,
+      maxError: 0.004,
+      regions: [{ material: 'bareWrist', field: bareWrist(body) }],
+      material: 'bareArm',
+    }),
     ...[-1, 1].flatMap((side) => createGlove(scene, side)),
     ...legs,
   ].map(wear);
@@ -150,7 +182,7 @@ const mine = await modelsToGenerate(import.meta.url, harnesses.map(({ id }) => i
 for (const harness of harnesses.filter(({ id }) => mine.includes(id))) {
   const { id, shell, hasLegs } = harness;
   // The pod of a cocoon goes with a pilot who leans back.
-  const body = hasLegs ? { jacket, collar, lean: (point) => point, headShift: [0, 0, 0] } : podBody;
+  const body = hasLegs ? seatedBody : podBody;
   const bare = union(
     body.jacket,
     ...(hasLegs ? [trousers, boots] : []),
