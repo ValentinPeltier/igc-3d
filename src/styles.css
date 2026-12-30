@@ -1065,10 +1065,28 @@ input {
   width: 7em;
 }
 
-.photo-result:not(:empty) {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
+.photo-popup {
+  box-sizing: border-box;
+  width: min(560px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 12px;
+  background: #0b0f14;
+  color: var(--text);
+  text-align: center;
+}
+
+.photo-popup::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.photo-popup > * + * {
+  margin-top: 12px;
+}
+
+.photo-close {
+  margin-left: auto;
 }
 
 .photo-hint {
@@ -1076,8 +1094,11 @@ input {
 }
 
 .photo-image {
+  display: block;
   max-width: 100%;
-  max-height: 320px;
+  max-height: 60dvh;
+  margin-right: auto;
+  margin-left: auto;
   border-radius: 6px;
   cursor: crosshair;
 }
@@ -1085,6 +1106,7 @@ input {
 .photo-colors {
   display: flex;
   gap: 12px;
+  justify-content: center;
 }
 
 .photo-color {

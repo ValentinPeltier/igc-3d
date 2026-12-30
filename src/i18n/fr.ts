@@ -51,7 +51,7 @@ export const fr = {
     hue: 'Teinte',
     colorCode: 'Code couleur',
     photo: 'Prendre la couleur d’une photo',
-    photoHint: 'Touchez la photo pour choisir une autre couleur.',
+    photoHint: 'Touchez la photo à l’endroit voulu, ou choisissez une des couleurs proposées.',
     photoUnreadable: 'Cette image est illisible. Essayez avec une photo JPEG ou PNG.',
     track: 'Trace',
     trackMode: 'Partie affichée',

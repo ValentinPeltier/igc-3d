@@ -50,7 +50,7 @@ export const en: Translation = {
     hue: 'Hue',
     colorCode: 'Color code',
     photo: 'Take the color from a photo',
-    photoHint: 'Touch the photo to choose another color.',
+    photoHint: 'Touch the photo where you want, or choose one of the suggested colors.',
     photoUnreadable: 'This image cannot be read. Try a JPEG or PNG photo.',
     track: 'Track',
     trackMode: 'Part shown',
