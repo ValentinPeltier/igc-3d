@@ -776,6 +776,11 @@ button[title] {
   margin-top: 24px;
 }
 
+/* A title alone says nothing: the altitude only has a setting once a flight is open. */
+.settings-section:not(:has(> :not(h3, [hidden]))) {
+  display: none;
+}
+
 .settings-section-title {
   margin: 0;
   padding-top: 12px;
