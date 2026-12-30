@@ -35,7 +35,7 @@ export function makeDraggable(dialog: HTMLDialogElement, bar: HTMLElement): void
     if (event.button !== 0 || !window.matchMedia(WINDOWED_PAGES_QUERY).matches || (event.target as Element).closest('button')) {
       return;
     }
-    event.preventDefault();
+    // The default stays: it takes the focus off the buttons, which the space bar would press.
     stop();
     const from: Offset = [event.clientX, event.clientY];
     const [start, box] = [offset, dialog.getBoundingClientRect()];
