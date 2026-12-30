@@ -4,6 +4,8 @@ test('the About page gives the licence, the project and the credits', async ({ p
   await openDemo(page);
   await press(control(page, 'À propos'));
   const about = page.getByRole('dialog', { name: 'À propos' });
+  await expect(about.getByRole('heading', { name: 'La carte selon le pays' })).toBeVisible();
+  await press(about.getByRole('tab', { name: 'Crédits' }));
   const project = about.getByRole('link', { name: 'Voir le projet sur GitHub' });
   await expect(project).toHaveAttribute('href', 'https://github.com/ValentinPeltier/igc-3d');
   await expect(project).toHaveAttribute('target', '_blank');
@@ -19,4 +21,9 @@ test('the About page gives the licence, the project and the credits', async ({ p
     await expect(about.getByRole('link', { name: source, exact: true })).toBeVisible();
   }
   await expect(about.getByRole('link', { name: 'Weather data by Open-Meteo.com' })).toBeVisible();
+  await press(about.getByRole('tab', { name: 'Contrôles' }));
+  for (const view of ['Suivre le parapente', 'Vue du pilote', 'Caméra libre']) {
+    await expect(about.getByRole('heading', { name: view })).toBeVisible();
+  }
+  await expect(about).toContainText('Ctrl ou Maj');
 });

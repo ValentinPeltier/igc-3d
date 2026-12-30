@@ -1225,6 +1225,13 @@ button[title] {
 
 /* About */
 
+.about-part {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 24px;
+}
+
 .about-introduction,
 .about-countries {
   display: grid;
@@ -1295,6 +1302,14 @@ button[title] {
   font-size: 14px;
 }
 
+.about-input {
+  display: block;
+}
+
+.about-input-name {
+  color: var(--text-quiet);
+}
+
 .about-link {
   color: inherit;
   white-space: nowrap;
@@ -1342,11 +1357,11 @@ button[title] {
   }
 
   /* The window keeps its size from one tab to the other. */
-  .settings-page {
+  .tabbed-page {
     height: min(720px, 100dvh - 48px);
   }
 
-  .settings-page .tab-panel {
+  .tabbed-page .tab-panel {
     min-height: calc(min(720px, 100dvh - 48px) - 145px);
   }
 

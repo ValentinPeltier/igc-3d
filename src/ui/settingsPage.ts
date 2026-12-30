@@ -218,7 +218,7 @@ export function createSettingsPage(
     resets.push(reset);
     return { name, label, content: elements, action: reset.element };
   };
-  dialog.classList.add('settings-page');
+  dialog.classList.add('settings-page', 'tabbed-page');
   content.append(
     createTabs(dialog, [
       createTab('gear', [createGearStage(preview.element, gear)]),
