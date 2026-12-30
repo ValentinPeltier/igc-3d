@@ -406,7 +406,7 @@ export const fr = {
       replay:
         'Un vol de parapente rejoué sur le relief en 3D et les photos aériennes, à partir d’un fichier IGC, avec un vol de démo.',
       cameras:
-        'Trois vues : suivre le parapente, les yeux du pilote et une caméra libre.',
+        'Trois vues : « Suivre le parapente », « Vue du pilote » et « Caméra libre ».',
       profile:
         'Lecture de 1× à 120×, avec un profil d’altitude coloré selon le taux de montée.',
       statistics:
@@ -424,7 +424,7 @@ export const fr = {
       settings:
         'Réglages enregistrés sur l’appareil, à exporter et à importer. En français et en anglais.',
       install:
-        'Installation du site comme une application.',
+        'Installation du site comme une application (PWA).',
     },
     brandsTitle: 'Marques',
     brands:

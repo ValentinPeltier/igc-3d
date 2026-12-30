@@ -405,7 +405,7 @@ export const en: Translation = {
       replay:
         'A paragliding flight replayed over 3D terrain and aerial photos, from an IGC file, with a demo flight.',
       cameras:
-        'Three views: following the paraglider, the eyes of the pilot and a free camera.',
+        'Three views: “Follow the paraglider”, “Pilot’s view” and “Free camera”.',
       profile:
         'Playback from 1× to 120×, with an altitude profile colored by the climb rate.',
       statistics:
@@ -423,7 +423,7 @@ export const en: Translation = {
       settings:
         'Settings kept on the device, to export and import. In French and in English.',
       install:
-        'Installation of the site as an app.',
+        'Installation of the site as an app (PWA).',
     },
     brandsTitle: 'Brands',
     brands:
