@@ -36,7 +36,7 @@ time: if `develop` moves in the meantime, start again from step 1.
    others.
 2. Run `npm run build`, `npm test` and `npm run test:e2e`, and try the change in the browser.
 
-   Run only one Playwright at a time on this computer, with its one worker: it cannot take more. Before starting
+   Run only one Playwright at a time on this computer, with the workers of its configuration. Before starting
    the browser tests or a Playwright script, check that no agent is running one (`pgrep -af playwright`), else
    wait.
 3. In the main folder, check that `develop` is checked out and that `git status --short` shows nothing. Uncommitted
