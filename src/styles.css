@@ -2061,6 +2061,14 @@ button[title] {
   padding: 0 4px;
 }
 
+/* Boxed and set apart: it says what to do once the window is gone. */
+.popup > .video-stop-hint {
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
 /*
  * A video in another shape than the screen (`src/video/videoFraming.ts`): the map takes that shape, with the
  * panel of the flight and the credits inside it, and black around.
