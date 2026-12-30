@@ -44,6 +44,9 @@ const OPENING_OUTLINE = [
   [-0.33, 0.82],
 ];
 const CARABINER = [0.115, 0.6, 0.215];
+const CARABINER_LEAN = (28 * Math.PI) / 180;
+/** Bar at the bottom of the carabiner, which holds the straps of the harness. */
+const CARABINER_BAR_Y = -0.038;
 /** Tops of the risers, from front to back. The lines start there. */
 export const RISERS = [
   [0.195, 1.15, 0.245],
@@ -89,22 +92,20 @@ export function createStraps() {
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
     const at = (x, y, z) => onSide([x, y, z], side);
-    const carabiner = onSide(CARABINER, side);
-    const outward = [0, 0, side];
+    // Behind the loop of the main strap.
+    const joint = placeInCarabiner(side, 0, CARABINER_BAR_Y - 0.02, -0.006);
     // Shoulder strap: from the top of the back, over the shoulder, and down the chest.
     parts.webbing.push(
       layBand([at(-0.41, 0.8, 0.1), at(-0.34, 0.87, 0.105), at(-0.24, 0.8, 0.11), at(-0.17, 0.68, 0.115), at(-0.1, 0.56, 0.135)], 0.042, jacket, 0.009),
-      straightBand([at(-0.1, 0.57, 0.14), mix(at(-0.1, 0.57, 0.14), carabiner, 0.5), carabiner], [0.3, 1, 0], 0.022),
-      // From the carabiner to the seat plate, in front and behind.
-      straightBand([add(carabiner, [0, -0.015, 0]), at(0.125, 0.47, 0.232), at(0.13, 0.36, 0.236)], outward, WEBBING),
-      straightBand([add(carabiner, [0, -0.015, 0]), at(0.05, 0.49, 0.225), at(-0.03, 0.38, 0.232)], outward, WEBBING),
+      straightBand([at(-0.1, 0.57, 0.14), joint], [0.3, 1, 0], 0.022),
     );
     parts.buckle.push(
       layBand([at(-0.185, 0.71, 0.114), at(-0.16, 0.665, 0.116)], 0.05, jacket, 0.02),
     );
-    addCarabiner(parts, carabiner);
+    addCarabiner(parts, side);
+    addMainStrap(parts, side);
     addLegStrap(parts, side);
-    addRisers(parts, side, carabiner);
+    addRisers(parts, side);
     addBrakeHandle(parts, side);
   }
   addChestStrap(parts);
@@ -122,8 +123,7 @@ export function createStraps() {
 
 /** Leg strap: pulled tight from the carabiner to the inside of the thigh, then down between the legs. */
 function addLegStrap(parts, side) {
-  const [x, y, z] = CARABINER;
-  const top = [x - 0.004, y - 0.03, z - 0.008];
+  const top = placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.012, -0.007);
   const thigh = [0.07, 0.44, 0.085];
   const points = [top, mix(top, thigh, 0.5), thigh, [0.055, 0.385, 0.035], [0.035, 0.31, 0.012]];
   const path = curveThrough(points.map((point) => onSide(point, side)), 5);
@@ -154,19 +154,30 @@ function addChestStrap(parts) {
   parts.buckle.push(straightBand([add(middle, [0, 0, -0.034]), add(middle, [0, 0, 0.034])], facing, 0.052, 0.018));
 }
 
+/**
+ * Point of a carabiner, from its center: forward and up along its own axes. In flight it leans, with its top
+ * pulled ahead by the risers and its bottom held back by the harness.
+ */
+const placeInCarabiner = (side, x, y, z = 0) =>
+  add(onSide(CARABINER, side), [
+    x * Math.cos(CARABINER_LEAN) + y * Math.sin(CARABINER_LEAN),
+    y * Math.cos(CARABINER_LEAN) - x * Math.sin(CARABINER_LEAN),
+    z * side,
+  ]);
+
 /** Carabiner closed by a screw sleeve, which is on the side of the pilot and at the bottom of the gate. */
-function addCarabiner(parts, center) {
+function addCarabiner(parts, side) {
   const loop = [
     [0.004, 0.045],
     [0.022, 0.034],
-    [0.02, -0.02],
-    [0.008, -0.04],
-    [-0.012, -0.038],
-    [-0.021, -0.024],
-    [-0.021, 0.03],
+    [0.022, -0.026],
+    [0.013, CARABINER_BAR_Y],
+    [-0.013, CARABINER_BAR_Y],
+    [-0.0225, -0.025],
+    [-0.0225, 0.03],
     [0.004, 0.045],
-  ].map(([x, y]) => add(center, [x, y, 0]));
-  const onGate = (y) => add(center, [-0.0235, y, 0]);
+  ].map(([x, y]) => placeInCarabiner(side, x, y));
+  const onGate = (y) => placeInCarabiner(side, -0.0245, y);
   parts.metal.push(createWire(curveThrough(loop, 3), 0.0055, 6), createRod([onGate(-0.022), onGate(0.008)], 0.0098, 10));
   // The grooves for the fingers, and the thread that the sleeve leaves free above it.
   for (const y of [-0.016, -0.007, 0.002]) {
@@ -175,11 +186,42 @@ function addCarabiner(parts, center) {
   parts.buckle.push(createRod([onGate(0.008), onGate(0.014)], 0.0064, 8));
 }
 
-/** Three flat straps sewn together at the carabiner, each with its link to the lines at the top. */
-function addRisers(parts, side, carabiner) {
+/** Main strap of the harness: a loop around the bottom of the carabiner, sewn flat, that holds two straps. */
+function addMainStrap(parts, side) {
+  const at = (x, y, z) => onSide([x, y, z], side);
   const outward = [0, 0, side];
-  const bottom = add(carabiner, [0, 0.036, 0]);
-  const joint = add(bottom, [0.004, 0.075, 0.002 * side]);
+  const loop = [-90, -60, -30, 0, 30, 60, 90].map((degrees) => {
+    const angle = (degrees * Math.PI) / 180;
+    return [0.0075 * Math.cos(angle), 0.0075 * Math.sin(angle)];
+  });
+  const profile = [[-0.036, -0.0035], [-0.016, -0.0045], ...loop, [-0.016, 0.0045], [-0.036, 0.0035]];
+  const path = profile.map(([y, z]) => placeInCarabiner(side, 0, CARABINER_BAR_Y + y, z));
+  const center = placeInCarabiner(side, 0, CARABINER_BAR_Y);
+  const facing = path.map((point, index) => {
+    const isLoop = index > 1 && index < path.length - 2;
+    return isLoop ? normalize(subtract(point, center)) : [0, 0, index < 2 ? -side : side];
+  });
+  parts.webbing.push(createBand(path, facing, 0.024, 0.0035));
+  const [top, bottom] = [-0.013, -0.036].map((y) => placeInCarabiner(side, 0, CARABINER_BAR_Y + y));
+  parts.webbing.push(straightBand([top, bottom], outward, 0.024, 0.009));
+  parts.stitching.push(
+    ...[0.3, 0.75].map((ratio) =>
+      straightBand([mix(top, bottom, ratio), mix(top, bottom, ratio + 0.1)], outward, 0.018, 0.0135),
+    ),
+  );
+  // Down to the seat plate, in front and behind.
+  const start = mix(top, bottom, 0.8);
+  parts.webbing.push(
+    straightBand([start, at(0.115, 0.47, 0.232), at(0.13, 0.36, 0.236)], outward, WEBBING),
+    straightBand([start, at(0.05, 0.49, 0.225), at(-0.03, 0.38, 0.232)], outward, WEBBING),
+  );
+}
+
+/** Three flat straps sewn together at the carabiner, each with its link to the lines at the top. */
+function addRisers(parts, side) {
+  const outward = [0, 0, side];
+  const bottom = placeInCarabiner(side, 0.002, 0.037);
+  const joint = add(bottom, [0.003, 0.075, 0.002 * side]);
   parts.webbing.push(straightBand([bottom, joint], outward, 0.024, 0.013));
   addStitching(parts, bottom, joint, outward, 0.0145);
   RISERS.forEach((riser, row) => {

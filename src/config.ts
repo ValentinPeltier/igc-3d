@@ -80,7 +80,7 @@ export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
  * Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom.
  * Much wider, the edges stretch and what is straight ahead becomes tiny.
  */
-export const PILOT_FIELD_OF_VIEW_DEG = { start: 115, min: 15, max: 125 } as const;
+export const PILOT_FIELD_OF_VIEW_DEG = { start: 115, min: 15, max: 135 } as const;
 /** Movement of the wheel, in pixels, that makes this angle 2.7 times wider. */
 export const PILOT_WHEEL_ZOOM_PX = 700;
 /** In the pilot view, the track stops this long behind the pilot, in seconds. */
