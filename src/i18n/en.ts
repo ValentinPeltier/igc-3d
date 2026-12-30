@@ -269,7 +269,7 @@ export const en: Translation = {
   },
   about: {
     tabs: {
-      app: 'The app',
+      app: 'App',
       credits: 'Credits',
       controls: 'Controls',
       version: 'Version',

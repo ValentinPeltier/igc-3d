@@ -1417,13 +1417,6 @@ button[title] {
   justify-self: start;
 }
 
-.about-purpose {
-  margin: 0;
-  max-width: 34ch;
-  font-size: 24px;
-  line-height: 1.25;
-}
-
 .about-text {
   max-width: 62ch;
   margin: 0;

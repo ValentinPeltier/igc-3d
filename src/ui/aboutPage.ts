@@ -34,7 +34,7 @@ export function createAboutPage(parent: HTMLElement, showIntroduction: () => voi
 function describeApp(showIntroduction: () => void): HTMLElement[] {
   const introduction = createElement('div', 'about-introduction');
   introduction.append(
-    createElement('p', 'about-purpose', t('about.purpose')),
+    createElement('p', 'about-text', t('about.purpose')),
     createButton('outline-button about-replay', t('about.replayIntroduction'), showIntroduction),
     ...describePrivacy(),
   );

@@ -270,7 +270,7 @@ export const fr = {
   },
   about: {
     tabs: {
-      app: 'L’application',
+      app: 'Application',
       credits: 'Crédits',
       controls: 'Contrôles',
       version: 'Version',
