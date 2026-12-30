@@ -210,8 +210,10 @@ export const fr = {
     },
     guide: {
       profile: 'Profil d’altitude',
-      touch: 'Au doigt :',
-      mouse: 'Souris et clavier :',
+      device: 'Appareil',
+      computer: 'Ordinateur',
+      mobile: 'Mobile',
+      playButton: 'Le bouton de lecture, dans la barre des commandes.',
       turn: 'Tourner',
       zoom: 'Zoomer',
       move: 'Déplacer',

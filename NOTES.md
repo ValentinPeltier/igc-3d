@@ -242,7 +242,7 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - It says that the site collects no data, and has no cookie nor audience measurement. Turning on Cloudflare Web
   Analytics, or adding any such tool, would make this text false.
 - Three tabs: the app (purpose, maps by country, limits), the credits with how to take part, and the controls
-  of each view, for fingers and for a mouse. A change to a gesture must be reflected in `aboutControls.ts`.
+  of each view, for a phone or a computer: the one in use is chosen first, from the kind of pointer. A change to a gesture must be reflected in `aboutControls.ts`.
 - Checked at the source on 2026-12-29: the lists of Mapterhorn (`attribution.json` for the terrain and the
   images), the description of the IGN layer, and the licences of the libraries.
 - Outside France, the images of 11 flying sites stop at level 13, except in Switzerland, where they go up to

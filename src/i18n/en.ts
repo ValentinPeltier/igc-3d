@@ -209,8 +209,10 @@ export const en: Translation = {
     },
     guide: {
       profile: 'Altitude profile',
-      touch: 'Touch:',
-      mouse: 'Mouse and keyboard:',
+      device: 'Device',
+      computer: 'Computer',
+      mobile: 'Mobile',
+      playButton: 'The play button, in the control bar.',
       turn: 'Turn',
       zoom: 'Zoom',
       move: 'Move',

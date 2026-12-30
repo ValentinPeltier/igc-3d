@@ -1,6 +1,6 @@
 import { control, expect, openDemo, test } from './support/app';
 
-test('the About page gives the licence, the project and the credits', async ({ page, press }) => {
+test('the About page gives the licence, the project and the credits', async ({ page, press, hasTouch }) => {
   await openDemo(page);
   await press(control(page, 'À propos'));
   const about = page.getByRole('dialog', { name: 'À propos' });
@@ -30,5 +30,11 @@ test('the About page gives the licence, the project and the credits', async ({ p
   for (const view of ['Suivre le parapente', 'Vue du pilote', 'Caméra libre']) {
     await expect(about.getByRole('heading', { name: view })).toBeVisible();
   }
-  await expect(about).toContainText('Ctrl ou Maj');
+  // The device in use is chosen first.
+  await expect(about.getByRole('radio', { name: 'Mobile' })).toBeChecked({ checked: hasTouch });
+  await press(about.getByText('Ordinateur', { exact: true }));
+  await expect(about).toContainText('Ctrl, Cmd ou Maj');
+  await press(about.getByText('Mobile', { exact: true }));
+  await expect(about).toContainText('le sol suit votre doigt');
+  await expect(about).not.toContainText('Ctrl, Cmd ou Maj');
 });

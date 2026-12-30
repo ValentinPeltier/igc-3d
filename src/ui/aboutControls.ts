@@ -3,6 +3,8 @@ import { createDescriptions } from './aboutList';
 import { createElement } from './dom';
 import { createSection } from './page';
 
+type Device = 'computer' | 'mobile';
+
 /** How to do one thing: with the fingers, with a mouse, or in the same way with both. */
 interface Control {
   action: MessageKey;
@@ -17,7 +19,10 @@ interface Group {
   controls: Control[];
 }
 
-const INPUT_NAMES = { touch: 'about.guide.touch', mouse: 'about.guide.mouse' } as const;
+const DEVICES: readonly Device[] = ['computer', 'mobile'];
+
+/** The device chosen by the user. Until then, the one in use is detected. */
+let chosenDevice: Device | null = null;
 
 const GROUPS: Group[] = [
   {
@@ -60,30 +65,54 @@ const GROUPS: Group[] = [
   {
     title: 'about.guide.screen',
     controls: [
-      { action: 'about.guide.play', mouse: 'about.guide.playKey' },
+      { action: 'about.guide.play', touch: 'about.guide.playButton', mouse: 'about.guide.playKey' },
       { action: 'about.guide.leaveFullscreen', touch: 'about.guide.leaveTouch', mouse: 'about.guide.leaveMouse' },
     ],
   },
 ];
 
-/** Describes how to move the camera in each view, and the other gestures and shortcuts. */
+/** Describes how to move the camera in each view, and the other gestures and shortcuts, on one device. */
 export function describeControls(): HTMLElement[] {
+  const groups = createElement('div', 'about-groups');
+  const write = (device: Device) => groups.replaceChildren(...describeGroups(device));
+  const device = chosenDevice ?? detectDevice();
+  write(device);
+  const picker = createDevicePicker(device, (choice) => {
+    chosenDevice = choice;
+    write(choice);
+  });
+  return [picker, groups];
+}
+
+const detectDevice = (): Device => (matchMedia('(pointer: coarse)').matches ? 'mobile' : 'computer');
+
+function createDevicePicker(selected: Device, onChange: (device: Device) => void): HTMLElement {
+  const picker = createElement('div', 'settings-choices about-devices');
+  picker.setAttribute('role', 'radiogroup');
+  picker.setAttribute('aria-label', t('about.guide.device'));
+  for (const device of DEVICES) {
+    const choice = createElement('label', 'settings-choice');
+    const radio = createElement('input', 'settings-radio');
+    radio.type = 'radio';
+    radio.name = 'device';
+    // Without this, Firefox restores the previous choice when the user loads the page again.
+    radio.autocomplete = 'off';
+    radio.checked = device === selected;
+    radio.addEventListener('change', () => onChange(device));
+    choice.append(radio, createElement('span', '', t(`about.guide.${device}`)));
+    picker.append(choice);
+  }
+  return picker;
+}
+
+function describeGroups(device: Device): HTMLElement[] {
   return GROUPS.map(({ title, text, controls }) => {
-    const list = createDescriptions(controls.map((control) => [t(control.action), describeWays(control)]));
+    const rows = controls.map(({ action, touch, mouse, both }): [string, string[]] => {
+      const way = both ?? (device === 'mobile' ? touch : mouse);
+      return [t(action), way ? [t(way)] : []];
+    });
+    const list = createDescriptions(rows);
     const content = text ? [createElement('p', 'about-text', t(text)), list] : [list];
     return createSection(t(title), content);
   });
-}
-
-function describeWays({ touch, mouse, both }: Control): (Node | string)[] {
-  const ways = Object.entries({ touch, mouse }).flatMap(([input, key]) => {
-    if (!key) {
-      return [];
-    }
-    const line = createElement('span', 'about-input');
-    const name = t(INPUT_NAMES[input as keyof typeof INPUT_NAMES]);
-    line.append(createElement('span', 'about-input-name', `${name} `), t(key));
-    return [line];
-  });
-  return both ? [t(both)] : ways;
 }

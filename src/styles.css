@@ -1257,10 +1257,14 @@ button[title] {
 
 /* About */
 
-.about-part {
+.about-part,
+.about-groups {
   display: flex;
   flex-direction: column;
   gap: 32px;
+}
+
+.about-part {
   padding-top: 24px;
 }
 
@@ -1334,12 +1338,8 @@ button[title] {
   font-size: 14px;
 }
 
-.about-input {
-  display: block;
-}
-
-.about-input-name {
-  color: var(--text-quiet);
+.about-devices {
+  align-self: flex-start;
 }
 
 .about-link {
