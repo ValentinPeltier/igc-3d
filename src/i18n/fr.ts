@@ -68,7 +68,7 @@ export const fr = {
       },
       map: {
         title: 'Informations et carte',
-        text: 'Affichez les valeurs du vol, la trace, les noms des sommets et des décollages, et les nuages.',
+        text: 'Affichez les infos du vol, la trace, les noms des sommets et des décollages, et les nuages.',
       },
       more: {
         title: 'Personnalisez et filmez',

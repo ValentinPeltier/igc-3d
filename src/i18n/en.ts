@@ -67,7 +67,7 @@ export const en: Translation = {
       },
       map: {
         title: 'Information and map',
-        text: 'Show the figures of the flight, the track, the names of summits and take-offs, and the clouds.',
+        text: 'Show the flight info, the track, the names of summits and take-offs, and the clouds.',
       },
       more: {
         title: 'Personalize and film',
