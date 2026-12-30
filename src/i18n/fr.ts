@@ -433,7 +433,7 @@ export const fr = {
     },
     brandsTitle: 'Marques',
     brands:
-      'Cette application n’est affiliée à aucune marque. Un modèle est retiré sur simple demande de ' +
+      'Cette application n’est affiliée à aucune marque. Un modèle peut être retiré sur simple demande de ' +
       'sa marque.',
     contribute: 'Participer',
     contributeText:

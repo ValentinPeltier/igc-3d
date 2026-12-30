@@ -432,7 +432,7 @@ export const en: Translation = {
     },
     brandsTitle: 'Brands',
     brands:
-      'This app is not affiliated with any brand. A model is removed at the simple request of its ' +
+      'This app is not affiliated with any brand. A model can be removed at the simple request of its ' +
       'brand.',
     contribute: 'Take part',
     contributeText:
