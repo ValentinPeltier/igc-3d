@@ -65,6 +65,9 @@ test('the gear is chosen under a 3D preview, with the colorways of its maker', a
   await expect(second.getByRole('radio')).toBeChecked();
   await press(parts.getByText('Tenue'));
   await expect(trousers).toBeVisible();
+  await press(settings.locator('.skin-tone').last());
+  await expect(settings.getByRole('radio', { name: 'Teinte 8 sur 8' })).toBeChecked();
+  await expect(colorLine(settings, 'Couleur du tour de cou')).toBeVisible();
   await press(parts.getByText('Sellette'));
   await press(settings.getByText('Supair Delight 5'));
   await press(parts.getByText('Tenue'));

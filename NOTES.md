@@ -393,3 +393,4 @@ late, frames are left out and the others last longer: the video keeps the right 
 - The gear tab has a 3D preview, a second CesiumJS widget without globe nor sky. It exists only while it is on
   the screen, since phones allow few 3D contexts. Its gestures are the ones of the map, in `previewGestures.ts`.
   Each part of the gear frames its own part of the pilot (`PREVIEW_FRAMES`).
+- The skin of the face is chosen among eight tones (`SKIN_TONES`), the neck gaiter takes any color.

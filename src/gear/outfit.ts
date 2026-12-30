@@ -15,6 +15,9 @@ export interface Outfit {
   trousersColor: string;
   glovesColor: string;
   bootsColor: string;
+  gaiterColor: string;
+  /** One of the `SKIN_TONES`. */
+  skinColor: string;
 }
 
 /** The wing of that id, or the first one. */
@@ -62,6 +65,8 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
     trousers: outfit.trousersColor,
     gloves: outfit.glovesColor,
     boots: outfit.bootsColor,
+    gaiter: outfit.gaiterColor,
+    face: outfit.skinColor,
   };
   return Object.fromEntries(
     Object.entries(parts).map(([part, color]) => [`${part}Material`, color]),

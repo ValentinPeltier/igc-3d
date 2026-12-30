@@ -6,6 +6,7 @@ import {
   MODEL_SIZES,
   DEFAULT_SKY,
   DEFAULT_TRACK_MODE,
+  SKIN_TONES,
 } from './config';
 import { isGearId, type Outfit } from './gear/outfit';
 import type { Preparation } from './igc/types';
@@ -125,6 +126,9 @@ function isValid(key: SettingKey, value: unknown): boolean {
   // An unknown colorway shows as the first one of the model.
   if (key === 'wingColorway' || key === 'harnessColorway') {
     return typeof value === 'string';
+  }
+  if (key === 'skinColor') {
+    return SKIN_TONES.some((tone) => tone === value);
   }
   // Smaller sizes were offered before.
   if (key === 'modelSize') {

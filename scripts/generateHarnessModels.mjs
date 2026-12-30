@@ -27,7 +27,15 @@ const OUTPUT = new URL('../public/models/harnesses/', import.meta.url);
 /** Shared by all the files: the origin is at the middle of the back. */
 const TRACK_HEIGHT = 0.451;
 /** Clothes that the user colors freely, apart from the colorways of the harness. */
-const CLOTHES = { jacket: '#B91C1C', trousers: '#B91C1C', gloves: '#30343C', boots: '#2B2D32' };
+/** What the user colors besides the harness: the clothes, the neck gaiter and the skin of the face. */
+const CLOTHES = {
+  jacket: '#B91C1C',
+  trousers: '#B91C1C',
+  gloves: '#30343C',
+  boots: '#2B2D32',
+  face: '#D9A07C',
+  gaiter: '#1E3A5F',
+};
 /** Names of the parts in the shared helpers, and of their materials here. */
 const WORN = { glove: 'gloves', boot: 'boots' };
 const SEATED_BOUNDS = [[-0.6, -0.09, -0.35], [0.36, 0.9, 0.35]];
@@ -36,8 +44,8 @@ function createHead(scene) {
   const { face, neckWarmer, glasses } = head;
   const headBounds = around(HEAD, 0.24);
   return [
-    ...build(scene, face, headBounds, 0.01, { cover: union(glasses, neckWarmer), material: 'skin' }),
-    ...build(scene, neckWarmer, headBounds, 0.01, { cover: jacket, material: 'neckWarmer' }),
+    ...build(scene, face, headBounds, 0.01, { cover: union(glasses, neckWarmer), material: 'face' }),
+    ...build(scene, neckWarmer, headBounds, 0.01, { cover: jacket, material: 'gaiter' }),
     ...build(scene, glasses, headBounds, 0.0045, {
       cover: inflate(face, -0.004),
       regions: [{ material: 'lens', field: sunglassLens }],
@@ -117,7 +125,10 @@ for (const harness of [...PODS, ...SEATED]) {
   const bodyParts = [...createHarness(scene, harness), ...createBody(scene, harness)];
   const nodes = { body: groupByMaterial(bodyParts), head: groupByMaterial(headParts) };
   const farNodes = { paraglider: groupByMaterial(simplifyForFar([...bodyParts, ...headParts])) };
-  const materials = createMaterials(HARNESSES.find((model) => model.id === id).colorways[0].colors, nodes.body);
+  const materials = createMaterials(HARNESSES.find((model) => model.id === id).colorways[0].colors, [
+    ...nodes.body,
+    ...nodes.head,
+  ]);
   for (const [name, drawn] of [[`${id}.gltf`, nodes], [`${id}-far.gltf`, farNodes]]) {
     const model = createGltf({ nodes: drawn, materials, offset: [0, -TRACK_HEIGHT, 0] });
     writeFileSync(new URL(name, OUTPUT), `${JSON.stringify(model)}\n`);

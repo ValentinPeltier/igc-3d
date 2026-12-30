@@ -943,6 +943,38 @@ button[title] {
   background: linear-gradient(135deg, var(--main) 0 60%, var(--second) 60% 80%, var(--third) 80%);
 }
 
+.skin-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.skin-tone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: var(--touch);
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.skin-tone:has(:checked) {
+  border-color: var(--wing);
+}
+
+.skin-tone:has(:focus-visible) {
+  outline: 3px solid #fff;
+}
+
+.skin-drawing {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+}
+
 .gear-note {
   margin: 0;
   padding: 16px 0;

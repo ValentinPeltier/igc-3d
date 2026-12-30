@@ -110,6 +110,17 @@ export const PARAGLIDER_FAR_DISTANCE_M = 150;
 export const PARAGLIDER_FAR_MAX_SIZE = 150;
 /** Invented flight that the welcome screen offers. */
 export const EXAMPLE_FLIGHT_PATH = 'flights/example.igc';
+/** Skins to choose from, from the lightest to the darkest. */
+export const SKIN_TONES: readonly string[] = [
+  '#f6ded0',
+  '#eec3a8',
+  '#d9a07c',
+  '#c4865c',
+  '#a56a43',
+  '#82502f',
+  '#5e3922',
+  '#3b2418',
+];
 /** What the pilot flies with and wears until the user changes it in the settings. */
 export const DEFAULT_OUTFIT: Outfit = {
   wingId: 'phi-sola',
@@ -122,6 +133,8 @@ export const DEFAULT_OUTFIT: Outfit = {
   trousersColor: '#1f2937',
   glovesColor: '#30343c',
   bootsColor: '#2b2d32',
+  gaiterColor: '#1e3a5f',
+  skinColor: '#d9a07c',
 };
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
 /** Radius of the sphere around the 3D model, in metres. */

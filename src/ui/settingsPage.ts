@@ -26,13 +26,14 @@ import { createGearPreview } from './gearPreview';
 import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage } from './page';
 import { SunChart } from './sunChart';
+import { createSkinField } from './skinField';
 import { createTabs } from './tabs';
 
 const OFFSET_STEP_M = 5;
 /** In their own language, for those who cannot read the current one. */
 const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
-type ColorKey = `${'helmet' | 'jacket' | 'trousers' | 'gloves' | 'boots'}Color`;
+type ColorKey = `${'helmet' | 'jacket' | 'trousers' | 'gloves' | 'boots' | 'gaiter'}Color`;
 const PLACE_KEYS = [
   'showsTakeoffs',
   'showsLandings',
@@ -313,7 +314,15 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
     wing: [createWingField(store)],
     harness: [createHarnessField(store)],
     helmet: [createHelmetField(store), color('helmetColor')],
-    outfit: [color('jacketColor'), color('glovesColor'), trousers, boots, createPodNote(store, [trousers, boots])],
+    outfit: [
+      createSkin(store),
+      color('gaiterColor'),
+      color('jacketColor'),
+      color('glovesColor'),
+      trousers,
+      boots,
+      createPodNote(store, [trousers, boots]),
+    ],
   };
   const panels = GEAR_PARTS.map((part) => {
     const panel = createElement('div', 'gear-panel');
@@ -405,6 +414,11 @@ function createHelmetField(store: SettingsStore): Field {
     (helmetId) => store.update({ helmetId: helmetId as HelmetId }),
   );
   return { element: list.element, refresh: () => list.select(store.get().helmetId) };
+}
+
+function createSkin(store: SettingsStore): Field {
+  const skin = createSkinField((skinColor) => store.update({ skinColor }));
+  return { element: skin.element, refresh: () => skin.select(store.get().skinColor) };
 }
 
 /** A model and its colorways, which stay together. */
