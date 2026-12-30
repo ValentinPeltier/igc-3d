@@ -14,6 +14,10 @@ import {
   createSoles,
   gloves,
   HEAD,
+  HEM,
+  collar,
+  overHem,
+  createTrim,
   lips,
   skull,
   head,
@@ -82,12 +86,15 @@ const shift = (part, by) => ({
 const wear = (part) => ({ ...part, material: WORN[part.material] ?? part.material });
 
 /** The jacket and the gloves, and the legs when the harness does not hide them. */
-function createBody(scene, { shell, hasLegs }, { jacket }) {
+function createBody(scene, { shell, hasLegs }, { jacket, collar }) {
+  // The two colors part along a straight line, whatever the way the jacket and the trousers cross.
+  const under = hasLegs ? [{ material: 'trousers', field: overHem }] : [];
   const cuffs = [-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)));
   const legs = hasLegs
     ? [
         ...build(scene, trousers, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
           cover: union(shell, jacket),
+          regions: [{ material: 'jacket', field: (point) => -overHem(point) }],
           material: 'trousers',
         }),
         ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { cover: trousers, material: 'boot' }),
@@ -98,8 +105,11 @@ function createBody(scene, { shell, hasLegs }, { jacket }) {
   return [
     ...build(scene, jacket, [[hasLegs ? -0.5 : -0.65, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
       cover: hasLegs ? union(shell, trousers, ...cuffs) : union(shell, ...cuffs),
+      regions: under,
       material: 'jacket',
     }),
+    { material: 'jacket', mesh: createTrim(jacket, { ...collar, center: add(collar.center, collar.axis.map((v) => -0.004 * v)) }, 0.005) },
+    ...(hasLegs ? [{ material: 'jacket', mesh: createTrim(union(jacket, trousers), HEM, 0.006) }] : []),
     ...[-1, 1].flatMap((side) => createGlove(scene, side)),
     ...legs,
   ].map(wear);
@@ -137,7 +147,7 @@ mkdirSync(OUTPUT, { recursive: true });
 for (const harness of [...PODS, ...SEATED, ...STRINGS]) {
   const { id, shell, hasLegs } = harness;
   // The pod of a cocoon goes with a pilot who leans back.
-  const body = hasLegs ? { jacket, lean: (point) => point, headShift: [0, 0, 0] } : podBody;
+  const body = hasLegs ? { jacket, collar, lean: (point) => point, headShift: [0, 0, 0] } : podBody;
   const bare = union(
     body.jacket,
     ...(hasLegs ? [trousers, boots] : []),

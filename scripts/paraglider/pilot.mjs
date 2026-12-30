@@ -95,6 +95,9 @@ const CHEST = [-0.27, 0.66, 0];
 const WAIST = [-0.206, 0.497, 0];
 /** The hips, around which the back leans in a cocoon. */
 const PIVOT = [-0.1, 0.34];
+const NECK_AXIS = normalize(subtract(HEAD, NECK));
+/** How much the round shape of the trunk is widened sideways, inverted: the higher, the narrower. */
+const FLATNESS = { hips: 0.78, waist: 0.86, chest: 0.66 };
 
 /**
  * The trunk, the arms and the jacket of a pilot whose back leans `recline` degrees further than in a seat. The head
@@ -114,7 +117,14 @@ export function createUpperBody(recline = 0) {
     limb(HIP_CENTER, waist, 0.112, 0.099),
     limb(waist, lean(CHEST), 0.099, 0.112),
   );
-  const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * 0.68]);
+  const chest = lean(CHEST);
+  // Seen from the front: broad at the chest, narrow at the waist, and a little wider again at the hips.
+  const between = (from, to, start, end, y) => from + (to - from) * smoothStep(start, end, y);
+  const narrowing = (y) =>
+    y > waist[1]
+      ? between(FLATNESS.waist, FLATNESS.chest, waist[1], chest[1], y)
+      : between(FLATNESS.hips, FLATNESS.waist, HIP_CENTER[1], waist[1], y);
+  const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * narrowing(p[1])]);
   /** One on each side: wide and flat, barely raised above the chest. */
   const pecs = [-1, 1].map((side) => ellipsoid(lean([-0.197, 0.66, 0.06 * side]), [0.032, 0.06, 0.072]));
   const torso = blend(0.03, chestAndBelly, ...pecs);
@@ -132,28 +142,58 @@ export function createUpperBody(recline = 0) {
       9,
     );
   });
-  const jacket = blend(
+  const cloth = blend(
     0.05,
     torso,
-    limb(neck, add(neck, [0.035, 0.05, 0]), 0.085, 0.076),
+    limb(neck, add(neck, scale(NECK_AXIS, 0.09)), 0.08, 0.064),
     ...sleeves,
   );
-  return { torso, jacket, lean, headShift: subtract(neck, NECK) };
+  // The collar is cut flat around the neck, away from the shoulders and the arms.
+  const collar = { center: add(neck, scale(NECK_AXIS, 0.086)), axis: NECK_AXIS, reach: 0.105 };
+  const jacket = (p) => {
+    const from = subtract(p, collar.center);
+    const height = dot(from, collar.axis);
+    const radial = Math.hypot(...subtract(from, scale(collar.axis, height)));
+    return Math.max(cloth(p), Math.min(height, collar.reach - radial));
+  };
+  return { torso, jacket, collar, lean, headShift: subtract(neck, NECK) };
 }
 const seated = createUpperBody();
+/** Where the jacket stops over the trousers: a plane across the trunk, above the thighs. */
+const HEM_AXIS = normalize(subtract(WAIST, HIP_CENTER));
+export const HEM = { center: add(HIP_CENTER, scale(HEM_AXIS, 0.055)), axis: HEM_AXIS, reach: 0.2 };
+/** Negative under the hem of the jacket. */
+export const overHem = (p) => dot(subtract(p, HEM.center), HEM.axis);
+
+/** Band along an edge of the jacket: around an axis, where a surface ends in the plane across it. */
+export function createTrim(surface, { center, axis, reach }, radius) {
+  const side = [0, 0, 1];
+  const ahead = cross(side, axis);
+  const path = Array.from({ length: 41 }, (_, step) => {
+    const angle = (2 * Math.PI * (step % 40)) / 40;
+    const direction = add(scale(ahead, Math.cos(angle)), scale(side, Math.sin(angle)));
+    let far = 0;
+    while (far < reach && surface(add(center, scale(direction, far))) < 0) {
+      far += 0.001;
+    }
+    return add(center, scale(direction, far));
+  });
+  return createWire(path, radius, 6);
+}
 const { torso } = seated;
+export const { collar } = seated;
 
 function createTrousers() {
   const legs = [-1, 1].map((side) => {
     const knee = onSide(LIMBS[side].knee, side);
     const ankle = onSide(LIMBS[side].ankle, side);
     return bentTube([
-      [onSide(HIP, side), 0.093],
+      [onSide(HIP, side), 0.084],
       [knee, 0.069],
-      [mix(knee, ankle, 0.88), 0.054],
+      [mix(knee, ankle, 0.855), 0.049],
     ]);
   });
-  const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.185]);
+  const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.158]);
   // Each leg on its own: they would melt into each other where they cross.
   return union(...legs.map((leg) => blend(0.04, hips, leg)));
 }
@@ -170,7 +210,8 @@ const feet = [-1, 1].map((side) => {
   const knee = onSide(LIMBS[side].knee, side);
   // The foot hangs, and turns on its edge with the shin.
   const up = perpendicular(mix([0, 1, 0], normalize(subtract(knee, ankle)), 0.6), forward);
-  const shaftTop = mix(ankle, knee, 0.24);
+  // Walking shoes, cut low: their collar stops just above the ankle.
+  const shaftTop = mix(ankle, knee, 0.07);
   const axes = [forward, up, cross(forward, up)];
   return { side, ankle, shaftTop, axes, toLocal: createAxes(ankle, axes) };
 });
@@ -211,11 +252,14 @@ const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
     // Fills the upper down to the sole, from the heel to the toes, which are round.
     limb([-0.045, -0.06, 0], [0.152, -0.06, -0.002], 0.027, 0.03),
     // The instep comes down from the shaft to the toes.
-    limb([-0.004, 0.004, 0], [0.085, -0.04, 0], 0.039, 0.029),
+    limb([-0.004, -0.014, 0], [0.085, -0.042, 0], 0.035, 0.028),
   );
   // Cut flat inside the sole, so that the upper meets it all around.
   const flat = intersect(0.004, inFoot(upper), inFoot((p) => SOLE_TOP - 0.006 - p[1]));
-  return blend(0.03, limb(shaftTop, ankle, 0.049, 0.043), flat);
+  // The collar is cut flat across the shin, lower than the round end of the shaft.
+  const shin = normalize(subtract(shaftTop, ankle));
+  const collar = (p) => dot(subtract(p, ankle), shin) - 0.02;
+  return intersect(0.004, blend(0.03, limb(shaftTop, ankle, 0.043, 0.041), flat), collar);
 };
 
 /** Point of the axes of a foot: forward, up and outward. */
@@ -426,15 +470,15 @@ export const nose = intersect(
   0.0025,
   blend(
     0.011,
-    limb(onHead(0.092, 0.008), onHead(0.11, -0.028), 0.0042, 0.0066),
-    ...[-1, 1].map((side) => ellipsoid(onHead(0.101, -0.032, 0.0058 * side), [0.0068, 0.0048, 0.0048])),
+    limb(onHead(0.092, 0.008), onHead(0.11, -0.028), 0.0049, 0.0076),
+    ...[-1, 1].map((side) => ellipsoid(onHead(0.101, -0.032, 0.0072 * side), [0.0068, 0.005, 0.0055])),
   ),
   (p) => HEAD[1] - 0.0365 - 0.25 * (p[0] - HEAD[0] - 0.1) - p[1],
 );
 const face = blend(0.009, skull, nose);
 
 /** Height of the line where the two lips meet, under the eyes, and half the width of the mouth. */
-const MOUTH = { height: -0.058, halfWidth: 0.023 };
+const MOUTH = { height: -0.058, halfWidth: 0.0248 };
 
 /**
  * Lips drawn on the face: thin and nearly straight, with a groove between them. The gaiter covers them.
@@ -444,10 +488,10 @@ export const lips = (p) => {
   const taper = Math.max(1 - (across / MOUTH.halfWidth) ** 2, 0);
   const line = up - MOUTH.height;
   const bow = 0.0006 * Math.exp(-((across / 0.0042) ** 2));
-  const outline = Math.max(line - (0.0038 * taper - bow), -0.005 * taper - line, Math.abs(across) - MOUTH.halfWidth);
+  const outline = Math.max(line - (0.0052 * taper - bow), -0.0068 * taper - line, Math.abs(across) - MOUTH.halfWidth);
   // Each lip is rounded, the upper one less than the lower one.
-  const fullness = line > 0 ? 0.001 : 0.0014;
-  const round = Math.sin(Math.PI * Math.min(Math.abs(line) / (line > 0 ? 0.0038 : 0.005), 1) * 0.8 + 0.3);
+  const fullness = line > 0 ? 0.0014 : 0.002;
+  const round = Math.sin(Math.PI * Math.min(Math.abs(line) / (line > 0 ? 0.0052 : 0.0068), 1) * 0.8 + 0.3);
   const relief = 0.0004 + fullness * Math.max(round, 0) * Math.sqrt(taper);
   const skin = face(p);
   return Math.max(skin - relief, -0.004 - skin, outline);
@@ -458,7 +502,7 @@ const neck = limb(add(NECK, [0.01, 0.01, 0]), add(HEAD, [-0.012, -0.06, 0]), 0.0
 
 const neckWarmer = blend(
   0.03,
-  limb(add(NECK, [0.01, 0.03, 0]), add(HEAD, [-0.01, -0.07, 0]), 0.071, 0.066),
+  limb(add(NECK, [0.01, 0.03, 0]), add(HEAD, [-0.01, -0.07, 0]), 0.062, 0.058),
   intersect(
     0.012,
     inflate(face, 0.006),
