@@ -81,9 +81,10 @@ test('the gear is chosen under a 3D preview, with the colorways of its maker', a
   await press(parts.getByText('Tenue'));
   await expect(trousers).toBeHidden();
   await expect(settings).toContainText('Le cocon cache les jambes et les chaussures');
-  // The preview gives its 3D context back once out of the screen.
+  // On a phone, the preview gives its 3D context back once out of the screen. A computer keeps it.
   await press(settings.getByRole('tab', { name: 'Trace' }));
-  await expect(settings.locator('.gear-preview canvas')).toHaveCount(0);
+  const isPhone = page.viewportSize()!.width < 600;
+  await expect(settings.locator('.gear-preview canvas')).toHaveCount(isPhone ? 0 : 1);
 
   await page.reload();
   await waitForSite(page);

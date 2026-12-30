@@ -1,12 +1,14 @@
 import { JulianDate, type Viewer } from 'cesium';
-import { RENDER_AFTER_INPUT_MS, RENDER_IDLE_INTERVAL_MS } from '../config';
+import { RENDER_AFTER_INPUT_MS, RENDER_IDLE_INTERVAL_MS, RENDER_INPUT_INTERVAL_MS } from '../config';
 
-/** What may change the map without moving the camera or the time: settings, buttons, gestures. */
+/*
+ * What may change the map without moving the camera or the time: settings, buttons, keys. Not the moves of the
+ * pointer nor the wheel: they only change the map through the camera, which CesiumJS watches, and drawing it
+ * while the pointer crosses the interface makes the interface slow.
+ */
 const INPUT_EVENTS = [
   'pointerdown',
-  'pointermove',
   'pointerup',
-  'wheel',
   'keydown',
   'click',
   'input',
@@ -19,7 +21,8 @@ const INPUT_EVENTS = [
  * Draws the map only when something may have changed, instead of at each frame: a paused flight then
  * costs a phone almost nothing. `isAlwaysNeeded` is true while a video records the frames.
  *
- * CesiumJS already draws again when the camera moves or data arrives. A slow redraw stays, for what it
+ * CesiumJS already draws again when the camera moves or data arrives. After an input, the map is only drawn a
+ * few times a second, to leave the graphics card to the animations of the interface. A slow redraw stays, for what it
  * would miss, unless `mustStaySmooth`: it takes long enough on a phone to make an animation stutter.
  */
 export function renderOnDemand(
@@ -42,11 +45,12 @@ export function renderOnDemand(
   }
   clock.onTick.addEventListener(() => {
     const nowMs = performance.now();
+    const sinceDrawnMs = nowMs - drawnMs;
     if (
       !JulianDate.equals(clock.currentTime, drawnTime) ||
       !scene.globe.tilesLoaded ||
-      nowMs - inputMs < RENDER_AFTER_INPUT_MS ||
-      (nowMs - drawnMs >= RENDER_IDLE_INTERVAL_MS && !mustStaySmooth()) ||
+      (nowMs - inputMs < RENDER_AFTER_INPUT_MS && sinceDrawnMs >= RENDER_INPUT_INTERVAL_MS) ||
+      (sinceDrawnMs >= RENDER_IDLE_INTERVAL_MS && !mustStaySmooth()) ||
       isAlwaysNeeded()
     ) {
       JulianDate.clone(clock.currentTime, drawnTime);

@@ -13,6 +13,7 @@ import {
   PRELOAD_INTERVAL_MS,
   PRELOAD_MOVE_RATIO,
   PRELOAD_PLAYING_INTERVAL_MS,
+  PRELOAD_QUIET_MS,
 } from '../config';
 
 const TRACKING_SETTLE_MS = 1000;
@@ -44,6 +45,10 @@ export function preloadTilesAround(viewer: Viewer, isEnabled: () => boolean): vo
   window.addEventListener('pointerdown', () => (isPressed = true), options);
   window.addEventListener('pointerup', () => (isPressed = false), options);
   window.addEventListener('pointercancel', () => (isPressed = false), options);
+  let usedMs = -Infinity;
+  for (const type of ['pointermove', 'pointerdown', 'wheel', 'keydown']) {
+    window.addEventListener(type, () => (usedMs = performance.now()), options);
+  }
 
   const hasMoved = (target: Cartesian3): boolean => {
     if (!preloadedFrom) {
@@ -60,6 +65,7 @@ export function preloadTilesAround(viewer: Viewer, isEnabled: () => boolean): vo
       !isEnabled() ||
       // A pass in the middle of a gesture would make it jerky.
       isPressed ||
+      nowMs - usedMs < PRELOAD_QUIET_MS ||
       nowMs - lastPassMs < (clock.shouldAnimate ? PRELOAD_PLAYING_INTERVAL_MS : PRELOAD_INTERVAL_MS) ||
       // Cesium places the camera itself just after a change of tracked entity.
       nowMs - trackingChangedMs < TRACKING_SETTLE_MS ||

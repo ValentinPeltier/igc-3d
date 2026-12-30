@@ -11,6 +11,7 @@ import { findHeadShift, type Outfit, type Shift } from '../gear/outfit';
 import type { ModelUris } from '../map/paraglider';
 import { createElement, createIconButton, keepTranslated } from './dom';
 import { ModelScene, radians } from './modelScene';
+import { WINDOWED_PAGES_QUERY } from './page';
 import { listenToOrbit, type OrbitMoves } from './previewGestures';
 import { moveToward, type Orbit, pan, placeCamera, turn, zoom } from './previewCamera';
 
@@ -23,8 +24,8 @@ export interface GearPreview {
 }
 
 /**
- * A 3D view of the pilot and the wing, to turn around. It only holds a 3D context while it is on the screen:
- * phones allow few of them.
+ * A 3D view of the pilot and the wing, to turn around. On a phone, it only holds a 3D context while it is on the
+ * screen: phones allow few of them. On a computer, it keeps it, as a new one freezes the page for a moment.
  */
 export function createGearPreview(
   load: (outfit: Outfit) => Promise<ModelUris>,
@@ -41,19 +42,31 @@ export function createGearPreview(
   recenter.classList.add('gear-recenter');
   element.append(view, recenter);
 
+  let isOnScreen = false;
+  const open = () => {
+    if (!isOnScreen || stage) {
+      return;
+    }
+    try {
+      stage = new Stage(view, load);
+      stage.focus(part);
+      void stage.show(outfit());
+    } catch (error) {
+      // Without a 3D context, the choices still work.
+      console.warn(error);
+      element.hidden = true;
+    }
+  };
   new IntersectionObserver(([entry]) => {
-    if (entry!.isIntersecting && !stage) {
-      try {
-        stage = new Stage(view, load);
-        stage.focus(part);
-        void stage.show(outfit());
-      } catch (error) {
-        // Without a 3D context, the choices still work.
-        console.warn(error);
-        element.hidden = true;
-      }
-    } else if (!entry!.isIntersecting && stage) {
-      stage.destroy();
+    isOnScreen = entry!.isIntersecting;
+    if (isOnScreen) {
+      stage?.setDrawing(true);
+      // Once the page is painted: it shows at once, then its preview.
+      requestAnimationFrame(() => setTimeout(open));
+    } else if (window.matchMedia(WINDOWED_PAGES_QUERY).matches) {
+      stage?.setDrawing(false);
+    } else {
+      stage?.destroy();
       stage = undefined;
     }
   }).observe(element);
@@ -117,6 +130,11 @@ class Stage {
     if (await this.scene.show(outfit)) {
       this.followHead(findHeadShift(outfit));
     }
+  }
+
+  /** Stops the frames while the preview is out of sight. */
+  setDrawing(isDrawing: boolean): void {
+    this.scene.widget.useDefaultRenderLoop = isDrawing;
   }
 
   destroy(): void {

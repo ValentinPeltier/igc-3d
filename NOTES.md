@@ -210,6 +210,10 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   view of the flight is complete.
 - The map is only drawn when something changes (`src/map/renderOnDemand.ts`): a paused flight goes from
   every frame to 2 per second. While the video records, every frame is drawn.
+- A frame of the map takes the graphics card from the interface, which then stutters. The moves of the pointer
+  therefore do not draw it (CesiumJS watches the camera), an input only draws it 10 times a second, and the
+  preloading waits while the pointer is used or a page is open. The 3D preview of the gear keeps its context on a
+  computer, as a new one froze each opening of the settings for up to 0.3 s.
 - While the flight plays, the camera never stops, so the other directions are loaded every 500 ms
   instead of 150 ms, without the track, the names and the paraglider, and not during a gesture. With
   2 antialiasing samples instead of 4 on dense screens, and without order independent translucency,

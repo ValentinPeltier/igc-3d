@@ -312,8 +312,9 @@ export const MOUSE_SMOOTHING_MS = 60;
 /** Antialiasing samples of the map. On dense screens, two are enough and much faster. */
 export const MSAA_SAMPLES = { normal: 4, dense: 2 } as const;
 
-/** The map is only drawn when it changes. It still draws this long after an input of the user. */
+/** The map is only drawn when it changes. It still draws this long after an input of the user, this often. */
 export const RENDER_AFTER_INPUT_MS = 1000;
+export const RENDER_INPUT_INTERVAL_MS = 100;
 /** And this often without any change, in case one was missed. */
 export const RENDER_IDLE_INTERVAL_MS = 500;
 
@@ -332,6 +333,8 @@ export const VIEW_DETAILS = {
 export const PRELOAD_DIRECTIONS = 5;
 /** Tile detail of these directions, as a multiple of the normal error: 2 loads 4 times less. */
 export const PRELOAD_ERROR_FACTOR = 2;
+/** No preloading this long after the pointer or the keyboard was used: a pass would delay the interface. */
+export const PRELOAD_QUIET_MS = 500;
 /** Delay between two preloading passes, in milliseconds. */
 export const PRELOAD_INTERVAL_MS = 150;
 /** The same while the flight plays: the camera never stops, and each pass delays a frame. */

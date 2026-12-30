@@ -287,10 +287,14 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     const isFirst = !opened;
     if (isFirst) {
       // Not earlier, to download little on the welcome screen.
-      // The video would show the views from the other directions.
+      // The video would show the views from the other directions. Behind a page or a popup, the passes
+      // would make its animations jerky.
       preloadTilesAround(
         viewer,
-        () => cameraModes.getMode() !== 'pilot' && !videoRecorder.isRecording(),
+        () =>
+          cameraModes.getMode() !== 'pilot' &&
+          !videoRecorder.isRecording() &&
+          document.querySelector('dialog[open]') === null,
       );
       fileDrop.hideWelcome();
       welcomeGlider.remove();
