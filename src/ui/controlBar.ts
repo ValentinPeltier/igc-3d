@@ -16,7 +16,9 @@ import { SeekSlider } from './seekSlider';
 export interface ControlBarActions {
   showInfo: (isShown: boolean) => void;
   showPlaces: (isShown: boolean) => void;
-  startRecordingMode: () => void;
+  startFullscreenMode: () => void;
+  /** Starts or stops the video, and tells whether it is now recording. */
+  toggleVideo: () => boolean;
   openSettings: () => void;
   openAbout: () => void;
   openFilePicker: () => void;
@@ -52,6 +54,7 @@ export function createControlBar(
 
   const pages = createElement('div', 'control-pages');
   pages.append(
+    createRecordButton(actions.toggleVideo),
     createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
     createIconButton('settings', t('controls.settings'), actions.openSettings),
     createIconButton('about', t('controls.about'), actions.openAbout),
@@ -67,7 +70,7 @@ export function createControlBar(
     recenter,
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
-    createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
+    createIconButton('fullscreen', t('controls.fullscreen'), actions.startFullscreenMode),
     pages,
   );
   parent.append(bar);
@@ -103,6 +106,18 @@ export function createControlBar(
       refreshRecenter();
     },
   };
+}
+
+/** Starts the video, then shows how to stop it. */
+function createRecordButton(toggle: () => boolean): HTMLButtonElement {
+  const button = createButton('control-button', '', () => show(toggle()));
+  const show = (isRecording: boolean) => {
+    button.classList.toggle('is-recording', isRecording);
+    button.replaceChildren(createIcon(isRecording ? 'stop' : 'record'));
+    setLabel(button, t(isRecording ? 'controls.stopVideo' : 'controls.recordVideo'));
+  };
+  show(false);
+  return button;
 }
 
 const TOGGLE_LABELS = {

@@ -260,3 +260,11 @@ settings say "coming soon", and no weather is loaded.
 From the list of sites of the FFVL on data.gouv.fr (Licence Ouverte 2.0): France only. The whole file
 (2 MB) is loaded once, when the names are first shown, so no position is sent. ParaglidingEarth, which
 covers the world, was down for maintenance on 2026-12-30.
+
+## Video of the flight
+
+The record button makes a video in the browser: Firefox on Android cannot capture the screen. Each frame
+of the map is copied to a canvas, and the texts of the statistics and of the map credits, which the
+licences require, are drawn over it from where they are on the page. The preloading of the tiles stops
+meanwhile, as its renderings would appear in the video. The former recording mode, which only hides the
+interface, is now named full screen.

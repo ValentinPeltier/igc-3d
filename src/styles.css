@@ -879,13 +879,19 @@ input {
   outline-color: #fff;
 }
 
-/* Recording mode */
+/* Video recording */
 
-.recording-mode .control-bar {
+.control-button.is-recording {
+  color: #ff5a4f;
+}
+
+/* Full screen */
+
+.fullscreen-mode .control-bar {
   display: none;
 }
 
-.recording-hint {
+.fullscreen-hint {
   position: fixed;
   z-index: 4;
   bottom: calc(var(--credits-height) + var(--safe-bottom) + 24px);

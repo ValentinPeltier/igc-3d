@@ -1,21 +1,21 @@
-import { RECORDING_HINT_DURATION_S } from '../config';
+import { FULLSCREEN_HINT_DURATION_S } from '../config';
 import { t } from '../i18n';
 import { createElement } from './dom';
 import { onDoubleTap } from './doubleTap';
 
 /** Prepares the mode without controls, and returns the function that starts it. */
-export function createRecordingMode(parent: HTMLElement, map: HTMLElement): () => void {
-  const hint = createElement('p', 'recording-hint', t('recording.exitHint'));
+export function createFullscreenMode(parent: HTMLElement, map: HTMLElement): () => void {
+  const hint = createElement('p', 'fullscreen-hint', t('fullscreen.exitHint'));
   hint.setAttribute('role', 'status');
   let hintTimeout: ReturnType<typeof setTimeout> | undefined;
 
-  const isRecording = () => document.body.classList.contains('recording-mode');
+  const isFullscreen = () => document.body.classList.contains('fullscreen-mode');
 
   const exit = () => {
-    if (!isRecording()) {
+    if (!isFullscreen()) {
       return;
     }
-    document.body.classList.remove('recording-mode');
+    document.body.classList.remove('fullscreen-mode');
     clearTimeout(hintTimeout);
     hint.remove();
     if (document.fullscreenElement) {
@@ -31,9 +31,9 @@ export function createRecordingMode(parent: HTMLElement, map: HTMLElement): () =
   });
 
   return () => {
-    document.body.classList.add('recording-mode');
+    document.body.classList.add('fullscreen-mode');
     parent.append(hint);
-    hintTimeout = setTimeout(() => hint.remove(), RECORDING_HINT_DURATION_S * 1000);
+    hintTimeout = setTimeout(() => hint.remove(), FULLSCREEN_HINT_DURATION_S * 1000);
     // The iPhone has no fullscreen for pages: the mode works without it.
     document.documentElement.requestFullscreen?.().catch(() => undefined);
   };

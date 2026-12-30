@@ -99,7 +99,7 @@ export const MIN_DIRECTION_SPEED = 1.5;
 export const MAX_FILE_SIZE_MB = 20;
 
 export const WARNING_DURATION_S = 8;
-export const RECORDING_HINT_DURATION_S = 3;
+export const FULLSCREEN_HINT_DURATION_S = 3;
 
 /** View behind the welcome screen: the Dent de Crolles, in the French Alps. */
 export const WELCOME_VIEW = {
@@ -337,3 +337,10 @@ export const NIGHT_LIGHT_INTENSITY = 1;
 
 /** Where the code is, for those who want to take part. */
 export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';
+
+/** Video of the map: more frames or pixels would slow phones down. */
+export const VIDEO_FRAMES_PER_SECOND = 30;
+export const VIDEO_MAX_SIZE_PX = 1920;
+export const VIDEO_BITS_PER_SECOND = 8_000_000;
+/** The values drawn on the video change less often than the map, and are slow to read. */
+export const VIDEO_OVERLAY_REFRESH_MS = 200;

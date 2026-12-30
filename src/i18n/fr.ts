@@ -29,7 +29,9 @@ export const fr = {
     showInfo: 'Afficher les informations du vol',
     hidePlaces: 'Masquer les noms des lieux',
     showPlaces: 'Afficher les noms des lieux',
-    recordingMode: 'Mode enregistrement',
+    fullscreen: 'Plein écran',
+    recordVideo: 'Enregistrer une vidéo',
+    stopVideo: 'Arrêter la vidéo',
     settings: 'Paramètres',
     about: 'À propos',
     otherFile: 'Autre fichier',
@@ -39,7 +41,7 @@ export const fr = {
     landing: 'Atterro',
     altitude: '{altitude} m',
   },
-  recording: {
+  fullscreen: {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
   },
   settings: {
@@ -233,6 +235,7 @@ export const fr = {
     unexpected: 'Une erreur inattendue est survenue.',
   },
   warnings: {
+    videoNotSupported: 'Ce navigateur ne permet pas d’enregistrer de vidéo.',
     sitesNotLoaded: 'Décollages et atterrissages indisponibles pour le moment.',
     missingDate: 'Date du vol absente du fichier.',
     pressureAltitudeUsed: 'Altitude GPS absente : altitude barométrique utilisée.',

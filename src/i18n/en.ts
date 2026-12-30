@@ -28,7 +28,9 @@ export const en: Translation = {
     showInfo: 'Show the flight information',
     hidePlaces: 'Hide the place names',
     showPlaces: 'Show the place names',
-    recordingMode: 'Recording mode',
+    fullscreen: 'Full screen',
+    recordVideo: 'Record a video',
+    stopVideo: 'Stop the video',
     settings: 'Settings',
     about: 'About',
     otherFile: 'Other file',
@@ -38,7 +40,7 @@ export const en: Translation = {
     landing: 'Landing',
     altitude: '{altitude} m',
   },
-  recording: {
+  fullscreen: {
     exitHint: 'Double-click or double-tap the screen to exit',
   },
   settings: {
@@ -232,6 +234,7 @@ export const en: Translation = {
     unexpected: 'An unexpected error occurred.',
   },
   warnings: {
+    videoNotSupported: 'This browser cannot record videos.',
     sitesNotLoaded: 'Take-offs and landings are unavailable for now.',
     missingDate: 'The file does not give the date of the flight.',
     pressureAltitudeUsed: 'No GPS altitude: the barometric altitude is used.',

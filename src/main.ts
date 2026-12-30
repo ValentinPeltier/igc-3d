@@ -30,7 +30,8 @@ import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
 import { FlightInfo } from './ui/flightInfo';
 import { Notifications } from './ui/notifications';
-import { createRecordingMode } from './ui/recordingMode';
+import { VideoRecorder } from './video/videoRecorder';
+import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
 
 const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor', 'clothesColor'];
@@ -128,10 +129,15 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     },
     changeLanguage,
   });
+  const videoRecorder = new VideoRecorder(viewer, () => [
+    document.querySelector<HTMLElement>('.flight-info'),
+    viewer.bottomContainer as HTMLElement,
+  ]);
   const controlBar = createControlBar(document.body, player, cameraModes, {
     showPlaces: (isShown) => placeLabels.setShown(isShown),
     showInfo: (isShown) => flightInfo.setShown(isShown),
-    startRecordingMode: createRecordingMode(document.body, map),
+    startFullscreenMode: createFullscreenMode(document.body, map),
+    toggleVideo: () => toggleVideo(videoRecorder, notifications),
     openSettings: settingsPage.open,
     openAbout,
     openFilePicker: fileDrop.openPicker,
@@ -240,7 +246,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     const { flight, offsetM, isExample } = newFlight;
     if (!opened) {
       // Not earlier, to download little on the welcome screen.
-      preloadTilesAround(viewer, () => cameraModes.getMode() !== 'pilot');
+      // The video would show the views from the other directions.
+      preloadTilesAround(
+        viewer,
+        () => cameraModes.getMode() !== 'pilot' && !videoRecorder.isRecording(),
+      );
       fileDrop.hideWelcome();
     }
     opened = newFlight;
@@ -294,4 +304,14 @@ function toMessage(error: unknown): Message {
   }
   console.error(error);
   return { key: 'errors.unexpected' };
+}
+
+/** Starts or stops the video, and tells whether it is now recording. */
+function toggleVideo(recorder: VideoRecorder, notifications: Notifications): boolean {
+  if (recorder.isRecording()) {
+    recorder.stop();
+  } else if (!recorder.start()) {
+    notifications.showWarnings([{ key: 'warnings.videoNotSupported' }]);
+  }
+  return recorder.isRecording();
 }

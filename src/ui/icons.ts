@@ -5,8 +5,12 @@ const GEAR_TEETH = 8;
 const ICON_PATHS = {
   restart: 'M5 5h2.5v14H5z M20 5v14L9 12z',
   play: 'M7 4.5v15l12.5-7.5z',
+  record:
+    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14z ' +
+    'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
+  stop: 'M6 6h12v12H6z',
   pause: 'M6.5 5h4v14h-4z M13.5 5h4v14h-4z',
-  recording:
+  fullscreen:
     'M4 4h6v2H6v4H4z M14 4h6v6h-2V6h-4z M4 14h2v4h4v2H4z M18 14h2v6h-6v-2h4z',
   settings: `${gearOutline()} M12 8.8a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4z`,
   recenter:
