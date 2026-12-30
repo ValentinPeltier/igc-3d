@@ -5,13 +5,20 @@ import { CameraModes } from './camera/cameraModes';
 import { createGestures } from './camera/gestures';
 import { keepAboveGround } from './camera/groundGuard';
 import { smoothMouseInput } from './camera/inputSmoothing';
-import { DEFAULT_PLACE_CHOICES, EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
+import {
+  DEFAULT_PLACE_CHOICES,
+  EXAMPLE_FLIGHT_PATH,
+  MAX_FILE_SIZE_MB,
+  PARAGLIDER_FAR_MODEL_PATH,
+  PARAGLIDER_MODEL_PATH,
+} from './config';
 import { AppError } from './errors';
 import { getLanguage, type Language, type Message, setLanguage, t } from './i18n';
 import { findLanguage, storeLanguage } from './i18n/language';
 import { parseIgc } from './igc/parseIgc';
 import { prepareFlight } from './igc/prepareFlight';
 import type { Flight, IgcParseResult } from './igc/types';
+import { adaptSharpness } from './map/adaptSharpness';
 import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
 import { measureHeightAboveGround } from './map/heightAboveGround';
@@ -145,6 +152,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       },
   });
   renderOnDemand(viewer, () => videoRecorder.isRecording());
+  // The popup of the video shows a preview, whose size is that of the video.
+  adaptSharpness(
+    viewer,
+    () => videoRecorder.isRecording() || document.querySelector('dialog.popup[open]') !== null,
+  );
   const controlBar = createControlBar(document.body, player, cameraModes, {
     showPlaces: (isShown) => placeLabels.setShown(isShown),
     showInfo: (isShown) => flightInfo.setShown(isShown),
@@ -167,11 +179,15 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   /** Without the 3D model, the site still works with a point. */
   async function showModel(): Promise<void> {
     try {
-      const paint = await loadParagliderModel(PARAGLIDER_MODEL_PATH);
-      paraglider.setModel(paint(settings.get()));
+      const [paint, paintFar] = await Promise.all(
+        [PARAGLIDER_MODEL_PATH, PARAGLIDER_FAR_MODEL_PATH].map(loadParagliderModel),
+      );
+      const showColors = () =>
+        paraglider.setModel({ near: paint!(settings.get()), far: paintFar!(settings.get()) });
+      showColors();
       settings.onChange((changed) => {
         if (COLOR_KEYS.some((key) => changed.has(key))) {
-          paraglider.setModel(paint(settings.get()));
+          showColors();
         }
       });
     } catch (error) {

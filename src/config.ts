@@ -85,6 +85,11 @@ export const PILOT_TRACK_GAP_S = 1;
 export const PILOT_NEAR_M = 0.03;
 
 export const PARAGLIDER_MODEL_PATH = 'models/paraglider.gltf';
+/** The same with few triangles, drawn from this distance, in metres. */
+export const PARAGLIDER_FAR_MODEL_PATH = 'models/paraglider-far.gltf';
+export const PARAGLIDER_FAR_DISTANCE_M = 150;
+/** An enlarged paraglider stays large on the screen from far away: over this size, it keeps its details. */
+export const PARAGLIDER_FAR_MAX_SIZE = 150;
 /** Invented flight that the welcome screen offers. */
 export const EXAMPLE_FLIGHT_PATH = 'flights/example.igc';
 /** Colors used until the user changes them in the settings. */
@@ -170,6 +175,19 @@ export const TOUCH_ROTATE_RATE = 1.77;
 
 /** Rendering density limit: sharper lines on phones without drawing every physical pixel. */
 export const MAX_PIXEL_RATIO = 2;
+/**
+ * While the map moves, it is drawn less sharp if a frame takes longer than `slowMs`, and sharper again under
+ * `fastMs`. `minShare` and `min` limit the loss: half of the full sharpness, and never less than `min` pixels
+ * for a CSS pixel. The map is sharp again `restMs` after it stops.
+ */
+export const SHARPNESS = {
+  slowMs: 25,
+  fastMs: 18,
+  step: 0.75,
+  minShare: 0.5,
+  min: 0.7,
+  restMs: 400,
+} as const;
 
 /** Time constant of the mouse smoothing, in milliseconds: higher is softer but lags more. */
 export const MOUSE_SMOOTHING_MS = 60;

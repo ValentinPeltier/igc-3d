@@ -2,6 +2,7 @@ import {
   Cartesian2,
   Cartesian3,
   Color,
+  DistanceDisplayCondition,
   Ellipsoid,
   type Entity,
   JulianDate,
@@ -23,6 +24,8 @@ import {
 import {
   DEFAULT_MODEL_LOOK,
   FOLLOW_TARGET_HEIGHT_M,
+  PARAGLIDER_FAR_DISTANCE_M,
+  PARAGLIDER_FAR_MAX_SIZE,
   PARAGLIDER_MIN_PIXEL_SIZE,
   PARAGLIDER_RADIUS_M,
 } from '../config';
@@ -42,10 +45,18 @@ export interface ModelLook {
   modelSize: number; // percentage of the real size
 }
 
+/** Addresses of the 3D model, and of its copy for far away. */
+export interface ModelUris {
+  near: string;
+  far: string;
+}
+
 /** The paraglider that moves along the track. */
 export class Paraglider {
   private entity: Entity | undefined;
-  private modelUri: string | null = null;
+  /** The same paraglider with few triangles. The camera and the direction only use the first one. */
+  private farEntity: Entity | undefined;
+  private modelUris: ModelUris | null = null;
   private showsHead = true;
   private look: ModelLook = DEFAULT_MODEL_LOOK;
 
@@ -53,34 +64,39 @@ export class Paraglider {
 
   /** Places the paraglider on a new flight, in place of the previous one. */
   place(flight: Flight, offsetM: number): Entity {
-    if (this.entity) {
-      this.viewer.entities.remove(this.entity);
+    const { entities } = this.viewer;
+    for (const entity of [this.entity, this.farEntity]) {
+      if (entity) {
+        entities.remove(entity);
+      }
     }
-    this.entity = this.viewer.entities.add({
-      availability: createAvailability(flight),
-      ...createMotion(flight, offsetM),
-    });
+    const motion = { availability: createAvailability(flight), ...createMotion(flight, offsetM) };
+    this.entity = entities.add(motion);
+    this.farEntity = entities.add(motion);
     this.refreshLook();
     return this.entity;
   }
 
   /** Changes the path or its altitude. The camera keeps its angle and its zoom. */
   move(flight: Flight, offsetM: number): void {
-    if (this.entity) {
-      const { position, orientation } = createMotion(flight, offsetM);
-      this.entity.availability = createAvailability(flight);
-      this.entity.position = position;
-      this.entity.orientation = orientation;
+    const { position, orientation } = createMotion(flight, offsetM);
+    for (const entity of [this.entity, this.farEntity]) {
+      if (entity) {
+        entity.availability = createAvailability(flight);
+        entity.position = position;
+        entity.orientation = orientation;
+      }
     }
   }
 
   /** Changes the 3D model. Without one, the paraglider is a yellow point. */
-  setModel(uri: string): void {
-    const previous = this.modelUri;
-    this.modelUri = uri;
+  setModel(uris: ModelUris): void {
+    const previous = this.modelUris;
+    this.modelUris = uris;
     this.refreshLook();
     if (previous) {
-      URL.revokeObjectURL(previous);
+      URL.revokeObjectURL(previous.near);
+      URL.revokeObjectURL(previous.far);
     }
   }
 
@@ -137,13 +153,19 @@ export class Paraglider {
   }
 
   private refreshLook(): void {
-    if (!this.entity) {
+    if (!this.entity || !this.farEntity) {
       return;
     }
-    const uri = this.look.showsModel ? this.modelUri : null;
+    const uris = this.look.showsModel ? this.modelUris : null;
+    const hasFar = this.showsHead && this.look.modelSize <= PARAGLIDER_FAR_MAX_SIZE;
+    const limitM = hasFar ? PARAGLIDER_FAR_DISTANCE_M : Infinity;
     // The pilot view has no point to show: the camera is where it would be.
-    this.entity.point = !uri && this.showsHead ? createPoint() : undefined;
-    this.entity.model = uri ? createModel(uri, this.showsHead, this.look) : undefined;
+    this.entity.point = !uris && this.showsHead ? createPoint() : undefined;
+    this.entity.model = uris
+      ? createModel(uris.near, this.showsHead, this.look, [0, limitM])
+      : undefined;
+    this.farEntity.model =
+      uris && hasFar ? createModel(uris.far, true, this.look, [limitM, Infinity]) : undefined;
   }
 }
 
@@ -153,13 +175,19 @@ function createAvailability({ startMs, endMs }: Flight): TimeIntervalCollection 
 }
 
 /** `showsHead` is false in the pilot view, where the eyes are placed on the model at its real size. */
-function createModel(uri: string, showsHead: boolean, look: ModelLook): ModelGraphics {
+function createModel(
+  uri: string,
+  showsHead: boolean,
+  look: ModelLook,
+  [nearM, farM]: readonly [number, number],
+): ModelGraphics {
   const scale = showsHead ? 1 : HIDDEN_SCALE;
   const transformation = new NodeTransformationProperty({ scale: new Cartesian3(scale, scale, scale) });
   const size = showsHead ? look.modelSize / 100 : 1;
   return new ModelGraphics({
     uri,
     scale: size,
+    distanceDisplayCondition: new DistanceDisplayCondition(nearM, farM),
     minimumPixelSize: look.scalesModel ? PARAGLIDER_MIN_PIXEL_SIZE * size : 0,
     nodeTransformations: new PropertyBag(
       Object.fromEntries(HEAD_NODES.map((node) => [node, transformation])),

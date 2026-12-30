@@ -204,6 +204,9 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   2 antialiasing samples instead of 4 on dense screens, and without order independent translucency,
   playing drew about 85 % more frames in Chromium (Intel integrated GPU, CPU slowed down 4 times).
   Headless Firefox showed no difference. Not measured on a phone.
+- While the map moves, a device too slow for all the pixels draws fewer of them (`src/map/sharpness.ts`), and
+  the map is sharp again once it stops. If fewer pixels do not make the frames faster, nothing changes.
+- From 150 m, the paraglider is a lighter model, made by the same script with fewer triangles.
 
 ## Names of the places
 

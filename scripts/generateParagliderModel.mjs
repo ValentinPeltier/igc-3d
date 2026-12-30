@@ -35,6 +35,10 @@ import { add, scale } from './paraglider/vector.mjs';
 import { createLines, createWing } from './paraglider/wing.mjs';
 
 const OUTPUT = new URL('../public/models/paraglider.gltf', import.meta.url);
+const FAR_OUTPUT = new URL('../public/models/paraglider-far.gltf', import.meta.url);
+/** For the model seen from far away: how much its surface may move, and the smallest part kept, in metres. */
+const FAR_MAX_ERROR = 0.02;
+const FAR_MIN_SIZE = 0.25;
 /** Light shines through the fabric of the sail. */
 const SAIL_GLOW = 0.25;
 
@@ -173,6 +177,22 @@ function createHarness() {
   return [...fabrics, ...straps];
 }
 
+/** Keeps what shows from far away: the large parts, with few triangles. */
+function simplifyForFar(parts) {
+  return parts
+    .filter(({ mesh }) => measureSize(mesh) > FAR_MIN_SIZE)
+    .map((part) => ({ ...part, mesh: simplify(part.mesh, FAR_MAX_ERROR) }));
+}
+
+/** Longest side of the box around a mesh. */
+function measureSize({ positions }) {
+  const sides = [0, 1, 2].map((axis) => {
+    const values = positions.map((point) => point[axis]);
+    return Math.max(...values) - Math.min(...values);
+  });
+  return Math.max(...sides);
+}
+
 /** Joins the parts that share a material, and gives a color to each vertex. */
 function groupByMaterial(parts) {
   const groups = new Map();
@@ -194,14 +214,16 @@ function groupByMaterial(parts) {
 const bootParts = createBoots();
 const headParts = [...createHead(), ...createHelmet()];
 const isShell = ({ material }) => material === 'helmet';
+const bodyParts = [...createWing(), ...createHarness(), ...createBody(), ...bootParts];
+const lines = { material: 'line', segments: createLines(RISERS, BRAKE_PULLEYS).flat() };
 const nodes = {
-  body: [
-    ...groupByMaterial([...createWing(), ...createHarness(), ...createBody(), ...bootParts]),
-    { material: 'line', segments: createLines(RISERS, BRAKE_PULLEYS).flat() },
-  ],
+  body: [...groupByMaterial(bodyParts), lines],
   // Apart, because the view from the eyes of the pilot hides them.
   head: groupByMaterial(headParts.filter((part) => !isShell(part))),
   helmet: groupByMaterial(headParts.filter(isShell)),
+};
+const farNodes = {
+  paraglider: [...groupByMaterial(simplifyForFar([...bodyParts, ...headParts])), lines],
 };
 
 // The origin is where the track reaches the pilot: at the middle of the back, above the feet.
@@ -211,9 +233,12 @@ const offset = [0, -lowest - TRACK_HEIGHT, 0];
 const eyes = add(EYES, offset);
 
 mkdirSync(new URL('.', OUTPUT), { recursive: true });
-writeFileSync(OUTPUT, `${JSON.stringify(createGltf({ nodes, materials: MATERIALS, offset }))}\n`);
+for (const [output, drawn] of [[OUTPUT, nodes], [FAR_OUTPUT, farNodes]]) {
+  const model = createGltf({ nodes: drawn, materials: MATERIALS, offset });
+  writeFileSync(output, `${JSON.stringify(model)}\n`);
+}
 
-for (const [name, parts] of Object.entries(nodes)) {
+for (const [name, parts] of Object.entries({ ...nodes, ...farNodes })) {
   const triangles = parts.reduce((sum, { mesh }) => sum + (mesh?.indices.length ?? 0) / 3, 0);
   console.log(`${name}: ${triangles} triangles`);
 }
