@@ -338,15 +338,16 @@ const neckWarmer = blend(
   ),
 );
 
-const headBox = (center, half, radius) => box((p) => subtract(subtract(p, HEAD), center), half, radius);
-/** Sport sunglasses: two lenses that follow the face, and the bridge between them. */
-const lensBox = (side, margin) =>
-  headBox([0.1, 0.004, 0.035 * side], [0.055, 0.021 - margin, 0.032 - margin], 0.013 - margin);
-const glasses = intersect(
-  0.002,
-  inflate(skull, 0.013),
-  union(lensBox(-1, 0), lensBox(1, 0), headBox([0.1, 0.014, 0], [0.05, 0.0055, 0.012], 0.003)),
-);
+/** Height of the edges of the sunglasses above the eyes, at a distance from the middle of the face. */
+const shieldTop = (across) => 0.028 - 1.2 * across * across;
+const shieldBottom = (across) => -0.03 + 2.6 * across * across + 0.017 * Math.exp(-((across / 0.015) ** 2));
+/** Sport sunglasses: one large screen around the face, cut out over the nose. The margins make it smaller. */
+const createShield = (top, bottom, end) => (p) => {
+  const [forward, up, across] = subtract(p, HEAD);
+  const [high, low] = [shieldTop(across) - top, shieldBottom(across) + bottom];
+  return box((q) => q, [0.06 - end, (high - low) / 2, 0.1], 0.008)([forward - 0.1, up - (high + low) / 2, across]);
+};
+const glasses = intersect(0.002, inflate(skull, 0.013), createShield(0, 0, 0));
 
 const HELMET_CENTER = add(HEAD, [-0.014, 0.034, 0]);
 /** Sides of the ridge on the top of the helmet, wider at the back. */
@@ -385,8 +386,8 @@ export const head = { face, neckWarmer, glasses, earPads, helmet };
 
 /** Negative on the dark lower edge of the helmet. */
 export const helmetTrim = (p) => helmetBottom(p) - 0.006;
-/** Negative on the glass of the sunglasses. */
-export const sunglassLens = union(lensBox(-1, 0.0035), lensBox(1, 0.0035));
+/** Negative on the glass of the sunglasses, under a thicker upper frame. */
+export const sunglassLens = createShield(0.0065, 0.002, 0.007);
 
 /** Point of a surface seen from inside, in a direction, pushed away by `gap`. */
 function project(shape, from, direction, gap) {
@@ -436,7 +437,7 @@ export function createChinStrap() {
 export function createGlassesArms() {
   return mergeMeshes(
     [-1, 1].map((side) => {
-      const path = [0.066, 0.045, 0.02, -0.01].map((forward) => {
+      const path = [0.05, 0.035, 0.015, -0.01].map((forward) => {
         const from = add(HEAD, [forward, 0.012, 0]);
         return project(skull, from, [0, 0, side], 0.004);
       });
