@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Cartesian3, Entity, Label, PerspectiveFrustum, Primitive, Viewer } from 'cesium';
+import { FOLLOW_TARGET_HEIGHT_M } from '../../src/config';
 
 declare global {
   interface Window {
@@ -46,7 +47,7 @@ export interface CameraState {
   distanceM: number;
   /** Side of the paraglider that the camera sees, from its direction of flight. */
   sideDeg: number;
-  /** Angle between the middle of the view and the paraglider. */
+  /** Angle between the middle of the view and the lines of the paraglider, which the camera looks at. */
   offCenterDeg: number;
   x: number;
   y: number;
@@ -55,7 +56,7 @@ export interface CameraState {
 
 /** Measures the camera, and its place around the paraglider. */
 export function readCamera(page: Page): Promise<CameraState> {
-  return page.evaluate(() => {
+  return page.evaluate((targetHeightM) => {
     const { camera, clock, entities, scene } = window.testViewer;
     const degrees = 180 / Math.PI;
     type Vector = Pick<Cartesian3, 'x' | 'y' | 'z'>;
@@ -76,6 +77,10 @@ export function readCamera(page: Page): Promise<CameraState> {
     const up = { x: position.x / radius, y: position.y / radius, z: position.z / radius };
     const fromParaglider = subtract(camera.positionWC, position);
     const right = cross(forward, up);
+    // As high above the pilot as the paraglider is drawn large.
+    const height = targetHeightM * (paraglider.model?.scale?.getValue(clock.currentTime) ?? 0);
+    const target = { x: position.x + up.x * height, y: position.y + up.y * height, z: position.z + up.z * height };
+    const fromTarget = subtract(camera.positionWC, target);
     const roll = camera.roll * degrees;
     return {
       fieldOfViewDeg: (camera.frustum as PerspectiveFrustum).fov! * degrees,
@@ -86,12 +91,12 @@ export function readCamera(page: Page): Promise<CameraState> {
       distanceM: size(fromParaglider),
       sideDeg: Math.atan2(dot(fromParaglider, right), dot(fromParaglider, forward)) * degrees,
       offCenterDeg:
-        Math.acos(Math.min(-dot(camera.directionWC, fromParaglider) / size(fromParaglider), 1)) * degrees,
+        Math.acos(Math.min(-dot(camera.directionWC, fromTarget) / size(fromTarget), 1)) * degrees,
       x: camera.positionWC.x,
       y: camera.positionWC.y,
       z: camera.positionWC.z,
     };
-  });
+  }, FOLLOW_TARGET_HEIGHT_M);
 }
 
 /** Difference between two angles in degrees, from 0 to 180: a heading of 0 may read 359.999. */
