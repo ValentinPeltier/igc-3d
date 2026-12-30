@@ -9,6 +9,7 @@ import {
   createChinStrap,
   createGlassesArms,
   createLaces,
+  createShell,
   createSoles,
   createVents,
   EYES,
@@ -16,7 +17,6 @@ import {
   hands,
   HEAD,
   head,
-  helmetTrim,
   jacket,
   pastCuffs,
   sunglassLens,
@@ -93,14 +93,6 @@ function createHead() {
   ];
 }
 
-function createHelmet() {
-  return build(scene, head.helmet, headBounds, 0.0075, {
-    cover: inflate(head.face, -0.002),
-    regions: [{ material: 'helmetTrim', field: helmetTrim }],
-    material: 'helmet',
-  });
-}
-
 function createBody() {
   return [
     ...build(scene, jacket, [[-0.5, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
@@ -125,7 +117,7 @@ function createHarness() {
   return [...fabrics, ...straps];
 }
 
-const headParts = [...createHead(), ...createHelmet()];
+const headParts = [...createHead(), ...createShell()];
 const isShell = ({ material }) => material === 'helmet';
 const bodyParts = [...createWing(), ...createHarness(), ...createBody(), ...createBoots()];
 const lines = { material: 'line', segments: createLines(RISERS, BRAKE_PULLEYS).flat() };

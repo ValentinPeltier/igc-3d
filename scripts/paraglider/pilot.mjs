@@ -409,11 +409,12 @@ const smoothShell = blend(
   ellipsoid(add(HEAD, [-0.045, -0.025, 0]), [0.106, 0.075, 0.106]),
 );
 const helmetShell = blend(
-  0.006,
+  0.014,
   smoothShell,
-  intersect(0.004, inflate(smoothShell, 0.0085), ridgeSide),
+  intersect(0.012, inflate(smoothShell, 0.006), ridgeSide),
   // The short peak, which goes along the forehead.
-  ellipsoid(add(HEAD, [0.028, 0.058, 0]), [0.125, 0.015, 0.108]),
+  // Its underside stays above the lower edge: a cut that grazes it leaves a ragged lip.
+  ellipsoid(add(HEAD, [0.028, 0.062, 0]), [0.124, 0.0125, 0.108]),
 );
 /** Lower edge: above the eyes at the front, then behind the ears down to the neck. */
 const helmetEdge = (p) => HEAD[1] + 0.046 - 0.112 * smoothStep(0.03, -0.055, p[0] - HEAD[0]);
@@ -434,8 +435,6 @@ export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };
 export const head = { face, neckWarmer, glasses, earPads, helmet };
 
-/** Negative on the dark lower edge of the helmet. */
-export const helmetTrim = (p) => helmetBottom(p) - 0.006;
 /** Negative on the glass of the sunglasses, under a thicker upper frame. */
 export const sunglassLens = createShield(0.0065, 0.002, 0.007);
 
@@ -452,6 +451,80 @@ function project(shape, from, direction, gap) {
 function createBandOn(shape, directions, width, thickness, gap) {
   const path = directions.map((direction) => project(shape, HELMET_CENTER, normalize(direction), gap));
   return createBand(path, path.map((point) => normalize(gradient(shape, point))), width, thickness);
+}
+
+const SHELL_COLUMNS = 64;
+/** Where the rows of the shell are, from the trim to the top: closer on the peak, which bends the most. */
+const SHELL_ROWS = [0, 0.025, 0.055, 0.09, 0.13, 0.175, 0.23, 0.29, 0.36, 0.43, 0.51, 0.59, 0.68, 0.77, 0.86, 0.94];
+const TRIM_HEIGHT = 0.006;
+const LIP_DEPTH = 0.012;
+/** The normals are averaged over this distance: sharper turns than the grid can follow would streak. */
+const NORMAL_STEP = 0.009;
+
+/** Point of the shell seen from the middle of the helmet, coming from outside to reach the edge of the peak. */
+function reachShell(direction) {
+  const at = (reach) => add(HELMET_CENTER, scale(direction, reach));
+  let outside = 0.22;
+  while (helmetShell(at(outside - 0.002)) > 0) {
+    outside -= 0.002;
+  }
+  let inside = outside - 0.002;
+  for (let pass = 0; pass < 12; pass += 1) {
+    const middle = (inside + outside) / 2;
+    [inside, outside] = helmetShell(at(middle)) > 0 ? [inside, middle] : [middle, outside];
+  }
+  return at(outside);
+}
+
+const directionAt = (around, up) => [Math.cos(up) * Math.cos(around), Math.sin(up), Math.cos(up) * Math.sin(around)];
+
+/** Angle above the middle of the helmet where the shell is `height` above its lower edge. */
+function findHeight(around, height) {
+  let [below, above] = [-Math.PI / 2.2, Math.PI / 2.2];
+  for (let pass = 0; pass < 14; pass += 1) {
+    const middle = (below + above) / 2;
+    [below, above] = helmetBottom(reachShell(directionAt(around, middle))) > height ? [below, middle] : [middle, above];
+  }
+  return above;
+}
+
+/** Joins two rings of as many vertices, the second above the first. */
+function joinRings(mesh, lower, upper) {
+  lower.forEach((vertex, column) => {
+    const next = (column + 1) % lower.length;
+    mesh.indices.push(vertex, upper[column], lower[next], lower[next], upper[column], upper[next]);
+  });
+}
+
+/**
+ * The shell and its dark lower edge, as an even grid: cut from a solid and then simplified, its glossy
+ * surface showed every triangle.
+ */
+export function createShell() {
+  const [shell, trim] = [createMesh(), createMesh()];
+  const columns = Array.from({ length: SHELL_COLUMNS }, (_, column) => {
+    const around = (2 * Math.PI * column) / SHELL_COLUMNS;
+    return { around, edge: findHeight(around, 0), paint: findHeight(around, TRIM_HEIGHT) };
+  });
+  const addRing = (mesh, upOf, place = (point) => point, normalOf) =>
+    columns.map((column) => {
+      const point = reachShell(directionAt(column.around, upOf(column)));
+      return addVertex(mesh, place(point), normalOf?.(point) ?? normalize(gradient(helmetShell, point, NORMAL_STEP)));
+    });
+  const inward = (point) => add(point, scale(normalize(subtract(HELMET_CENTER, point)), LIP_DEPTH));
+  const down = () => [0, -1, 0];
+  // The lip under the edge, then the trim above it.
+  joinRings(trim, addRing(trim, ({ edge }) => edge, inward, down), addRing(trim, ({ edge }) => edge, undefined, down));
+  joinRings(trim, addRing(trim, ({ edge }) => edge), addRing(trim, ({ paint }) => paint));
+  const rings = SHELL_ROWS.map((row) => addRing(shell, ({ paint }) => paint + (Math.PI / 2 - paint) * row));
+  rings.slice(1).forEach((ring, index) => joinRings(shell, rings[index], ring));
+  const top = reachShell([0, 1, 0]);
+  const apex = addVertex(shell, top, normalize(gradient(helmetShell, top, NORMAL_STEP)));
+  rings.at(-1).forEach((vertex, column, ring) => shell.indices.push(vertex, apex, ring[(column + 1) % ring.length]));
+  return [
+    { material: 'helmet', mesh: shell },
+    { material: 'helmetTrim', mesh: trim },
+  ];
 }
 
 /** Dark slots that let the air in: two at the front, and three on each side. */
