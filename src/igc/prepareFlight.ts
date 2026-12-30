@@ -60,7 +60,7 @@ export function prepareFlight(
     startMs: points[0]!.timeMs,
     endMs: points[points.length - 1]!.timeMs,
     hasDate: result.header.date !== null,
-    pilot: result.header.pilot,
+    details: result.header.details,
     altitudeSource,
     warnings,
   };

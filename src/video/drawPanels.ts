@@ -28,10 +28,16 @@ function drawTexts(context: CanvasRenderingContext2D, panel: HTMLElement): void 
     const text = node.textContent?.replace(/\s+/g, ' ').trim();
     range.selectNodeContents(node);
     const box = range.getBoundingClientRect();
-    if (text && box.width > 0 && !element.closest('button')) {
+    if (text && box.width > 0 && !element.closest('button') && !isScrolledOut(box, element)) {
       drawText(context, text, box, element);
     }
   }
+}
+
+/** The long statistics scroll: what the page hides must stay out of the video. */
+function isScrolledOut(box: DOMRect, element: HTMLElement): boolean {
+  const view = element.closest('.stats')?.getBoundingClientRect();
+  return view !== undefined && (box.top < view.top || box.bottom > view.bottom);
 }
 
 function drawText(

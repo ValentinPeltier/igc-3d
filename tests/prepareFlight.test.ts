@@ -19,7 +19,7 @@ describe('prepareFlight', () => {
     const flight = prepareFlight(parseIgc(shortFlight));
     expect(flight.startMs).toBe(Date.UTC(2026, 6, 29, 10, 0, 0));
     expect(flight.endMs).toBe(Date.UTC(2026, 6, 29, 10, 0, 5));
-    expect(flight.pilot).toBe('Jean Dupont');
+    expect(flight.details.pilot).toBe('Jean Dupont');
     expect(flight.altitudeSource).toBe('gps');
     expect(flight.warnings).toEqual([]);
   });

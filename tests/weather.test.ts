@@ -13,7 +13,7 @@ function createFlight(date: string): Flight {
     startMs,
     endMs: startMs + HOUR_MS / 2,
     hasDate: true,
-    pilot: null,
+    details: {},
     altitudeSource: 'gps',
     warnings: [],
   };

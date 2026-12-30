@@ -1,11 +1,28 @@
 import { formatDuration, formatNumber, formatSignedNumber, t } from '../i18n';
 import { computeFlightStats, type FlightStats } from '../igc/flightStats';
-import type { Flight } from '../igc/types';
+import type { Flight, FlightDetail, FlightDetails } from '../igc/types';
 import { createButton, createElement, setLabel, setText, withUnit } from './dom';
 import { createIcon } from './icons';
 
 const KMH_PER_MS = 3.6;
 const UNKNOWN = '–';
+
+/** Order of the lines read from the file. */
+const DETAILS: readonly FlightDetail[] = [
+  'pilot',
+  'passenger',
+  'glider',
+  'gliderId',
+  'site',
+  'club',
+  'competitionId',
+  'competitionClass',
+  'instrument',
+  'hardware',
+  'firmware',
+  'gps',
+  'pressureSensor',
+];
 
 type Row = [label: string, value: string | HTMLElement];
 
@@ -30,7 +47,6 @@ export class FlightStatsPanel {
   setFlight(flight: Flight): void {
     const stats = computeFlightStats(flight.points);
     this.element.replaceChildren(
-      ...(flight.pilot ? [createElement('p', 'stats-pilot', flight.pilot)] : []),
       createGroup(t('stats.altitude'), [
         [t('stats.heightAboveGround'), this.height],
         [t('stats.takeoff'), metres(stats.takeoffAltitude)],
@@ -47,6 +63,7 @@ export class FlightStatsPanel {
         [t('stats.maxSink'), metresPerSecond(stats.maxSink)],
       ]),
       createGroup(t('stats.flight'), describeFlight(stats)),
+      ...createDetails(flight.details),
     );
   }
 
@@ -70,6 +87,20 @@ function describeFlight(stats: FlightStats): Row[] {
     [t('stats.duration'), formatDuration(stats.durationS)],
     [t('stats.distance'), withUnit(kilometres, t('units.kilometre'))],
   ];
+}
+
+/** What the file says about the pilot, the wing and the instrument. Nothing when it says nothing. */
+function createDetails(details: FlightDetails): HTMLElement[] {
+  const rows = DETAILS.flatMap((detail): Row[] => {
+    const value = details[detail];
+    return value ? [[t(`stats.details.${detail}`), value]] : [];
+  });
+  if (rows.length === 0) {
+    return [];
+  }
+  const group = createGroup(t('stats.file'), rows);
+  group.classList.add('stats-details');
+  return [group];
 }
 
 function createGroup(title: string, rows: Row[]): HTMLElement {

@@ -1,8 +1,26 @@
 import { AppError } from '../errors';
-import type { IgcFix, IgcHeader, IgcParseResult } from './types';
+import type { FlightDetail, FlightDetails, IgcFix, IgcHeader, IgcParseResult } from './types';
 
 const DATE_RECORD = /^HFDTE(?:DATE:)?(\d{2})(\d{2})(\d{2})/;
-const PILOT_RECORD = /^HFPLT[^:]*:(.*)$/;
+/** Header lines: a source (F, O or P), a code of three letters, a name, then the value after a colon. */
+const HEADER_RECORD = /^H[FOP]([A-Z]{3})[^:]*:(.*)$/i;
+const DETAIL_CODES: Record<string, FlightDetail> = {
+  PLT: 'pilot',
+  CM2: 'passenger',
+  GTY: 'glider',
+  GID: 'gliderId',
+  CID: 'competitionId',
+  CCL: 'competitionClass',
+  CLB: 'club',
+  SIT: 'site',
+  FTY: 'instrument',
+  RHW: 'hardware',
+  RFW: 'firmware',
+  GPS: 'gps',
+  PRS: 'pressureSensor',
+};
+/** What instruments write when they do not know a value. */
+const UNKNOWN_VALUE = /^(?:nil|nkn|ntd|none|not ?set|not ?recorded|unknown|undefined|null|n\/?a|[-?.\s]*)$/i;
 const B_RECORD =
   /^B(\d{2})(\d{2})(\d{2})(\d{2})(\d{5})([NS])(\d{3})(\d{5})([EW])([AV])([-\d]\d{4})([-\d]\d{4})/;
 
@@ -27,7 +45,7 @@ export function parseIgc(text: string): IgcParseResult {
   if (fixes.length === 0) {
     throw new AppError('errors.noGpsFixes');
   }
-  return { header: { date: findDate(lines), pilot: findPilot(lines) }, fixes, skippedLines };
+  return { header: { date: findDate(lines), details: findDetails(lines) }, fixes, skippedLines };
 }
 
 function parseFix(line: string): IgcFix | null {
@@ -70,8 +88,18 @@ function findDate(lines: string[]): IgcHeader['date'] {
   };
 }
 
-function findPilot(lines: string[]): string | null {
-  return findMatch(lines, PILOT_RECORD)?.[1]?.trim() || null;
+function findDetails(lines: string[]): FlightDetails {
+  const details: FlightDetails = {};
+  for (const line of lines) {
+    const match = HEADER_RECORD.exec(line);
+    const detail = match && DETAIL_CODES[match[1]!.toUpperCase()];
+    // Makes and models are often joined by a comma without a space.
+    const value = match?.[2]!.trim().replace(/,(?=\S)/g, ', ') ?? '';
+    if (detail && !details[detail] && !UNKNOWN_VALUE.test(value)) {
+      details[detail] = value;
+    }
+  }
+  return details;
 }
 
 function findMatch(lines: string[], pattern: RegExp): RegExpExecArray | null {

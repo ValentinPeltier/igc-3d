@@ -11,11 +11,25 @@ describe('parseIgc', () => {
   });
 
   it('reads the pilot', () => {
-    expect(parseIgc(shortFlight).header.pilot).toBe('Jean Dupont');
+    expect(parseIgc(shortFlight).header.details).toEqual({ pilot: 'Jean Dupont' });
   });
 
-  it('returns no date and no pilot when they are missing or empty', () => {
-    expect(parseIgc(`HFPLTPILOT: \n${FIX}`).header).toEqual({ date: null, pilot: null });
+  it('reads the wing, the site and the instrument', () => {
+    const headers = ['HFGTYGLIDERTYPE:Wing GT', 'HOSITSite:Some hill: north', 'HFFTYFRTYPE:Maker,Model 2'];
+    expect(parseIgc([...headers, FIX].join('\n')).header.details).toEqual({
+      glider: 'Wing GT',
+      site: 'Some hill: north',
+      instrument: 'Maker, Model 2',
+    });
+  });
+
+  it('ignores the values that the instrument does not know', () => {
+    const headers = ['HFGIDGLIDERID:N/A', 'HFCIDCOMPETITIONID:', 'HFPLTPILOT:NIL', 'HFPLTPILOT:Nila', 'HFDTM100GPSDATUM:WGS-84'];
+    expect(parseIgc([...headers, FIX].join('\n')).header.details).toEqual({ pilot: 'Nila' });
+  });
+
+  it('returns no date and no details when they are missing or empty', () => {
+    expect(parseIgc(`HFPLTPILOT: \n${FIX}`).header).toEqual({ date: null, details: {} });
   });
 
   it('reads the position and altitudes of each point', () => {

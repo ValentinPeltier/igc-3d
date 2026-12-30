@@ -10,9 +10,27 @@ export interface IgcFix {
   has3dFix: boolean;        // true when the validity flag is 'A'
 }
 
+/** What the file says about the flight, without the lines that are missing or empty. */
+export type FlightDetails = Partial<Record<FlightDetail, string>>;
+
+export type FlightDetail =
+  | 'pilot'
+  | 'passenger'
+  | 'glider'
+  | 'gliderId'
+  | 'competitionId'
+  | 'competitionClass'
+  | 'club'
+  | 'site'
+  | 'instrument'
+  | 'hardware'
+  | 'firmware'
+  | 'gps'
+  | 'pressureSensor';
+
 export interface IgcHeader {
   date: { day: number; month: number; year: number } | null;
-  pilot: string | null;
+  details: FlightDetails;
 }
 
 export interface IgcParseResult {
@@ -36,7 +54,7 @@ export interface Flight {
   startMs: number;
   endMs: number;
   hasDate: boolean;         // false when the file has no date: only the time of day is right
-  pilot: string | null;
+  details: FlightDetails;
   altitudeSource: 'gps' | 'pressure';
   warnings: Message[];      // shown to the user through t()
 }

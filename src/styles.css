@@ -253,6 +253,13 @@ input {
 
 /* The altitudes fill the first column, and the shorter groups stack in the second. */
 .stats {
+  /* Above the control bar, whose height is that of the largest layout. The rest scrolls. */
+  max-height: calc(100dvh - 250px - var(--safe-top) - var(--safe-bottom));
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px 32px;
@@ -263,13 +270,25 @@ input {
   grid-row: span 3;
 }
 
-.stats-pilot {
+/* What the file says: names of any length, over the whole width. */
+.stats-details {
   grid-column: 1 / -1;
-  overflow: hidden;
-  margin: 0;
-  color: var(--text-quiet);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.stats-details .stats-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  column-gap: 32px;
+}
+
+.stats-details .stats-row {
+  gap: 20px;
+}
+
+.stats-details .stats-value {
+  overflow-wrap: anywhere;
+  text-align: right;
+  white-space: normal;
 }
 
 .stats-title {
@@ -1338,6 +1357,7 @@ button[title] {
   }
 
   .stats {
+    max-height: calc(100dvh - 140px - var(--safe-top) - var(--safe-bottom));
     grid-template-columns: repeat(4, 1fr);
     padding-bottom: 10px;
     font-size: 15px;
