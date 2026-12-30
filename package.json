@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "generate:model": "node scripts/generateParagliderModel.mjs",
+    "generate:harnesses": "node --experimental-strip-types scripts/generateHarnessModels.mjs",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test"
   },

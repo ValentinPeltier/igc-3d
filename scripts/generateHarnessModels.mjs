@@ -1,0 +1,116 @@
+// Generates public/models/harnesses/<id>.gltf and <id>-far.gltf: the pilot in each harness, without wing, lines
+// nor helmet. Same axes and origin as paraglider.gltf, so that the wing and the helmet files line up with them.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createGltf } from './paraglider/gltf.mjs';
+import { around, build, createGlove, groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
+import { PODS } from './paraglider/harnesses/pods.mjs';
+import { SEATED } from './paraglider/harnesses/seated.mjs';
+import { rig } from './paraglider/harnesses/common.mjs';
+import {
+  boots,
+  createGlassesArms,
+  createLaces,
+  createSoles,
+  gloves,
+  HEAD,
+  head,
+  jacket,
+  pastCuffs,
+  sunglassLens,
+  trousers,
+} from './paraglider/pilot.mjs';
+import { inflate, intersect, union } from './paraglider/shapes.mjs';
+import { shadeHollows } from './paraglider/surface.mjs';
+import { HARNESSES } from '../src/gear/harnesses.ts';
+
+const OUTPUT = new URL('../public/models/harnesses/', import.meta.url);
+/** Same as paraglider.gltf: the origin is at the middle of the back. */
+const TRACK_HEIGHT = 0.451;
+const SEATED_BOUNDS = [[-0.6, -0.09, -0.35], [0.36, 0.9, 0.35]];
+
+function createHead(scene) {
+  const { face, neckWarmer, glasses } = head;
+  const headBounds = around(HEAD, 0.24);
+  return [
+    ...build(scene, face, headBounds, 0.01, { cover: union(glasses, neckWarmer), material: 'skin' }),
+    ...build(scene, neckWarmer, headBounds, 0.01, { cover: jacket, material: 'neckWarmer' }),
+    ...build(scene, glasses, headBounds, 0.0045, {
+      cover: inflate(face, -0.004),
+      regions: [{ material: 'lens', field: sunglassLens }],
+      material: 'glasses',
+    }),
+    { material: 'glasses', mesh: createGlassesArms() },
+  ];
+}
+
+/** The jacket and the gloves, and the legs when the harness does not hide them. */
+function createBody(scene, { shell, hasLegs }) {
+  const cuffs = [-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)));
+  const legs = hasLegs
+    ? [
+        ...build(scene, trousers, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
+          cover: union(shell, jacket),
+          material: 'jacket',
+        }),
+        ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { cover: trousers, material: 'boot' }),
+        { material: 'sole', mesh: createSoles() },
+        { material: 'laces', mesh: createLaces() },
+      ]
+    : [];
+  return [
+    ...build(scene, jacket, [[-0.5, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
+      cover: hasLegs ? union(shell, trousers, ...cuffs) : union(shell, ...cuffs),
+      material: 'jacket',
+    }),
+    ...[-1, 1].flatMap((side) => createGlove(scene, side)),
+    ...legs,
+  ];
+}
+
+function createHarness(scene, { shell, hasLegs, regions, material, details, bounds = SEATED_BOUNDS }) {
+  const fabrics = build(scene, shell, bounds, 0.0125, {
+    cover: hasLegs ? union(jacket, trousers) : jacket,
+    regions,
+    material,
+    maxError: 0.002,
+  });
+  const sewn = [...rig(shell, hasLegs), ...details].map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
+  return [...fabrics, ...sewn];
+}
+
+/** The parts that the user colors, in the colors of the first colorway of the harness. */
+function createMaterials(colors) {
+  const recolorable = Object.entries(colors).map(([name, color]) => [name, { color, roughness: 0.7, isSolid: true }]);
+  return {
+    ...Object.fromEntries(recolorable),
+    jacket: { color: '#B91C1C', roughness: 0.7, isSolid: true },
+    lens: { color: '#F59E0B', roughness: 0.08, metallic: 0.85 },
+    matte: { roughness: 0.75 },
+  };
+}
+
+mkdirSync(OUTPUT, { recursive: true });
+for (const harness of [...PODS, ...SEATED]) {
+  const { id, shell, hasLegs } = harness;
+  const scene = union(
+    jacket,
+    ...(hasLegs ? [trousers, boots] : []),
+    shell,
+    gloves[-1],
+    gloves[1],
+    head.face,
+    head.neckWarmer,
+    head.glasses,
+  );
+  const headParts = createHead(scene);
+  const bodyParts = [...createHarness(scene, harness), ...createBody(scene, harness)];
+  const nodes = { body: groupByMaterial(bodyParts), head: groupByMaterial(headParts) };
+  const farNodes = { paraglider: groupByMaterial(simplifyForFar([...bodyParts, ...headParts])) };
+  const materials = createMaterials(HARNESSES.find((model) => model.id === id).colorways[0].colors);
+  for (const [name, drawn] of [[`${id}.gltf`, nodes], [`${id}-far.gltf`, farNodes]]) {
+    const model = createGltf({ nodes: drawn, materials, offset: [0, -TRACK_HEIGHT, 0] });
+    writeFileSync(new URL(name, OUTPUT), `${JSON.stringify(model)}\n`);
+    const triangles = drawn === nodes ? Object.values(nodes).flat() : drawn.paraglider;
+    console.log(`${name}: ${triangles.reduce((sum, { mesh }) => sum + mesh.indices.length / 3, 0)} triangles`);
+  }
+}

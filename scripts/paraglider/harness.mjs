@@ -81,11 +81,11 @@ const reinforcedHeight = (x) => 0.165 + 0.12 * smoothStep(-0.2, -0.5, x);
 /** Negative on the reinforced fabric, which goes a little under its seam. */
 export const reinforcement = ([x, y]) => y - reinforcedHeight(x) - 0.007;
 
-/** Moves a point close to the harness onto its surface. */
-function placeOnHarness(near) {
+/** Moves a point close to a harness onto its surface. */
+export function placeOnHarness(near, surface = harness) {
   let point = near;
   for (let step = 0; step < 4; step += 1) {
-    point = add(point, scale(normalize(gradient(harness, point, 0.012)), -harness(point)));
+    point = add(point, scale(normalize(gradient(surface, point, 0.012)), -surface(point)));
   }
   return point;
 }
@@ -163,8 +163,11 @@ const SHOULDER_STRAP = pullTight(
   [0.3, 1, 0],
 );
 
-/** Straps, buckles, carabiners, risers and handles. */
-export function createStraps() {
+/**
+ * Straps, buckles, carabiners, risers and handles. `surface` is the harness that the speed cords go through.
+ * The pod of a cocoon hides the leg straps and the bar. The seams and pockets fit the classic harness only.
+ */
+export function createStraps({ surface = harness, hasLegs = true, hasDetails = true } = {}) {
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
     const shoulderStrap = mirrorBand(SHOULDER_STRAP, side);
@@ -173,23 +176,31 @@ export function createStraps() {
     parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.036, 0.013));
     addCarabiner(parts, side);
     addMainStrap(parts, side);
-    addLegStrap(parts, side);
-    addRisers(parts, side);
+    if (hasLegs) {
+      addLegStrap(parts, side);
+    }
+    addRisers(parts, side, surface);
     addBrakeHandle(parts, side);
   }
-  addSpeedBar(parts);
-  addHarnessDetails(parts);
+  if (hasLegs) {
+    addSpeedBar(parts);
+  }
+  if (hasDetails) {
+    addHarnessDetails(parts);
+  }
   addChestStrap(parts);
   addSternumStrap(parts);
-  // Handle of the reserve parachute, on the right side: red, to find it at once.
-  parts.redWebbing.push(
-    createBand(
-      curveThrough([[0.04, 0.27, 0.222], [0.01, 0.242, 0.242], [-0.05, 0.238, 0.244], [-0.09, 0.27, 0.226]], 3),
-      Array.from({ length: 10 }, () => [0, 0, 1]),
-      0.024,
-      0.007,
-    ),
-  );
+  if (hasDetails) {
+    // Handle of the reserve parachute, on the right side: red, to find it at once.
+    parts.redWebbing.push(
+      createBand(
+        curveThrough([[0.04, 0.27, 0.222], [0.01, 0.242, 0.242], [-0.05, 0.238, 0.244], [-0.09, 0.27, 0.226]], 3),
+        Array.from({ length: 10 }, () => [0, 0, 1]),
+        0.024,
+        0.007,
+      ),
+    );
+  }
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
 }
 
@@ -287,7 +298,7 @@ function addMainStrap(parts, side) {
 }
 
 /** Three flat straps sewn together at the carabiner, each with its link to the lines at the top. */
-function addRisers(parts, side) {
+function addRisers(parts, side, surface) {
   const outward = [0, 0, side];
   const bottom = placeInCarabiner(side, 0.002, 0.037);
   const joint = add(bottom, [0.003, 0.075, 0.002 * side]);
@@ -306,7 +317,7 @@ function addRisers(parts, side) {
     parts.metal.push(...createLink(top));
   });
   addPulley(parts, side);
-  addSpeedSystem(parts, side, joint);
+  addSpeedSystem(parts, side, joint, surface);
 }
 
 /** Two short seams across a strap, on both of its sides. */
@@ -337,7 +348,7 @@ function addPulley(parts, side) {
 }
 
 /** Pulleys and cord of the speed bar, along the front riser. */
-function addSpeedSystem(parts, side, joint) {
+function addSpeedSystem(parts, side, joint, surface) {
   const front = onSide(RISERS[0], side);
   const high = add(mix(joint, front, 0.55), [0.019, 0, 0]);
   const low = add(joint, [0.028, 0.035, 0]);
@@ -351,8 +362,8 @@ function addSpeedSystem(parts, side, joint) {
   const end = add(hook, [0, -0.022, 0]);
   parts.buckle.push(createRod([hook, end], 0.0048, 6));
   // Through the harness: in below the carabiner, and out at the front of the seat, down to the bar.
-  const entry = addEyelet(parts, onSide([0.085, 0.43, 0.24], side));
-  const exit = addEyelet(parts, onSide([0.13, 0.15, 0.2], side));
+  const entry = addEyelet(parts, onSide([0.085, 0.43, 0.24], side), surface);
+  const exit = addEyelet(parts, onSide([0.13, 0.15, 0.2], side), surface);
   parts.cord.push(
     createWire([end, entry], 0.0018, 5),
     createWire([exit, onSide(SPEED_BAR_END, side)], 0.0018, 5),
@@ -361,7 +372,7 @@ function addSpeedSystem(parts, side, joint) {
 
 /** Band sewn on the harness through a few points, each moved onto its surface. */
 function sewOnHarness(points, width, thickness) {
-  const path = curveThrough(points.map(placeOnHarness), 3).map(placeOnHarness);
+  const path = curveThrough(points.map((p) => placeOnHarness(p)), 3).map((p) => placeOnHarness(p));
   const outward = path.map((point) => normalize(gradient(harness, point, 0.012)));
   return createBand(path, outward, width, thickness);
 }
@@ -434,9 +445,9 @@ function addHarnessDetails(parts) {
 }
 
 /** Metal ring on the fabric of the harness, where a cord goes through. Returns its center. */
-function addEyelet(parts, near) {
-  const center = placeOnHarness(near);
-  const outward = normalize(gradient(harness, center, 0.012));
+function addEyelet(parts, near, surface) {
+  const center = placeOnHarness(near, surface);
+  const outward = normalize(gradient(surface, center, 0.012));
   parts.metal.push(createRod([add(center, scale(outward, -0.004)), add(center, scale(outward, 0.003))], 0.009, 10));
   parts.buckle.push(createRod([center, add(center, scale(outward, 0.0036))], 0.005, 8));
   return center;
