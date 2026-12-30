@@ -1,5 +1,6 @@
 import type { Colorway, GearModel } from '../gear/colorways';
 import { createElement, keepTranslated } from './dom';
+import { createScrollRow } from './scrollRow';
 
 export interface ColorwayField {
   element: HTMLElement;
@@ -19,8 +20,8 @@ export function createColorwayField(
   const text = createElement('span', 'settings-field-text', label);
   const chosen = createElement('small', 'settings-field-help');
   text.append(chosen);
-  const swatches = createElement('div', 'colorway-list');
-  element.append(text, swatches);
+  const { element: row, list: swatches, refresh } = createScrollRow('colorway-list');
+  element.append(text, row);
   let shown: GearModel | undefined;
 
   const createSwatch = (colorway: Colorway) => {
@@ -45,7 +46,9 @@ export function createColorwayField(
       // Kept while the model stays, for the focus of the keyboard to stay too.
       if (model !== shown) {
         swatches.replaceChildren(...model.colorways.map(createSwatch));
+        swatches.scrollLeft = 0;
         shown = model;
+        refresh();
       }
       for (const radio of swatches.querySelectorAll('input')) {
         radio.checked = radio.value === current.id;

@@ -93,6 +93,8 @@ export const fr = {
     recenterPreview: 'Recentrer l’aperçu',
     parakites: 'Parakites',
     harness: 'Sellette',
+    scrollLeft: 'Voir les choix précédents',
+    scrollRight: 'Voir les choix suivants',
     harnessColorway: 'Coloris de la sellette',
     harnessKinds: { pod: 'Cocons', seated: 'Assises' },
     helmet: 'Casque',

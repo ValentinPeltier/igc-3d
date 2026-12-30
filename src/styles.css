@@ -887,10 +887,68 @@ button[title] {
   outline-offset: 2px;
 }
 
+/* The name, then a whole line of colorways: the height stays the same whatever their number. */
+.colorways {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.colorways .settings-field-text {
+  flex: none;
+}
+
 .colorway-list {
   display: flex;
-  flex-wrap: wrap;
   gap: 4px;
+  /* Room for the focus ring, which the scrolling would cut. */
+  padding: 3px;
+}
+
+.scroll-row {
+  position: relative;
+  min-width: 0;
+}
+
+.scroll-row-list {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.scroll-row-list > * {
+  flex: none;
+}
+
+/* A white glow on the side where more is waiting. */
+.scroll-row-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--touch);
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+}
+
+.scroll-row-arrow.is-left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), transparent);
+}
+
+.scroll-row-arrow.is-right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.55), transparent);
+}
+
+.scroll-row-arrow svg {
+  filter: drop-shadow(0 0 3px #000);
+  rotate: -90deg;
+}
+
+.scroll-row-arrow.is-left svg {
+  rotate: 90deg;
 }
 
 .colorway {

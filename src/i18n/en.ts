@@ -92,6 +92,8 @@ export const en: Translation = {
     recenterPreview: 'Recenter the preview',
     parakites: 'Parakites',
     harness: 'Harness',
+    scrollLeft: 'Show the previous choices',
+    scrollRight: 'Show the next choices',
     harnessColorway: 'Harness colorway',
     harnessKinds: { pod: 'Pods', seated: 'Seated' },
     helmet: 'Helmet',
