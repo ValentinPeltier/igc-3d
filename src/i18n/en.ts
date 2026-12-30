@@ -361,6 +361,9 @@ export const en: Translation = {
     author: 'Author',
     ownWork: 'Paraglider and demo flight',
     ownWorkNote: 'Made for this site. The demo flight is invented.',
+    brands:
+      'This app is not affiliated with any brand. A model is removed at the simple request of its ' +
+      'brand.',
     contribute: 'Take part',
     contributeText:
       'To suggest an idea or report a problem, open an issue. You can ' +

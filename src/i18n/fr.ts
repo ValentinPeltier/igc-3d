@@ -362,6 +362,9 @@ export const fr = {
     author: 'Auteur',
     ownWork: 'Parapente et vol de démo',
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
+    brands:
+      'Cette application n’est affiliée à aucune marque. Un modèle est retiré sur simple demande de ' +
+      'sa marque.',
     contribute: 'Participer',
     contributeText:
       'Pour proposer une idée ou signaler un défaut, ouvrez une issue. ' +
