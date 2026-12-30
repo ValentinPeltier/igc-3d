@@ -65,6 +65,8 @@ Deviations from the plan and tuned settings.
 - The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.
 - The zoom stays the same from one view to another. `src/camera/freeZoom.ts` follows the zooms of the free
   camera: its distance to the paraglider also changes when the user moves the map or the paraglider flies away.
+- The view that follows can keep its angle to the pilot, at the request of the owner: the camera turns around the
+  paraglider as much as its heading does. The user can still turn the view, which then keeps the new angle.
 
 ## Milestones 7 and 8
 

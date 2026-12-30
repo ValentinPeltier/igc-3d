@@ -85,8 +85,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const viewer = createMap(map, notifications);
   pauseBehindPages(viewer);
   const paraglider = new Paraglider(viewer);
-  const cameraModes = new CameraModes(viewer, createGestures(viewer), (time, distanceM) =>
-    paraglider.findTarget(time, distanceM),
+  const cameraModes = new CameraModes(
+    viewer,
+    createGestures(viewer),
+    (time, distanceM) => paraglider.findTarget(time, distanceM),
+    (time) => paraglider.findDirection(time),
   );
   keepAboveGround(viewer, () => cameraModes.getMode() !== 'pilot');
   const player = new Player(viewer);
@@ -169,6 +172,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     openAbout,
     openFilePicker: fileDrop.openPicker,
     recenter: () => cameraModes.recenter(),
+    lockAngle: (isLocked) => cameraModes.setAngleLocked(isLocked),
   });
 
   cameraModes.onChange(() => {

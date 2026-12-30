@@ -27,6 +27,7 @@ export interface ControlBarActions {
   openAbout: () => void;
   openFilePicker: () => void;
   recenter: () => void;
+  lockAngle: (isLocked: boolean) => void;
 }
 
 export interface ControlBar {
@@ -66,8 +67,10 @@ export function createControlBar(
   );
   track.select(trackMode);
   const recenter = createIconButton('recenter', () => t('controls.recenter'), actions.recenter);
-  const refreshRecenter = () => {
+  const angle = createToggleButton('angle', false, actions.lockAngle);
+  const refreshModeButtons = () => {
     recenter.hidden = cameraModes.getMode() !== 'free';
+    angle.hidden = cameraModes.getMode() !== 'follow';
   };
 
   const pages = createElement('div', 'control-pages');
@@ -86,6 +89,7 @@ export function createControlBar(
     speedSelect,
     camera.element,
     recenter,
+    angle,
     track.element,
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
@@ -109,7 +113,7 @@ export function createControlBar(
   onLanguageChange(refreshPosition);
   player.onTick(throttleRefresh(refreshPosition));
   cameraModes.onChange(refreshCamera);
-  cameraModes.onChange(refreshRecenter);
+  cameraModes.onChange(refreshModeButtons);
   document.addEventListener('keydown', (event) => {
     if (!bar.hidden) {
       handleSpaceBar(event, player);
@@ -125,7 +129,7 @@ export function createControlBar(
       seekSlider.setFlight(flight, isSameFlight);
       refreshState();
       refreshCamera();
-      refreshRecenter();
+      refreshModeButtons();
     },
   };
 }
@@ -143,11 +147,12 @@ function createRecordButton(toggle: ControlBarActions['toggleVideo']): HTMLButto
 }
 
 const TOGGLE_LABELS = {
+  angle: { shown: 'controls.freeAngle', hidden: 'controls.lockAngle' },
   info: { shown: 'controls.hideInfo', hidden: 'controls.showInfo' },
   places: { shown: 'controls.hidePlaces', hidden: 'controls.showPlaces' },
 } as const;
 
-/** Button that shows or hides something on the screen, lit while it is shown. */
+/** Button that shows or hides something on the screen, or turns it on or off, lit while it is on. */
 function createToggleButton(
   name: keyof typeof TOGGLE_LABELS,
   isShownAtStart: boolean,

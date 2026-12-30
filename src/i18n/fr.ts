@@ -31,6 +31,8 @@ export const fr = {
       full: 'Trace entière',
       hidden: 'Trace masquée',
     },
+    lockAngle: 'Garder le même angle par rapport au pilote',
+    freeAngle: 'Ne plus garder le même angle par rapport au pilote',
     hideInfo: 'Masquer les informations du vol',
     showInfo: 'Afficher les informations du vol',
     hidePlaces: 'Masquer les noms des lieux',

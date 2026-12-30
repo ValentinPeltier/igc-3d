@@ -30,6 +30,8 @@ export const en: Translation = {
       full: 'Whole track',
       hidden: 'No track',
     },
+    lockAngle: 'Keep the same angle to the pilot',
+    freeAngle: 'Stop keeping the same angle to the pilot',
     hideInfo: 'Hide the flight information',
     showInfo: 'Show the flight information',
     hidePlaces: 'Hide the place names',

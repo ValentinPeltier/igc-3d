@@ -5,12 +5,14 @@ import {
   Color,
   type Entity,
   HeadingPitchRange,
+  Matrix3,
   Matrix4,
   ScreenSpaceEventType,
   type JulianDate,
   type Viewer,
 } from 'cesium';
 import { FOLLOW_VIEW_OFFSET, TOUCH_MIN_DISTANCE_M } from '../config';
+import { measureHeading } from '../map/flightDirection';
 import type { Gestures } from './gestures';
 import { PilotView } from './pilotView';
 
@@ -29,12 +31,16 @@ export class CameraModes {
   /** Place of the camera around the target: metres to the east, to the north and up. */
   private offset = createFirstOffset();
   private readonly pilotView: PilotView;
+  private locksAngle = false;
+  /** Heading of the paraglider that the camera has already turned with. */
+  private lastHeading: number | null = null;
   private readonly listeners = new Set<() => void>();
 
   constructor(
     private readonly viewer: Viewer,
     private readonly gestures: Gestures,
     private readonly findTarget: FindTarget,
+    private readonly findDirection: (time: JulianDate) => Cartesian3 | null,
   ) {
     // Cesium only follows what is drawn on the map: an invisible point is enough.
     // Its outline is black by default, and shows as a dark dot even without a width.
@@ -51,12 +57,14 @@ export class CameraModes {
       ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
     gestures.applyFollowGestures();
+    viewer.scene.preUpdate.addEventListener(() => this.turnWithParaglider());
   }
 
   /** Follows the paraglider of a new flight, from the first view. */
   setParaglider(entity: Entity): void {
     this.paraglider = entity;
     this.offset = createFirstOffset();
+    this.lastHeading = null;
     this.pilotView.resetZoom();
     this.changeMode('follow');
   }
@@ -99,6 +107,38 @@ export class CameraModes {
     for (const listener of this.listeners) {
       listener();
     }
+  }
+
+  /** Keeps the camera on the same side of the pilot while they turn, or lets them turn in front of it. */
+  setAngleLocked(isLocked: boolean): void {
+    this.locksAngle = isLocked;
+    this.lastHeading = null;
+  }
+
+  private turnWithParaglider(): void {
+    const heading = this.locksAngle ? this.measureParagliderHeading() : null;
+    const isStarting = this.mode === 'follow' && !this.isFollowing();
+    if (heading === null || isStarting) {
+      return;
+    }
+    const turn = heading - (this.lastHeading ?? heading);
+    this.lastHeading = heading;
+    if (turn === 0) {
+      return;
+    }
+    if (this.mode === 'follow') {
+      this.viewer.camera.rotate(Cartesian3.UNIT_Z, turn);
+    } else {
+      // For the view to come back on the same side.
+      Matrix3.multiplyByVector(Matrix3.fromRotationZ(-turn), this.offset, this.offset);
+    }
+  }
+
+  private measureParagliderHeading(): number | null {
+    const time = this.viewer.clock.currentTime;
+    const position = this.paraglider?.position?.getValue(time);
+    const direction = this.findDirection(time);
+    return position && direction ? measureHeading(position, direction) : null;
   }
 
   /** Brings the free camera back to the paraglider, with the same zoom. */
