@@ -101,7 +101,7 @@ const trunk = blend(
 );
 const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * 0.68]);
 /** One on each side: wide and flat, barely raised above the chest. */
-const pecs = [-1, 1].map((side) => ellipsoid([-0.197, 0.66, 0.07 * side], [0.032, 0.06, 0.085]));
+const pecs = [-1, 1].map((side) => ellipsoid([-0.197, 0.66, 0.06 * side], [0.032, 0.06, 0.072]));
 const torso = blend(0.03, chestAndBelly, ...pecs);
 
 function createJacket() {
