@@ -8,7 +8,7 @@ declare global {
 }
 
 const RECORD = 'Enregistrer une vidéo';
-const CHOICES = ['Les statistiques', 'La barre de relief', 'L’heure'];
+const CHOICES = ['Statistiques', 'Barre de relief', 'Heure'];
 
 const question = (page: Page) => page.getByRole('dialog', { name: RECORD });
 const tutorial = (page: Page) => page.getByRole('dialog', { name: 'Avant d’enregistrer' });
@@ -77,7 +77,7 @@ test('the video is an MP4 file, and the choices are kept for the next one', asyn
   await openFlight(page);
   const start = (await page.locator('.control-time').textContent())!;
   await press(control(page, RECORD));
-  await press(question(page).getByRole('switch', { name: 'L’heure' }));
+  await press(question(page).getByRole('switch', { name: 'Heure' }));
   await press(question(page).getByRole('button', { name: 'Démarrer' }));
   const stop = control(page, 'Arrêter la vidéo');
   await expect(stop).toBeVisible();
@@ -91,6 +91,6 @@ test('the video is an MP4 file, and the choices are kept for the next one', asyn
   expect(mark).toBe('ftyp');
 
   await press(control(page, RECORD));
-  await expect(question(page).getByRole('switch', { name: 'L’heure' })).not.toBeChecked();
-  await expect(question(page).getByRole('switch', { name: 'Les statistiques' })).toBeChecked();
+  await expect(question(page).getByRole('switch', { name: 'Heure' })).not.toBeChecked();
+  await expect(question(page).getByRole('switch', { name: 'Statistiques' })).toBeChecked();
 });
