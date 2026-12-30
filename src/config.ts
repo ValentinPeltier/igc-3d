@@ -503,3 +503,6 @@ export const VIDEO_MAX_WORKERS = 4;
 export const VIDEO_MAX_FRAME_S = 0.5;
 /** The values drawn on the video change less often than the map, and are slow to read. */
 export const VIDEO_OVERLAY_REFRESH_MS = 200;
+
+/** Name of the file that carries the settings to another device. */
+export const SETTINGS_FILE_NAME = 'igc-3d-settings.json';

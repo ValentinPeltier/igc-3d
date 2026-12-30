@@ -73,6 +73,11 @@ export class SettingsStore {
     this.update(Object.fromEntries(keys.map((key) => [key, DEFAULT_SETTINGS[key]])));
   }
 
+  /** Takes the settings of another device. Those that it does not give get their default values. */
+  replace(values: Partial<Settings>): void {
+    this.update({ ...DEFAULT_SETTINGS, ...values });
+  }
+
   /** Tells whether some of the settings are not at their default values. */
   isChanged(keys: readonly SettingKey[]): boolean {
     return keys.some((key) => this.values[key] !== DEFAULT_SETTINGS[key]);
@@ -86,7 +91,7 @@ export class SettingsStore {
 
   private read(): Partial<Settings> {
     try {
-      return keepValid(JSON.parse(this.storage.getItem(STORAGE_KEY) ?? '{}'));
+      return keepValidSettings(JSON.parse(this.storage.getItem(STORAGE_KEY) ?? '{}'));
     } catch {
       // Private browsing can block the storage, and its content can be damaged.
       return {};
@@ -103,7 +108,7 @@ export class SettingsStore {
 }
 
 /** Drops the values that an older version of the site, or something else, may have stored. */
-function keepValid(stored: unknown): Partial<Settings> {
+export function keepValidSettings(stored: unknown): Partial<Settings> {
   if (typeof stored !== 'object' || stored === null) {
     return {};
   }

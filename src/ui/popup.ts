@@ -8,12 +8,12 @@ export interface Popup {
 }
 
 /** Creates a popup that already has a button to cancel. It is removed from the page once closed. */
-export function createPopup(title: string): Popup {
+export function createPopup(title: string, dismissLabel = t('common.cancel')): Popup {
   const dialog = createElement('dialog', 'popup');
   dialog.setAttribute('aria-label', title);
   dialog.append(createElement('h2', 'popup-title', title));
   const actions = createElement('div', 'popup-actions');
-  actions.append(createButton('popup-action', t('common.cancel'), () => dialog.close()));
+  actions.append(createButton('popup-action', dismissLabel, () => dialog.close()));
   dialog.addEventListener('close', () => dialog.remove());
   return { dialog, actions };
 }

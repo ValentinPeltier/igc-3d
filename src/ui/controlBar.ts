@@ -33,6 +33,8 @@ export interface ControlBarActions {
 }
 
 export interface ControlBar {
+  /** Selects the part of the track that is shown, which an imported file can also change. */
+  setTrackMode: (mode: TrackMode) => void;
   /** Shows the bar for a flight, new or prepared in another way. */
   setFlight: (flight: Flight, isSameFlight: boolean) => void;
   /** Lights the button of the clouds, which the settings can also turn on or off. */
@@ -128,6 +130,7 @@ export function createControlBar(
 
   return {
     setCloudsShown: clouds.set,
+    setTrackMode: track.select,
     setFlight(flight, isSameFlight) {
       bar.hidden = false;
       keepTranslated(date, () =>

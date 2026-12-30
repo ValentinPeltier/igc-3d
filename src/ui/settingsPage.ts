@@ -26,6 +26,7 @@ import { createGearPreview } from './gearPreview';
 import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage } from './page';
 import { SunChart } from './sunChart';
+import { createSettingsTransfer } from './settingsTransfer';
 import { createSkinField } from './skinField';
 import { createTabs } from './tabs';
 
@@ -98,6 +99,7 @@ export function createSettingsPage(
   const { dialog, content } = createPage(parent, 'settings', () => t('settings.title'));
   const offset = createOffsetField(actions.changeOffset);
   const language = createLanguageField(actions.changeLanguage);
+  const transfer = createSettingsTransfer(store, actions.changeLanguage);
   const preview = createGearPreview(actions.loadModel, () => store.get());
   const gear = createGearFields(store, preview.focus);
   store.onChange((changed) => {
@@ -226,12 +228,12 @@ export function createSettingsPage(
       createTab('track', [...track.map((field) => field.element), offset.element]),
       createTab('places', places.map((field) => field.element)),
       createTab('sky', sky.map((field) => field.element)),
-      createTab('general', [...model.map((field) => field.element), language]),
+      createTab('general', [...model.map((field) => field.element), language.element, transfer]),
     ]),
   );
 
   const refresh = () => {
-    for (const field of [...gear.fields, ...model, ...places, ...sky, ...track, ...resets]) {
+    for (const field of [...gear.fields, ...model, language, ...places, ...sky, ...track, ...resets]) {
       field.refresh();
     }
   };
@@ -559,15 +561,14 @@ function createWeatherField(store: SettingsStore): Field {
   };
 }
 
-function createLanguageField(onChange: (language: Language) => void): HTMLElement {
+function createLanguageField(onChange: (language: Language) => void): Field {
   const { element, select } = createChoiceField(
     'language',
     () => t('settings.language'),
     LANGUAGES.map((language) => [language, LANGUAGE_NAMES[language]]),
     onChange,
   );
-  select(getLanguage());
-  return element;
+  return { element, refresh: () => select(getLanguage()) };
 }
 
 /** Creates a line where the user picks one of a few choices, all visible. */

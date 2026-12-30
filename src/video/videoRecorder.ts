@@ -1,5 +1,6 @@
 import type { Viewer } from 'cesium';
 import { VIDEO_FRAMES_PER_SECOND } from '../config';
+import { download } from '../ui/download';
 import type { VideoChoices } from './videoChoices';
 import { VideoFile } from './videoFile';
 import { findVideoName } from './videoFormat';
@@ -79,13 +80,4 @@ export class VideoRecorder {
       }
     });
   }
-}
-
-function download(blob: Blob, name: string): void {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  link.click();
-  // The download starts after the click: the file must still be there.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }

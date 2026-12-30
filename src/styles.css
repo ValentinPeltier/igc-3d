@@ -1243,6 +1243,15 @@ button[title] {
 
 .photo-button {
   align-self: flex-start;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.photo-button,
+.outline-button {
   min-height: var(--touch);
   padding: 0 20px;
   border: 1px solid var(--outline);

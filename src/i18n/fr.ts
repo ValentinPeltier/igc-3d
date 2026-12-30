@@ -153,6 +153,13 @@ export const fr = {
     reset: 'Réinitialiser « {section} »',
     resetQuestion: 'Vos réglages de cet onglet seront perdus.',
     resetConfirm: 'Réinitialiser',
+    transfer: 'Copie des réglages',
+    transferHelp: 'Un fichier pour retrouver vos réglages sur un autre appareil.',
+    export: 'Exporter',
+    import: 'Importer',
+    importTitle: 'Importer des réglages',
+    importQuestion: 'Vos réglages actuels seront remplacés par ceux du fichier.',
+    importError: 'Ce fichier ne contient pas de réglages. Choisissez un fichier exporté depuis IGC 3D.',
   },
   flightInfo: {
     altitude: 'Altitude',

@@ -16,6 +16,7 @@ browser, on a phone or on a computer, in French and in English.
 - Names the summits, passes, lakes, towns and villages, and the take-offs and landings of France.
 - Lets you choose the colors of the wing, the harness, the helmet and the clothes, also from a photo.
 - Records the replay as an MP4 video.
+- Exports the settings to a JSON file, to import them on another device.
 
 A demo flight, which is invented, lets you try it without a file.
 

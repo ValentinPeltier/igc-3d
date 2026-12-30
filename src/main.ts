@@ -213,6 +213,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
 
   settings.onChange((changed) => {
     track.setMode(settings.get().trackMode);
+    controlBar.setTrackMode(settings.get().trackMode);
     controlBar.setCloudsShown(settings.get().showsClouds);
     if (opened && PREPARATION_KEYS.some((key) => changed.has(key))) {
       const flight = prepareFlight(opened.source, settings.get());
