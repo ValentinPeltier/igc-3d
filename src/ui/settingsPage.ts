@@ -1,7 +1,7 @@
 import {
   MANUAL_OFFSET_MAX_M,
   MANUAL_OFFSET_MIN_M,
-  MODEL_SIZE_RANGE,
+  MODEL_SIZES,
   SHOWS_CLOUDS,
 } from '../config';
 import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n';
@@ -30,6 +30,8 @@ const PLACE_KEYS = [
 type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
 
 interface Slider {
+  /** Values of the positions of the slider, when they are not evenly spaced. */
+  values?: readonly number[];
   key: NumberKey;
   label: string;
   help?: string;
@@ -80,7 +82,9 @@ export function createSettingsPage(
       key: 'modelSize',
       label: t('settings.modelSize'),
       help: t('settings.modelSizeHelp'),
-      ...MODEL_SIZE_RANGE,
+      min: 0,
+      max: MODEL_SIZES.length - 1,
+      values: MODEL_SIZES,
       format: formatWithUnit(t('units.percent')),
       isUseful: ({ showsModel }) => showsModel,
     }),
@@ -209,12 +213,14 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
   input.max = String(slider.max);
   input.step = String(slider.step ?? 1);
   const value = createElement('output', 'settings-value');
+  const { values } = slider;
+  const readValue = () => (values ? values[Number(input.value)]! : Number(input.value));
   const showValue = () => {
-    value.textContent = slider.format(Number(input.value));
+    value.textContent = slider.format(readValue());
   };
   input.addEventListener('input', showValue);
   // Only once released, because the whole flight is computed again.
-  input.addEventListener('change', () => store.update({ [slider.key]: Number(input.value) }));
+  input.addEventListener('change', () => store.update({ [slider.key]: readValue() }));
   control.append(input, value);
   const element = createField(slider.label, control, slider.help);
   return {
@@ -222,7 +228,8 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
     refresh: () => {
       input.disabled = !(slider.isUseful?.(store.get()) ?? true);
       element.classList.toggle('is-disabled', input.disabled);
-      input.value = String(store.get()[slider.key]);
+      const current = store.get()[slider.key];
+      input.value = String(values ? findNearest(values, current) : current);
       showValue();
     },
   };
@@ -326,6 +333,12 @@ function createChoiceField<T extends string>(
       }
     },
   };
+}
+
+/** Position of the value of a list that is the closest to the given one. */
+function findNearest(values: readonly number[], target: number): number {
+  const gaps = values.map((value) => Math.abs(value - target));
+  return gaps.indexOf(Math.min(...gaps));
 }
 
 /** Formats the value of a slider where 0 means that the feature is off. */
