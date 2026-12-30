@@ -1,6 +1,6 @@
 // The sail and its lines, with the proportions of a current beginner to intermediate wing of 26 m2:
 // 44 cells, a flat span of 11.5 m for 9.2 m once curved, and three rows of lines.
-import { addVertex, createMesh, mergeMeshes, paint, splitMaterials } from './surface.mjs';
+import { addVertex, createMesh, mergeMeshes } from './surface.mjs';
 import {
   add,
   average,
@@ -137,11 +137,7 @@ function createCell(cell, chordSteps) {
     const span = spanOfRib(cell + across);
     return chordSteps.map(({ x, face }) => {
       const seam = Math.exp(-((Math.min(across, 1 - across) / 0.05) ** 2));
-      return addVertex(mesh, wingPoint(span, x, face, across), [0, 0, 0], 1 - 0.32 * seam, [
-        Math.abs(span),
-        x,
-        face,
-      ]);
+      return addVertex(mesh, wingPoint(span, x, face, across), [0, 0, 0], 1 - 0.32 * seam);
     });
   });
   const isOpen = cell >= CLOSED_CELLS && cell < CELLS - CLOSED_CELLS;
@@ -194,38 +190,24 @@ function setSmoothNormals(mesh) {
 /** Closes a tip with a flat piece of fabric. */
 function createTip(side) {
   const mesh = createMesh();
-  const steps = createChordSteps();
-  const outline = steps.map(({ x, face }) => wingPoint(side, x, face));
+  const outline = createChordSteps().map(({ x, face }) => wingPoint(side, x, face));
   const normal = normalize([0, -0.2, side]);
-  const middle = addVertex(mesh, average(outline), normal, 0.9, [1, 0.5, 1]);
-  outline.forEach((point, index) => addVertex(mesh, point, normal, 0.9, [1, steps[index].x, 1]));
+  const middle = addVertex(mesh, average(outline), normal, 0.9);
+  outline.forEach((point) => addVertex(mesh, point, normal, 0.9));
   for (let vertex = middle + 1; vertex < outline.length; vertex += 1) {
     mesh.indices.push(...(side > 0 ? [middle, vertex, vertex + 1] : [middle, vertex + 1, vertex]));
   }
   return mesh;
 }
 
-/** Curve of the design: it sweeps back from the leading edge, near the middle, to the tips. */
-const designEdge = (span, start, end) => {
-  const ratio = clamp((span - start) / (end - start), 0, 1);
-  return -0.02 + 1.04 * Math.sin((ratio * Math.PI) / 2) ** 0.9;
-};
-
-/** Creates the sail, with its design cut in fabrics of several colors. */
+/** Creates the sail, in one color, with its open cells. */
 export function createWing() {
   const steps = createChordSteps();
   const cells = Array.from({ length: CELLS }, (_, cell) => createCell(cell, steps));
-  const fabric = mergeMeshes([...cells.map(({ mesh }) => mesh), createTip(-1), createTip(1)]);
-  const painted = paint(
-    fabric,
-    [
-      { material: 'sailTip', field: (_, [span, x]) => x - designEdge(span, 0.5, 0.94) },
-      { material: 'sailBand', field: (_, [span, x]) => x - designEdge(span, 0.42, 0.87) },
-      { material: 'sailBand', field: (_, [, x, face]) => (face > 0 ? x - 0.022 : 1) },
-    ],
-    'sail',
-  );
-  return [...splitMaterials(painted), { material: 'intake', mesh: mergeMeshes(cells.map(({ intake }) => intake)) }];
+  return [
+    { material: 'sail', mesh: mergeMeshes([...cells.map(({ mesh }) => mesh), createTip(-1), createTip(1)]) },
+    { material: 'intake', mesh: mergeMeshes(cells.map(({ intake }) => intake)) },
+  ];
 }
 
 /** Creates the lines: main lines from the risers, which split twice before the sail. */

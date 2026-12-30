@@ -53,12 +53,11 @@ const HAND_MAX_ERROR = 0.0014;
 
 /**
  * Materials of the file. Those with a color can be changed by the settings of the site, except the
- * tips, the glass and the lines. `matte` holds the other fabrics, colored vertex by vertex: fewer
+ * glass and the lines. `matte` holds the other fabrics, colored vertex by vertex: fewer
  * materials are faster to draw. The inside of solid parts is never seen, so it is not drawn.
  */
 const MATERIALS = {
   sail: { color: '#FACC15', glow: SAIL_GLOW, roughness: 0.55 },
-  sailTip: { color: '#F8FAFC', glow: SAIL_GLOW, roughness: 0.55 },
   harness: { color: '#1F2937', roughness: 0.7, isSolid: true },
   jacket: { color: '#B91C1C', roughness: 0.7, isSolid: true },
   helmet: { color: '#F8FAFC', roughness: 0.25, isSolid: true },
@@ -69,7 +68,6 @@ const MATERIALS = {
   line: { color: '#E5E7EB', opacity: 0.55 },
 };
 const MATTE_COLORS = {
-  sailBand: '#111827',
   intake: '#111827',
   webbing: '#17191E',
   redWebbing: '#C81E1E',
@@ -117,7 +115,7 @@ const headBounds = around(HEAD, 0.24);
 
 function createBoots() {
   return [
-    ...build(boots, [[0.36, -0.13, -0.25], [0.8, 0.22, 0.25]], 0.009, {
+    ...build(boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, {
       cover: trousers,
       material: 'boot',
     }),
@@ -170,7 +168,7 @@ function createBody() {
       cover: union(harness, trousers, ...[-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)))),
       material: 'jacket',
     }),
-    ...build(trousers, [[-0.3, -0.05, -0.3], [0.66, 0.56, 0.3]], 0.0135, {
+    ...build(trousers, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
       cover: union(harness, jacket),
       material: 'jacket',
     }),
@@ -179,7 +177,7 @@ function createBody() {
 }
 
 function createHarness() {
-  const fabrics = build(harness, [[-0.56, -0.03, -0.27], [0.34, 0.9, 0.27]], 0.0115, {
+  const fabrics = build(harness, [[-0.56, -0.03, -0.35], [0.36, 0.9, 0.35]], 0.0115, {
     cover: union(jacket, trousers),
     material: 'harness',
   });
@@ -221,10 +219,9 @@ function groupByMaterial(parts) {
   }));
 }
 
-const bootParts = createBoots();
 const headParts = [...createHead(), ...createHelmet()];
 const isShell = ({ material }) => material === 'helmet';
-const bodyParts = [...createWing(), ...createHarness(), ...createBody(), ...bootParts];
+const bodyParts = [...createWing(), ...createHarness(), ...createBody(), ...createBoots()];
 const lines = { material: 'line', segments: createLines(RISERS, BRAKE_PULLEYS).flat() };
 const nodes = {
   body: [...groupByMaterial(bodyParts), lines],
@@ -236,10 +233,9 @@ const farNodes = {
   paraglider: [...groupByMaterial(simplifyForFar([...bodyParts, ...headParts])), lines],
 };
 
-// The origin is where the track reaches the pilot: at the middle of the back, above the feet.
-const TRACK_HEIGHT = 0.55;
-const lowest = Math.min(...bootParts.flatMap(({ mesh }) => mesh.positions.map((point) => point[1])));
-const offset = [0, -lowest - TRACK_HEIGHT, 0];
+// The origin is where the track reaches the pilot: at the middle of the back.
+const TRACK_HEIGHT = 0.451;
+const offset = [0, -TRACK_HEIGHT, 0];
 const eyes = add(EYES, offset);
 
 mkdirSync(new URL('.', OUTPUT), { recursive: true });

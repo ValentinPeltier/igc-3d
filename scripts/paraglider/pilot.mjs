@@ -35,10 +35,10 @@ const HEAD = [-0.28, 0.985, 0];
 const UPPER_ARM = 0.29;
 const FOREARM = 0.27;
 
-/** Small differences between the two sides, for a natural pose. */
+/** The knees are wide apart, and the feet cross at the shins: the right leg goes in front of the left one. */
 const LIMBS = {
-  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.05, 0.965, 0.28] },
-  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.06, 0.98, 0.28] },
+  [-1]: { knee: [0.335, 0.41, 0.23], ankle: [0.175, 0.115, -0.06], hand: [0.05, 0.965, 0.28] },
+  1: { knee: [0.335, 0.425, 0.235], ankle: [0.34, 0.1, -0.06], hand: [0.06, 0.98, 0.28] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
@@ -124,15 +124,19 @@ function createTrousers() {
       [mix(knee, ankle, 0.88), 0.058],
     ]);
   });
-  return blend(0.04, ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.185]), ...legs);
+  const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.185]);
+  // Each leg on its own: they would melt into each other where they cross.
+  return union(...legs.map((leg) => blend(0.04, hips, leg)));
 }
 
 /** Axes of a foot: forward, up, and to the side. */
 const feet = [-1, 1].map((side) => {
-  const forward = normalize([1, side > 0 ? 0.02 : -0.16, 0.12 * side]);
-  const up = perpendicular([0, 1, 0], forward);
+  const forward = normalize([1, side > 0 ? -0.1 : -0.22, -0.1 * side]);
   const ankle = onSide(LIMBS[side].ankle, side);
-  const shaftTop = mix(ankle, onSide(LIMBS[side].knee, side), 0.24);
+  const knee = onSide(LIMBS[side].knee, side);
+  // The foot hangs, and turns on its edge with the shin.
+  const up = perpendicular(mix([0, 1, 0], normalize(subtract(knee, ankle)), 0.6), forward);
+  const shaftTop = mix(ankle, knee, 0.24);
   const axes = [forward, up, cross(forward, up)];
   return { side, ankle, shaftTop, axes, toLocal: createAxes(ankle, axes) };
 });
