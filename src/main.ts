@@ -39,6 +39,7 @@ import { createAboutPage } from './ui/aboutPage';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
 import { FlightInfo } from './ui/flightInfo';
+import { createWelcomeGlider } from './ui/welcomeGlider';
 import { Notifications } from './ui/notifications';
 import { VideoRecorder } from './video/videoRecorder';
 import { createVideoToggle } from './video/videoToggle';
@@ -138,6 +139,13 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     notifications.showWarnings([{ key: 'warnings.weatherNotLoaded' }]),
   );
   const loadModel = createModelLoader();
+  const welcomeGlider = createWelcomeGlider(loadModel, () => settings.get());
+  fileDrop.welcome.append(welcomeGlider.element);
+  settings.onChange((changed) => {
+    if ([...OUTFIT_KEYS, 'showsModel', 'leans'].some((key) => changed.has(key as SettingKey))) {
+      welcomeGlider.update();
+    }
+  });
   const settingsPage = createSettingsPage(document.body, settings, {
     loadModel,
     changeOffset: (offsetM) => {

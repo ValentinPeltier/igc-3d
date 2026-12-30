@@ -2,6 +2,8 @@ import { t } from '../i18n';
 import { createButton, createElement, createIconButton } from './dom';
 
 export interface FileDrop {
+  /** The welcome screen. */
+  welcome: HTMLElement;
   /** Opens the file picker. */
   openPicker: () => void;
   /** Shows that a file is being read. */
@@ -55,6 +57,7 @@ export function createFileDrop(
   acceptDrops(actions.openFile);
 
   return {
+    welcome,
     openPicker: () => input.click(),
     setBusy(isBusy) {
       button.disabled = isBusy;

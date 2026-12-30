@@ -110,6 +110,20 @@ export const PREVIEW_FIELD_OF_VIEW_DEG = 40;
 export const PREVIEW_RANGE_M = { min: 0.6, max: 60 } as const;
 
 /**
+ * The paraglider of the welcome screen: its circle and how long a turn takes, then the camera, which looks at
+ * a point above the middle of the circle and frames a sphere around it.
+ */
+export const WELCOME_GLIDER = {
+  circleRadiusM: 9,
+  turnSeconds: 14,
+  bankDeg: 20,
+  fieldOfViewDeg: 40,
+  pitchDeg: -12,
+  targetUpM: 4,
+  frameRadiusM: 15,
+} as const;
+
+/**
  * Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom.
  * Much wider, the edges stretch and what is straight ahead becomes tiny.
  */
