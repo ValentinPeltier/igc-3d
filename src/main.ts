@@ -44,6 +44,7 @@ import { VideoRecorder } from './video/videoRecorder';
 import { createVideoToggle } from './video/videoToggle';
 import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
+import { showNamesOnLongPress } from './ui/touchTooltip';
 
 const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor', 'clothesColor'];
 const PREPARATION_KEYS: readonly SettingKey[] = [
@@ -74,6 +75,7 @@ function showLanguage(language: Language): void {
 
 function start(): void {
   const notifications = new Notifications(document.body);
+  showNamesOnLongPress(document.body);
   try {
     startApp(document.querySelector<HTMLElement>('#map')!, notifications);
   } catch (error) {

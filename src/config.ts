@@ -144,6 +144,11 @@ export const TILT_SMOOTHING_S = 1.5;
 export const MAX_FILE_SIZE_MB = 20;
 
 export const WARNING_DURATION_S = 8;
+/** Time a finger holds a button to see its name, and the travel that cancels it. */
+export const LONG_PRESS_MS = 450;
+export const LONG_PRESS_MAX_MOVE_PX = 10;
+/** The name stays a little after the finger, which may have covered it. */
+export const TOOLTIP_AFTER_RELEASE_MS = 1200;
 export const FULLSCREEN_HINT_DURATION_S = 3;
 
 /** View behind the welcome screen: the Dent de Crolles, in the French Alps. */

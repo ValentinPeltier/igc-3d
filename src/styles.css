@@ -9,6 +9,8 @@
   --wing: #facc15;
   /* Pages and popups: a lifted surface, thin lines between its parts, and soft outlines of the controls. */
   --sheet: #11161d;
+  /* Lists and names over the control bar, which is as dark as the pages. */
+  --floating: #26303c;
   --line: rgba(255, 255, 255, 0.12);
   --outline: rgba(255, 255, 255, 0.42);
   --sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 64px rgba(0, 0, 0, 0.6);
@@ -254,7 +256,7 @@ input {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px 32px;
-  padding: 8px 0 11px;
+  padding: 16px 0 11px;
 }
 
 .stats-group:first-of-type {
@@ -360,14 +362,36 @@ input {
   min-width: 96px;
   max-width: calc(100vw - 16px);
   margin: 0;
-  padding: 6px;
+  padding: 0;
   border: 0;
   border-radius: 12px;
-  overflow-y: auto;
-  background: var(--sheet);
+  overflow: visible;
+  background: var(--floating);
   box-shadow: var(--sheet-shadow);
   color: var(--text);
   color-scheme: dark;
+}
+
+/* Small arrow towards the button that opened the list. */
+.select-list::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: var(--button-x);
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: solid rgba(255, 255, 255, 0.1);
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: 2px;
+  background: linear-gradient(135deg, transparent 50%, var(--floating) 50%);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.select-options {
+  box-sizing: border-box;
+  padding: 6px;
+  overflow-y: auto;
 }
 
 .select-option {
@@ -385,6 +409,29 @@ input {
 
 .select-option:focus-visible {
   outline-offset: -3px;
+}
+
+/* A finger that holds a button shows its name: the browser must not select its text meanwhile. */
+button[title] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.touch-tooltip {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--floating);
+  box-shadow: var(--sheet-shadow);
+  color: var(--text);
+  font-size: 0.875rem;
+  pointer-events: none;
 }
 
 .select-option[aria-selected='true'] {

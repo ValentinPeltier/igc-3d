@@ -1,7 +1,5 @@
 import { createButton, createElement, keepTranslated, setLabel } from './dom';
-
-/** Space kept between the list, its button and the edges of the screen, in pixels. */
-const LIST_GAP = 8;
+import { FLOATING_GAP, placeNear } from './placement';
 
 /** A value that the user can choose, with its name in the current language. */
 export type SelectChoice<T> = readonly [value: T, text: () => string];
@@ -23,8 +21,11 @@ export function createSelect<T>(
   const button = createButton(className, '', () => undefined);
   const list = createElement('div', 'select-list');
   list.popover = 'auto';
-  list.setAttribute('role', 'listbox');
-  keepTranslated(list, () => list.setAttribute('aria-label', label()));
+  // It scrolls on its own: the arrow of the list, outside of it, would be cut.
+  const content = createElement('div', 'select-options');
+  content.setAttribute('role', 'listbox');
+  keepTranslated(content, () => content.setAttribute('aria-label', label()));
+  list.append(content);
   // The browser then opens and closes the list, also when the user presses elsewhere.
   button.popoverTargetElement = list;
   button.setAttribute('aria-haspopup', 'listbox');
@@ -38,7 +39,7 @@ export function createSelect<T>(
     option.setAttribute('role', 'option');
     return option;
   });
-  list.append(...options);
+  content.append(...options);
 
   const select = (value: T) => {
     choices.forEach(([choice, text], index) => {
@@ -52,7 +53,8 @@ export function createSelect<T>(
     if (event.newState === 'open') {
       // Once the list has a size, and before it is seen.
       requestAnimationFrame(() => {
-        placeAbove(list, button);
+        content.style.maxHeight = `${button.getBoundingClientRect().top - 3 * FLOATING_GAP}px`;
+        placeNear(list, button);
         const selected = options.find((option) => option.ariaSelected === 'true');
         (selected ?? options[0])?.focus();
       });
@@ -61,16 +63,6 @@ export function createSelect<T>(
   list.addEventListener('keydown', (event) => moveFocus(event, options));
   window.addEventListener('resize', () => list.matches(':popover-open') && list.hidePopover());
   return { elements: [button, list], select };
-}
-
-/** Centers the list on its button, inside the screen. */
-function placeAbove(list: HTMLElement, button: HTMLElement): void {
-  const { left, top, width } = button.getBoundingClientRect();
-  list.style.bottom = `${window.innerHeight - top + LIST_GAP}px`;
-  list.style.maxHeight = `${top - 2 * LIST_GAP}px`;
-  const furthest = document.documentElement.clientWidth - list.offsetWidth - LIST_GAP;
-  const centered = left + (width - list.offsetWidth) / 2;
-  list.style.left = `${Math.max(Math.min(centered, furthest), LIST_GAP)}px`;
 }
 
 function moveFocus(event: KeyboardEvent, options: readonly HTMLButtonElement[]): void {
