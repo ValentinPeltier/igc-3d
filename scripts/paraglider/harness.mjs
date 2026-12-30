@@ -196,7 +196,7 @@ export function createStraps({
     parts.webbing.push(bandAlong(shoulderStrap, 0, 7, 0.052, 0.011), bandAlong(shoulderStrap, 6, 13, 0.026, 0.005));
     parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.036, 0.013));
     addCarabiner(parts, side);
-    addMainStrap(parts, side, hasSeatStraps);
+    addMainStrap(parts, side, { hasLegs, hasSeatStraps });
     if (hasLegs) {
       addLegStrap(parts, side, surface);
     }
@@ -305,7 +305,7 @@ function addCarabiner(parts, side) {
 }
 
 /** Main strap of the harness: a loop around the bottom of the carabiner, sewn flat, that holds two straps. */
-function addMainStrap(parts, side, hasSeatStraps) {
+function addMainStrap(parts, side, { hasLegs, hasSeatStraps }) {
   const at = (x, y, z) => onSide([x, y, z], side);
   const outward = [0, 0, side];
   const loop = [-90, -60, -30, 0, 30, 60, 90].map((degrees) => {
@@ -327,11 +327,17 @@ function addMainStrap(parts, side, hasSeatStraps) {
       straightBand([mix(top, bottom, ratio), mix(top, bottom, ratio + 0.1)], outward, 0.018, 0.0135),
     ),
   );
+  const start = mix(top, bottom, 0.8);
+  // The pod of a cocoon hides the legs.
+  if (!hasLegs) {
+    // Straight into the pod of a cocoon, which hides where the strap goes.
+    parts.webbing.push(straightBand([start, [start[0], start[1] - 0.09, start[2]]], outward, WEBBING));
+    return;
+  }
   if (!hasSeatStraps) {
     return;
   }
   // Down to the seat plate, in front and behind.
-  const start = mix(top, bottom, 0.8);
   for (const [edge, seat] of [[[0.085, 0.45, 0.232], [0.11, 0.36, 0.236]], [[-0.05, 0.52, 0.222], [-0.075, 0.41, 0.23]]]) {
     parts.webbing.push(straightBand([start, at(...edge), at(...seat)], outward, WEBBING));
   }
