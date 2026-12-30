@@ -378,7 +378,9 @@ late, frames are left out and the others last longer: the video keeps the right 
   ear pads, strap and visor, in a node named `helmet`. The files of the harnesses have the head and the glasses,
   so that any helmet goes with any harness.
 - Four shapes: a jet helmet, a full face, a half jet with a short visor and a competition
-  helmet with a tail. The owner chose them from pictures. The shell takes any color, and there is no logo.
+  helmet with a tail. The owner chose them from pictures. The full face and the
+  competition helmet follow photos of the Charly Insider and No Limit: each is one surface through cross sections
+  (`scripts/paraglider/helmets/loft.mjs`), since shapes melted together left kinks. The shell takes any color, and there is no logo.
 
 ## Gear menu
 
