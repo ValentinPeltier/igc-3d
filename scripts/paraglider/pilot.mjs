@@ -136,8 +136,6 @@ export function createUpperBody(recline = 0) {
     0.05,
     torso,
     limb(neck, add(neck, [0.035, 0.05, 0]), 0.085, 0.076),
-    // The hood, folded behind the neck.
-    ellipsoid(add(neck, [-0.055, 0.03, 0]), [0.06, 0.05, 0.1]),
     ...sleeves,
   );
   return { torso, jacket, lean, headShift: subtract(neck, NECK) };
