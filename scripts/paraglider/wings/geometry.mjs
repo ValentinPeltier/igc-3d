@@ -200,7 +200,7 @@ function createIntake(shape, cell) {
       addVertex(mesh, point, [1, 0, 0], step === 0 || step === 3 ? 0.8 : 0.15),
     );
   });
-  forEachQuad(columns, (a, b, c, d) => mesh.indices.push(a, b, c, a, c, d));
+  forEachQuad(columns, (a, b, c, d) => mesh.indices.push(a, c, b, a, d, c));
   return mesh;
 }
 
@@ -216,7 +216,7 @@ export function createTip(shape, side) {
   const middle = addVertex(mesh, average(outline), normal, 0.9);
   outline.forEach((point) => addVertex(mesh, point, normal, 0.9));
   for (let vertex = middle + 1; vertex < outline.length; vertex += 1) {
-    mesh.indices.push(...(side > 0 ? [middle, vertex, vertex + 1] : [middle, vertex + 1, vertex]));
+    mesh.indices.push(...(side > 0 ? [middle, vertex + 1, vertex] : [middle, vertex, vertex + 1]));
   }
   return mesh;
 }
