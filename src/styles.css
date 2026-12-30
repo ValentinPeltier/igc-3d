@@ -2156,7 +2156,10 @@ button[title] {
 .control-button.about-view-button {
   transition:
     translate 150ms ease-out,
-    border-color 150ms ease-out;
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    outline-color 150ms ease-out,
+    outline-offset 150ms ease-out;
 }
 
 .popup-action:not(.popup-confirm):focus-visible,
@@ -2183,6 +2186,112 @@ button[title] {
   .outline-button,
   .control-button.about-view-button {
     transition: none;
+  }
+}
+
+/*
+ * Every control changes smoothly from one state to another: chosen, hovered, focused. A clear outline is always
+ * there, so that the rings fade in and move away from their button. `:where` lets any other rule win.
+ */
+:where(a, button, input, label, summary, .color-swatch, .onboarding-dot) {
+  outline: 3px solid transparent;
+  outline-offset: 0;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    opacity 150ms ease-out,
+    outline-color 150ms ease-out,
+    outline-offset 150ms ease-out;
+}
+
+.settings-switch::before {
+  transition:
+    left 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.color-hue::-webkit-slider-thumb {
+  transition: scale 150ms ease-out;
+}
+
+.color-hue::-moz-range-thumb {
+  transition: scale 150ms ease-out;
+}
+
+/* The other sliders keep the look of the browser: their whole lights up. */
+.settings-range {
+  transition: filter 150ms ease-out;
+}
+
+.settings-range:is(:active, :focus-visible) {
+  filter: brightness(1.25);
+}
+
+/* The thumb of the hue slider grows while the pointer or the keyboard is on it. */
+.color-hue:is(:active, :focus-visible)::-webkit-slider-thumb,
+.settings-range:is(:active, :focus-visible)::-webkit-slider-thumb {
+  scale: 1.15;
+}
+
+.color-hue:is(:active, :focus-visible)::-moz-range-thumb,
+.settings-range:is(:active, :focus-visible)::-moz-range-thumb {
+  scale: 1.15;
+}
+
+@media (hover: hover) {
+  .settings-input:hover:enabled,
+  .settings-switch:hover:enabled:not(:checked),
+  .settings-choice:hover:not(:has(:checked, :disabled)),
+  .gear-choice:hover:not(:has(:checked)),
+  .colorway:hover:not(:has(:checked)),
+  .color-line:hover .color-swatch {
+    border-color: var(--text);
+  }
+
+  .settings-choice:hover:not(:has(:checked, :disabled)) {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .color-hue:hover::-webkit-slider-thumb {
+    scale: 1.15;
+  }
+
+  .color-hue:hover::-moz-range-thumb {
+    scale: 1.15;
+  }
+
+  .settings-range:hover:enabled {
+    filter: brightness(1.25);
+  }
+}
+
+.select-list {
+  animation: select-open 150ms ease-out;
+}
+
+@keyframes select-open {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, input, label, summary, .color-swatch, .onboarding-dot),
+  .settings-switch::before,
+  .settings-range,
+  .color-hue::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .color-hue::-moz-range-thumb {
+    transition: none;
+  }
+
+  .select-list {
+    animation: none;
   }
 }
 
