@@ -2,10 +2,6 @@
 
 Requests of the owner that are not in the plan and not implemented yet. They date from 2026-12-29 unless noted.
 
-## Customization
-
-A large part of the site later: choosing among several wing models and several harnesses. Not to develop now.
-
 ## Buildings and trees in 3D
 
 Asked on 2026-12-30. Not to develop now.
