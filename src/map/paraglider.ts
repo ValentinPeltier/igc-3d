@@ -17,7 +17,7 @@ import {
   Transforms,
   type Viewer,
 } from 'cesium';
-import { FOLLOW_VIEW_OFFSET, PARAGLIDER_MIN_PIXEL_SIZE } from '../config';
+import { DEFAULT_MODEL_LOOK, FOLLOW_VIEW_OFFSET, PARAGLIDER_MIN_PIXEL_SIZE } from '../config';
 import type { Flight } from '../igc/types';
 import { findDirections } from './flightDirection';
 
@@ -26,11 +26,20 @@ const HEAD_NODES = ['helmet', 'head'];
 /** Not 0, which would make the matrices of the model impossible to invert. */
 const HIDDEN_SCALE = 0.001;
 
+/** How the 3D model of the paraglider is drawn. */
+export interface ModelLook {
+  showsModel: boolean;
+  /** Keeps it visible from far away, larger than it is. */
+  scalesModel: boolean;
+  modelSize: number; // percentage of the real size
+}
+
 /** The paraglider that moves along the track. */
 export class Paraglider {
   private entity: Entity | undefined;
   private modelUri: string | null = null;
   private showsHead = true;
+  private look: ModelLook = DEFAULT_MODEL_LOOK;
 
   constructor(private readonly viewer: Viewer) {}
 
@@ -80,6 +89,12 @@ export class Paraglider {
       : null;
   }
 
+  /** Without the model, the paraglider is a point. */
+  setLook({ showsModel, scalesModel, modelSize }: ModelLook): void {
+    this.look = { showsModel, scalesModel, modelSize };
+    this.refreshLook();
+  }
+
   setHeadVisible(isVisible: boolean): void {
     if (isVisible !== this.showsHead) {
       this.showsHead = isVisible;
@@ -91,8 +106,10 @@ export class Paraglider {
     if (!this.entity) {
       return;
     }
-    this.entity.point = this.modelUri ? undefined : createPoint();
-    this.entity.model = this.modelUri ? createModel(this.modelUri, this.showsHead) : undefined;
+    const uri = this.look.showsModel ? this.modelUri : null;
+    // The pilot view has no point to show: the camera is where it would be.
+    this.entity.point = !uri && this.showsHead ? createPoint() : undefined;
+    this.entity.model = uri ? createModel(uri, this.showsHead, this.look) : undefined;
   }
 }
 
@@ -101,12 +118,15 @@ function createAvailability({ startMs, endMs }: Flight): TimeIntervalCollection 
   return new TimeIntervalCollection([new TimeInterval({ start, stop })]);
 }
 
-function createModel(uri: string, showsHead: boolean): ModelGraphics {
+/** `showsHead` is false in the pilot view, where the eyes are placed on the model at its real size. */
+function createModel(uri: string, showsHead: boolean, look: ModelLook): ModelGraphics {
   const scale = showsHead ? 1 : HIDDEN_SCALE;
   const transformation = new NodeTransformationProperty({ scale: new Cartesian3(scale, scale, scale) });
+  const size = showsHead ? look.modelSize / 100 : 1;
   return new ModelGraphics({
     uri,
-    minimumPixelSize: PARAGLIDER_MIN_PIXEL_SIZE,
+    scale: size,
+    minimumPixelSize: look.scalesModel ? PARAGLIDER_MIN_PIXEL_SIZE * size : 0,
     nodeTransformations: new PropertyBag(
       Object.fromEntries(HEAD_NODES.map((node) => [node, transformation])),
     ),

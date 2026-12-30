@@ -1,4 +1,9 @@
-import { MANUAL_OFFSET_MAX_M, MANUAL_OFFSET_MIN_M, SHOWS_CLOUDS } from '../config';
+import {
+  MANUAL_OFFSET_MAX_M,
+  MANUAL_OFFSET_MIN_M,
+  MODEL_SIZE_RANGE,
+  SHOWS_CLOUDS,
+} from '../config';
 import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
@@ -13,7 +18,7 @@ const OFFSET_STEP_M = 5;
 const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
 type ColorKey = keyof ParagliderColors;
-type NumberKey = 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
+type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
 
 interface Slider {
   key: NumberKey;
@@ -58,6 +63,18 @@ export function createSettingsPage(
     createColorField(store, 'harnessColor', t('settings.harnessColor')),
     createColorField(store, 'helmetColor', t('settings.helmetColor')),
     createColorField(store, 'clothesColor', t('settings.clothesColor')),
+  ];
+  const model = [
+    createSwitchField(store, 'showsModel', t('settings.showModel'), t('settings.showModelHelp')),
+    createSwitchField(store, 'scalesModel', t('settings.scaleModel'), t('settings.scaleModelHelp')),
+    createSliderField(store, {
+      key: 'modelSize',
+      label: t('settings.modelSize'),
+      help: t('settings.modelSizeHelp'),
+      ...MODEL_SIZE_RANGE,
+      format: formatWithUnit(t('units.percent')),
+      isUseful: ({ showsModel }) => showsModel,
+    }),
   ];
   const sky = [
     SHOWS_CLOUDS ? createWeatherField(store) : createComingWeatherField(),
@@ -131,14 +148,14 @@ export function createSettingsPage(
   );
   content.append(
     language,
-    createSection(t('settings.appearance'), appearance.map((field) => field.element)),
+    createSection(t('settings.appearance'), [...appearance, ...model].map((field) => field.element)),
     createSection(t('settings.sky'), sky.map((field) => field.element)),
     createSection(t('settings.track'), [...track.map((field) => field.element), offset.element]),
     buttons,
   );
 
   const refresh = () => {
-    for (const field of [...appearance, ...sky, ...track]) {
+    for (const field of [...appearance, ...model, ...sky, ...track]) {
       field.refresh();
     }
   };
@@ -200,7 +217,7 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
 
 function createSwitchField(
   store: SettingsStore,
-  key: 'fixesSpikes' | 'startsAtTakeoff' | 'stopsAtLanding' | 'usesFlightTime',
+  key: 'showsModel' | 'scalesModel' | 'fixesSpikes' | 'startsAtTakeoff' | 'stopsAtLanding' | 'usesFlightTime',
   label: string,
   help: string,
 ): Field {

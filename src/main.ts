@@ -80,6 +80,12 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const settings = new SettingsStore(localStorage);
   const track = new Track(viewer, settings.get().trackMode);
   const paraglider = new Paraglider(viewer);
+  paraglider.setLook(settings.get());
+  settings.onChange((changed) => {
+    if (changed.has('showsModel') || changed.has('scalesModel') || changed.has('modelSize')) {
+      paraglider.setLook(settings.get());
+    }
+  });
   player.onTick(() => {
     const isPilotView = cameraModes.getMode() === 'pilot';
     track.setElapsedSeconds(player.elapsedSeconds());
@@ -122,6 +128,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     openSettings: settingsPage.open,
     openAbout,
     openFilePicker: fileDrop.openPicker,
+    recenter: () => cameraModes.recenter(),
   });
 
   cameraModes.onChange(() => {

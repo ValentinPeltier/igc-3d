@@ -20,6 +20,7 @@ export interface ControlBarActions {
   openSettings: () => void;
   openAbout: () => void;
   openFilePicker: () => void;
+  recenter: () => void;
 }
 
 export interface ControlBar {
@@ -44,6 +45,10 @@ export function createControlBar(
   moment.append(time, date);
   const speedSelect = createSpeedSelect(player);
   const camera = createCameraSelect(cameraModes);
+  const recenter = createIconButton('recenter', t('controls.recenter'), actions.recenter);
+  const refreshRecenter = () => {
+    recenter.disabled = cameraModes.getMode() !== 'free';
+  };
 
   const pages = createElement('div', 'control-pages');
   pages.append(
@@ -59,6 +64,7 @@ export function createControlBar(
     moment,
     speedSelect,
     camera.element,
+    recenter,
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
     createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
@@ -80,6 +86,7 @@ export function createControlBar(
   player.onChange(refreshState);
   player.onTick(throttleRefresh(refreshPosition));
   cameraModes.onChange(camera.refresh);
+  cameraModes.onChange(refreshRecenter);
   document.addEventListener('keydown', (event) => {
     if (!bar.hidden) {
       handleSpaceBar(event, player);
@@ -93,6 +100,7 @@ export function createControlBar(
       seekSlider.setFlight(flight, isSameFlight);
       refreshState();
       camera.refresh();
+      refreshRecenter();
     },
   };
 }

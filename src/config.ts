@@ -78,6 +78,12 @@ export const DEFAULT_COLORS: ParagliderColors = {
   clothesColor: '#b91c1c',
 };
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
+/**
+ * The 3D model until the user changes it: shown, kept visible from far away, and at its real size.
+ * The size is a percentage.
+ */
+export const DEFAULT_MODEL_LOOK = { showsModel: true, scalesModel: true, modelSize: 100 } as const;
+export const MODEL_SIZE_RANGE = { min: 50, max: 500, step: 25 } as const;
 /** Speed, in m/s, under which the paraglider keeps its last direction. */
 export const MIN_DIRECTION_SPEED = 1.5;
 

@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_COLORS, DEFAULT_PREPARATION, DEFAULT_SKY } from '../src/config';
+import {
+  DEFAULT_COLORS,
+  DEFAULT_MODEL_LOOK,
+  DEFAULT_PREPARATION,
+  DEFAULT_SKY,
+} from '../src/config';
 import { SettingsStore } from '../src/settings';
 
 function createStorage(content: string | null = null) {
@@ -28,6 +33,7 @@ describe('SettingsStore', () => {
       expect(settings).toEqual({
         ...DEFAULT_COLORS,
         ...DEFAULT_PREPARATION,
+        ...DEFAULT_MODEL_LOOK,
         ...DEFAULT_SKY,
         trackMode: 'flown',
       });

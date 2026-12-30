@@ -1,5 +1,12 @@
-import { DEFAULT_COLORS, DEFAULT_PREPARATION, DEFAULT_SKY, DEFAULT_TRACK_MODE } from './config';
+import {
+  DEFAULT_COLORS,
+  DEFAULT_MODEL_LOOK,
+  DEFAULT_PREPARATION,
+  DEFAULT_SKY,
+  DEFAULT_TRACK_MODE,
+} from './config';
 import type { Preparation } from './igc/types';
+import type { ModelLook } from './map/paraglider';
 import type { ParagliderColors } from './map/paragliderModel';
 import { TRACK_MODES, type TrackMode } from './map/track';
 import { WEATHER_CHOICES, type WeatherChoice } from './sky/weather';
@@ -8,7 +15,7 @@ const STORAGE_KEY = 'settings';
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
 /** Choices of the user, kept on the device. */
-export interface Settings extends Preparation, ParagliderColors {
+export interface Settings extends Preparation, ParagliderColors, ModelLook {
   trackMode: TrackMode;
   weather: WeatherChoice;
   /** False when the sun is the one of `lightHour`, in hours since midnight. */
@@ -22,6 +29,7 @@ const DEFAULT_SETTINGS: Settings = {
   ...DEFAULT_COLORS,
   ...DEFAULT_PREPARATION,
   ...DEFAULT_SKY,
+  ...DEFAULT_MODEL_LOOK,
   trackMode: DEFAULT_TRACK_MODE,
 };
 

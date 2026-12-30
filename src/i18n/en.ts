@@ -11,6 +11,7 @@ export const en: Translation = {
     example: 'Watch a demo flight',
   },
   controls: {
+    recenter: 'Recenter on the paraglider',
     restart: 'Back to the start',
     play: 'Play',
     pause: 'Pause',
@@ -39,6 +40,12 @@ export const en: Translation = {
     exitHint: 'Double-click or double-tap the screen to exit',
   },
   settings: {
+    showModel: '3D paraglider',
+    showModelHelp: 'Otherwise, a point shows the position.',
+    scaleModel: 'Enlarge from far away',
+    scaleModelHelp: 'The paraglider stays visible when the view moves away.',
+    modelSize: 'Paraglider size',
+    modelSizeHelp: 'It keeps its real size in the pilot view.',
     title: 'Settings',
     language: 'Language',
     appearance: 'Appearance',
@@ -112,6 +119,7 @@ export const en: Translation = {
     distance: 'Distance',
   },
   units: {
+    percent: '%',
     metre: 'm',
     metrePerSecond: 'm/s',
     kilometre: 'km',

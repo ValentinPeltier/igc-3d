@@ -12,6 +12,7 @@ export const fr = {
     example: 'Voir un vol de démo',
   },
   controls: {
+    recenter: 'Recentrer sur le parapente',
     restart: 'Revenir au début',
     play: 'Lire',
     pause: 'Pause',
@@ -40,6 +41,12 @@ export const fr = {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
   },
   settings: {
+    showModel: 'Parapente en 3D',
+    showModelHelp: 'Sinon, un point montre la position.',
+    scaleModel: 'Agrandir de loin',
+    scaleModelHelp: 'Le parapente reste visible quand la vue s’éloigne.',
+    modelSize: 'Taille du parapente',
+    modelSizeHelp: 'En vue du pilote, il reste à sa taille réelle.',
     title: 'Paramètres',
     language: 'Langue',
     appearance: 'Apparence',
@@ -113,6 +120,7 @@ export const fr = {
     distance: 'Distance',
   },
   units: {
+    percent: '%',
     metre: 'm',
     metrePerSecond: 'm/s',
     kilometre: 'km',

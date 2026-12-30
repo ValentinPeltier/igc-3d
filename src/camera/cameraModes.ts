@@ -1,4 +1,11 @@
-import { type Entity, ScreenSpaceEventType, type Viewer } from 'cesium';
+import {
+  type Entity,
+  HeadingPitchRange,
+  Matrix4,
+  ScreenSpaceEventType,
+  type Viewer,
+} from 'cesium';
+import { FOLLOW_VIEW_OFFSET } from '../config';
 import type { Gestures } from './gestures';
 import { PilotView } from './pilotView';
 
@@ -51,6 +58,19 @@ export class CameraModes {
     for (const listener of this.listeners) {
       listener();
     }
+  }
+
+  /** Brings the free camera back to the paraglider, at the distance of the follow view. */
+  recenter(): void {
+    const position = this.paraglider?.position?.getValue(this.viewer.clock.currentTime);
+    if (this.mode !== 'free' || !position) {
+      return;
+    }
+    const { east, north, up } = FOLLOW_VIEW_OFFSET;
+    const range = Math.hypot(east, north, up);
+    const { camera } = this.viewer;
+    camera.lookAt(position, new HeadingPitchRange(camera.heading, -Math.asin(up / range), range));
+    camera.lookAtTransform(Matrix4.IDENTITY);
   }
 
   /** Calls the listener when the mode changes. Returns an unsubscribe function. */
