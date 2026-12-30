@@ -44,7 +44,8 @@ function findNormal(surface, u, angle, last) {
   const at = Math.min(Math.max(u, 0.02), last - 0.02);
   const along = subtract(surface(at + 0.01, angle), surface(at - 0.01, angle));
   const around = subtract(surface(at, angle + 0.01), surface(at, angle - 0.01));
-  return normalize(cross(around, along));
+  // Outwards: forward, then around from the right side to the top.
+  return normalize(cross(along, around));
 }
 
 /** Even grid over the surface. `inward` draws its inside, a little smaller. */

@@ -56,7 +56,7 @@ function createVisor(columns = 32, rows = 10) {
       const vertex = addVertex(mesh, atHead(forward, up, across), normal);
       if (column > 0 && row > 0) {
         const left = vertex - rows - 1;
-        mesh.indices.push(left - 1, vertex - 1, vertex, left - 1, vertex, left);
+        mesh.indices.push(left - 1, vertex, vertex - 1, left - 1, left, vertex);
       }
     }
   }
