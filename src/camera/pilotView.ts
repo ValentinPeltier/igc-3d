@@ -12,6 +12,7 @@ import {
   PILOT_FIELD_OF_VIEW_DEG,
   PILOT_NEAR_M,
 } from '../config';
+import type { Shift } from '../gear/outfit';
 import { measureHeading } from '../map/flightDirection';
 import { zoomAngle } from './zoomSteps';
 
@@ -20,7 +21,6 @@ const START_PITCH = CesiumMath.toRadians(-18);
 const START_FIELD_OF_VIEW = CesiumMath.toRadians(PILOT_FIELD_OF_VIEW_DEG.start);
 const MIN_FIELD_OF_VIEW = CesiumMath.toRadians(PILOT_FIELD_OF_VIEW_DEG.min);
 const MAX_FIELD_OF_VIEW = CesiumMath.toRadians(PILOT_FIELD_OF_VIEW_DEG.max);
-const EYES = new Cartesian3(PILOT_EYES.forward, 0, PILOT_EYES.up);
 
 /** Camera at the eyes of the pilot: it moves with the paraglider, and the user turns it and zooms. */
 export class PilotView {
@@ -29,6 +29,7 @@ export class PilotView {
   private pitch = START_PITCH;
   /** Along the longest side of the screen. The zoom changes it, because the eyes cannot move. */
   private fieldOfView = START_FIELD_OF_VIEW;
+  private readonly eyes = new Cartesian3(PILOT_EYES.forward, 0, PILOT_EYES.up);
 
   constructor(private readonly viewer: Viewer) {}
 
@@ -58,6 +59,12 @@ export class PilotView {
   end(): void {
     this.stop?.();
     this.stop = null;
+  }
+
+  /** Puts the eyes where the harness holds the head. */
+  setHeadShift({ forward, up }: Shift): void {
+    this.eyes.x = PILOT_EYES.forward + forward;
+    this.eyes.z = PILOT_EYES.up + up;
   }
 
   /** Widens or narrows what the pilot sees, always as fast. `strength` is under 0 to see closer. */
@@ -94,7 +101,7 @@ export class PilotView {
       return;
     }
     const rotation = Matrix3.fromQuaternion(orientation);
-    const eyes = Matrix3.multiplyByVector(rotation, EYES, new Cartesian3());
+    const eyes = Matrix3.multiplyByVector(rotation, this.eyes, new Cartesian3());
     const heading = measureHeading(position, Matrix3.getColumn(rotation, 0, new Cartesian3()));
     this.viewer.camera.setView({
       destination: Cartesian3.add(position, eyes, eyes),

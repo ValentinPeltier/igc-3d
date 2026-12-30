@@ -14,6 +14,7 @@ import {
 import { FOLLOW_VIEW_OFFSET, ZOOM_MIN_DISTANCE_M } from '../config';
 import { measureHeading } from '../map/flightDirection';
 import type { Gestures } from './gestures';
+import type { Shift } from '../gear/outfit';
 import { PilotView } from './pilotView';
 
 export const CAMERA_MODES = ['follow', 'pilot', 'free'] as const;
@@ -68,6 +69,11 @@ export class CameraModes {
     this.lastHeading = null;
     this.pilotView.resetZoom();
     this.changeMode('follow');
+  }
+
+  /** Puts the eyes of the pilot view where the harness holds the head. */
+  setHeadShift(shift: Shift): void {
+    this.pilotView.setHeadShift(shift);
   }
 
   getMode(): CameraMode {

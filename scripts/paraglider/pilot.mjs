@@ -93,25 +93,38 @@ const arms = { [-1]: placeArm(-1), 1: placeArm(1) };
 const HIP_CENTER = [-0.1, 0.34, 0];
 const CHEST = [-0.27, 0.66, 0];
 const WAIST = [-0.206, 0.497, 0];
-const trunk = blend(
-  0.08,
-  // The waist is set back by as much as it is thinner: a flatter belly, with the same line of the back.
-  limb(HIP_CENTER, WAIST, 0.112, 0.099),
-  limb(WAIST, CHEST, 0.099, 0.112),
-);
-const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * 0.68]);
-/** One on each side: wide and flat, barely raised above the chest. */
-const pecs = [-1, 1].map((side) => ellipsoid([-0.197, 0.66, 0.06 * side], [0.032, 0.06, 0.072]));
-const torso = blend(0.03, chestAndBelly, ...pecs);
+/** The hips, around which the back leans in a cocoon. */
+const PIVOT = [-0.1, 0.34];
 
-function createJacket() {
+/**
+ * The trunk, the arms and the jacket of a pilot whose back leans `recline` degrees further than in a seat. The head
+ * stays upright and the hands stay on the brakes: only the upper arms take another length.
+ */
+export function createUpperBody(recline = 0) {
+  const [sine, cosine] = [Math.sin((recline * Math.PI) / 180), Math.cos((recline * Math.PI) / 180)];
+  const lean = ([x, y, z]) => {
+    const [ahead, up] = [x - PIVOT[0], y - PIVOT[1]];
+    return [PIVOT[0] + ahead * cosine - up * sine, PIVOT[1] + ahead * sine + up * cosine, z];
+  };
+  const neck = lean(NECK);
+  const waist = lean(WAIST);
+  const trunk = blend(
+    0.08,
+    // The waist is set back by as much as it is thinner: a flatter belly, with the same line of the back.
+    limb(HIP_CENTER, waist, 0.112, 0.099),
+    limb(waist, lean(CHEST), 0.099, 0.112),
+  );
+  const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * 0.68]);
+  /** One on each side: wide and flat, barely raised above the chest. */
+  const pecs = [-1, 1].map((side) => ellipsoid(lean([-0.197, 0.66, 0.06 * side]), [0.032, 0.06, 0.072]));
+  const torso = blend(0.03, chestAndBelly, ...pecs);
   const sleeves = [-1, 1].map((side) => {
-    const { shoulder, elbow, wrist } = arms[side];
+    const { elbow, wrist } = arms[side];
     // The elbow is bent a lot: a rounder turn keeps the sleeve from folding.
     return bentTube(
       [
-        [add(NECK, [0.01, -0.035, 0.04 * side]), 0.075],
-        [shoulder, 0.07],
+        [add(neck, [0.01, -0.035, 0.04 * side]), 0.075],
+        [lean(onSide(SHOULDER, side)), 0.07],
         [elbow, 0.054],
         [mix(elbow, wrist, 0.8), 0.038],
       ],
@@ -119,15 +132,18 @@ function createJacket() {
       9,
     );
   });
-  return blend(
+  const jacket = blend(
     0.05,
     torso,
-    limb(NECK, add(NECK, [0.035, 0.05, 0]), 0.085, 0.076),
+    limb(neck, add(neck, [0.035, 0.05, 0]), 0.085, 0.076),
     // The hood, folded behind the neck.
-    ellipsoid(add(NECK, [-0.055, 0.03, 0]), [0.06, 0.05, 0.1]),
+    ellipsoid(add(neck, [-0.055, 0.03, 0]), [0.06, 0.05, 0.1]),
     ...sleeves,
   );
+  return { torso, jacket, lean, headShift: subtract(neck, NECK) };
 }
+const seated = createUpperBody();
+const { torso } = seated;
 
 function createTrousers() {
   const legs = [-1, 1].map((side) => {
@@ -446,7 +462,7 @@ const earPads = blend(
 
 export { torso };
 
-export const jacket = createJacket();
+export const jacket = seated.jacket;
 export const trousers = createTrousers();
 export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };

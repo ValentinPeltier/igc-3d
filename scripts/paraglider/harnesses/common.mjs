@@ -1,11 +1,14 @@
 // What the harnesses share: the shapes to make them, and the details sewn on them.
 import { createStraps, placeOnHarness } from '../harness.mjs';
-import { torso, trousers } from '../pilot.mjs';
+import { createUpperBody, torso, trousers } from '../pilot.mjs';
 import { blend, carve, extrude, gradient, inflate, intersect, union } from '../shapes.mjs';
 import { createBand } from '../surface.mjs';
 import { clamp, curveThrough, normalize, onSide } from '../vector.mjs';
 
 const PADDING = 0.024;
+/** How much further back the pilot leans in a cocoon than in a seat, in degrees. */
+const POD_RECLINE_DEG = 22;
+export const podBody = createUpperBody(POD_RECLINE_DEG);
 export const pilotBody = blend(0.03, torso, trousers);
 
 /** Outline seen from the side, smoothed and closed. */
@@ -71,5 +74,5 @@ export const reserveHandle = (surface, x, y, z) => ({
 });
 
 /** Straps, carabiners and handles, fitted to a shell. The risers are in the files of the wings. */
-export const rig = (shell, hasLegs) =>
-  createStraps({ surface: shell, hasLegs, hasDetails: false, hasRisers: false });
+export const rig = (shell, hasLegs, body) =>
+  createStraps({ surface: shell, hasLegs, hasDetails: false, hasRisers: false, body });

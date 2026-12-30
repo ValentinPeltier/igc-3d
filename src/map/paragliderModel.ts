@@ -2,8 +2,10 @@ import { Color } from 'cesium';
 import {
   findHiddenMaterials,
   findMaterialColors,
+  findHeadShift,
   findModelPaths,
   type Outfit,
+  type Shift,
 } from '../gear/outfit';
 import type { ModelUris } from './paraglider';
 
@@ -36,6 +38,13 @@ export interface Gltf {
 
 /** Share of its color that the sail emits: light shines through the fabric. */
 const SAIL_GLOW = 0.25;
+
+/** Returns a copy of the file of a part with all of it moved. Its first node, the shared root, stays. */
+export function moveModel(part: Gltf, { forward, up }: Shift): Gltf {
+  const [root, ...others] = part.nodes;
+  // The axes of the files: forward, up, right.
+  return { ...part, nodes: [root!, ...others.map((node) => ({ ...node, translation: [forward, up, 0] }))] };
+}
 
 /** Puts in one model files that share their root node, which has to be the first one. */
 export function mergeModels(parts: readonly Gltf[]): Gltf {
@@ -115,7 +124,8 @@ export function createModelLoader(): (outfit: Outfit) => Promise<ModelUris> {
   return async (outfit) => {
     const [near, far] = await Promise.all(
       [false, true].map(async (isFar) => {
-        const parts = await Promise.all(findModelPaths(outfit, isFar).map(load));
+        const [wing, harness, helmet] = await Promise.all(findModelPaths(outfit, isFar).map(load));
+        const parts = [wing!, harness!, moveModel(helmet!, findHeadShift(outfit))];
         const worn = hideMaterials(mergeModels(parts), findHiddenMaterials(outfit));
         const model = paintModel(worn, findMaterialColors(outfit));
         const content = new Blob([JSON.stringify(model)], { type: 'model/gltf+json' });

@@ -1,23 +1,22 @@
 // The cocoon harnesses, whose pod hides the legs, after the photos of their makers, without their logos.
-import { torso } from '../pilot.mjs';
 import { blend, carve, extrude, inflate, union } from '../shapes.mjs';
-import { loft, reserveHandle, sew, sewBothSides } from './common.mjs';
+import { loft, podBody, reserveHandle, sew, sewBothSides } from './common.mjs';
 
 /** Where the chest and the arms come out of the pod. */
 const OPENING = [
-  [-0.27, 0.45],
+  [-0.36, 0.45],
   [0.02, 0.5],
   [0.05, 1.2],
-  [-0.3, 1.2],
-  [-0.32, 0.8],
+  [-0.6, 1.2],
+  [-0.55, 0.74],
 ];
 
 /** Pod around the hips and the legs, with a fairing behind the back. */
 const podShell = (pod, fairing) =>
   carve(
     0.014,
-    blend(0.04, loft(pod), loft(fairing, 2.3), inflate(torso, 0.026)),
-    union(inflate(torso, -0.012), extrude(OPENING, () => 0.15, 0.03)),
+    blend(0.04, loft(pod), loft(fairing, 2.3), inflate(podBody.torso, 0.026)),
+    union(inflate(podBody.torso, -0.012), extrude(OPENING, () => 0.15, 0.03)),
   );
 
 function delight5() {

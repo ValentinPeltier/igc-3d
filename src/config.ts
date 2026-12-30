@@ -75,6 +75,11 @@ export const CAMERA_CLOSE_GROUND_SHARE = 0.25;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
 export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
+/**
+ * How far the head moves in a cocoon, where the pilot leans back: the helmet, the eyes and the preview follow.
+ * It is the one of `podBody`, which shapes the harnesses.
+ */
+export const POD_HEAD_SHIFT = { forward: -0.151, up: -0.121 } as const;
 /** The parts of the gear, which the preview of the settings frames. */
 export const GEAR_PARTS = ['wing', 'harness', 'helmet', 'outfit'] as const;
 export type GearPart = (typeof GEAR_PARTS)[number];

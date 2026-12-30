@@ -2,6 +2,7 @@ import 'cesium/Build/Cesium/Widgets/widgets.css';
 import './styles.css';
 import type { Viewer } from 'cesium';
 import { CameraModes } from './camera/cameraModes';
+import { findHeadShift } from './gear/outfit';
 import { createGestures } from './camera/gestures';
 import { keepAboveGround } from './camera/groundGuard';
 import { smoothMouseInput } from './camera/inputSmoothing';
@@ -196,6 +197,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         // Another choice may have been made in the meantime.
         if (request === latest) {
           paraglider.setModel(uris);
+          cameraModes.setHeadShift(findHeadShift(settings.get()));
         }
       } catch (error) {
         console.warn(error);

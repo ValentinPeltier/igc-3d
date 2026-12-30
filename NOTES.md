@@ -398,3 +398,9 @@ late, frames are left out and the others last longer: the video keeps the right 
   the screen, since phones allow few 3D contexts. Its gestures are the ones of the map, in `previewGestures.ts`.
   Each part of the gear frames its own part of the pilot (`PREVIEW_FRAMES`).
 - The skin of the face is chosen among eight tones (`SKIN_TONES`), the neck gaiter takes any color.
+
+## Pilot in a cocoon
+
+The back leans 22° further than in a seat. The hands stay on the brakes, so the wing files do not change: only the
+upper arms take another length. The head moves back and down with the neck: the helmet, the eyes of the pilot view
+and the preview of the helmet move by `POD_HEAD_SHIFT`, which a test compares with the drawing.

@@ -5,7 +5,7 @@ import { createGltf } from './paraglider/gltf.mjs';
 import { around, build, createGlove, groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
 import { PODS } from './paraglider/harnesses/pods.mjs';
 import { SEATED } from './paraglider/harnesses/seated.mjs';
-import { rig } from './paraglider/harnesses/common.mjs';
+import { podBody, rig } from './paraglider/harnesses/common.mjs';
 import {
   boots,
   createGlassesArms,
@@ -19,6 +19,7 @@ import {
   sunglassLens,
   trousers,
 } from './paraglider/pilot.mjs';
+import { add } from './paraglider/vector.mjs';
 import { inflate, intersect, blend, union } from './paraglider/shapes.mjs';
 import { shadeHollows } from './paraglider/surface.mjs';
 import { HARNESSES } from '../src/gear/harnesses.ts';
@@ -56,11 +57,17 @@ function createHead(scene, bare) {
   ];
 }
 
+/** Moves a part with the head, which is further back and lower in a cocoon. */
+const shift = (part, by) => ({
+  ...part,
+  mesh: { ...part.mesh, positions: part.mesh.positions.map((point) => add(point, by)) },
+});
+
 /** Gives the gloves and the boots their own materials, so that the user colors them like the other clothes. */
 const wear = (part) => ({ ...part, material: WORN[part.material] ?? part.material });
 
 /** The jacket and the gloves, and the legs when the harness does not hide them. */
-function createBody(scene, { shell, hasLegs }) {
+function createBody(scene, { shell, hasLegs }, { jacket }) {
   const cuffs = [-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)));
   const legs = hasLegs
     ? [
@@ -74,7 +81,7 @@ function createBody(scene, { shell, hasLegs }) {
       ]
     : [];
   return [
-    ...build(scene, jacket, [[-0.5, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
+    ...build(scene, jacket, [[hasLegs ? -0.5 : -0.65, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
       cover: hasLegs ? union(shell, trousers, ...cuffs) : union(shell, ...cuffs),
       material: 'jacket',
     }),
@@ -83,14 +90,15 @@ function createBody(scene, { shell, hasLegs }) {
   ].map(wear);
 }
 
-function createHarness(scene, { shell, hasLegs, regions, material, details, bounds = SEATED_BOUNDS }) {
+function createHarness(scene, { shell, hasLegs, regions, material, details, bounds = SEATED_BOUNDS }, body) {
+  const { jacket } = body;
   const fabrics = build(scene, shell, bounds, 0.0125, {
     cover: hasLegs ? union(jacket, trousers) : jacket,
     regions,
     material,
     maxError: 0.002,
   });
-  const sewn = [...rig(shell, hasLegs), ...details].map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
+  const sewn = [...rig(shell, hasLegs, body), ...details].map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
   return [...fabrics, ...sewn];
 }
 
@@ -112,8 +120,10 @@ function createMaterials(colors, parts) {
 mkdirSync(OUTPUT, { recursive: true });
 for (const harness of [...PODS, ...SEATED]) {
   const { id, shell, hasLegs } = harness;
+  // The pod of a cocoon goes with a pilot who leans back.
+  const body = hasLegs ? { jacket, lean: (point) => point, headShift: [0, 0, 0] } : podBody;
   const bare = union(
-    jacket,
+    body.jacket,
     ...(hasLegs ? [trousers, boots] : []),
     shell,
     gloves[-1],
@@ -122,8 +132,11 @@ for (const harness of [...PODS, ...SEATED]) {
     head.glasses,
   );
   const scene = union(bare, head.neckWarmer);
-  const headParts = createHead(scene, bare);
-  const bodyParts = [...createHarness(scene, harness), ...createBody(scene, harness)];
+  // The head of a reclined pilot is shaped in its seated place, then moved.
+  const seatedBare = union(jacket, head.face, head.glasses);
+  const headParts = (hasLegs ? createHead(scene, bare) : createHead(union(seatedBare, head.neckWarmer), seatedBare))
+    .map((part) => shift(part, body.headShift));
+  const bodyParts = [...createHarness(scene, harness, body), ...createBody(scene, harness, body)];
   const nodes = { body: groupByMaterial(bodyParts), head: groupByMaterial(headParts) };
   const farNodes = { paraglider: groupByMaterial(simplifyForFar([...bodyParts, ...headParts])) };
   const materials = createMaterials(HARNESSES.find((model) => model.id === id).colorways[0].colors, [

@@ -151,27 +151,40 @@ const mirrorBand = ({ path, outward }, side) => ({
 const bandAlong = ({ path, outward }, start, end, width, thickness) =>
   createBand(path.slice(start, end), outward.slice(start, end), width, thickness);
 
+/** The body of the pilot in the classic harness, which the shoulder straps go over. */
+const SEATED_BODY = { jacket, lean: (point) => point };
+
 /** Shoulder strap of the right side: pulled tight from the top of the back to the carabiner, over the shoulder. */
-const SHOULDER_STRAP = pullTight(
-  [
-    [-0.41, 0.8, 0.1],
-    [-0.35, 0.87, 0.105],
-    [-0.28, 0.84, 0.115],
-    placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.02, -0.006),
-  ],
-  jacket,
-  [0.3, 1, 0],
-);
+const createShoulderStrap = ({ jacket: worn, lean }) =>
+  pullTight(
+    [
+      ...[
+        [-0.41, 0.8, 0.1],
+        [-0.35, 0.87, 0.105],
+        [-0.28, 0.84, 0.115],
+      ].map(lean),
+      placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.02, -0.006),
+    ],
+    worn,
+    [0.3, 1, 0],
+  );
 
 /**
  * Straps, buckles, carabiners, risers and handles. `surface` is the harness that the speed cords go through.
  * The pod of a cocoon hides the leg straps and the bar. The seams and pockets fit the classic harness only.
- * Without `hasRisers`, the risers and their speed system come from the file of the wing.
+ * Without `hasRisers`, the risers and their speed system come from the file of the wing. `body` is the pilot's.
  */
-export function createStraps({ surface = harness, hasLegs = true, hasDetails = true, hasRisers = true } = {}) {
+export function createStraps({
+  surface = harness,
+  hasLegs = true,
+  hasDetails = true,
+  hasRisers = true,
+  body = SEATED_BODY,
+} = {}) {
+  const strap = createShoulderStrap(body);
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
-    const shoulderStrap = mirrorBand(SHOULDER_STRAP, side);
+    const shoulderStrap = mirrorBand(strap, side);
     // Padded on the shoulder, then a thinner strap.
     parts.webbing.push(bandAlong(shoulderStrap, 0, 7, 0.052, 0.011), bandAlong(shoulderStrap, 6, 13, 0.026, 0.005));
     parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.036, 0.013));
@@ -194,7 +207,7 @@ export function createStraps({ surface = harness, hasLegs = true, hasDetails = t
     addHarnessDetails(parts);
   }
   addChestStrap(parts);
-  addSternumStrap(parts);
+  addSternumStrap(parts, strap, body.jacket);
   if (hasDetails) {
     // Handle of the reserve parachute, on the right side: red, to find it at once.
     parts.redWebbing.push(
@@ -241,13 +254,13 @@ function addChestStrap(parts) {
 }
 
 /** Thin strap across the chest, which keeps the shoulder straps from sliding off, with its small buckle. */
-function addSternumStrap(parts) {
-  const end = SHOULDER_STRAP.path[7];
-  const strap = pullTight([onSide(end, -1), end], jacket, [1, 0.5, 0]);
+function addSternumStrap(parts, shoulderStrap, worn) {
+  const end = shoulderStrap.path[7];
+  const strap = pullTight([onSide(end, -1), end], worn, [1, 0.5, 0]);
   parts.webbing.push(bandAlong(strap, 0, 13, 0.015, 0.004));
   parts.buckle.push(
     bandAlong(strap, 5, 8, 0.024, 0.011),
-    ...[-1, 1].map((side) => bandAlong(mirrorBand(SHOULDER_STRAP, side), 6, 9, 0.04, 0.009)),
+    ...[-1, 1].map((side) => bandAlong(mirrorBand(shoulderStrap, side), 6, 9, 0.04, 0.009)),
   );
 }
 

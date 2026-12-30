@@ -1,3 +1,4 @@
+import { POD_HEAD_SHIFT } from '../config';
 import type { Colorway, GearModel } from './colorways';
 import { HARNESSES, type HarnessModel } from './harnesses';
 import { HELMETS, type HelmetId } from './helmets';
@@ -30,6 +31,19 @@ export function findWing(id: string): WingModel {
 /** The harness of that id, or the first one. */
 export function findHarness(id: string): HarnessModel {
   return HARNESSES.find((harness) => harness.id === id) ?? HARNESSES[0]!;
+}
+
+/** A move in the 3D model, in metres. */
+export interface Shift {
+  forward: number;
+  up: number;
+}
+
+const NO_SHIFT: Shift = { forward: 0, up: 0 };
+
+/** How far the harness moves the head from where it is in a seat. */
+export function findHeadShift(outfit: Outfit): Shift {
+  return findHarness(outfit.harnessId).kind === 'pod' ? POD_HEAD_SHIFT : NO_SHIFT;
 }
 
 /** The colorway of that id of a wing or harness, or its first one. */

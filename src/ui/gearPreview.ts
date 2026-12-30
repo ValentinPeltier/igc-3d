@@ -17,7 +17,7 @@ import {
   PREVIEW_RANGE_M,
 } from '../config';
 import { t } from '../i18n';
-import type { Outfit } from '../gear/outfit';
+import { findHeadShift, type Outfit, type Shift } from '../gear/outfit';
 import type { ModelUris } from '../map/paraglider';
 import { createElement, createIconButton, keepTranslated } from './dom';
 import { listenToOrbit, type OrbitMoves } from './previewGestures';
@@ -91,6 +91,8 @@ class Stage {
   private moving: number | undefined;
   private start: Orbit['target'] = [0, 0, 0];
   private latest = 0;
+  /** Where the harness shown holds the head, which the helmet frame follows. */
+  private headShift: Shift = { forward: 0, up: 0 };
   private readonly resize: ResizeObserver;
   private readonly stopListening: () => void;
 
@@ -129,7 +131,8 @@ class Stage {
   focus(part: GearPart, isMoving = false): void {
     this.part = part;
     const { forward, up, radius, headingDeg, pitchDeg } = PREVIEW_FRAMES[part];
-    this.start = [forward, 0, up];
+    const shift = part === 'helmet' ? this.headShift : { forward: 0, up: 0 };
+    this.start = [forward + shift.forward, 0, up + shift.up];
     const end: Orbit = {
       target: this.start,
       range: this.fitRange(radius),
@@ -161,6 +164,7 @@ class Stage {
         return;
       }
       this.replaceModel(model, near);
+      this.followHead(findHeadShift(outfit));
     } catch (error) {
       console.warn(error);
     }
@@ -172,6 +176,17 @@ class Stage {
     this.stopListening();
     this.resize.disconnect();
     this.widget.destroy();
+  }
+
+  /** Keeps the helmet in the middle of its frame when another harness moves it. */
+  private followHead(shift: Shift): void {
+    if (shift.up === this.headShift.up && shift.forward === this.headShift.forward) {
+      return;
+    }
+    this.headShift = shift;
+    if (this.part === 'helmet') {
+      this.focus(this.part, true);
+    }
   }
 
   private moveTo(end: Orbit): void {
