@@ -59,9 +59,14 @@ void addFlatLayer(inout vec4 sum, vec3 view, float height, float cover, vec2 str
     float metres = distance * PIXEL_ANGLE / max(view.z, 0.02);
     float shape = readNoise(position * stretch, 1.0, metres * 2.0).b;
     shape += 0.22 * (readNoise(position * stretch.yx, 5.0, metres * 2.0).g - 0.5);
-    float alpha = opacity * smoothstep(1.0 - cover, 1.0 - cover + 0.45, shape);
+    // An overcast layer leaves no hole: its threshold goes below the lowest value of the noise.
+    float overcast = smoothstep(0.7, 1.0, cover);
+    float threshold = 1.0 - cover - 0.4 * overcast;
+    float alpha = mix(opacity, 1.0, overcast * opacity) * smoothstep(threshold - 0.2, threshold + 0.2, shape);
     float far = distance / HIGH_REACH;
-    vec3 color = mix(mix(lightColor, shadeColor, 0.25 * cover), hazeColor, far);
+    // Without holes, only darker and lighter patches show its shape.
+    float shading = clamp(0.25 * cover + 0.6 * overcast * (shape - 0.5), 0.0, 1.0);
+    vec3 color = mix(mix(lightColor, shadeColor, shading), hazeColor, far);
     addBehind(sum, color, alpha * (1.0 - smoothstep(0.45, 1.0, far)));
 }
 

@@ -3,10 +3,13 @@ import {
   CLOUD_BASE_M_PER_DEGREE,
   CLOUD_MIN_HEIGHT_M,
   FOG_MAX_SPREAD,
+  MANUAL_CLOUD_BASE_M,
+  MANUAL_HIGH_COVER,
+  MANUAL_MIDDLE_FROM,
 } from '../config';
 
-export const WEATHER_CHOICES = ['real', 'clear', 'cumulus', 'overcast'] as const;
-/** Sky to show: the real one of the flight, or an imposed one. */
+export const WEATHER_CHOICES = ['real', 'manual'] as const;
+/** Sky to show: the real one of the flight, or one chosen by hand. */
 export type WeatherChoice = (typeof WEATHER_CHOICES)[number];
 
 /** Clouds at one moment. The covers go from 0 to 1. */
@@ -32,6 +35,16 @@ export interface WeatherResponse {
     temperature_2m: (number | null)[];
     dew_point_2m: (number | null)[];
   };
+}
+
+/** The clouds chosen by hand, from a percentage of the sky. Returns null for a clear sky. */
+export function createWeather(coverPercent: number): Weather | null {
+  const cover = Math.min(coverPercent / 100, 1);
+  if (cover <= 0) {
+    return null;
+  }
+  const middle = Math.max(cover - MANUAL_MIDDLE_FROM, 0) / (1 - MANUAL_MIDDLE_FROM);
+  return { low: cover, middle, high: Math.min(cover, MANUAL_HIGH_COVER), baseM: MANUAL_CLOUD_BASE_M };
 }
 
 /** Turns the hourly weather into clouds. `highestM` is the highest altitude of the flight. */

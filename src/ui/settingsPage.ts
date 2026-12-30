@@ -41,7 +41,7 @@ const TAB_KEYS = {
   sky: keysOf(DEFAULT_SKY),
 } satisfies Record<string, readonly SettingKey[]>;
 
-type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange';
+type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'cloudCover';
 
 interface Slider {
   /** Values of the positions of the slider, when they are not evenly spaced. */
@@ -127,7 +127,21 @@ export function createSettingsPage(
     store.update({ sunPosition: position, sunSeason: season }),
   );
   const sky = [
-    SHOWS_CLOUDS ? createWeatherField(store) : createComingWeatherField(),
+    ...(SHOWS_CLOUDS
+      ? [
+          createSwitchField(store, 'showsClouds', () => t('settings.showsClouds')),
+          createWeatherField(store),
+          createSliderField(store, {
+            key: 'cloudCover',
+            label: () => t('settings.cloudCover'),
+            help: () => t('settings.cloudCoverHelp'),
+            min: 0,
+            max: 100,
+            format: (value) => `${value} %`,
+            isUseful: ({ showsClouds, weather }) => showsClouds && weather === 'manual',
+          }),
+        ]
+      : [createComingWeatherField()]),
     createSwitchField(
       store,
       'usesFlightTime',
@@ -318,6 +332,7 @@ function createSwitchField(
   store: SettingsStore,
   key:
     | (typeof PLACE_KEYS)[number]
+    | 'showsClouds'
     | 'showsModel'
     | 'scalesModel'
     | 'leans'
@@ -357,7 +372,17 @@ function createWeatherField(store: SettingsStore): Field {
     WEATHER_CHOICES.map((choice) => [choice, () => t(`settings.weatherChoices.${choice}`)]),
     (weather) => store.update({ weather }),
   );
-  return { element, refresh: () => select(store.get().weather) };
+  return {
+    element,
+    refresh: () => {
+      const { showsClouds, weather } = store.get();
+      element.classList.toggle('is-disabled', !showsClouds);
+      for (const radio of element.querySelectorAll('input')) {
+        radio.disabled = !showsClouds;
+      }
+      select(weather);
+    },
+  };
 }
 
 function createLanguageField(onChange: (language: Language) => void): HTMLElement {

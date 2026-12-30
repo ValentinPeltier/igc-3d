@@ -1344,6 +1344,18 @@ button[title] {
   }
 }
 
+/* Small phones: the line of the pages has seven buttons, which would not fit at their full width. */
+@media (max-width: 399px) {
+  .control-pages {
+    gap: 0;
+  }
+
+  .control-pages .control-button {
+    min-width: 42px;
+    padding: 0;
+  }
+}
+
 /* The narrowest phones: the arrow keeps its place next to the values. */
 @media (max-width: 359px) {
   .reading-number {

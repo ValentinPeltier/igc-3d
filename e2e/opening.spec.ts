@@ -32,7 +32,7 @@ test('the welcome screen offers a file, the demo, the settings and the About pag
   }
 });
 
-test('the demo flight opens, paused at its start, with its date and the free map services only', async ({
+test('the demo flight opens, paused at its start, with its date, its weather and the free map services', async ({
   page,
   requests,
 }) => {
@@ -43,10 +43,12 @@ test('the demo flight opens, paused at its start, with its date and the free map
   await expect(page.locator('.control-date')).toHaveText('12 juil. 2026');
   await expect(page.locator('.flight-info')).toContainText(/1\s268/);
   await waitForMap(page);
-  // No weather for the invented flight, no Cesium ion, and no place names until they are shown.
+  // No Cesium ion, and no place names until they are shown.
   // The map can look loaded before its last photos are asked.
   const hosts = () => [...new Set(requests.replaced.map((url) => new URL(url).host))].sort();
-  await expect.poll(hosts).toEqual(['data.geopf.fr', 'tiles.mapterhorn.com']);
+  await expect
+    .poll(hosts)
+    .toEqual(['data.geopf.fr', 'historical-forecast-api.open-meteo.com', 'tiles.mapterhorn.com']);
 });
 
 test('a file of the user opens, from the welcome screen then from the control bar', async ({ page, press }) => {
@@ -69,6 +71,17 @@ test('a dated file of the user gets its weather, from a position rounded to 0.1 
   expect(params.get('latitude')).toMatch(/^-?\d+\.\d$/);
   expect(params.get('longitude')).toMatch(/^-?\d+\.\d$/);
   await expect(page.locator('.notification')).toHaveCount(0);
+});
+
+test('the clouds are turned off from the control bar, and stay off', async ({ page, press, requests }) => {
+  await openDemo(page);
+  const weather = () => requests.replaced.filter((url) => url.includes('open-meteo')).length;
+  await expect.poll(weather).toBe(1);
+  await press(control(page, 'Masquer les nuages'));
+  await expect(control(page, 'Afficher les nuages')).toBeVisible();
+  await openFlight(page);
+  await expect(control(page, 'Afficher les nuages')).toBeVisible();
+  expect(weather()).toBe(1);
 });
 
 test('a file can be dropped on the page', async ({ page }) => {

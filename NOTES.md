@@ -134,7 +134,7 @@ All of these come from the owner and are not in the plan.
 - The sail and the clothes have no pattern, at the request of the owner: each has the one color chosen in the
   settings. The harness has seams, pockets and a reinforced bottom, all black to go with any color. The hands, the handles of the brakes and the risers are finer than the rest, because
   the pilot view shows them from close.
-- All the lines have one color, at the request of the owner. This light grey shows against the sky and the
+- All the lines have one color, at the request of the owner. This medium grey was darkened from a light one, which vanished against an overcast sky. It shows against the sky and the
   ground, but little against snow. Orange shows everywhere, but looked like the track from afar.
 - Touch gestures of the free camera are those of a map: one finger moves, two fingers zoom, turn and
   tilt. They are written in `src/camera/touchGestures.ts`, because CesiumJS cannot tell these gestures
@@ -272,8 +272,8 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   `CLOUD_STEPS` is the setting to lower if a phone is slow.
 - The noise texture of the clouds uses `Texture` and `Sampler` of CesiumJS, which are not documented: check
   `src/sky/clouds.ts` when upgrading.
-- The example flight and the files without a date get no request: the first one has an invented weather, and
-  the others have a clear sky and the sun of June.
+- The files without a date get no request: they have a clear sky and the sun of June. The demo flight is
+  invented, but gets the real weather of its date and place: an invented one showed clouds on a clear day.
 
 ## Take-off, demo flight and return to Firefox
 

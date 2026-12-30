@@ -13,8 +13,6 @@ import {
   type Viewer,
 } from 'cesium';
 import {
-  EXAMPLE_WEATHER,
-  IMPOSED_WEATHERS,
   NIGHT_LIGHT_INTENSITY,
   SHOWS_CLOUDS,
   SUN_LIGHT_INTENSITY,
@@ -27,14 +25,13 @@ import { Clouds } from './clouds';
 import { computeLighting, type Lighting } from './lighting';
 import { findLightTime } from './lightTime';
 import { findSunTime } from './sunPath';
-import { findWeather, type Weather, type WeatherSample } from './weather';
+import { createWeather, findWeather, type Weather, type WeatherSample } from './weather';
 import { loadWeather } from './weatherLoader';
 
 /** Flight that the sky belongs to. The weather is null until it is known. */
 interface SkyFlight {
   flight: Flight;
   offsetM: number;
-  isExample: boolean;
   samples: WeatherSample[] | null;
   isRequested: boolean;
 }
@@ -73,8 +70,8 @@ export class Sky {
   }
 
   /** Shows the sky of a new flight. */
-  setFlight(flight: Flight, offsetM: number, isExample: boolean): void {
-    this.current = { flight, offsetM, isExample, samples: null, isRequested: false };
+  setFlight(flight: Flight, offsetM: number): void {
+    this.current = { flight, offsetM, samples: null, isRequested: false };
     const { latitude } = flight.points[0]!;
     this.clouds?.setDay(Math.floor(flight.startMs / 86_400_000), latitude);
     this.refreshWeather();
@@ -84,13 +81,14 @@ export class Sky {
   private refreshWeather(): void {
     const { current } = this;
     const { creditDisplay } = this.viewer;
-    const showsReal = SHOWS_CLOUDS && this.settings.get().weather === 'real';
+    const { showsClouds, weather } = this.settings.get();
+    const showsReal = SHOWS_CLOUDS && showsClouds && weather === 'real';
     if (showsReal && current?.samples) {
       creditDisplay.addStaticCredit(this.credit);
     } else {
       creditDisplay.removeStaticCredit(this.credit);
     }
-    if (showsReal && current?.flight.hasDate && !current.isExample && !current.isRequested) {
+    if (showsReal && current?.flight.hasDate && !current.isRequested) {
       current.isRequested = true;
       void this.load(current);
     }
@@ -139,14 +137,14 @@ export class Sky {
   }
 
   private findWeather(settings: Readonly<Settings>, timeMs: number): Weather | null {
-    if (!SHOWS_CLOUDS || !this.current) {
+    if (!SHOWS_CLOUDS || !settings.showsClouds || !this.current) {
       return null;
     }
     if (settings.weather !== 'real') {
-      return IMPOSED_WEATHERS[settings.weather];
+      return createWeather(settings.cloudCover);
     }
-    const { isExample, samples } = this.current;
-    return isExample ? EXAMPLE_WEATHER : samples && findWeather(samples, timeMs);
+    const { samples } = this.current;
+    return samples && findWeather(samples, timeMs);
   }
 
   private applyLight({ isNight, direct, ambient, color, hazeBrightness }: Lighting, up: Cartesian3): void {

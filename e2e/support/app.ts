@@ -82,6 +82,7 @@ export const FLIGHT_BUTTONS = [
 /** The buttons that follow them. */
 export const PAGE_BUTTONS = [
   'Masquer les informations du vol',
+  'Masquer les nuages',
   'Plein écran',
   'Enregistrer une vidéo',
   'Autre fichier',

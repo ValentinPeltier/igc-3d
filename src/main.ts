@@ -61,7 +61,6 @@ interface OpenedFlight {
   source: IgcParseResult;
   flight: Flight;
   offsetM: number;
-  isExample: boolean;
 }
 
 showLanguage(findLanguage());
@@ -115,7 +114,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const openAbout = createAboutPage(document.body);
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
-    openExample: () => void open(readExample, true),
+    openExample: () => void open(readExample),
     openSettings: () => settingsPage.open(),
     openAbout,
   });
@@ -164,9 +163,10 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     viewer,
     () => videoRecorder.isRecording() || document.querySelector('dialog.popup[open]') !== null,
   );
-  const controlBar = createControlBar(document.body, player, cameraModes, settings.get().trackMode, {
+  const controlBar = createControlBar(document.body, player, cameraModes, settings.get().trackMode, settings.get().showsClouds, {
     changeTrackMode: (trackMode) => settings.update({ trackMode }),
     showPlaces: (isShown) => placeLabels.setShown(isShown),
+    showClouds: (showsClouds) => settings.update({ showsClouds }),
     showInfo: (isShown) => flightInfo.setShown(isShown),
     startFullscreenMode: createFullscreenMode(document.body, map),
     toggleVideo: createVideoToggle(videoRecorder, flightInfo, notifications),
@@ -206,6 +206,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
 
   settings.onChange((changed) => {
     track.setMode(settings.get().trackMode);
+    controlBar.setCloudsShown(settings.get().showsClouds);
     if (opened && PREPARATION_KEYS.some((key) => changed.has(key))) {
       const flight = prepareFlight(opened.source, settings.get());
       redrawFlight({ ...opened, flight });
@@ -215,7 +216,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     }
   });
 
-  async function open(read: () => Promise<string>, isExample = false): Promise<void> {
+  async function open(read: () => Promise<string>): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
@@ -226,7 +227,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ source, flight, offsetM, isExample });
+        showFlight({ source, flight, offsetM });
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
       }
     } catch (error) {
@@ -248,7 +249,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   }
 
   function showFlight(newFlight: OpenedFlight): void {
-    const { flight, offsetM, isExample } = newFlight;
+    const { flight, offsetM } = newFlight;
     if (!opened) {
       // Not earlier, to download little on the welcome screen.
       // The video would show the views from the other directions.
@@ -262,7 +263,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     track.draw(flight, offsetM);
     const entity = paraglider.place(flight, offsetM);
     player.load(flight);
-    sky.setFlight(flight, offsetM, isExample);
+    sky.setFlight(flight, offsetM);
     cameraModes.setParaglider(entity);
     settingsPage.setOffset(offsetM);
     settingsPage.setLatitude(flight.points[0]!.latitude);

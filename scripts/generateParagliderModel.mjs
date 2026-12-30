@@ -47,7 +47,7 @@ const MATERIALS = {
   matte: { roughness: 0.75 },
   // Visible against the sky and the ground, and never mistaken for the colors of the track. More
   // opaque, the lines would hide the paraglider from afar, where they touch each other.
-  line: { color: '#E5E7EB', opacity: 0.55 },
+  line: { color: '#6B7280', opacity: 0.8 },
 };
 const scene = union(
   jacket,

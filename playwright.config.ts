@@ -42,7 +42,8 @@ const computer = { viewport: { width: 1280, height: 800 } } as const;
 export default defineConfig({
   testDir: 'e2e',
   // Drawing the map without a graphics card takes a whole core or more for each browser.
-  workers: isCi ? 2 : 4,
+  // The computer of the owner cannot take more than one. CI has a machine of its own for each shard.
+  workers: isCi ? 2 : 1,
   fullyParallel: true,
   forbidOnly: isCi,
   // A test that only passes the second time hides a problem.

@@ -20,7 +20,9 @@ const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 /** Choices of the user, kept on the device. */
 export interface Settings extends Preparation, ParagliderColors, ModelLook, PlaceChoices {
   trackMode: TrackMode;
+  showsClouds: boolean;
   weather: WeatherChoice;
+  cloudCover: number;
   /** False when the user places the sun, with the two values of `SunPlace`, from 0 to 1. */
   usesFlightTime: boolean;
   sunPosition: number;

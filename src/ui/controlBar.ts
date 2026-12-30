@@ -1,5 +1,5 @@
 import { CAMERA_MODES, type CameraModes } from '../camera/cameraModes';
-import { PLAYBACK_SPEEDS } from '../config';
+import { PLAYBACK_SPEEDS, SHOWS_CLOUDS } from '../config';
 import { formatDate, formatTime, onLanguageChange, t } from '../i18n';
 import type { Flight } from '../igc/types';
 import { TRACK_MODES, type TrackMode } from '../map/track';
@@ -21,6 +21,7 @@ export interface ControlBarActions {
   changeTrackMode: (mode: TrackMode) => void;
   showInfo: (isShown: boolean) => void;
   showPlaces: (isShown: boolean) => void;
+  showClouds: (isShown: boolean) => void;
   startFullscreenMode: () => void;
   /** Starts or stops the video, then calls `show` with whether it is recording. */
   toggleVideo: (show: (isRecording: boolean) => void) => void;
@@ -34,6 +35,8 @@ export interface ControlBarActions {
 export interface ControlBar {
   /** Shows the bar for a flight, new or prepared in another way. */
   setFlight: (flight: Flight, isSameFlight: boolean) => void;
+  /** Lights the button of the clouds, which the settings can also turn on or off. */
+  setCloudsShown: (isShown: boolean) => void;
 }
 
 /** Creates the playback, camera and file controls, hidden until a flight is loaded. */
@@ -42,6 +45,7 @@ export function createControlBar(
   player: Player,
   cameraModes: CameraModes,
   trackMode: TrackMode,
+  showsClouds: boolean,
   actions: ControlBarActions,
 ): ControlBar {
   const bar = createElement('div', 'control-bar');
@@ -68,7 +72,8 @@ export function createControlBar(
   );
   track.select(trackMode);
   const recenter = createIconButton('recenter', () => t('controls.recenter'), actions.recenter);
-  const angle = createToggleButton('angle', false, actions.lockAngle);
+  const angle = createToggleButton('angle', false, actions.lockAngle).button;
+  const clouds = createToggleButton('clouds', showsClouds, actions.showClouds);
   const refreshModeButtons = () => {
     recenter.hidden = cameraModes.getMode() !== 'free';
     angle.hidden = cameraModes.getMode() !== 'follow';
@@ -76,7 +81,8 @@ export function createControlBar(
 
   const pages = createElement('div', 'control-pages');
   pages.append(
-    createToggleButton('info', true, actions.showInfo),
+    createToggleButton('info', true, actions.showInfo).button,
+    ...(SHOWS_CLOUDS ? [clouds.button] : []),
     createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
     createRecordButton(actions.toggleVideo),
     createIconButton('otherFile', () => t('controls.otherFile'), actions.openFilePicker),
@@ -93,7 +99,7 @@ export function createControlBar(
     recenter,
     angle,
     ...track.elements,
-    createToggleButton('places', false, actions.showPlaces),
+    createToggleButton('places', false, actions.showPlaces).button,
   );
   bar.append(seekSlider.element, moment, flightControls, pages);
   parent.append(bar);
@@ -121,6 +127,7 @@ export function createControlBar(
   });
 
   return {
+    setCloudsShown: clouds.set,
     setFlight(flight, isSameFlight) {
       bar.hidden = false;
       keepTranslated(date, () =>
@@ -147,6 +154,7 @@ function createRecordButton(toggle: ControlBarActions['toggleVideo']): HTMLButto
 }
 
 const TOGGLE_LABELS = {
+  clouds: { shown: 'controls.hideClouds', hidden: 'controls.showClouds' },
   angle: { shown: 'controls.freeAngle', hidden: 'controls.lockAngle' },
   info: { shown: 'controls.hideInfo', hidden: 'controls.showInfo' },
   places: { shown: 'controls.hidePlaces', hidden: 'controls.showPlaces' },
@@ -157,7 +165,7 @@ function createToggleButton(
   name: keyof typeof TOGGLE_LABELS,
   isShownAtStart: boolean,
   show: (isShown: boolean) => void,
-): HTMLButtonElement {
+): { button: HTMLButtonElement; set: (isShown: boolean) => void } {
   let isShown = isShownAtStart;
   const refresh = () => {
     button.classList.toggle('is-active', isShown);
@@ -170,7 +178,11 @@ function createToggleButton(
   });
   button.append(createIcon(name));
   refresh();
-  return button;
+  const set = (next: boolean) => {
+    isShown = next;
+    refresh();
+  };
+  return { button, set };
 }
 
 /** List of choices, reduced to an icon. */

@@ -1,6 +1,5 @@
 import type { Preparation, Smoothing } from './igc/types';
 import type { ParagliderColors } from './map/paragliderModel';
-import type { Weather, WeatherChoice } from './sky/weather';
 
 /** Vertical speed gradient, in m/s. */
 export const VARIO_COLOR_STOPS = [
@@ -397,7 +396,10 @@ export const CLOUD_FADE_ALTITUDES_M = [9_000, 14_000] as const;
  * see `SunPlace`. This one is its highest point of the year in the north.
  */
 export const DEFAULT_SKY = {
+  showsClouds: true,
   weather: 'real',
+  /** Percentage of the sky, only used when the weather is chosen by hand. */
+  cloudCover: 40,
   usesFlightTime: true,
   sunPosition: 0.5,
   sunSeason: 1,
@@ -414,13 +416,12 @@ export const SUN_CHART = {
   keyStep: 2,
   latitude: 45.9,
 } as const;
-export const IMPOSED_WEATHERS: Record<Exclude<WeatherChoice, 'real'>, Weather | null> = {
-  clear: null,
-  cumulus: { low: 0.35, middle: 0, high: 0.1, baseM: 2800 },
-  overcast: { low: 1, middle: 1, high: 0, baseM: 2800 },
-};
-/** The example flight is invented, and so is its weather. */
-export const EXAMPLE_WEATHER: Weather = { low: 0.3, middle: 0, high: 0.3, baseM: 2700 };
+/** Altitude of the base of the low clouds that the user chooses in the settings. */
+export const MANUAL_CLOUD_BASE_M = 2800;
+/** Share of the chosen clouds above which a higher layer closes the sky. */
+export const MANUAL_MIDDLE_FROM = 0.5;
+/** Thin high clouds that go with any chosen cover. */
+export const MANUAL_HIGH_COVER = 0.1;
 /** Moment of the light behind the welcome screen: an afternoon of June. */
 export const WELCOME_LIGHT_TIME = Date.UTC(2026, 5, 21, 15);
 /** Light on the paraglider, by day and by night. */

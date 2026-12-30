@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Flight } from '../src/igc/types';
-import { findCloudBase, findWeather, readWeather } from '../src/sky/weather';
+import { findCloudBase, findWeather, readWeather, createWeather } from '../src/sky/weather';
 import { createWeatherUrl } from '../src/sky/weatherLoader';
 
 const HOUR_MS = 3_600_000;
@@ -82,5 +82,14 @@ describe('findWeather', () => {
     expect(findWeather(samples, -1)!.low).toBe(0);
     expect(findWeather(samples, 2 * HOUR_MS)!.low).toBe(1);
     expect(findWeather([], 0)).toBeNull();
+  });
+});
+
+describe('createWeather', () => {
+  it('goes smoothly from a clear sky to a closed one', () => {
+    expect(createWeather(0)).toBeNull();
+    expect(createWeather(30)).toMatchObject({ low: 0.3, middle: 0 });
+    expect(createWeather(75)).toMatchObject({ low: 0.75, middle: 0.5 });
+    expect(createWeather(100)).toMatchObject({ low: 1, middle: 1 });
   });
 });
