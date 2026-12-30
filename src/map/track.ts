@@ -27,8 +27,6 @@ export class Track {
   private primitive: Primitive | undefined;
   private elapsedSeconds = 0;
   private pilotDirection: Cartesian3 | null = null;
-  /** Elapsed seconds of the points of the flight. */
-  private pointSeconds: readonly number[] = [];
 
   constructor(
     private readonly viewer: Viewer,
@@ -40,7 +38,6 @@ export class Track {
     if (this.primitive) {
       this.viewer.scene.primitives.remove(this.primitive);
     }
-    this.pointSeconds = flight.points.map((point) => (point.timeMs - flight.startMs) / 1000);
     this.primitive = createPrimitive(flight, offsetM);
     if (this.primitive) {
       this.primitive.appearance = createTrackAppearance(this.material);
@@ -69,16 +66,9 @@ export class Track {
     this.refresh();
   }
 
-  /**
-   * In the pilot view, the part being flown is left out as a whole: it goes through the camera, where
-   * the graphics card cannot cut it at the right place.
-   */
+  /** In the pilot view, the line stops a little behind: it would otherwise go through the camera. */
   private findFlownSeconds(): number {
-    if (!this.pilotDirection) {
-      return this.elapsedSeconds;
-    }
-    const limit = this.elapsedSeconds - PILOT_TRACK_GAP_S;
-    return findLastAtMost(this.pointSeconds, limit) ?? -1;
+    return this.elapsedSeconds - (this.pilotDirection ? PILOT_TRACK_GAP_S : 0);
   }
 
   private refresh(): void {
@@ -89,20 +79,6 @@ export class Track {
       this.primitive.show = this.mode !== 'hidden';
     }
   }
-}
-
-/** Last value of a sorted list that is not above a limit. Runs at each frame, so by halves. */
-function findLastAtMost(values: readonly number[], limit: number): number | undefined {
-  let [low, high] = [0, values.length];
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (values[middle]! <= limit) {
-      low = middle + 1;
-    } else {
-      high = middle;
-    }
-  }
-  return values[low - 1];
 }
 
 function createPrimitive(flight: Flight, offsetM: number): Primitive | undefined {
