@@ -106,8 +106,10 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
     helmet: outfit.helmetColor,
     jacket: outfit.jacketColor,
     jacketSleeve: outfit.jacketColor,
+    sleeveCap: outfit.jacketColor,
     trousers: outfit.trousersColor,
     trousersShin: outfit.trousersColor,
+    shortsCap: outfit.trousersColor,
     // Without gloves, the same hands are bare.
     gloves: outfit.hasGloves ? outfit.glovesColor : outfit.skinColor,
     glovesCuff: outfit.glovesColor,
@@ -141,9 +143,11 @@ export function findHiddenMaterials(outfit: Outfit): string[] {
     speed: !hasSpeedBar,
     glovesCuff: !hasGloves,
     jacketSleeve: hasShortSleeves,
+    sleeveCap: !hasShortSleeves,
     bareArm: !hasShortSleeves,
     bareWrist: !hasShortSleeves && hasGloves,
     trousersShin: hasShorts,
+    shortsCap: !hasShorts,
     bareLeg: !hasShorts,
   };
   return Object.entries(hidden).flatMap(([part, isHidden]) => (isHidden ? [`${part}Material`] : []));

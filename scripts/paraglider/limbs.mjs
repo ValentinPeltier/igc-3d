@@ -2,8 +2,8 @@
 // wrists without gloves. The files hold both, and the site hides the one that the pilot does not wear.
 import { arms, legs } from './pilot.mjs';
 import { bentTube, union } from './shapes.mjs';
-import { createWire } from './surface.mjs';
-import { add, cross, distance, dot, mix, perpendicular, scale, subtract } from './vector.mjs';
+import { addVertex, createMesh, createWire } from './surface.mjs';
+import { add, cross, distance, dot, mix, normalize, perpendicular, scale, subtract } from './vector.mjs';
 
 /** Where the short sleeves end, from the shoulder to the elbow. */
 const SLEEVE_END = 0.65;
@@ -13,6 +13,9 @@ const SHORTS_END = 0.8;
 const WRIST_LENGTH = 0.075;
 /** Where the hem of a long sleeve is, behind the wrist: hidden in the cuff of a glove. */
 const WRIST_HEM = 0.058;
+/** How far inside an opening its cap is, in the middle, and how dark it is. */
+const CAP_DEPTH = 0.012;
+const CAP_SHADE = 0.55;
 
 /** Nearest point of a path: how far it is, and how far along the path. */
 function follow(path, p) {
@@ -91,22 +94,47 @@ export const bareLegs = () =>
     ),
   );
 
-/** Hems at the wrists of a jacket with long sleeves, which close it neatly around bare hands. */
+/** Points around an opening of a garment: where it ends, in the plane across `axis` at `center`. */
+function findEdge(surface, center, axis) {
+  const down = perpendicular([0, -1, 0], axis);
+  const across = cross(axis, down);
+  return Array.from({ length: 24 }, (_, step) => {
+    const angle = (step * Math.PI) / 12;
+    const direction = add(scale(down, Math.cos(angle)), scale(across, Math.sin(angle)));
+    let far = 0;
+    while (far < 0.1 && surface(add(center, scale(direction, far))) < 0) {
+      far += 0.001;
+    }
+    return add(center, scale(direction, far - 0.001));
+  });
+}
+
+/** Closes an opening, a little inside it and darker, so that nobody sees through a garment. */
+function createCap(surface, center, axis) {
+  const mesh = createMesh();
+  const middle = addVertex(mesh, add(center, scale(axis, -CAP_DEPTH)), axis, CAP_SHADE);
+  const edge = findEdge(surface, center, axis).map((point) => addVertex(mesh, point, axis, CAP_SHADE));
+  edge.forEach((vertex, index) => mesh.indices.push(middle, vertex, edge[(index + 1) % edge.length]));
+  return mesh;
+}
+
+/** The point at a fraction of the way along a limb, and the direction of the limb there. */
+const along = (from, to, fraction) => [mix(from, to, fraction), normalize(subtract(to, from))];
+
+/** What closes the short sleeves around the arms. */
+export const sleeveCaps = (body) =>
+  body.arms.map(({ shoulder, elbow }) => createCap(body.jacket, ...along(shoulder, elbow, SLEEVE_END)));
+
+/** What closes the shorts around the legs. */
+export const shortsCaps = (trousers) =>
+  legPaths().map(([hip, knee]) => createCap(trousers, ...along(hip, knee, SHORTS_END)));
+
+/** The ends of long sleeves, closed around the wrists, with a thin hem. */
 export const sleeveHems = (body) =>
-  body.arms.map(({ wrist, forearm }) => {
+  body.arms.flatMap(({ wrist, forearm }) => {
     const center = add(wrist, scale(forearm, -WRIST_HEM));
-    const down = perpendicular([0, -1, 0], forearm);
-    const across = cross(forearm, down);
-    const loop = Array.from({ length: 19 }, (_, step) => {
-      const angle = (step * Math.PI) / 9;
-      const direction = add(scale(down, Math.cos(angle)), scale(across, Math.sin(angle)));
-      let reach = 0.06;
-      for (let pass = 0; pass < 10; pass += 1) {
-        reach -= body.jacket(add(center, scale(direction, reach)));
-      }
-      return add(center, scale(direction, reach - 0.001));
-    });
-    return createWire(loop, 0.0028, 4);
+    const edge = findEdge(body.jacket, center, forearm);
+    return [createWire([...edge, edge[0]], 0.0014, 4), createCap(body.jacket, center, forearm)];
   });
 
 /** Gloves without their fingers: negative behind the wrist, on the cuff that a bare hand does not have. */

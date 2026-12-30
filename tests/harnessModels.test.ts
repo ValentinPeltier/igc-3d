@@ -42,7 +42,7 @@ describe.each(HARNESSES.map((harness) => [harness.id, harness] as const))('the h
   });
 
   it('stays light, more so far away', () => {
-    expect(countTriangles(near)).toBeLessThan(25_000);
+    expect(countTriangles(near)).toBeLessThan(27_000);
     expect(countTriangles(far)).toBeLessThan(2_000);
   });
 

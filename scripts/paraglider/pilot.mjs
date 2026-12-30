@@ -12,7 +12,7 @@ import {
   limb,
   union,
 } from './shapes.mjs';
-import { addVertex, createBand, createFinger, createMesh, createWire, keepTriangles, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
+import { addVertex, createBand, createMesh, createWire, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
 import {
   add,
   cross,
@@ -221,7 +221,7 @@ const feet = [-1, 1].map((side) => {
   // The foot hangs, and turns on its edge with the shin.
   const up = perpendicular(mix([0, 1, 0], normalize(subtract(knee, ankle)), 0.6), forward);
   // Walking shoes, cut low: their collar stops just above the ankle.
-  const shaftTop = mix(ankle, knee, 0.07);
+  const shaftTop = mix(ankle, knee, 0.11);
   const axes = [forward, up, cross(forward, up)];
   return { side, ankle, shaftTop, axes, toLocal: createAxes(ankle, axes) };
 });
@@ -268,7 +268,7 @@ const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
   const flat = intersect(0.004, inFoot(upper), inFoot((p) => SOLE_TOP - 0.006 - p[1]));
   // The collar is cut flat across the shin, lower than the round end of the shaft.
   const shin = normalize(subtract(shaftTop, ankle));
-  const collar = (p) => dot(subtract(p, ankle), shin) - 0.02;
+  const collar = (p) => dot(subtract(p, ankle), shin) - 0.034;
   return intersect(0.004, blend(0.03, limb(shaftTop, ankle, 0.043, 0.041), flat), collar);
 };
 
@@ -353,16 +353,16 @@ export function createLaces() {
  * between the thumb, which is straight, and the side of the index finger, bent over it. The others are closed.
  */
 const FINGERS = [
-  [[0.012, -0.038, -0.034, 0.0118], [0.0108, 0.004, -0.029, 0.0114], [0.0112, 0.0055, -0.003, 0.0104], [0.0112, -0.005, 0.0135, 0.0092]],
-  [[0.031, -0.036, -0.036, 0.012], [0.0275, -0.003, -0.023, 0.0118], [0.0245, -0.019, -0.001, 0.011], [0.0195, -0.044, -0.0075, 0.0098]],
-  [[0.049, -0.041, -0.035, 0.0116], [0.0445, -0.016, -0.015, 0.0114], [0.0395, -0.036, 0.002, 0.0106], [0.0325, -0.059, -0.007, 0.0095]],
-  [[0.065, -0.05, -0.033, 0.0106], [0.0595, -0.033, -0.012, 0.0102], [0.053, -0.052, 0.001, 0.0095], [0.0445, -0.071, -0.008, 0.0086]],
+  [[0.012, -0.038, -0.034, 0.0108], [0.0108, 0.004, -0.029, 0.0104], [0.0108, 0.0055, -0.004, 0.0095], [0.0105, -0.005, 0.012, 0.0083]],
+  [[0.031, -0.036, -0.036, 0.0108], [0.0285, -0.003, -0.023, 0.0103], [0.0265, -0.019, -0.001, 0.0096], [0.022, -0.044, -0.0075, 0.0086]],
+  [[0.049, -0.041, -0.035, 0.0104], [0.047, -0.016, -0.015, 0.01], [0.043, -0.036, 0.002, 0.0093], [0.037, -0.059, -0.007, 0.0083]],
+  [[0.065, -0.05, -0.033, 0.0094], [0.0635, -0.033, -0.012, 0.009], [0.0585, -0.052, 0.001, 0.0084], [0.051, -0.071, -0.008, 0.0076]],
 ];
 const THUMB = [
-  [0.01, -0.104, -0.024, 0.0165],
-  [-0.008, -0.07, -0.013, 0.0142],
-  [-0.0115, -0.035, -0.0075, 0.012],
-  [-0.0105, 0.001, -0.001, 0.0096],
+  [0.012, -0.102, -0.026, 0.0135],
+  [-0.004, -0.07, -0.015, 0.0112],
+  [-0.0095, -0.035, -0.008, 0.01],
+  [-0.009, -0.001, -0.0015, 0.0083],
 ];
 /** Where the strap of the brake leaves the closed hand, under the little finger. */
 const PALM_HEEL = [0.036, -0.088, -0.004];
@@ -374,7 +374,7 @@ const CUFF_LENGTH = 0.043;
 const placeDigits = (side) =>
   [...FINGERS, THUMB].map((joints) => joints.map(([a, b, c, radius]) => [arms[side].at(a, b, c), radius]));
 
-/** Glove without the fingers: the palm, the base of the thumb and the cuff. */
+/** Glove without the fingers: the palm and the cuff. */
 function createPalm(side) {
   const { at, toLocal, wrist, forearm } = arms[side];
   const palm = box((p) => {
@@ -383,10 +383,6 @@ function createPalm(side) {
     // Narrower at the wrist, and slightly domed.
     return [x / (1 - 0.24 * smoothStep(-0.065, -0.125, b)), b + 0.085 + 3 * x * x, c + 0.036 + 3.2 * x * x];
   }, [0.041, 0.041, 0.0155], 0.015);
-  // The start of each finger melts into the palm, just under the finger itself.
-  const [thumb, ...knuckles] = [THUMB, ...FINGERS].map(([[a, b, c, radius], next]) => {
-    return limb(at(a, b, c), at(...mix([a, b, c], next, 0.5)), radius, 0.35 * radius);
-  });
   const cuff = bentTube(
     [
       [add(wrist, scale(forearm, 0.03)), 0.027],
@@ -398,25 +394,16 @@ function createPalm(side) {
     0.02,
     3,
   );
-  return blend(0.014, blend(0.022, palm, cuff), union(...knuckles), thumb);
+  return blend(0.022, palm, cuff);
 }
-export const palms = { [-1]: createPalm(-1), 1: createPalm(1) };
+const palms = { [-1]: createPalm(-1), 1: createPalm(1) };
 
-/** Gloved hand, which pinches the brake line. */
+/**
+ * Gloved hand, which pinches the brake line: one skin, where the fingers melt into the palm but keep their
+ * creases between them.
+ */
 const createHand = (side) =>
-  union(palms[side], ...placeDigits(side).map((joints) => bentTube(joints, 0.014, 4)));
-
-/** Fingers of a glove, without what the palm and the other fingers hide. */
-export function createFingers(side) {
-  const digits = placeDigits(side);
-  const shapes = digits.map((joints) => bentTube(joints, 0.014, 4));
-  return mergeMeshes(
-    digits.map((joints, index) => {
-      const cover = union(palms[side], ...shapes.filter((_, other) => other !== index));
-      return keepTriangles(createFinger(joints), (point) => cover(point) > -0.001);
-    }),
-  );
-}
+  blend(0.007, palms[side], union(...placeDigits(side).map((joints) => bentTube(joints, 0.014, 4))));
 
 /** Negative past the end of each glove, on the sleeve: the glove is cut there. */
 export const pastCuffs = Object.fromEntries(
@@ -430,7 +417,7 @@ export const pastCuffs = Object.fromEntries(
 export function createHem(side) {
   const { wrist } = arms[side];
   const loop = createWristLoop(side, add(wrist, [1, 0, 0]), CUFF_LENGTH);
-  return createWire(Array.from({ length: 19 }, (_, step) => loop(step * 20, -0.0008).point), 0.0024, 5);
+  return createWire(Array.from({ length: 19 }, (_, step) => loop(step * 20, -0.0004).point), 0.0012, 5);
 }
 
 /** Point where the strap of the brake leaves each hand. */

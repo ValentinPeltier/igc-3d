@@ -1,10 +1,9 @@
 // Turns shapes into the parts of a model, shared by the generators of the pilot and of the harnesses.
 import { toLinearColor } from './gltf.mjs';
 import {
-  createFingers,
   createHem,
   hands,
-  palms,
+  gloves,
   pastCuffs,
 } from './pilot.mjs';
 import { gloveCuff } from './limbs.mjs';
@@ -18,7 +17,7 @@ const FAR_MIN_SIZE = 0.25;
 /** The surfaces move by less than this when their triangles are simplified, in metres. */
 const MAX_ERROR = 0.0016;
 /** The hands are close to the eyes in the pilot view. */
-const HAND_MAX_ERROR = 0.0014;
+const HAND_MAX_ERROR = 0.0013;
 
 /** The corners of a box of a given reach around a point. */
 export const around = (center, reach) => [center.map((v) => v - reach), center.map((v) => v + reach)];
@@ -54,9 +53,9 @@ export function build(scene, shape, [min, max], cell, { cover = () => 1, regions
   return splitMaterials(simplify(painted, maxError));
 }
 
-/** Both parts of a glove, cut at the cuff. */
+/** A glove and its cuff, cut where the sleeve goes on. */
 export function createGlove(scene, side) {
-  const parts = build(scene, palms[side], around(hands[side], 0.19), 0.0055, {
+  const parts = build(scene, gloves[side], around(hands[side], 0.19), 0.003, {
     regions: [
       { material: 'cut', field: pastCuffs[side] },
       { material: 'glovesCuff', field: gloveCuff(side) },
@@ -66,7 +65,6 @@ export function createGlove(scene, side) {
   });
   return [
     ...parts.filter(({ material }) => material !== 'cut'),
-    { material: 'glove', mesh: shadeHollows(createFingers(side), scene) },
     { material: 'glovesCuff', mesh: createHem(side) },
   ];
 }

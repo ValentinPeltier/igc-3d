@@ -97,7 +97,7 @@ describe('the clothes of the pilot', () => {
   const bare = { ...DEFAULT_OUTFIT, hasGloves: false, hasShortSleeves: true, hasShorts: true };
 
   it('hides the long sleeves and legs by default, and shows no bare limb', () => {
-    expect(findHiddenMaterials(DEFAULT_OUTFIT)).toEqual(['bareStrapMaterial', 'bareArmMaterial', 'bareWristMaterial', 'bareLegMaterial']);
+    expect(findHiddenMaterials(DEFAULT_OUTFIT)).toEqual(['bareStrapMaterial', 'sleeveCapMaterial', 'bareArmMaterial', 'bareWristMaterial', 'shortsCapMaterial', 'bareLegMaterial']);
   });
 
   it('gives way to the skin without gloves, with short sleeves and shorts', () => {
