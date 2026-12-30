@@ -352,3 +352,4 @@ late, frames are left out and the others last longer: the video keeps the right 
   2026-12-30, and the color codes are estimated from the photos. No photo of the Black and Sand versions of the
   Access 3 was found: those two are guesses.
 - A cocoon draws no legs nor boots: its pod hides them.
+- The jacket, trousers, gloves and boots have their own materials, for the user to color each of them.

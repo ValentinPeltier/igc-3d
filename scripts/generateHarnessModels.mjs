@@ -26,6 +26,10 @@ import { HARNESSES } from '../src/gear/harnesses.ts';
 const OUTPUT = new URL('../public/models/harnesses/', import.meta.url);
 /** Same as paraglider.gltf: the origin is at the middle of the back. */
 const TRACK_HEIGHT = 0.451;
+/** Clothes that the user colors freely, apart from the colorways of the harness. */
+const CLOTHES = { jacket: '#B91C1C', trousers: '#B91C1C', gloves: '#30343C', boots: '#2B2D32' };
+/** Names of the parts in the shared helpers, and of their materials here. */
+const WORN = { glove: 'gloves', boot: 'boots' };
 const SEATED_BOUNDS = [[-0.6, -0.09, -0.35], [0.36, 0.9, 0.35]];
 
 function createHead(scene) {
@@ -43,6 +47,9 @@ function createHead(scene) {
   ];
 }
 
+/** Gives the gloves and the boots their own materials, so that the user colors them like the other clothes. */
+const wear = (part) => ({ ...part, material: WORN[part.material] ?? part.material });
+
 /** The jacket and the gloves, and the legs when the harness does not hide them. */
 function createBody(scene, { shell, hasLegs }) {
   const cuffs = [-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)));
@@ -50,7 +57,7 @@ function createBody(scene, { shell, hasLegs }) {
     ? [
         ...build(scene, trousers, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
           cover: union(shell, jacket),
-          material: 'jacket',
+          material: 'trousers',
         }),
         ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { cover: trousers, material: 'boot' }),
         { material: 'sole', mesh: createSoles() },
@@ -64,7 +71,7 @@ function createBody(scene, { shell, hasLegs }) {
     }),
     ...[-1, 1].flatMap((side) => createGlove(scene, side)),
     ...legs,
-  ];
+  ].map(wear);
 }
 
 function createHarness(scene, { shell, hasLegs, regions, material, details, bounds = SEATED_BOUNDS }) {
@@ -78,12 +85,16 @@ function createHarness(scene, { shell, hasLegs, regions, material, details, boun
   return [...fabrics, ...sewn];
 }
 
-/** The parts that the user colors, in the colors of the first colorway of the harness. */
-function createMaterials(colors) {
-  const recolorable = Object.entries(colors).map(([name, color]) => [name, { color, roughness: 0.7, isSolid: true }]);
+/** The harness in the colors of its first colorway, the clothes, then the rest. */
+function createMaterials(colors, parts) {
+  // The pod of a cocoon hides the trousers and the boots: their files have no material for them.
+  const worn = Object.entries(CLOTHES).filter(([name]) => parts.some(({ material }) => material === name));
+  const recolorable = [...Object.entries(colors), ...worn].map(([name, color]) => [
+    name,
+    { color, roughness: 0.7, isSolid: true },
+  ]);
   return {
     ...Object.fromEntries(recolorable),
-    jacket: { color: '#B91C1C', roughness: 0.7, isSolid: true },
     lens: { color: '#F59E0B', roughness: 0.08, metallic: 0.85 },
     matte: { roughness: 0.75 },
   };
@@ -106,7 +117,7 @@ for (const harness of [...PODS, ...SEATED]) {
   const bodyParts = [...createHarness(scene, harness), ...createBody(scene, harness)];
   const nodes = { body: groupByMaterial(bodyParts), head: groupByMaterial(headParts) };
   const farNodes = { paraglider: groupByMaterial(simplifyForFar([...bodyParts, ...headParts])) };
-  const materials = createMaterials(HARNESSES.find((model) => model.id === id).colorways[0].colors);
+  const materials = createMaterials(HARNESSES.find((model) => model.id === id).colorways[0].colors, nodes.body);
   for (const [name, drawn] of [[`${id}.gltf`, nodes], [`${id}-far.gltf`, farNodes]]) {
     const model = createGltf({ nodes: drawn, materials, offset: [0, -TRACK_HEIGHT, 0] });
     writeFileSync(new URL(name, OUTPUT), `${JSON.stringify(model)}\n`);

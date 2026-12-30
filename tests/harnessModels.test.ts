@@ -46,6 +46,13 @@ describe.each(HARNESSES.map((harness) => [harness.id, harness] as const))('the h
     expect(countTriangles(far)).toBeLessThan(2_000);
   });
 
+  it('has a material for each piece of clothing that shows', () => {
+    const names = near.materials.map(({ name }) => name);
+    const legs = ['trousersMaterial', 'bootsMaterial'];
+    const isCocoon = !names.includes('trousersMaterial');
+    expect(names).toEqual(expect.arrayContaining(['jacketMaterial', 'glovesMaterial', ...(isCocoon ? [] : legs)]));
+  });
+
   it('leaves the helmet to its own file', () => {
     expect(near.nodes.map(({ name }) => name)).not.toContain('helmet');
   });
