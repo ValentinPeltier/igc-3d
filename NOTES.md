@@ -50,7 +50,8 @@ Deviations from the plan and tuned settings.
 
 ## Milestone 6
 
-- The mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the owner. It replays the real events in small steps, so Cesium keeps doing all the camera work.
+- The mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the owner.
+  It replays the real events in small steps, so Cesium keeps doing the camera work.
 - The wheel and the pinch share one rule (`src/camera/zoomSteps.ts`), at the request of the owner: each step is a
   share of the distance to the paraglider or to the ground looked at, whichever is closer, so the zoom slows down
   on the way in. The share shrinks from far away (`ZOOM_FAR_M`). Quick notches count no more than slow ones. The

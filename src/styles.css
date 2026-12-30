@@ -355,9 +355,50 @@ input {
   fill: currentColor;
 }
 
+/* Its buttons are those of the bar itself, except on a computer. */
+.control-flight {
+  display: contents;
+}
+
 .control-pages {
   display: flex;
   gap: 4px;
+}
+
+/* Computers: the profile takes the height of two lines of buttons, which are on its right as on a phone. */
+@media (min-width: 800px) and (min-height: 500px) {
+  .control-bar {
+    --profile-height: 84px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0 12px;
+    padding-top: 6px;
+  }
+
+  .control-bar > .seek,
+  .control-moment {
+    grid-row: span 2;
+  }
+
+  .control-flight {
+    display: flex;
+    gap: 4px;
+  }
+
+  .control-pages {
+    justify-content: flex-end;
+  }
+
+  .control-pages .control-button {
+    height: 40px;
+  }
+}
+
+/* Phones held sideways: everything is on one line, with the playback first. */
+@media (min-width: 600px) and (max-height: 499px) {
+  .control-flight > :nth-child(-n + 2) {
+    order: -1;
+  }
 }
 
 /* As wide for each speed: the other buttons must not move. */
@@ -1254,12 +1295,10 @@ button[title] {
 
   .seek {
     flex-basis: calc(100% - 92px);
-    order: -1;
     margin: 0;
   }
 
   .control-moment {
-    order: -1;
     width: 92px;
     text-align: right;
   }

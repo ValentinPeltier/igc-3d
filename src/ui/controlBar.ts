@@ -84,19 +84,18 @@ export function createControlBar(
     createIconButton('about', () => t('controls.about'), actions.openAbout),
   );
 
-  bar.append(
+  const flightControls = createElement('div', 'control-flight');
+  flightControls.append(
     createIconButton('restart', () => t('controls.restart'), () => player.restart()),
     playButton,
-    seekSlider.element,
-    moment,
     ...speedSelect.elements,
     ...camera.elements,
     recenter,
     angle,
     ...track.elements,
     createToggleButton('places', false, actions.showPlaces),
-    pages,
   );
+  bar.append(seekSlider.element, moment, flightControls, pages);
   parent.append(bar);
 
   const refreshPosition = () => {
