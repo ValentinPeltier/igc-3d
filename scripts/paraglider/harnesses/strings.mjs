@@ -1,14 +1,15 @@
 // The string harnesses, only straps and thin fabric, after the photos of their makers, without their logos.
-import { thighs } from '../pilot.mjs';
+import { jacket, thighs } from '../pilot.mjs';
 import { extrude, intersect, outlineDistance, union } from '../shapes.mjs';
+import { placeOnHarness } from '../harness.mjs';
 import { createBand } from '../surface.mjs';
 import { onSide } from '../vector.mjs';
 import { pilotBody, sewBothSides, smoothOutline } from './common.mjs';
 
-/** Sling seen from the side: it goes around the back and under the buttocks. */
+/** Sling seen from the side: it goes around the lower back, under the arms, and under the buttocks. */
 const BACK = smoothOutline([
-  [-0.33, 0.67], [-0.46, 0.69], [-0.6, 0.62], [-0.6, 0.12], [-0.42, 0.06], [-0.1, 0.08], [-0.05, 0.27],
-  [-0.19, 0.34], [-0.27, 0.5],
+  [-0.3, 0.54], [-0.44, 0.6], [-0.6, 0.56], [-0.6, 0.12], [-0.42, 0.06], [-0.1, 0.08], [-0.05, 0.27],
+  [-0.19, 0.34],
 ]);
 /** Cradle under each thigh, apart from the sling. */
 const LEG = smoothOutline([
@@ -19,24 +20,26 @@ const TAPE = 0.016;
 
 /** Where the tapes start, on the loop that goes around the bottom of the carabiner. */
 const HANG = [-0.045, 0.64, 0.195];
-/**
- * Where the tapes of the right side end: the front and the back of the cradle on both sides of the thigh, then
- * the top and the bottom of the sling.
- */
-const TAPE_ENDS = [
+/** Where the grey edges of the cradle go on the right side: its front on both sides of the thigh, and its back. */
+const CRADLE_ENDS = [
   [0.2, 0.375, 0.232],
   [0.06, 0.33, 0.215],
   [0.17, 0.39, 0.07],
-  [-0.34, 0.655, 0.19],
-  [-0.14, 0.3, 0.218],
+];
+/** Points of the sling that the right carabiner holds: its grey top edge, then the fan of black adjusters. */
+const SLING_EDGE = [-0.43, 0.57, 0.23];
+const SLING_ADJUSTERS = [
+  [-0.39, 0.53, 0.22],
+  [-0.34, 0.46, 0.22],
+  [-0.26, 0.38, 0.22],
 ];
 
-/** Flat tapes from each carabiner to the fabric, seen from the side. */
-const hangingTapes = () =>
+/** Flat tape from each carabiner to a point of the right side and its mirror. */
+const hangingTapes = (material, ends, width) =>
   [-1, 1].flatMap((side) =>
-    TAPE_ENDS.map((end) => ({
-      material: 'harnessTrim',
-      mesh: createBand([HANG, end].map((point) => onSide(point, side)), [[0, 0, side], [0, 0, side]], 0.014, 0.004),
+    ends.map((end) => ({
+      material,
+      mesh: createBand([HANG, end].map((point) => onSide(point, side)), [[0, 0, side], [0, 0, side]], width, 0.004),
     })),
   );
 
@@ -65,12 +68,13 @@ function neoString3() {
     ],
     material: 'harnessShell',
     hasLegs: true,
-    hasSeatStraps: false,
-    // The two pairs of adjusters on each side, which meet toward the front.
+    isString: true,
     details: [
-      ...hangingTapes(),
-      ...sewBothSides(shell, [[-0.3, 0.6, 0.19], [-0.37, 0.58, 0.19], [-0.45, 0.54, 0.16]], 0.012),
-      ...sewBothSides(shell, [[-0.3, 0.6, 0.19], [-0.38, 0.52, 0.19], [-0.45, 0.45, 0.17]], 0.012),
+      ...hangingTapes('harnessTrim', [...CRADLE_ENDS, placeOnHarness(SLING_EDGE, shell)], 0.014),
+      ...hangingTapes('webbing', SLING_ADJUSTERS.map((point) => placeOnHarness(point, shell)), 0.012),
+      // Each thin shoulder strap comes up the back from the top of the sling.
+      ...sewBothSides(jacket, [[-0.45, 0.52, 0.11], [-0.46, 0.7, 0.105], [-0.41, 0.8, 0.1]], 0.012, 0.003),
+      // The lower adjuster of each side, a V whose point is at the front edge of the sling.
       ...sewBothSides(shell, [[-0.17, 0.3, 0.2], [-0.26, 0.29, 0.2], [-0.37, 0.27, 0.19]], 0.012),
       ...sewBothSides(shell, [[-0.17, 0.3, 0.2], [-0.27, 0.23, 0.2], [-0.35, 0.18, 0.18]], 0.012),
     ],

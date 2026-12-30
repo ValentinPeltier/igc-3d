@@ -115,7 +115,7 @@ function createBody(scene, { shell, hasLegs }, { jacket, collar }) {
   ].map(wear);
 }
 
-function createHarness(scene, { id, shell, hasLegs, hasSeatStraps, regions, material, details, bounds = SEATED_BOUNDS, cell = 0.0125 }, body) {
+function createHarness(scene, { id, shell, hasLegs, isString, regions, material, details, bounds = SEATED_BOUNDS, cell = 0.0125 }, body) {
   const { jacket } = body;
   const fabrics = build(scene, shell, bounds, cell, {
     cover: hasLegs ? union(jacket, trousers) : jacket,
@@ -124,7 +124,7 @@ function createHarness(scene, { id, shell, hasLegs, hasSeatStraps, regions, mate
     maxError: 0.002,
   });
   const { hasSpeedBar = true } = HARNESSES.find((model) => model.id === id);
-  const sewn = [...rig(shell, hasLegs, body, { hasSpeedBar, hasSeatStraps }), ...details].map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
+  const sewn = [...rig(shell, hasLegs, body, { hasSpeedBar, isString }), ...details].map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
   return [...fabrics, ...sewn];
 }
 
