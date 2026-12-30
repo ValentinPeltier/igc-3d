@@ -80,18 +80,16 @@ export const bareWrist = (body) => (p) => {
   return distance(arm.shoulder, arm.elbow) + distance(arm.elbow, arm.wrist) - WRIST_LENGTH - along;
 };
 
-/** Bare legs, from inside the shorts to inside the boots. */
+/** Bare legs, from inside the shorts to inside the boots: one shape each, so that each is meshed on its own. */
 export const bareLegs = () =>
-  union(
-    ...legPaths().map(([hip, knee, ankle]) =>
-      bentTube([
-        [mix(hip, knee, 0.55), 0.069],
-        [knee, 0.053],
-        [mix(knee, ankle, 0.28), 0.051],
-        [mix(knee, ankle, 0.75), 0.043],
-        [ankle, 0.038],
-      ]),
-    ),
+  legPaths().map(([hip, knee, ankle]) =>
+    bentTube([
+      [mix(hip, knee, 0.55), 0.069],
+      [knee, 0.053],
+      [mix(knee, ankle, 0.28), 0.051],
+      [mix(knee, ankle, 0.75), 0.043],
+      [ankle, 0.038],
+    ]),
   );
 
 /** Points around an opening of a garment: where it ends, in the plane across `axis` at `center`. */

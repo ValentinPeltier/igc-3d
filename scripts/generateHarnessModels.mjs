@@ -27,6 +27,7 @@ import {
   createSunglasses,
   seatedBody,
   trousers,
+  trouserPieces,
 } from './paraglider/pilot.mjs';
 import {
   bareArms,
@@ -109,20 +110,24 @@ function createBody(scene, { shell, hasLegs }, body) {
   // The two colors part along a straight line, whatever the way the jacket and the trousers cross.
   const under = hasLegs ? [{ material: 'trousers', field: overHem }] : [];
   const cuffs = [-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)));
-  const skin = union(shell, bareArms(body), ...(hasLegs ? [bareLegs(), boots] : []), gloves[-1], gloves[1]);
+  const skin = union(shell, bareArms(body), ...(hasLegs ? [...bareLegs(), boots] : []), gloves[-1], gloves[1]);
   const armsBounds = [[-0.5, 0.45, -0.4], [0.1, 1.05, 0.4]];
   const legs = hasLegs
     ? [
-        ...build(scene, trousers, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
-          cover: union(shell, jacket),
-          regions: [{ material: 'jacket', field: (point) => -overHem(point) }, { material: 'trousersShin', field: trouserLegs }],
-          material: 'trousers',
-        }),
-        ...build(skin, bareLegs(), [[-0.05, 0, -0.3], [0.45, 0.55, 0.3]], 0.015, {
-          cover: union(shell, boots),
-          maxError: 0.004,
-          material: 'bareLeg',
-        }),
+        ...trouserPieces().flatMap((piece) =>
+          build(scene, piece, [[-0.3, 0, -0.36], [0.52, 0.56, 0.36]], 0.0135, {
+            cover: union(shell, jacket),
+            regions: [{ material: 'jacket', field: (point) => -overHem(point) }, { material: 'trousersShin', field: trouserLegs }],
+            material: 'trousers',
+          }),
+        ),
+        ...bareLegs().flatMap((leg) =>
+          build(skin, leg, [[-0.05, 0, -0.3], [0.45, 0.55, 0.3]], 0.015, {
+            cover: union(shell, boots),
+            maxError: 0.004,
+            material: 'bareLeg',
+          }),
+        ),
         ...shortsCaps(trousers).map((mesh) => ({ material: 'shortsCap', mesh })),
         ...build(scene, boots, [[0.1, -0.08, -0.26], [0.68, 0.3, 0.26]], 0.009, { material: 'boot' }),
         { material: 'sole', mesh: createSoles() },

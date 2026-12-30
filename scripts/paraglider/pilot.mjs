@@ -199,19 +199,39 @@ export function createTrim(surface, { center, axis, reach }, radius) {
 const { torso } = seatedBody;
 export const { collar } = seatedBody;
 
-function createTrousers() {
-  const legs = [-1, 1].map((side) => {
+function createLegs() {
+  return [-1, 1].map((side) => {
     const knee = onSide(LIMBS[side].knee, side);
     const ankle = onSide(LIMBS[side].ankle, side);
     return bentTube([
       [onSide(HIP, side), 0.078],
       [knee, 0.069],
-      [mix(knee, ankle, 0.89), 0.043],
+      [mix(knee, ankle, 0.65), 0.043],
+      [mix(knee, ankle, 0.89), 0.042],
     ]);
   });
+}
+
+function createTrousers() {
   const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.135]);
   // Each leg on its own: they would melt into each other where they cross.
-  return union(...legs.map((leg) => blend(0.04, hips, leg)));
+  return union(...createLegs().map((leg) => blend(0.04, hips, leg)));
+}
+
+/** The two halves overlap by this across the middle of the seat, which leaves no groove between them. */
+const OVERLAP = 0.004;
+
+/**
+ * The trousers in one half for each leg, to mesh one by one: meshed together, the shins would be joined by
+ * triangles where they touch. They part in the middle of the seat only, since the shins cross it in front.
+ */
+export function trouserPieces() {
+  const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.135]);
+  return createLegs().map((leg, index) => {
+    const half = blend(0.04, hips, leg);
+    const side = [-1, 1][index];
+    return (p) => Math.max(half(p), Math.min(-side * p[2] - OVERLAP, 0.05 - p[0]));
+  });
 }
 
 /** The legs above the knees only, for what a harness puts around the thighs. */
