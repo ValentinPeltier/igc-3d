@@ -155,6 +155,7 @@ export const fr = {
     reset: 'Réinitialiser « {section} »',
     resetQuestion: 'Vos réglages de cet onglet seront perdus.',
     resetConfirm: 'Réinitialiser',
+    transferTab: 'Transfert',
     transfer: 'Copie des réglages',
     transferHelp: 'Un fichier pour retrouver vos réglages sur un autre appareil.',
     export: 'Exporter',

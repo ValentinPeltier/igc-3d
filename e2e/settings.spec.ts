@@ -8,13 +8,14 @@ const colorLine = (settings: Locator, label: string) => settings.locator('detail
 test('the settings are sorted into tabs, one shown at a time', async ({ page, press }) => {
   await openDemo(page);
   const settings = await openSettings(page);
-  await expect(settings.getByRole('tab')).toHaveText(['Équipement', 'Trace', 'Lieux', 'Ciel', 'Général']);
+  await expect(settings.getByRole('tab')).toHaveText(['Équipement', 'Trace', 'Lieux', 'Ciel', 'Général', 'Transfert']);
   const contents = {
     'Équipement': 'Coloris de la voile',
     Trace: 'Lissage de la trace',
     Lieux: 'Sommets',
     Ciel: 'Position du soleil',
     Général: 'Langue',
+    Transfert: 'Copie des réglages',
   };
   for (const [tab, content] of Object.entries(contents)) {
     await press(settings.getByRole('tab', { name: tab, exact: true }));

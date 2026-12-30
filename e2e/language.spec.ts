@@ -14,7 +14,7 @@ test('the language changes at once, without loading the page again, and stays', 
   await press(settings.getByText('English'));
 
   const translated = page.getByRole('dialog', { name: 'Settings' });
-  await expect(translated.getByRole('tab')).toHaveText(['Gear', 'Track', 'Places', 'Sky', 'General']);
+  await expect(translated.getByRole('tab')).toHaveText(['Gear', 'Track', 'Places', 'Sky', 'General', 'Transfer']);
   await press(translated.getByRole('button', { name: 'Close' }));
   await expect(control(page, 'Play')).toBeVisible();
   await expect(control(page, 'Camera, Follow the paraglider')).toBeVisible();

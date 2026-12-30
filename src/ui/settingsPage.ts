@@ -225,7 +225,9 @@ export function createSettingsPage(
       createTab('track', [...track.map((field) => field.element), offset.element]),
       createTab('places', places.map((field) => field.element)),
       createTab('sky', sky.map((field) => field.element)),
-      createTab('general', [...model.map((field) => field.element), language.element, transfer]),
+      createTab('general', [...model.map((field) => field.element), language.element]),
+      // Nothing of its own to reset.
+      { name: 'transfer', label: () => t('settings.transferTab'), content: [transfer] },
     ]),
   );
 

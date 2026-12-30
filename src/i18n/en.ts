@@ -154,6 +154,7 @@ export const en: Translation = {
     reset: 'Reset “{section}”',
     resetQuestion: 'Your settings in this tab will be lost.',
     resetConfirm: 'Reset',
+    transferTab: 'Transfer',
     transfer: 'Copy of the settings',
     transferHelp: 'A file to find your settings on another device.',
     export: 'Export',
