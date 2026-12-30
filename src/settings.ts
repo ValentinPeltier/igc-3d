@@ -21,9 +21,10 @@ const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 export interface Settings extends Preparation, ParagliderColors, ModelLook, PlaceChoices {
   trackMode: TrackMode;
   weather: WeatherChoice;
-  /** False when the sun is at `sunPosition`, from 0 to 1 along its path. */
+  /** False when the user places the sun, with the two values of `SunPlace`, from 0 to 1. */
   usesFlightTime: boolean;
   sunPosition: number;
+  sunSeason: number;
 }
 
 export type SettingKey = keyof Settings;

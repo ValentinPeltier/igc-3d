@@ -270,6 +270,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     sky.setFlight(flight, offsetM, isExample);
     cameraModes.setParaglider(entity);
     settingsPage.setOffset(offsetM);
+    settingsPage.setLatitude(flight.points[0]!.latitude);
     flightInfo.setFlight(flight);
     controlBar.setFlight(flight, false);
   }

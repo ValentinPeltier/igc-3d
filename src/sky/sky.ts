@@ -25,7 +25,8 @@ import type { Flight } from '../igc/types';
 import type { Settings, SettingsStore } from '../settings';
 import { Clouds } from './clouds';
 import { computeLighting, type Lighting } from './lighting';
-import { findLightTime, findSunPositionTime } from './lightTime';
+import { findLightTime } from './lightTime';
+import { findSunTime } from './sunPath';
 import { findWeather, type Weather, type WeatherSample } from './weather';
 import { loadWeather } from './weatherLoader';
 
@@ -131,7 +132,10 @@ export class Sky {
     const { flight } = this.current;
     return settings.usesFlightTime
       ? findLightTime(flight, timeMs)
-      : findSunPositionTime(settings.sunPosition, flight.points[0]!.longitude);
+      : findSunTime(
+          { position: settings.sunPosition, season: settings.sunSeason },
+          flight.points[0]!.longitude,
+        );
   }
 
   private findWeather(settings: Readonly<Settings>, timeMs: number): Weather | null {

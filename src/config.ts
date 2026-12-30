@@ -337,10 +337,27 @@ export const CLOUD_STEPS = 12;
 export const CLOUD_FADE_ALTITUDES_M = [9_000, 14_000] as const;
 
 /**
- * Sky shown until the user changes it in the settings. The sun goes from 0, at night, to 0.5, its
- * highest point, and to 1, at night again. Its position is only used when it is imposed.
+ * Sky shown until the user changes it in the settings. The place of the sun is only used when it is imposed:
+ * see `SunPlace`. This one is its highest point of the year in the north.
  */
-export const DEFAULT_SKY = { weather: 'real', usesFlightTime: true, sunPosition: 0.5 } as const;
+export const DEFAULT_SKY = {
+  weather: 'real',
+  usesFlightTime: true,
+  sunPosition: 0.5,
+  sunSeason: 1,
+} as const;
+/**
+ * Chart that places the sun. The heights are in degrees, and the lowest one is already the night. The size
+ * is the one of the drawing, in pixels, and the latitude serves until a flight is opened.
+ */
+export const SUN_CHART = {
+  minHeight: -15,
+  maxHeight: 90,
+  width: 720,
+  height: 360,
+  keyStep: 2,
+  latitude: 45.9,
+} as const;
 export const IMPOSED_WEATHERS: Record<Exclude<WeatherChoice, 'real'>, Weather | null> = {
   clear: null,
   cumulus: { low: 0.35, middle: 0, high: 0.1, baseM: 2800 },

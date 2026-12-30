@@ -17,6 +17,7 @@ import { ColorPicker } from './colorPicker';
 import { createElement, createIconButton, withUnit } from './dom';
 import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage, createSection } from './page';
+import { SunChart } from './sunChart';
 
 const OFFSET_STEP_M = 5;
 /** In their own language, for those who cannot read the current one. */
@@ -40,7 +41,7 @@ const SECTION_KEYS = {
   track: ['trackMode', ...keysOf(DEFAULT_PREPARATION)],
 } satisfies Record<string, readonly SettingKey[]>;
 
-type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'sunPosition';
+type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange';
 
 interface Slider {
   /** Values of the positions of the slider, when they are not evenly spaced. */
@@ -50,9 +51,7 @@ interface Slider {
   help?: string;
   min: number;
   max: number;
-  step?: number;
-  /** Without it, the slider shows no value. */
-  format?: (value: number) => string;
+  format: (value: number) => string;
   /** False when another setting makes this one useless. The line is then disabled. */
   isUseful?: (settings: Readonly<Settings>) => boolean;
 }
@@ -72,6 +71,8 @@ export interface SettingsPage {
   open: () => void;
   /** Shows the offset computed for a new flight. */
   setOffset: (offsetM: number) => void;
+  /** Shows where the sun can go, seen from the place of a new flight. */
+  setLatitude: (latitude: number) => void;
 }
 
 /** Creates the page that holds all the settings, over the whole screen. */
@@ -106,6 +107,9 @@ export function createSettingsPage(
   const places = PLACE_KEYS.map((key) =>
     createSwitchField(store, key, t(`settings.placeKinds.${key}`)),
   );
+  const sunChart = new SunChart(({ position, season }) =>
+    store.update({ sunPosition: position, sunSeason: season }),
+  );
   const sky = [
     SHOWS_CLOUDS ? createWeatherField(store) : createComingWeatherField(),
     createSwitchField(
@@ -114,14 +118,7 @@ export function createSettingsPage(
       t('settings.flightTimeLight'),
       t('settings.flightTimeLightHelp'),
     ),
-    createSliderField(store, {
-      key: 'sunPosition',
-      label: t('settings.sunPosition'),
-      min: 0,
-      max: 1,
-      step: 0.01,
-      isUseful: ({ usesFlightTime }) => !usesFlightTime,
-    }),
+    createSunField(store, sunChart),
   ];
   const track = [
     createTrackModeField(store),
@@ -198,6 +195,7 @@ export function createSettingsPage(
       offset.element.hidden = false;
       offset.set(offsetM);
     },
+    setLatitude: (latitude) => sunChart.setLatitude(latitude),
   };
 }
 
@@ -247,23 +245,38 @@ function createColorField(store: SettingsStore, key: ColorKey, label: string): F
   return { element: picker.element, refresh: () => picker.setColor(store.get()[key]) };
 }
 
+function createSunField(store: SettingsStore, chart: SunChart): Field {
+  const element = createElement('div', 'settings-field');
+  const text = createElement('span', 'settings-field-text', t('settings.sunPosition'));
+  text.append(createElement('small', 'settings-field-help', t('settings.sunPositionHelp')));
+  element.append(text, chart.element);
+  return {
+    element,
+    refresh: () => {
+      const { usesFlightTime, sunPosition, sunSeason } = store.get();
+      element.classList.toggle('is-disabled', usesFlightTime);
+      chart.setPlace({ position: sunPosition, season: sunSeason }, !usesFlightTime);
+    },
+  };
+}
+
 function createSliderField(store: SettingsStore, slider: Slider): Field {
   const control = createElement('span', 'settings-slider');
   const input = createElement('input', 'settings-range');
   input.type = 'range';
   input.min = String(slider.min);
   input.max = String(slider.max);
-  input.step = String(slider.step ?? 1);
+  input.step = '1';
   const value = createElement('output', 'settings-value');
   const { values } = slider;
   const readValue = () => (values ? values[Number(input.value)]! : Number(input.value));
   const showValue = () => {
-    value.textContent = slider.format?.(readValue()) ?? '';
+    value.textContent = slider.format(readValue());
   };
   input.addEventListener('input', showValue);
   // Only once released, because the whole flight is computed again.
   input.addEventListener('change', () => store.update({ [slider.key]: readValue() }));
-  control.append(input, ...(slider.format ? [value] : []));
+  control.append(input, value);
   const element = createField(slider.label, control, slider.help);
   return {
     element,
