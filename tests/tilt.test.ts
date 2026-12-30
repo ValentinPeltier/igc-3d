@@ -35,8 +35,8 @@ describe('findTilts', () => {
     expect(tiltsOf(20, () => ({ climb: 4 }))[10]).toEqual({ bank: 0, pitch: 0 });
   });
 
-  it('ignores the small changes of vertical speed', () => {
-    expect(tiltsOf(40, (second) => ({ climb: second * 0.1 }))[20]!.pitch).toBeCloseTo(0);
+  it('follows even a small change of vertical speed', () => {
+    expect(tiltsOf(40, (second) => ({ climb: second * 0.1 }))[20]!.pitch).toBeGreaterThan(1);
   });
 
   it('lowers its nose when it leaves a thermal', () => {

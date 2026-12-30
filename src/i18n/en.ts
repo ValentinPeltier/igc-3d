@@ -69,7 +69,7 @@ export const en: Translation = {
     modelSizeHelp: 'It keeps its real size in the pilot view.',
     lean: 'Natural movements',
     leanHelp:
-      'The paraglider leans into the turns, and its nose goes up or down when the vertical speed changes a lot.',
+      'Computes the roll in the turns, and the pitch when the vertical speed changes.',
     title: 'Settings',
     language: 'Language',
     paraglider: 'Paraglider',

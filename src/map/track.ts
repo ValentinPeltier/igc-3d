@@ -29,7 +29,7 @@ export class Track {
   private readonly material = createTrackMaterial(0);
   private primitive: Primitive | undefined;
   private elapsedSeconds = 0;
-  private pilotDirection: Cartesian3 | null = null;
+  private isPilotView = false;
 
   constructor(
     private readonly viewer: Viewer,
@@ -54,18 +54,18 @@ export class Track {
     this.refresh();
   }
 
-  /**
-   * From the eyes of the pilot, the track must stay behind: also the previous turns of a thermal,
-   * which are in front. Takes the direction of flight, or null in the other views.
-   */
-  setPilotDirection(direction: Cartesian3 | null): void {
-    this.pilotDirection = direction;
+  /** From the eyes of the pilot, the line stops further behind, and what comes next is never shown. */
+  setPilotView(isPilotView: boolean): void {
+    this.isPilotView = isPilotView;
     this.refresh();
   }
 
-  /** Hides the track in a sphere around the pilot, for it to end behind them. Null shows it all. */
-  setClearance(sphere: BoundingSphere | null): void {
+  /** Keeps the part being drawn behind the pilot, out of a sphere around them. The older turns stay whole. */
+  setPilot(sphere: BoundingSphere | null, direction: Cartesian3 | null): void {
     const { uniforms } = this.material;
+    // The whole track goes on ahead of the pilot.
+    const endsAtPilot = this.mode === 'flown' || this.isPilotView;
+    uniforms.flightDirection = (sphere && endsAtPilot && direction) || Cartesian3.ZERO;
     uniforms.clearance = sphere?.radius ?? 0;
     if (sphere) {
       const { x, y, z } = sphere.center;
@@ -81,15 +81,12 @@ export class Track {
     this.refresh();
   }
 
-  /** In the pilot view, the line stops a little behind: it would otherwise go through the camera. */
-  private findFlownSeconds(): number {
-    return this.elapsedSeconds - (this.pilotDirection ? PILOT_TRACK_GAP_S : 0);
-  }
-
   private refresh(): void {
-    this.material.uniforms.visibleSeconds =
-      this.mode === 'full' ? WHOLE_TRACK_S : this.findFlownSeconds();
-    this.material.uniforms.hiddenSide = this.pilotDirection ?? Cartesian3.ZERO;
+    const { uniforms } = this.material;
+    const showsAll = this.mode === 'full' && !this.isPilotView;
+    const gap = this.isPilotView ? PILOT_TRACK_GAP_S : 0;
+    uniforms.visibleSeconds = showsAll ? WHOLE_TRACK_S : this.elapsedSeconds - gap;
+    uniforms.currentSeconds = this.elapsedSeconds;
     if (this.primitive) {
       this.primitive.show = this.mode !== 'hidden';
     }

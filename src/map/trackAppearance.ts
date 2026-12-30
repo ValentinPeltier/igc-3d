@@ -7,6 +7,7 @@ import {
   Material,
   PolylineColorAppearance,
 } from 'cesium';
+import { TRACK_TIP_S } from '../config';
 
 const COLOR_OUTPUT = 'v_color = color;';
 
@@ -50,11 +51,15 @@ void main()
 const MATERIAL_SOURCE = `
 czm_material czm_getMaterial(czm_materialInput materialInput)
 {
-    float ahead = dot(-materialInput.positionToEyeEC, czm_viewRotation * hiddenSide);
     vec3 pilotEC = czm_viewRotation *
         ((pilotHigh - czm_encodedCameraPositionMCHigh) + (pilotLow - czm_encodedCameraPositionMCLow));
-    bool isClose = distance(-materialInput.positionToEyeEC, pilotEC) < clearance;
-    if (materialInput.s > visibleSeconds || ahead > 0.0 || isClose) {
+    vec3 fromPilotEC = -materialInput.positionToEyeEC - pilotEC;
+    // The older turns stay whole, even close to the pilot.
+    bool isCurrent = abs(materialInput.s - currentSeconds) < tipSeconds;
+    bool isClose = length(fromPilotEC) < clearance;
+    // The time is not exact between two points on every graphics card: the end could go past the pilot.
+    bool isPast = dot(fromPilotEC, czm_viewRotation * flightDirection) > 0.0;
+    if (materialInput.s > visibleSeconds || (isCurrent && (isClose || isPast))) {
         discard;
     }
     return czm_getDefaultMaterial(materialInput);
@@ -62,20 +67,22 @@ czm_material czm_getMaterial(czm_materialInput materialInput)
 `;
 
 /**
- * Creates a material that hides the track after `uniforms.visibleSeconds`, and the part that is on
- * one side of the camera: the one that `uniforms.hiddenSide` points to, none when it is zero.
- * Also hides what is closer to the pilot than `uniforms.clearance`, in metres.
+ * Creates a material that hides the track after `uniforms.visibleSeconds`. Around `uniforms.currentSeconds`, it
+ * also hides what is closer to the pilot than `uniforms.clearance`, in metres, and what is ahead of them along
+ * `uniforms.flightDirection`, nothing when it is zero.
  */
 export function createTrackMaterial(visibleSeconds: number): Material {
   return new Material({
     fabric: {
       uniforms: {
         visibleSeconds,
-        hiddenSide: new Cartesian3(),
+        currentSeconds: 0,
+        tipSeconds: TRACK_TIP_S,
         // In two parts: the numbers of the graphics card are too short for a position on the Earth.
         pilotHigh: new Cartesian3(),
         pilotLow: new Cartesian3(),
         clearance: 0,
+        flightDirection: new Cartesian3(),
       },
       source: MATERIAL_SOURCE,
     },

@@ -46,7 +46,7 @@ export interface ModelLook {
   /** Keeps it visible from far away, larger than it is. */
   scalesModel: boolean;
   modelSize: number; // percentage of the real size
-  /** Into the turns, and nose up or down when the vertical speed changes a lot. */
+  /** Into the turns, and nose up or down when the vertical speed changes. */
   leans: boolean;
 }
 
@@ -133,14 +133,15 @@ export class Paraglider {
     return Cartesian3.add(position, Cartesian3.multiplyByScalar(up, height, up), up);
   }
 
-  /** Sphere around the pilot that the track must not enter, or null without the 3D model. */
+  /** Sphere around the pilot that the track being drawn must not enter. It has no size without the 3D model. */
   findClearance(time: JulianDate): BoundingSphere | null {
     const position = this.entity?.position?.getValue(time);
-    if (!position || !this.look.showsModel) {
+    if (!position) {
       return null;
     }
     const distanceM = Cartesian3.distance(this.viewer.camera.positionWC, position);
-    return new BoundingSphere(position, TRACK_CLEARANCE_M * this.findDrawnScale(distanceM));
+    const scale = this.look.showsModel ? this.findDrawnScale(distanceM) : 0;
+    return new BoundingSphere(position, TRACK_CLEARANCE_M * scale);
   }
 
   /** From far away, CesiumJS enlarges the model to its minimum size in pixels. */

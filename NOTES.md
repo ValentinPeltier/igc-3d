@@ -141,10 +141,8 @@ All of these come from the owner and are not in the plan.
   end of the last period of at least `MIN_FLYING_S` spent fast, or climbing or sinking steadily. A
   recording that goes on in a car or a lift is therefore not cut. The time before take-off is kept, at
   the request of the owner.
-- In the pilot view, the track stops `PILOT_TRACK_GAP_S` behind the pilot, and whatever is ahead is
-  hidden, in every display mode: the previous turns of a thermal are otherwise in front. The elapsed
-  time is also corrected for the perspective in the shader: Cesium draws its lines flat on the screen,
-  which moved the end of the track by several metres when the camera was close.
+- Only the part of the track being drawn (`TRACK_TIP_S`) keeps away from the pilot, in every view: it stops
+  behind them, `PILOT_TRACK_GAP_S` later in the pilot view. The older turns always stay visible, even in front.
 - The time is in the control bar only, next to the altitude profile.
 - The bar that showed the vertical speed under the readings was removed.
 - The colors are chosen on a color map of the site (`src/ui/colorPicker.ts`), because the picker of

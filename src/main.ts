@@ -99,10 +99,10 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     }
   });
   player.onTick(() => {
-    const isPilotView = cameraModes.getMode() === 'pilot';
+    const { currentTime } = viewer.clock;
     track.setElapsedSeconds(player.elapsedSeconds());
-    track.setPilotDirection(isPilotView ? paraglider.findDirection(viewer.clock.currentTime) : null);
-    track.setClearance(isPilotView ? null : paraglider.findClearance(viewer.clock.currentTime));
+    track.setPilotView(cameraModes.getMode() === 'pilot');
+    track.setPilot(paraglider.findClearance(currentTime), paraglider.findDirection(currentTime));
   });
   let opened: OpenedFlight | null = null;
   let lastRequest = 0;

@@ -1,7 +1,6 @@
 import {
   MAX_BANK_DEG,
   MAX_PITCH_DEG,
-  PITCH_MIN_ACCELERATION,
   PITCH_PER_ACCELERATION,
   TILT_SMOOTHING_S,
 } from '../config';
@@ -20,7 +19,7 @@ type Motion = Pick<FlightPoint, 'timeMs' | 'groundSpeed' | 'verticalSpeed'>;
 
 /**
  * Returns how the paraglider leans at each point. It leans into the turns, as much as their speed asks for.
- * It stays level while it climbs or sinks: only a large change of vertical speed lifts or lowers its nose.
+ * It stays level while it climbs or sinks: only a change of vertical speed lifts or lowers its nose.
  */
 export function findTilts(points: readonly Motion[], headings: readonly number[]): Tilt[] {
   const times = points.map((point) => point.timeMs / 1000);
@@ -29,13 +28,8 @@ export function findTilts(points: readonly Motion[], headings: readonly number[]
   const accelerations = smooth(measureRates(climbs, times), times);
   return points.map(({ groundSpeed }, index) => ({
     bank: limit(Math.atan((groundSpeed * turnRates[index]!) / GRAVITY), MAX_BANK_DEG),
-    pitch: limit(findPitch(accelerations[index]!), MAX_PITCH_DEG),
+    pitch: limit(accelerations[index]! * PITCH_PER_ACCELERATION * RADIANS_PER_DEGREE, MAX_PITCH_DEG),
   }));
-}
-
-function findPitch(acceleration: number): number {
-  const excess = Math.max(Math.abs(acceleration) - PITCH_MIN_ACCELERATION, 0);
-  return Math.sign(acceleration) * excess * PITCH_PER_ACCELERATION * RADIANS_PER_DEGREE;
 }
 
 /** Makes the angles continuous, without a jump at the north. */

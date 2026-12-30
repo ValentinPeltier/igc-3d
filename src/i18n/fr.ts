@@ -70,7 +70,7 @@ export const fr = {
     modelSizeHelp: 'En vue du pilote, il reste à sa taille réelle.',
     lean: 'Mouvements naturels',
     leanHelp:
-      'Le parapente penche dans les virages, et cabre ou plonge quand la vitesse verticale change beaucoup.',
+      'Calcule le roulis dans les virages, et le tangage quand la vitesse verticale change.',
     title: 'Paramètres',
     language: 'Langue',
     paraglider: 'Parapente',

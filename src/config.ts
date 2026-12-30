@@ -47,8 +47,10 @@ export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
 
 export const TRACK_WIDTH_PX = 3;
-/** The track is hidden this close to the pilot, in metres for the 3D model at its real size. */
+/** The track being drawn stops this far from the pilot, in metres for the 3D model at its real size. */
 export const TRACK_CLEARANCE_M = 2;
+/** Only this part of the track, around the current time, keeps away from the pilot, in seconds. */
+export const TRACK_TIP_S = 5;
 /** Part of the track shown at first: 'flown', 'full' or 'hidden'. */
 export const DEFAULT_TRACK_MODE = 'flown';
 
@@ -131,11 +133,9 @@ export const MODEL_SIZES: readonly number[] = [
 export const MIN_DIRECTION_SPEED = 1.5;
 /** How the paraglider leans. The real angle in the turns, up to a limit. */
 export const MAX_BANK_DEG = 35;
-/** Changes of vertical speed too small to lift or lower the nose, in m/s gained in one second. */
-export const PITCH_MIN_ACCELERATION = 0.15;
-/** Nose up or down, in degrees, for each m/s gained in one second above this limit. */
-export const PITCH_PER_ACCELERATION = 25;
-export const MAX_PITCH_DEG = 15;
+/** Nose up or down, in degrees, for each m/s of vertical speed gained in one second. */
+export const PITCH_PER_ACCELERATION = 40;
+export const MAX_PITCH_DEG = 20;
 /** Width of the average that hides the jolts of the GPS, in seconds. */
 export const TILT_SMOOTHING_S = 1.5;
 
