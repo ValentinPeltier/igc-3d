@@ -219,7 +219,7 @@ export const fr = {
     guide: {
       profile: 'Profil d’altitude',
       device: 'Appareil',
-      byView: 'En fonction de la vue utilisée :',
+      views: 'Vues de la caméra',
       computer: 'Ordinateur',
       mobile: 'Mobile',
       playButton: 'Le bouton de lecture, dans la barre des commandes.',

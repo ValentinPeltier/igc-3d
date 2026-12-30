@@ -98,9 +98,9 @@ export function describeControls(): HTMLElement[] {
     write();
   });
   // The card shows where what depends on the chosen view ends.
-  const card = createElement('section', 'about-card');
-  card.append(createElement('p', 'about-text', t('about.guide.byView')), ...views, view);
-  return [picker, card, others];
+  const card = createElement('div', 'about-card');
+  card.append(...views, view);
+  return [picker, createSection(t('about.guide.views'), [card]), others];
 }
 
 const detectDevice = (): Device => (matchMedia('(pointer: coarse)').matches ? 'mobile' : 'computer');

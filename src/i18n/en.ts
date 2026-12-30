@@ -218,7 +218,7 @@ export const en: Translation = {
     guide: {
       profile: 'Altitude profile',
       device: 'Device',
-      byView: 'Depending on the view you use:',
+      views: 'Camera views',
       computer: 'Computer',
       mobile: 'Mobile',
       playButton: 'The play button, in the control bar.',
