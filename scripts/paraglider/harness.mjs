@@ -98,20 +98,18 @@ export function createStraps() {
       // From the carabiner to the seat plate, in front and behind.
       straightBand([add(carabiner, [0, -0.015, 0]), at(0.125, 0.47, 0.232), at(0.13, 0.36, 0.236)], outward, WEBBING),
       straightBand([add(carabiner, [0, -0.015, 0]), at(0.05, 0.49, 0.225), at(-0.03, 0.38, 0.232)], outward, WEBBING),
-      // Leg strap, over the thigh and toward the middle.
-      layBand([at(0.05, 0.43, 0.2), at(0.06, 0.49, 0.13), at(0.05, 0.46, 0.05), at(0.02, 0.41, 0.01)], 0.03, trousers),
     );
     parts.buckle.push(
       layBand([at(-0.185, 0.71, 0.114), at(-0.16, 0.665, 0.116)], 0.05, jacket, 0.02),
-      layBand([at(0.058, 0.488, 0.12), at(0.055, 0.475, 0.075)], 0.04, trousers, 0.017),
     );
     parts.metal.push(createCarabiner(carabiner));
+    addLegStrap(parts, side);
     addRisers(parts, side, carabiner);
     addBrakeHandle(parts, side);
   }
   addChestStrap(parts);
-  // Handle of the reserve parachute, on the right side.
-  parts.webbing.push(
+  // Handle of the reserve parachute, on the right side: red, to find it at once.
+  parts.redWebbing.push(
     createBand(
       curveThrough([[0.04, 0.27, 0.222], [0.01, 0.242, 0.242], [-0.05, 0.238, 0.244], [-0.09, 0.27, 0.226]], 3),
       Array.from({ length: 10 }, () => [0, 0, 1]),
@@ -120,6 +118,21 @@ export function createStraps() {
     ),
   );
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
+}
+
+/** Leg strap: pulled tight from the carabiner to the inside of the thigh, then down between the legs. */
+function addLegStrap(parts, side) {
+  const [x, y, z] = CARABINER;
+  const top = [x - 0.004, y - 0.03, z - 0.008];
+  const thigh = [0.07, 0.44, 0.085];
+  const points = [top, mix(top, thigh, 0.5), thigh, [0.055, 0.385, 0.035], [0.035, 0.31, 0.012]];
+  const path = curveThrough(points.map((point) => onSide(point, side)), 5);
+  const outward = path.map((point) => normalize(gradient(trousers, point, 0.012)));
+  // It only touches the leg where the leg is in its way.
+  const lay = (thickness) => (point, index) =>
+    add(point, scale(outward[index], Math.max(thickness / 2 + 0.002 - trousers(point), 0)));
+  parts.webbing.push(createBand(path.map(lay(0.004)), outward, 0.03, 0.004));
+  parts.buckle.push(createBand(path.map(lay(0.016)).slice(4, 7), outward.slice(4, 7), 0.042, 0.016));
 }
 
 /** Strap across the belly, pulled tight from one carabiner to the other, with its buckle in the middle. */
