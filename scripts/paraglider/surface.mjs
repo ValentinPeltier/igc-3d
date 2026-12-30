@@ -1,7 +1,7 @@
 // Triangle meshes: { positions, normals, shades, params, indices }.
 // `shades` darken the color of each vertex, `params` are free values used to cut the mesh.
 import { gradient } from './shapes.mjs';
-import { add, clamp, cross, dot, mix, normalize, perpendicular, scale, subtract } from './vector.mjs';
+import { add, clamp, cross, curveThrough, dot, mix, normalize, perpendicular, scale, subtract } from './vector.mjs';
 
 const AXES = [
   [1, 0, 0],
@@ -304,6 +304,32 @@ export function createWire(path, radius, steps = 8) {
       }
     }
   });
+  return mesh;
+}
+
+/** Finger: a round tube through `joints`, which are [position, radius], with a round tip. */
+export function createFinger(joints, sides = 8, steps = 3) {
+  const path = curveThrough(joints.map(([point]) => point), steps);
+  const radii = path.map((_, index) => {
+    const joint = Math.min(Math.floor(index / steps), joints.length - 2);
+    const ratio = index / steps - joint;
+    return joints[joint][1] * (1 - ratio) + joints[joint + 1][1] * ratio;
+  });
+  const [tip, tipRadius] = [path.at(-1), radii.at(-1)];
+  const ahead = normalize(subtract(tip, path.at(-2)));
+  const body = path.length;
+  for (const angle of [45, 89].map((degrees) => (degrees * Math.PI) / 180)) {
+    path.push(add(tip, scale(ahead, tipRadius * Math.sin(angle))));
+    radii.push(tipRadius * Math.cos(angle));
+  }
+  const mesh = createWire(path, 1, sides);
+  mesh.positions = mesh.normals.map((normal, vertex) => {
+    const ring = Math.floor(vertex / sides);
+    return add(path[ring], scale(normal, radii[ring]));
+  });
+  mesh.normals = mesh.normals.map((normal, vertex) =>
+    vertex < body * sides ? normal : normalize(subtract(mesh.positions[vertex], tip)),
+  );
   return mesh;
 }
 

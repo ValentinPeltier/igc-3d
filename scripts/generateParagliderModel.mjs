@@ -7,7 +7,9 @@ import {
   boots,
   BRAKE_PULLEYS,
   createChinStrap,
+  createFingers,
   createGlassesArms,
+  createHem,
   createLaces,
   createSoles,
   createVents,
@@ -18,10 +20,12 @@ import {
   head,
   helmetTrim,
   jacket,
+  palms,
+  pastCuffs,
   sunglassLens,
   trousers,
 } from './paraglider/pilot.mjs';
-import { inflate, union } from './paraglider/shapes.mjs';
+import { inflate, intersect, union } from './paraglider/shapes.mjs';
 import { simplify } from './paraglider/simplify.mjs';
 import {
   keepTriangles,
@@ -45,7 +49,7 @@ const SAIL_GLOW = 0.25;
 /** The surfaces move by less than this when their triangles are simplified, in metres. */
 const MAX_ERROR = 0.0016;
 /** The hands are close to the eyes in the pilot view. */
-const HAND_MAX_ERROR = 0.0011;
+const HAND_MAX_ERROR = 0.0014;
 
 /**
  * Materials of the file. Those with a color can be changed by the settings of the site, except the
@@ -147,23 +151,30 @@ function createHelmet() {
   });
 }
 
+function createGlove(side) {
+  const parts = build(palms[side], around(hands[side], 0.19), 0.0055, {
+    regions: [{ material: 'cut', field: pastCuffs[side] }],
+    material: 'glove',
+    maxError: HAND_MAX_ERROR,
+  });
+  return [
+    ...parts.filter(({ material }) => material !== 'cut'),
+    { material: 'glove', mesh: shadeHollows(createFingers(side), scene) },
+    { material: 'glove', mesh: createHem(side) },
+  ];
+}
+
 function createBody() {
   return [
     ...build(jacket, [[-0.5, 0.2, -0.5], [0.2, 1.08, 0.5]], 0.0135, {
-      cover: union(harness, trousers, gloves[-1], gloves[1]),
+      cover: union(harness, trousers, ...[-1, 1].map((side) => intersect(0.001, gloves[side], (p) => -pastCuffs[side](p)))),
       material: 'jacket',
     }),
     ...build(trousers, [[-0.3, -0.05, -0.3], [0.66, 0.56, 0.3]], 0.0135, {
       cover: union(harness, jacket),
       material: 'jacket',
     }),
-    ...[-1, 1].flatMap((side) => [
-      ...build(gloves[side], around(hands[side], 0.19), 0.0055, {
-        cover: jacket,
-        material: 'glove',
-        maxError: HAND_MAX_ERROR,
-      }),
-    ]),
+    ...[-1, 1].flatMap(createGlove),
   ];
 }
 
