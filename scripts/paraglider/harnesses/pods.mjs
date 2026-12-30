@@ -62,17 +62,22 @@ function lightness4() {
       [1.22, 0.26, 0.39, 0.05],
     ],
     [
-      [-1.17, 0.62, 0.74, 0.05], [-1.12, 0.55, 0.79, 0.1], [-0.92, 0.42, 0.85, 0.135], [-0.65, 0.25, 0.87, 0.165],
-      [-0.45, 0.16, 0.83, 0.175], [-0.3, 0.23, 0.7, 0.17], [-0.2, 0.28, 0.52, 0.11],
+      // The tail is cut off: a tall flat end, and a top that rises to a hump behind the head.
+      [-1.15, 0.5, 0.775, 0.075], [-1.11, 0.47, 0.79, 0.105], [-0.92, 0.38, 0.85, 0.135], [-0.65, 0.25, 0.91, 0.165],
+      [-0.5, 0.19, 0.9, 0.175], [-0.4, 0.18, 0.81, 0.175], [-0.3, 0.23, 0.7, 0.17], [-0.2, 0.28, 0.52, 0.11],
     ],
   );
   return {
     id: 'advance-lightness-4',
     shell,
-    bounds: [[-1.21, -0.02, -0.27], [1.27, 0.91, 0.27]],
+    bounds: [[-1.21, -0.02, -0.27], [1.27, 0.95, 0.27]],
     // The tail fairing and the tip of the nose have the color.
     regions: [
-      { material: 'harnessAccent', field: ([x, y]) => Math.max(x + 0.33 + 0.35 * (y - 0.45), 0.36 + 0.55 * (x + 0.85) - y) },
+      // Its lower edge runs gently from the shoulders, then steeply down to the underside.
+      {
+        material: 'harnessAccent',
+        field: ([x, y]) => Math.max(x + 0.4, 0.565 + Math.min(0.36 * (x + 0.74), 1.06 * (x + 0.74)) - y),
+      },
       { material: 'harnessAccent', field: ([x]) => 1.08 - x },
     ],
     material: 'harnessShell',
