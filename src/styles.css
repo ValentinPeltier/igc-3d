@@ -231,9 +231,6 @@ input {
   cursor: progress;
 }
 
-.welcome-button:focus-visible {
-  outline-color: #fff;
-}
 
 /* Flight information: a head-up strip. */
 
@@ -2135,6 +2132,21 @@ button[title] {
   background: var(--wing);
   color: #000;
   font-weight: 700;
+}
+
+/* A ring around the main buttons, a few pixels away: an outline takes no room, so nothing moves. */
+.welcome-button:focus-visible,
+.popup-confirm:focus-visible {
+  outline: 3px solid var(--wing);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .welcome-button:hover:enabled,
+  .popup-confirm:hover:enabled {
+    outline: 3px solid var(--wing);
+    outline-offset: 3px;
+  }
 }
 
 .photo-color {
