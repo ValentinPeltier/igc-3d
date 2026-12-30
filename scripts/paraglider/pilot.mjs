@@ -503,9 +503,9 @@ const jaw = intersect(
     0.016,
     ellipsoid(add(HEAD, [0.022, -0.036, 0]), [0.07, 0.066, 0.06]),
     ...[-1, 1].map((side) =>
-      limb(add(HEAD, [-0.002, -0.066, 0.047 * side]), add(HEAD, [0.07, -0.088, 0.017 * side]), 0.015, 0.014),
+      limb(add(HEAD, [-0.002, -0.066, 0.047 * side]), add(HEAD, [0.062, -0.088, 0.017 * side]), 0.015, 0.014),
     ),
-    ellipsoid(add(HEAD, [0.072, -0.088, 0]), [0.017, 0.016, 0.024]),
+    ellipsoid(add(HEAD, [0.063, -0.087, 0]), [0.017, 0.016, 0.024]),
   ),
   // The underside rises from the chin to the angle of the jaw, and sets it apart from the neck.
   (p) => HEAD[1] - 0.102 + 0.2 * Math.max(HEAD[0] + 0.075 - p[0], 0) - p[1],
