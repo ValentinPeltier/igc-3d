@@ -1190,7 +1190,7 @@ input {
     width: 34px;
   }
 
-  /* The file and the pages have their own line, to leave the first one to the flight. */
+  /* What is not about the flight on the map has its own line, to leave the first one to it. */
   .control-pages {
     flex-basis: 100%;
     justify-content: flex-end;
@@ -1201,18 +1201,6 @@ input {
   .control-pages .control-button {
     min-width: var(--touch);
     height: 36px;
-  }
-}
-
-/* The narrowest phones: the buttons of the flight still hold on one line. */
-@media (max-width: 345px) {
-  .control-bar > .control-button {
-    min-width: 30px;
-    padding: 0 2px;
-  }
-
-  .control-choice {
-    width: 30px;
   }
 }
 

@@ -75,6 +75,8 @@ export function createControlBar(
 
   const pages = createElement('div', 'control-pages');
   pages.append(
+    createToggleButton('info', true, actions.showInfo),
+    createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
     createRecordButton(actions.toggleVideo),
     createIconButton('otherFile', () => t('controls.otherFile'), actions.openFilePicker),
     createIconButton('settings', () => t('controls.settings'), actions.openSettings),
@@ -92,8 +94,6 @@ export function createControlBar(
     angle,
     track.element,
     createToggleButton('places', false, actions.showPlaces),
-    createToggleButton('info', true, actions.showInfo),
-    createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
     pages,
   );
   parent.append(bar);
