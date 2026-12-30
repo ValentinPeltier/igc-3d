@@ -88,6 +88,14 @@ input {
 
 /* Welcome screen */
 
+/* The canvas of its paraglider, as large as the map. */
+.welcome-glider {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
 .welcome {
   position: fixed;
   z-index: 2;
@@ -99,15 +107,6 @@ input {
   background: var(--glass);
   /* The landscape behind also moves from here. */
   pointer-events: none;
-}
-
-/* The sky above the welcome screen. */
-.welcome-glider {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  height: calc(100dvh - 100%);
 }
 
 .welcome button {
@@ -1793,13 +1792,6 @@ button[title] {
 @media (max-height: 499px) and (min-width: 600px) {
   .welcome-title {
     font-size: 88px;
-  }
-
-  /* No sky is left above the welcome screen: the paraglider flies beside its title. */
-  .welcome-glider {
-    bottom: 0;
-    left: 45%;
-    height: 100dvh;
   }
 
   .flight-info {

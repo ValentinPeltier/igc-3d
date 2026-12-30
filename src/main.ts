@@ -139,8 +139,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     notifications.showWarnings([{ key: 'warnings.weatherNotLoaded' }]),
   );
   const loadModel = createModelLoader();
-  const welcomeGlider = createWelcomeGlider(loadModel, () => settings.get());
-  fileDrop.welcome.append(welcomeGlider.element);
+  const welcomeGlider = createWelcomeGlider(fileDrop.welcome, viewer, loadModel, () => settings.get());
   settings.onChange((changed) => {
     if ([...OUTFIT_KEYS, 'showsModel', 'leans'].some((key) => changed.has(key as SettingKey))) {
       welcomeGlider.update();
@@ -274,6 +273,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         () => cameraModes.getMode() !== 'pilot' && !videoRecorder.isRecording(),
       );
       fileDrop.hideWelcome();
+      welcomeGlider.remove();
     }
     opened = newFlight;
     track.draw(flight, offsetM);

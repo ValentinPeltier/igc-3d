@@ -110,17 +110,17 @@ export const PREVIEW_FIELD_OF_VIEW_DEG = 40;
 export const PREVIEW_RANGE_M = { min: 0.6, max: 60 } as const;
 
 /**
- * The paraglider of the welcome screen: its circle and how long a turn takes, then the camera, which looks at
- * a point above the middle of the circle and frames a sphere around it.
+ * The paraglider of the welcome screen: the point around which it circles, ahead of the first view and above its
+ * horizon, its size as a multiple of the real one, whatever the settings, then its circle and how long a turn
+ * takes.
  */
 export const WELCOME_GLIDER = {
-  circleRadiusM: 9,
+  distanceM: 2000,
+  elevationDeg: 1,
+  scale: 20,
+  circleRadiusM: 180,
   turnSeconds: 14,
   bankDeg: 20,
-  fieldOfViewDeg: 40,
-  pitchDeg: -12,
-  targetUpM: 4,
-  frameRadiusM: 15,
 } as const;
 
 /**

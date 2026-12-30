@@ -1,137 +1,142 @@
-import { Cartesian3, Matrix3, Matrix4 } from 'cesium';
-import { WELCOME_GLIDER } from '../config';
+import {
+  Cartesian3,
+  Math as CesiumMath,
+  Matrix3,
+  Matrix4,
+  type PerspectiveFrustum,
+  Transforms,
+  type Viewer,
+} from 'cesium';
+import { WELCOME_GLIDER, WELCOME_VIEW } from '../config';
 import type { Outfit } from '../gear/outfit';
 import type { ModelUris } from '../map/paraglider';
 import type { Settings } from '../settings';
-import { createElement } from './dom';
-import { ModelScene, radians } from './modelScene';
-import { WINDOWED_PAGES_QUERY } from './page';
 import { findCircleFlight } from './circleFlight';
-import { placeCamera } from './previewCamera';
+import { createElement } from './dom';
+import { createViewLight, ModelScene } from './modelScene';
+import { WINDOWED_PAGES_QUERY } from './page';
 
 export interface WelcomeGlider {
-  element: HTMLElement;
   /** Follows the settings: the gear, the lean, and whether the model is shown. */
   update: () => void;
+  /** Takes it away with the welcome screen. */
+  remove: () => void;
 }
 
 /**
- * A paraglider that circles above the welcome screen. It only holds a 3D context while that screen is there.
+ * A paraglider that circles in the landscape behind the welcome screen: it moves and changes size with the view.
+ * It has its own canvas over the map, which then does not draw again at each frame.
  */
 export function createWelcomeGlider(
+  welcome: HTMLElement,
+  viewer: Viewer,
   load: (outfit: Outfit) => Promise<ModelUris>,
   settings: () => Settings,
 ): WelcomeGlider {
   const element = createElement('div', 'welcome-glider');
   element.setAttribute('aria-hidden', 'true');
+  // Under the welcome screen, which shades it like the landscape.
+  welcome.before(element);
   let stage: Stage | undefined;
-
-  new IntersectionObserver(([entry]) => {
-    if (entry!.isIntersecting && !stage) {
-      try {
-        stage = new Stage(element, load, settings);
-      } catch (error) {
-        // Without a 3D context, the welcome screen works as well.
-        console.warn(error);
-      }
-    } else if (!entry!.isIntersecting && stage) {
-      stage.destroy();
-      stage = undefined;
-    }
-  }).observe(element);
-
+  try {
+    stage = new Stage(element, viewer, load, settings);
+  } catch (error) {
+    // Without a 3D context, the welcome screen works as well.
+    console.warn(error);
+  }
   return {
-    element,
     update: () => stage?.update(),
+    remove() {
+      stage?.destroy();
+      stage = undefined;
+      element.remove();
+    },
   };
+}
+
+/** The point of the landscape around which it circles, ahead of the first view. */
+function findFrame(): Matrix4 {
+  const { longitude, latitude, height, headingDeg } = WELCOME_VIEW;
+  const { distanceM, elevationDeg } = WELCOME_GLIDER;
+  const camera = Transforms.eastNorthUpToFixedFrame(Cartesian3.fromDegrees(longitude, latitude, height));
+  const heading = CesiumMath.toRadians(headingDeg);
+  const elevation = CesiumMath.toRadians(elevationDeg);
+  const ahead = new Cartesian3(
+    distanceM * Math.cos(elevation) * Math.sin(heading),
+    distanceM * Math.cos(elevation) * Math.cos(heading),
+    distanceM * Math.sin(elevation),
+  );
+  return Transforms.eastNorthUpToFixedFrame(Matrix4.multiplyByPoint(camera, ahead, new Cartesian3()));
 }
 
 /** The 3D scene, and its flight. */
 class Stage {
   private readonly scene: ModelScene;
-  private readonly resize: ResizeObserver;
   private frame: number | undefined;
   private turned = 0;
   private previousMs: number | undefined;
 
   constructor(
     private readonly view: HTMLElement,
+    private readonly viewer: Viewer,
     load: (outfit: Outfit) => Promise<ModelUris>,
     private readonly settings: () => Settings,
   ) {
-    this.scene = new ModelScene(view, load, WELCOME_GLIDER.fieldOfViewDeg);
-    this.resize = new ResizeObserver(() => this.frameCircle());
-    this.resize.observe(view);
+    const { fov } = viewer.camera.frustum as PerspectiveFrustum;
+    this.scene = new ModelScene(view, load, CesiumMath.toDegrees(fov!), findFrame(), WELCOME_GLIDER.scale);
+    // The camera takes the axes of the map, those of the Earth.
+    this.scene.widget.camera.lookAtTransform(Matrix4.IDENTITY);
     this.update();
     this.animate(performance.now());
   }
 
   update(): void {
-    const { showsModel } = this.settings();
-    this.view.style.visibility = showsModel ? '' : 'hidden';
+    this.view.style.visibility = this.settings().showsModel ? '' : 'hidden';
     this.fly();
     void this.scene.show(this.settings());
   }
 
   destroy(): void {
     cancelAnimationFrame(this.frame!);
-    this.resize.disconnect();
     this.scene.destroy();
   }
 
   private readonly animate = (nowMs: number): void => {
+    this.frame = requestAnimationFrame(this.animate);
     const seconds = (nowMs - (this.previousMs ?? nowMs)) / 1000;
     this.previousMs = nowMs;
-    if (this.isMoving()) {
+    // Not behind the page of a phone, which it would make jerky.
+    const isCovered =
+      !window.matchMedia(WINDOWED_PAGES_QUERY).matches && document.querySelector('dialog.page[open]') !== null;
+    if (isCovered || !this.settings().showsModel) {
+      return;
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.turned += (2 * Math.PI * seconds) / WELCOME_GLIDER.turnSeconds;
       this.fly();
     }
-    this.frame = requestAnimationFrame(this.animate);
+    this.followMap();
   };
-
-  /** Not behind the page of a phone, which it would make jerky, nor for who asks for less motion. */
-  private isMoving(): boolean {
-    const isCovered =
-      !window.matchMedia(WINDOWED_PAGES_QUERY).matches && document.querySelector('dialog.page[open]') !== null;
-    return (
-      !isCovered &&
-      this.settings().showsModel &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  }
 
   private fly(): void {
     const { position, yaw, roll } = findCircleFlight(
       this.turned,
       WELCOME_GLIDER.circleRadiusM,
-      this.settings().leans ? radians(WELCOME_GLIDER.bankDeg) : 0,
+      this.settings().leans ? CesiumMath.toRadians(WELCOME_GLIDER.bankDeg) : 0,
     );
     const rotation = Matrix3.multiply(Matrix3.fromRotationZ(yaw), Matrix3.fromRotationX(roll), new Matrix3());
     this.scene.place(Matrix4.fromRotationTranslation(rotation, Cartesian3.fromArray(position)));
   }
 
-  /** Looks north, a little down, from where the whole circle fits in the view. */
-  private frameCircle(): void {
-    const { clientWidth, clientHeight } = this.view;
-    if (!clientWidth || !clientHeight) {
-      return;
-    }
-    const { fieldOfViewDeg, pitchDeg, targetUpM, frameRadiusM } = WELCOME_GLIDER;
-    const aspect = clientWidth / clientHeight;
-    // CesiumJS gives the field of view to the largest side.
-    const smallest = Math.atan(Math.tan(radians(fieldOfViewDeg) / 2) * Math.min(aspect, 1 / aspect));
-    const { position, direction, up, right } = placeCamera({
-      target: [0, 0, targetUpM],
-      heading: 0,
-      pitch: radians(pitchDeg),
-      range: frameRadiusM / Math.sin(smallest),
-    });
+  /** Looks from where the map is seen, as the user moves and zooms. */
+  private followMap(): void {
     const { camera, scene } = this.scene.widget;
-    camera.position = Cartesian3.fromArray(position);
-    camera.direction = Cartesian3.fromArray(direction);
-    camera.up = Cartesian3.fromArray(up);
-    camera.right = Cartesian3.fromArray(right);
-    this.scene.light(direction, up);
+    const map = this.viewer.camera;
+    Cartesian3.clone(map.positionWC, camera.position);
+    Cartesian3.clone(map.directionWC, camera.direction);
+    Cartesian3.clone(map.upWC, camera.up);
+    Cartesian3.clone(map.rightWC, camera.right);
+    scene.light = createViewLight(map.directionWC, map.upWC);
     scene.requestRender();
   }
 }

@@ -16,18 +16,28 @@ import type { ModelUris } from '../map/paraglider';
 export const FRAME = Transforms.eastNorthUpToFixedFrame(Cartesian3.fromDegrees(0, 0, 1000));
 export const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
+/** The light comes from over the shoulder of who looks: every side turned to the camera is lit. */
+export function createViewLight(direction: Cartesian3, up: Cartesian3): DirectionalLight {
+  const tilted = Cartesian3.subtract(direction, Cartesian3.multiplyByScalar(up, 0.6, new Cartesian3()), new Cartesian3());
+  return new DirectionalLight({ direction: Cartesian3.normalize(tilted, tilted), intensity: 2.5 });
+}
+
 /** A 3D scene with the paraglider alone, over the page behind it. */
 export class ModelScene {
   readonly widget: CesiumWidget;
   private model: Model | undefined;
-  private matrix = Matrix4.clone(FRAME);
+  private matrix: Matrix4;
   private latest = 0;
 
   constructor(
     view: HTMLElement,
     private readonly load: (outfit: Outfit) => Promise<ModelUris>,
     fieldOfViewDeg: number,
+    /** Where the model is placed from. */
+    private readonly frame = FRAME,
+    private readonly scale = 1,
   ) {
+    this.matrix = Matrix4.clone(frame);
     this.widget = new CesiumWidget(view, {
       baseLayer: false,
       globe: false,
@@ -46,7 +56,7 @@ export class ModelScene {
     scene.moon = undefined;
     this.widget.resolutionScale = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
     scene.screenSpaceCameraController.enableInputs = false;
-    camera.lookAtTransform(FRAME);
+    camera.lookAtTransform(frame);
     (camera.frustum as PerspectiveFrustum).fov = radians(fieldOfViewDeg);
     camera.frustum.near = 0.05;
   }
@@ -60,6 +70,7 @@ export class ModelScene {
       const model = await Model.fromGltfAsync({
         url: near,
         modelMatrix: this.matrix,
+        scale: this.scale,
         environmentMapOptions: { enabled: false },
       });
       if (request !== this.latest || this.widget.isDestroyed()) {
@@ -77,21 +88,19 @@ export class ModelScene {
 
   /** Moves the model, from the frame of the scene. */
   place(local: Matrix4): void {
-    this.matrix = Matrix4.multiplyTransformation(FRAME, local, this.matrix);
+    this.matrix = Matrix4.multiplyTransformation(this.frame, local, this.matrix);
     if (this.model) {
       this.model.modelMatrix = this.matrix;
     }
     this.widget.scene.requestRender();
   }
 
-  /** The light comes from over the shoulder of who looks: every side turned to the camera is lit. */
+  /** Lights the model for a camera of these axes, from the frame of the scene. */
   light(direction: readonly number[], up: readonly number[]): void {
-    const local = Cartesian3.fromArray(direction.map((value, axis) => value - 0.6 * up[axis]!));
-    const world = Matrix4.multiplyByPointAsVector(FRAME, local, new Cartesian3());
-    this.widget.scene.light = new DirectionalLight({
-      direction: Cartesian3.normalize(world, world),
-      intensity: 2.5,
-    });
+    const [toward, above] = [direction, up].map((axis) =>
+      Matrix4.multiplyByPointAsVector(this.frame, Cartesian3.fromArray([...axis]), new Cartesian3()),
+    );
+    this.widget.scene.light = createViewLight(toward!, above!);
   }
 
   destroy(): void {

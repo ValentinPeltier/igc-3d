@@ -405,9 +405,10 @@ late, frames are left out and the others last longer: the video keeps the right 
 - The gear tab has a 3D preview, a second CesiumJS widget without globe nor sky. It exists only while it is on
   the screen, since phones allow few 3D contexts. Its gestures are the ones of the map, in `previewGestures.ts`.
   Each part of the gear frames its own part of the pilot (`PREVIEW_FRAMES`).
-- A paraglider circles above the welcome screen, in the outfit of the settings. It is another widget without
-  globe, sharing `modelScene.ts` with the preview. It follows the settings of the gear, of the lean and of the
-  display of the model, not the size, which only helps to see it on the map.
+- A paraglider circles in the landscape behind the welcome screen, in the outfit of the settings. It is drawn on
+  a canvas of its own, whose camera copies that of the map: the map then does not draw again at each frame. It
+  moves and changes size with the view. It is always drawn 20 times larger than life, whatever the settings of the
+  size. Mountains do not hide it.
 - The skin of the face is chosen among eight tones (`SKIN_TONES`), the neck gaiter takes any color.
 
 ## Pilot in a cocoon
