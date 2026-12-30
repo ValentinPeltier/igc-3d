@@ -10,7 +10,7 @@ const TAKEOFF = { latitude: 45.8143, longitude: 6.2467, altitude: 1268 };
 const LANDING = { latitude: 45.7817, longitude: 6.2222, altitude: 467 };
 
 // A short and lively flight: strong thermals, a ridge run, a tour of the Tournette, a long glide over the
-// lake and some acrobatics before landing. The altitudes were chosen by hand and stay above the relief.
+// lake and a gentle spiral before landing. The altitudes were chosen by hand and stay above the relief.
 const STEPS = [
   { kind: 'wait', seconds: 12 },
   { kind: 'run', headingDeg: 285, seconds: 5 },
@@ -39,7 +39,6 @@ const STEPS = [
   { kind: 'glide', latitude: 45.802, longitude: 6.197, altitude: 1450, speed: 14 },
   { kind: 'circle', until: 1980, climb: 5, turn: -1 },
   { kind: 'glide', latitude: 45.796, longitude: 6.21, altitude: 1650 },
-  { kind: 'wingovers', seconds: 42 },
   { kind: 'glide', latitude: 45.787, longitude: 6.219, altitude: 1400 },
   { kind: 'spiral', until: 800, turn: 1 },
   { kind: 'glide', latitude: 45.7845, longitude: 6.2225, altitude: 720 },
@@ -53,11 +52,9 @@ const STEPS = [
 const AIR_SPEED = 11;
 const CIRCLE_SPEED = 10.4;
 const CIRCLE_RADIUS_M = 28;
-const SPIRAL_SPEED = 17;
-const SPIRAL_TURN_RATE = 0.6; // rad/s
-const SPIRAL_SINK = 9;
-const WINGOVER_PERIOD_S = 14;
-const WINGOVER_TURN_RATE = 0.6; // rad/s
+const SPIRAL_SPEED = 13;
+const SPIRAL_TURN_RATE = 0.45; // rad/s
+const SPIRAL_SINK = 5;
 const WIND = { east: 1.1, north: 1.4 };
 const MAX_TURN_RATE = 0.28; // rad/s, on the way to a point
 const ARRIVAL_M = 40;
@@ -69,7 +66,7 @@ const wander = createWave(random, 3);
 const fixes = [];
 const pilot = { east: 0, north: 0, altitude: TAKEOFF.altitude, heading: 0, turnRate: 0 };
 let time = 0;
-const run = { wait, run: runDown, glide, circle, wingovers, spiral, land };
+const run = { wait, run: runDown, glide, circle, spiral, land };
 for (const step of STEPS) {
   run[step.kind](step);
 }
@@ -117,20 +114,11 @@ function circle({ until, climb, turn }) {
   }
 }
 
-/** Swings from one side to the other, diving in each turn and climbing back between two. */
-function wingovers({ seconds }) {
-  for (let i = 0; i < seconds; i += 1) {
-    const swing = (2 * Math.PI * i) / WINGOVER_PERIOD_S;
-    turnAt(WINGOVER_TURN_RATE * Math.sin(swing));
-    fly(AIR_SPEED + 2, -1.8 + 3.2 * Math.cos(2 * swing));
-  }
-}
-
-/** Loses altitude fast in a tight turn. */
+/** Loses altitude in a gentle spiral. */
 function spiral({ until, turn }) {
   const start = time;
   while (pilot.altitude > until) {
-    const fadeIn = Math.min((time - start) / 8, 1);
+    const fadeIn = Math.min((time - start) / 12, 1);
     turnAt(turn * SPIRAL_TURN_RATE * fadeIn);
     fly(SPIRAL_SPEED, -1.5 - (SPIRAL_SINK - 1.5) * fadeIn);
   }
