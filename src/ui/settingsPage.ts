@@ -16,8 +16,9 @@ import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
 import { createElement, createIconButton, keepTranslated, type Text, withUnit } from './dom';
 import { addConfirmation, createPopup, showPopup } from './popup';
-import { createPage, createSection } from './page';
+import { createPage } from './page';
 import { SunChart } from './sunChart';
+import { createTabs } from './tabs';
 
 const OFFSET_STEP_M = 5;
 /** In their own language, for those who cannot read the current one. */
@@ -33,12 +34,12 @@ const PLACE_KEYS = [
   'showsLakes',
 ] as const;
 
-/** Settings of each section, which its button resets. */
-const SECTION_KEYS = {
-  appearance: [...keysOf(DEFAULT_COLORS), ...keysOf(DEFAULT_MODEL_LOOK)],
+/** Settings of each tab, which its button resets. */
+const TAB_KEYS = {
+  paraglider: [...keysOf(DEFAULT_COLORS), ...keysOf(DEFAULT_MODEL_LOOK)],
+  track: ['trackMode', ...keysOf(DEFAULT_PREPARATION)],
   places: PLACE_KEYS,
   sky: keysOf(DEFAULT_SKY),
-  track: ['trackMode', ...keysOf(DEFAULT_PREPARATION)],
 } satisfies Record<string, readonly SettingKey[]>;
 
 type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange';
@@ -185,16 +186,22 @@ export function createSettingsPage(
   ];
 
   const resets: Field[] = [];
-  const addSection = (name: keyof typeof SECTION_KEYS, elements: HTMLElement[]) => {
-    const reset = createResetButton(store, () => t(`settings.${name}`), SECTION_KEYS[name]);
+  const createTab = (name: keyof typeof TAB_KEYS, elements: HTMLElement[]) => {
+    const label = () => t(`settings.${name}`);
+    const reset = createResetButton(store, label, TAB_KEYS[name]);
     resets.push(reset);
-    content.append(createSection(() => t(`settings.${name}`), elements, reset.element));
+    return { name, label, content: elements, action: reset.element };
   };
-  content.append(language);
-  addSection('appearance', [...appearance, ...model].map((field) => field.element));
-  addSection('places', places.map((field) => field.element));
-  addSection('sky', sky.map((field) => field.element));
-  addSection('track', [...track.map((field) => field.element), offset.element]);
+  dialog.classList.add('settings-page');
+  content.append(
+    language,
+    createTabs(dialog, [
+      createTab('paraglider', [...appearance, ...model].map((field) => field.element)),
+      createTab('track', [...track.map((field) => field.element), offset.element]),
+      createTab('places', places.map((field) => field.element)),
+      createTab('sky', sky.map((field) => field.element)),
+    ]),
+  );
 
   const refresh = () => {
     for (const field of [...appearance, ...model, ...places, ...sky, ...track, ...resets]) {
@@ -216,7 +223,7 @@ export function createSettingsPage(
   };
 }
 
-/** Button that resets one section. It is off while there is nothing to reset. */
+/** Button that resets one tab. It is off while there is nothing to reset. */
 function createResetButton(
   store: SettingsStore,
   section: () => string,
@@ -227,7 +234,7 @@ function createResetButton(
     () => t('settings.reset', { section: section() }),
     () => confirmReset(section(), () => store.reset(keys)),
   );
-  element.classList.add('page-section-action');
+  element.classList.add('settings-reset');
   return {
     element,
     refresh: () => {

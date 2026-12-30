@@ -536,24 +536,65 @@ input {
 }
 
 /* Its icon ends where the controls under it do. */
-.page-section-action {
+.settings-reset {
   margin-right: -10px;
 }
 
-.page-section-action .icon {
+.settings-reset .icon {
   width: 22px;
   height: 22px;
 }
 
-.page-section-action:disabled {
+.settings-reset:disabled {
   opacity: 0.3;
   cursor: default;
 }
 
 /* The last line needs no line under it. */
 .page-section > :last-child,
+.tab-panel > :last-child,
 .about-list > :last-child {
   border-bottom: 0;
+}
+
+/* The tabs stay at the top while the page scrolls, over the positioned controls. */
+.tabs-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--safe-top);
+  border-bottom: 1px solid var(--line);
+  background: var(--sheet);
+}
+
+.tabs-list {
+  display: flex;
+  gap: clamp(8px, 5vw - 8px, 20px);
+}
+
+.tab {
+  min-height: 52px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-quiet);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--wing);
+  color: var(--wing);
+}
+
+/* Tall enough for the bar to stay in place when a short tab replaces a long one. */
+.tab-panel {
+  min-height: calc(100dvh - 93px);
 }
 
 .page-section-title {
@@ -989,6 +1030,20 @@ input {
 
   .page-title {
     font-size: 30px;
+  }
+
+  /* The window keeps its size from one tab to the other. */
+  .settings-page {
+    height: min(720px, 100dvh - 48px);
+  }
+
+  .settings-page .tab-panel {
+    min-height: calc(min(720px, 100dvh - 48px) - 145px);
+  }
+
+  /* Under the title, which also stays. */
+  .tabs-bar {
+    top: 68px;
   }
 }
 

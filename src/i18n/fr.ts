@@ -53,7 +53,7 @@ export const fr = {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
   },
   settings: {
-    places: 'Noms affichés',
+    places: 'Lieux',
     placeKinds: {
       showsTakeoffs: 'Décollages (France)',
       showsLandings: 'Atterrissages (France)',
@@ -73,7 +73,7 @@ export const fr = {
       'Le parapente penche dans les virages, et cabre ou plonge quand la vitesse verticale change beaucoup.',
     title: 'Paramètres',
     language: 'Langue',
-    appearance: 'Apparence',
+    paraglider: 'Parapente',
     sailColor: 'Couleur de la voile',
     harnessColor: 'Couleur de la sellette',
     helmetColor: 'Couleur du casque',
@@ -127,7 +127,7 @@ export const fr = {
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
     reset: 'Réinitialiser « {section} »',
-    resetQuestion: 'Vos réglages de cette section seront perdus.',
+    resetQuestion: 'Vos réglages de cet onglet seront perdus.',
     resetConfirm: 'Réinitialiser',
   },
   flightInfo: {

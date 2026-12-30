@@ -32,15 +32,11 @@ export function createPage(parent: HTMLElement, name: string, title: Text): Page
   return { dialog, content };
 }
 
-/** Creates a part of a page. `action` is a button at the right of its title. */
-export function createSection(
-  title: Text,
-  content: readonly HTMLElement[],
-  action?: HTMLElement,
-): HTMLElement {
+/** Creates a part of a page. */
+export function createSection(title: Text, content: readonly HTMLElement[]): HTMLElement {
   const section = createElement('section', 'page-section');
   const header = createElement('div', 'page-section-header');
-  header.append(createElement('h2', 'page-section-title', title), ...(action ? [action] : []));
+  header.append(createElement('h2', 'page-section-title', title));
   section.append(header, ...content);
   return section;
 }

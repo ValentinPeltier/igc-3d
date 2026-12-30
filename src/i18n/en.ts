@@ -52,7 +52,7 @@ export const en: Translation = {
     exitHint: 'Double-click or double-tap the screen to exit',
   },
   settings: {
-    places: 'Names shown',
+    places: 'Places',
     placeKinds: {
       showsTakeoffs: 'Take-offs (France)',
       showsLandings: 'Landings (France)',
@@ -72,7 +72,7 @@ export const en: Translation = {
       'The paraglider leans into the turns, and its nose goes up or down when the vertical speed changes a lot.',
     title: 'Settings',
     language: 'Language',
-    appearance: 'Appearance',
+    paraglider: 'Paraglider',
     sailColor: 'Wing color',
     harnessColor: 'Harness color',
     helmetColor: 'Helmet color',
@@ -126,7 +126,7 @@ export const en: Translation = {
     stopAtLandingHelp: 'Removes the walking and waiting on the ground after the flight.',
     off: 'None',
     reset: 'Reset “{section}”',
-    resetQuestion: 'Your settings in this section will be lost.',
+    resetQuestion: 'Your settings in this tab will be lost.',
     resetConfirm: 'Reset',
   },
   flightInfo: {
