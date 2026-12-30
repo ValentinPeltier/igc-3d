@@ -81,8 +81,6 @@ export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
  * Much wider, the edges stretch and what is straight ahead becomes tiny.
  */
 export const PILOT_FIELD_OF_VIEW_DEG = { start: 115, min: 15, max: 135 } as const;
-/** Movement of the wheel, in pixels, that makes this angle 2.7 times wider. */
-export const PILOT_WHEEL_ZOOM_PX = 700;
 /** In the pilot view, the track stops this long behind the pilot, in seconds. */
 export const PILOT_TRACK_GAP_S = 1;
 /** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
@@ -168,25 +166,21 @@ export const PROFILE_MIN_SPAN_S = 30;
 /** Zoom of the altitude profile for one wheel notch of 100 px. */
 export const PROFILE_WHEEL_ZOOM = 1.25;
 
-/** Zoom speed of the mouse wheel and of the two-finger pinch (Cesium default: 5). */
-export const MOUSE_ZOOM_FACTOR = 5;
-export const TOUCH_ZOOM_FACTOR = 15;
+/** Movement of the wheel that zooms about 2.7 times. A notch is about 100 px. */
+export const WHEEL_ZOOM_PX = 600;
+/** Time constant of the wheel, in milliseconds: higher is softer but lags more. */
+export const WHEEL_SMOOTHING_MS = 60;
+/** The zoom is half as strong at this distance, and weaker beyond: it would cross a country in a few notches. */
+export const ZOOM_FAR_M = 15_000;
 
-/** Share of the zoom applied to a single wheel notch. Quick notches bring it up to 1. */
-export const WHEEL_MIN_GAIN = 0.25;
-/** Wheel movement that brings the zoom to its full strength (a notch is about 100 px). */
-export const WHEEL_RAMP_PX = 400;
-/** Time after which previous notches are mostly forgotten, in milliseconds. */
-export const WHEEL_MEMORY_MS = 300;
-
-/** Strength of the pinch in the free camera: 1 keeps the ground exactly under the fingers. */
+/** Strength of the pinch: 1 makes the map as much larger as the fingers move apart. */
 export const TOUCH_PINCH_POWER = 1.3;
 /** Finger travel that zooms about 2.7 times, after a double tap. */
 export const DOUBLE_TAP_ZOOM_PX = 130;
 /** Tilt of the camera when two fingers slide up or down. */
 export const TOUCH_TILT_DEG_PER_PX = 0.25;
-/** Closest distance of the camera for the touch zoom, in metres. */
-export const TOUCH_MIN_DISTANCE_M = 4;
+/** Closest distance of the camera when the user zooms, in metres. */
+export const ZOOM_MIN_DISTANCE_M = 4;
 /** Finger travel needed to recognize a gesture with two fingers. */
 export const TILT_MIN_MOVE_PX = 10;
 /** Two fingers turn the map only after this angle, because a pinch always turns them a little. */

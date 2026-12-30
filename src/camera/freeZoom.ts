@@ -25,7 +25,6 @@ export class FreeZoom {
   constructor(private readonly viewer: Viewer) {
     const options = { capture: true, passive: true };
     const { canvas, scene } = viewer;
-    canvas.addEventListener('wheel', () => this.begin(), options);
     canvas.addEventListener(
       'pointermove',
       ({ buttons, pointerType }) => {
@@ -52,11 +51,11 @@ export class FreeZoom {
     return this.distance;
   }
 
-  /** Runs a zoom of the fingers, which moves the camera at once. */
-  measure(zoom: () => void): void {
+  /** Runs a zoom that moves the camera at once, and gives it the distance to the paraglider. */
+  measure(zoom: (distanceM: number) => void): void {
     this.end();
     this.begin();
-    zoom();
+    zoom(this.before?.distance ?? Infinity);
     this.end();
   }
 

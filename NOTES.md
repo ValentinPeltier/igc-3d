@@ -17,8 +17,7 @@ Deviations from the plan and tuned settings.
   `ImageryLayer.fromProviderAsync(createWorldImageryAsync({ style }))` is used instead: it is what
   `fromWorldImagery` does internally.
 - Settings tuned after the first phone test:
-  - Pinch zoom is three times faster (`TOUCH_ZOOM_FACTOR`) and mouse rotation 25 % faster
-    (`MOUSE_ROTATE_RATE`). CesiumJS has no public setting for the rotation speed, so
+  - Mouse rotation is 25 % faster (`MOUSE_ROTATE_RATE`). CesiumJS has no public setting for the rotation speed, so
     `src/camera/gestures.ts` changes the private field `_maximumRotateRate`: check it when
     upgrading CesiumJS.
   - Zoom inertia is off. `inertiaZoom` is set to 1, because 0 still leaves a short drift.
@@ -51,10 +50,12 @@ Deviations from the plan and tuned settings.
 
 ## Milestone 6
 
-- The wheel and the mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the
-  owner. It replays the real events in small steps, so Cesium keeps doing all the camera work.
-- A single wheel notch zooms by a quarter of the Cesium step. Quick notches bring it progressively up
-  to the full step (`src/camera/wheelAcceleration.ts`, `WHEEL_...`).
+- The mouse drags are smoothed by `src/camera/inputSmoothing.ts`, at the request of the owner. It replays the real events in small steps, so Cesium keeps doing all the camera work.
+- The wheel and the pinch share one rule (`src/camera/zoomSteps.ts`), at the request of the owner: each step is a
+  share of the distance to the paraglider or to the ground looked at, whichever is closer, so the zoom slows down
+  on the way in. The share shrinks from far away (`ZOOM_FAR_M`). Quick notches count no more than slow ones. The
+  zoom of CesiumJS is not used, because its lowest speed is too fast from close.
+- In the pilot view, each step makes the picture as much larger, whatever the angle of view.
 - Tiles are loaded in advance (`src/map/tilePreloader.ts`), at the request of the owner. In one test,
   the view after a turn was complete in 0.6 to 1.2 s, against up to 8 s before. Staying in one place
   loads up to about 75 % more requests.
@@ -129,8 +130,8 @@ All of these come from the owner and are not in the plan.
   bodies are now smooth, each arm and leg is one bent tube, and `scripts/paraglider/simplify.mjs` removes
   the vertices that change neither the shape nor the light. Materials were merged to save draw calls.
   From 97,900 triangles and 13 draw calls to about 28,000 and 9.
-- The sail, the harness and the clothes have no pattern, at the request of the owner: each has the one color
-  chosen in the settings. The hands, the handles of the brakes and the risers are finer than the rest, because
+- The sail and the clothes have no pattern, at the request of the owner: each has the one color chosen in the
+  settings. The harness has seams, pockets and a reinforced bottom, all black to go with any color. The hands, the handles of the brakes and the risers are finer than the rest, because
   the pilot view shows them from close.
 - All the lines have one color, at the request of the owner. This light grey shows against the sky and the
   ground, but little against snow. Orange shows everywhere, but looked like the track from afar.

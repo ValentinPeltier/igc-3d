@@ -11,7 +11,7 @@ import {
   type JulianDate,
   type Viewer,
 } from 'cesium';
-import { FOLLOW_VIEW_OFFSET, TOUCH_MIN_DISTANCE_M } from '../config';
+import { FOLLOW_VIEW_OFFSET, ZOOM_MIN_DISTANCE_M } from '../config';
 import { measureHeading } from '../map/flightDirection';
 import type { Gestures } from './gestures';
 import { PilotView } from './pilotView';
@@ -101,7 +101,7 @@ export class CameraModes {
       this.startFreeZoom();
     }
     if (mode === 'pilot' && this.paraglider) {
-      this.gestures.applyPilotGestures((factor) => this.pilotView.zoom(factor));
+      this.gestures.applyPilotGestures((strength) => this.pilotView.zoom(strength));
       this.pilotView.start(this.paraglider);
     }
     for (const listener of this.listeners) {
@@ -157,7 +157,7 @@ export class CameraModes {
   /** Remembers the place of the camera around the paraglider, before it leaves it. */
   private saveOffset(): void {
     if (this.mode === 'free') {
-      const distance = Math.max(this.gestures.freeZoom.stop(), TOUCH_MIN_DISTANCE_M);
+      const distance = Math.max(this.gestures.freeZoom.stop(), ZOOM_MIN_DISTANCE_M);
       const scale = distance / Cartesian3.magnitude(this.offset);
       Cartesian3.multiplyByScalar(this.offset, scale, this.offset);
     } else if (this.isFollowing()) {

@@ -11,9 +11,9 @@ import {
   PILOT_EYES,
   PILOT_FIELD_OF_VIEW_DEG,
   PILOT_NEAR_M,
-  PILOT_WHEEL_ZOOM_PX,
 } from '../config';
 import { measureHeading } from '../map/flightDirection';
+import { zoomAngle } from './zoomSteps';
 
 const MAX_PITCH = CesiumMath.toRadians(85);
 const START_PITCH = CesiumMath.toRadians(-18);
@@ -46,12 +46,9 @@ export class PilotView {
 
     const stopFollowing = scene.preUpdate.addEventListener(() => this.placeCamera(paraglider));
     const stopTurning = onDrag(canvas, (x, y) => this.turn(x, y));
-    const onWheel = ({ deltaY }: WheelEvent) => this.zoom(Math.exp(deltaY / PILOT_WHEEL_ZOOM_PX));
-    canvas.addEventListener('wheel', onWheel, { passive: true });
     this.stop = () => {
       stopFollowing();
       stopTurning();
-      canvas.removeEventListener('wheel', onWheel);
       frustum.fov = fov;
       frustum.near = near;
       scene.screenSpaceCameraController.enableInputs = true;
@@ -63,10 +60,10 @@ export class PilotView {
     this.stop = null;
   }
 
-  /** Widens or narrows what the pilot sees. `factor` is under 1 to see closer. */
-  zoom(factor: number): void {
+  /** Widens or narrows what the pilot sees, always as fast. `strength` is under 0 to see closer. */
+  zoom(strength: number): void {
     this.fieldOfView = CesiumMath.clamp(
-      this.fieldOfView * factor,
+      zoomAngle(this.fieldOfView, strength),
       MIN_FIELD_OF_VIEW,
       MAX_FIELD_OF_VIEW,
     );

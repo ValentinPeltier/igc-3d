@@ -6,12 +6,12 @@ import {
 } from 'cesium';
 import {
   MOUSE_ROTATE_RATE,
-  MOUSE_ZOOM_FACTOR,
   TOUCH_ROTATE_RATE,
-  TOUCH_ZOOM_FACTOR,
 } from '../config';
 import { FreeZoom } from './freeZoom';
-import { createTouchGestures, type TouchMode } from './touchGestures';
+import { findCenter, findGround, pickGround, type ScreenPoint, zoomFollowing, zoomTo } from './cameraMoves';
+import { createTouchGestures, type TouchMode, type Zooms } from './touchGestures';
+import { zoomWithWheel } from './wheelZoom';
 
 // Cesium has no public setting for the rotation speed: this private field is its upper limit,
 // which is always reached when the camera turns around a point.
@@ -25,14 +25,14 @@ export interface Gestures {
   applyFollowGestures: () => void;
   /** The camera can move: a drag of the mouse turns it, and one finger moves it as on a map. */
   applyFreeGestures: () => void;
-  /** The fingers only zoom: the pilot view does the rest. `zoom` receives a factor, under 1 to get closer. */
-  applyPilotGestures: (zoom: (factor: number) => void) => void;
+  /** The fingers only zoom: the pilot view does the rest. `zoom` receives a strength, under 0 to get closer. */
+  applyPilotGestures: (zoom: (strength: number) => void) => void;
 }
 
 /** Prepares the gestures of the map. Must be called before any other change to the controller. */
 export function createGestures(viewer: Viewer): Gestures {
   const controller = viewer.scene.screenSpaceCameraController;
-  const { tiltEventTypes, rotateEventTypes, zoomEventTypes } = controller;
+  const { tiltEventTypes, rotateEventTypes } = controller;
   tuneCameraSensitivity(viewer);
   // Shift + drag turns the head of the camera, which leaves the horizon at an angle.
   controller.enableLook = false;
@@ -40,19 +40,33 @@ export function createGestures(viewer: Viewer): Gestures {
   viewer.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   const freeZoom = new FreeZoom(viewer);
-  let zoomPilot: (factor: number) => void = () => undefined;
-  const setTouchMode: (mode: TouchMode) => void = createTouchGestures(viewer, {
-    runFree: (zoom) => freeZoom.measure(zoom),
-    zoomPilot: (factor) => zoomPilot(factor),
+  const zooms: Zooms = {
+    follow: (strength) => zoomFollowing(viewer, strength),
+    free: (strength, anchor) =>
+      freeZoom.measure((distanceM) => zoomTo(viewer, anchor, strength, distanceM)),
+    pilot: () => undefined,
+  };
+  const applyTouchMode = createTouchGestures(viewer, zooms);
+  let mode: TouchMode = 'off';
+  const setMode = (newMode: TouchMode) => {
+    mode = newMode;
+    applyTouchMode(newMode);
+  };
+  zoomWithWheel(viewer.canvas, (strength, mouse) => {
+    if (mode === 'free') {
+      zooms.free(strength, findWheelAnchor(viewer, mouse));
+    } else if (mode !== 'off') {
+      zooms[mode](strength);
+    }
   });
 
   return {
     freeZoom,
     applyFollowGestures() {
-      setTouchMode('follow');
+      setMode('follow');
       controller.tiltEventTypes = tiltEventTypes;
       controller.rotateEventTypes = rotateEventTypes;
-      controller.zoomEventTypes = zoomEventTypes;
+      controller.zoomEventTypes = [CameraEventType.RIGHT_DRAG];
     },
     applyFreeGestures() {
       // The names are misleading: "tilt" turns the camera around the point it looks at, and
@@ -61,24 +75,28 @@ export function createGestures(viewer: Viewer): Gestures {
       controller.rotateEventTypes = [
         { eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.CTRL },
       ];
-      controller.zoomEventTypes = [CameraEventType.WHEEL, CameraEventType.RIGHT_DRAG];
-      setTouchMode('free');
+      controller.zoomEventTypes = [CameraEventType.RIGHT_DRAG];
+      setMode('free');
     },
     applyPilotGestures(zoom) {
-      zoomPilot = zoom;
-      setTouchMode('pilot');
+      zooms.pilot = zoom;
+      setMode('pilot');
     },
   };
 }
 
-/** Sets the zoom and rotation speeds, which differ between mouse and touch, and stops zoom inertia. */
+/** Point of the ground under the mouse, or in the middle of the map when the mouse is on the sky. */
+function findWheelAnchor(viewer: Viewer, mouse: ScreenPoint) {
+  return pickGround(viewer, mouse) ?? findGround(viewer, findCenter(viewer.canvas));
+}
+
+/** Sets the rotation speed, which differs between mouse and touch, and stops zoom inertia. */
 function tuneCameraSensitivity(viewer: Viewer): void {
   const controller = viewer.scene.screenSpaceCameraController as TunableController;
   // 0 still leaves a short drift: Cesium only skips inertia from 1 upwards.
   controller.inertiaZoom = 1;
 
   const applyFor = (isTouch: boolean) => {
-    controller.zoomFactor = isTouch ? TOUCH_ZOOM_FACTOR : MOUSE_ZOOM_FACTOR;
     controller._maximumRotateRate = isTouch ? TOUCH_ROTATE_RATE : MOUSE_ROTATE_RATE;
   };
   applyFor(false);
@@ -89,5 +107,4 @@ function tuneCameraSensitivity(viewer: Viewer): void {
     (event) => applyFor(event.pointerType === 'touch'),
     options,
   );
-  viewer.canvas.addEventListener('wheel', () => applyFor(false), options);
 }
