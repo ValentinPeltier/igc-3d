@@ -43,7 +43,8 @@ const OPENING_OUTLINE = [
   [-0.3, 1.2],
   [-0.33, 0.82],
 ];
-const CARABINER = [0.115, 0.6, 0.215];
+/** Close to the chest, and nearly as high as the elbows of a pilot who brings the arms forward. */
+const CARABINER = [-0.02, 0.69, 0.195];
 const CARABINER_LEAN = (28 * Math.PI) / 180;
 /** Bar at the bottom of the carabiner, which holds the straps of the harness. */
 const CARABINER_BAR_Y = -0.038;
@@ -112,11 +113,11 @@ export function createStraps() {
     const joint = placeInCarabiner(side, 0, CARABINER_BAR_Y - 0.02, -0.006);
     // Shoulder strap: from the top of the back, over the shoulder, and down the chest.
     parts.webbing.push(
-      layBand([at(-0.41, 0.8, 0.1), at(-0.34, 0.87, 0.105), at(-0.24, 0.8, 0.11), at(-0.17, 0.68, 0.115), at(-0.1, 0.56, 0.135)], 0.042, jacket, 0.009),
-      straightBand([at(-0.1, 0.57, 0.14), joint], [0.3, 1, 0], 0.022),
+      layBand([at(-0.41, 0.8, 0.1), at(-0.34, 0.87, 0.105), at(-0.24, 0.8, 0.11), at(-0.17, 0.68, 0.115), at(-0.13, 0.6, 0.13)], 0.042, jacket, 0.009),
+      straightBand([at(-0.13, 0.61, 0.135), joint], [0.3, 1, 0], 0.022),
     );
     parts.buckle.push(
-      layBand([at(-0.185, 0.71, 0.114), at(-0.16, 0.665, 0.116)], 0.05, jacket, 0.02),
+      layBand([at(-0.165, 0.675, 0.115), at(-0.145, 0.63, 0.12)], 0.05, jacket, 0.02),
     );
     addCarabiner(parts, side);
     addMainStrap(parts, side);
@@ -175,7 +176,7 @@ function addChestStrap(parts) {
 
 /** Thin strap across the chest, which keeps the shoulder straps from sliding off, with its small buckle. */
 function addSternumStrap(parts) {
-  const across = (z) => [-0.165 + 0.02 * (1 - (z / 0.112) ** 2), 0.675, z];
+  const across = (z) => [-0.2 + 0.02 * (1 - (z / 0.112) ** 2), 0.735, z];
   parts.webbing.push(layBand([-0.112, -0.06, 0, 0.06, 0.112].map(across), 0.015, jacket, 0.004));
   parts.buckle.push(
     layBand([across(-0.017), across(0.017)], 0.024, jacket, 0.011),
@@ -240,10 +241,9 @@ function addMainStrap(parts, side) {
   );
   // Down to the seat plate, in front and behind.
   const start = mix(top, bottom, 0.8);
-  parts.webbing.push(
-    straightBand([start, at(0.115, 0.47, 0.232), at(0.13, 0.36, 0.236)], outward, WEBBING),
-    straightBand([start, at(0.05, 0.49, 0.225), at(-0.03, 0.38, 0.232)], outward, WEBBING),
-  );
+  for (const [edge, seat] of [[[0.085, 0.45, 0.232], [0.11, 0.36, 0.236]], [[-0.05, 0.52, 0.222], [-0.075, 0.41, 0.23]]]) {
+    parts.webbing.push(straightBand([start, at(...edge), at(...seat)], outward, WEBBING));
+  }
 }
 
 /** Three flat straps sewn together at the carabiner, each with its link to the lines at the top. */

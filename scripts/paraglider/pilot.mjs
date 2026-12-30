@@ -54,7 +54,8 @@ function findElbow(shoulder, wrist, side) {
   const along = (UPPER_ARM ** 2 - FOREARM ** 2 + reach ** 2) / (2 * reach);
   const away = Math.sqrt(Math.max(UPPER_ARM ** 2 - along ** 2, 0));
   const axis = normalize(subtract(wrist, shoulder));
-  const pole = perpendicular([-0.1, -1, 0.75 * side], axis);
+  // Close to the body, but outside of the risers.
+  const pole = perpendicular([-0.1, -1, 0.12 * side], axis);
   return add(shoulder, add(scale(axis, along), scale(pole, away)));
 }
 
@@ -100,12 +101,17 @@ const torso = (p) => trunk([p[0], p[1], p[2] * 0.68]);
 function createJacket() {
   const sleeves = [-1, 1].map((side) => {
     const { shoulder, elbow, wrist } = arms[side];
-    return bentTube([
-      [add(NECK, [0.01, -0.035, 0.04 * side]), 0.075],
-      [shoulder, 0.07],
-      [elbow, 0.054],
-      [mix(elbow, wrist, 0.8), 0.038],
-    ]);
+    // The elbow is bent a lot: a rounder turn keeps the sleeve from folding.
+    return bentTube(
+      [
+        [add(NECK, [0.01, -0.035, 0.04 * side]), 0.075],
+        [shoulder, 0.07],
+        [elbow, 0.054],
+        [mix(elbow, wrist, 0.8), 0.038],
+      ],
+      0.13,
+      9,
+    );
   });
   return blend(
     0.05,
