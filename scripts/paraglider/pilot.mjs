@@ -92,12 +92,17 @@ const arms = { [-1]: placeArm(-1), 1: placeArm(1) };
 // Flattened from front to back: a chest is wider than it is deep.
 const HIP_CENTER = [-0.1, 0.34, 0];
 const CHEST = [-0.27, 0.66, 0];
+const WAIST = [-0.206, 0.497, 0];
 const trunk = blend(
   0.08,
-  limb(HIP_CENTER, [-0.2, 0.5, 0], 0.112, 0.105),
-  limb([-0.2, 0.5, 0], CHEST, 0.105, 0.112),
+  // The waist is set back by as much as it is thinner: a flatter belly, with the same line of the back.
+  limb(HIP_CENTER, WAIST, 0.112, 0.099),
+  limb(WAIST, CHEST, 0.099, 0.112),
 );
-const torso = (p) => trunk([p[0], p[1], p[2] * 0.68]);
+const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * 0.68]);
+/** One on each side, barely raised above the chest. */
+const pecs = [-1, 1].map((side) => ellipsoid([-0.18, 0.66, 0.065 * side], [0.042, 0.055, 0.065]));
+const torso = blend(0.03, chestAndBelly, ...pecs);
 
 function createJacket() {
   const sleeves = [-1, 1].map((side) => {
@@ -173,7 +178,7 @@ const FOOTPRINT = curveThrough(
 ).slice(0, -1);
 /** The sole rises under the toes, as on boots made to walk. */
 const toeSpring = (a) => 0.016 * smoothStep(0.05, 0.22, a) + 0.004 * smoothStep(-0.04, -0.08, a);
-const SOLE_TOP = -0.072;
+const SOLE_TOP = -0.079;
 
 const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
   const inFoot = (shape) => (p) => {
@@ -196,12 +201,12 @@ const placeInFoot = ({ side, axes: [forward, up, across], ankle }, [a, b, c]) =>
 
 /** Outline of the soles from top to bottom: height, margin inside the print, and slope of the edge. */
 const SOLE_LAYERS = [
-  [0, 0.012, 1],
+  [0, 0.02, 1],
   [0, 0.002, 1],
   [-0.003, 0, 0],
-  [-0.019, 0, 0],
-  [-0.023, 0.003, -1],
-  [-0.023, 0.02, -1],
+  [-0.013, 0, 0],
+  [-0.016, 0.003, -1],
+  [-0.016, 0.02, -1],
 ];
 
 /** Soles that follow the print of the feet. */
@@ -232,16 +237,20 @@ function createSole(foot) {
       }
     });
   });
+  // Closed underneath, and on top: the boot does not reach the whole of the thinner sole.
   const first = (SOLE_LAYERS.length - 1) * count;
-  const middle = addPoint(0.05, 0, SOLE_LAYERS.at(-1)[0], direct([0, -1, 0]));
+  const bottom = addPoint(0.05, 0, SOLE_LAYERS.at(-1)[0], direct([0, -1, 0]));
+  const top = addPoint(0.05, 0, SOLE_LAYERS[0][0], direct([0, 1, 0]));
   for (let index = 0; index < count; index += 1) {
-    mesh.indices.push(...turn(foot, [first + index, first + ((index + 1) % count), middle]));
+    const next = (index + 1) % count;
+    mesh.indices.push(...turn(foot, [first + index, first + next, bottom]));
+    mesh.indices.push(...turn(foot, [next, index, top]));
   }
   return mesh;
 }
 
 /** The left foot is the mirror of the right one, which reverses the triangles. */
-const turn = ({ side }, [a, b, c]) => (side > 0 ? [a, b, c] : [a, c, b]);
+const turn = ({ side }, [a, b, c]) => (side > 0 ? [a, c, b] : [a, b, c]);
 
 /** Laces across the instep of the boots. */
 export function createLaces() {
