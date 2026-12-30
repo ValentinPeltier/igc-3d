@@ -108,5 +108,7 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
 /** Materials of the parts that the pilot does not wear. */
 export function findHiddenMaterials(outfit: Outfit): string[] {
   const { hasSpeedBar = true } = findHarness(outfit.harnessId);
-  return [...(outfit.hasGaiter ? [] : ['gaiterMaterial']), ...(hasSpeedBar ? [] : ['speedMaterial'])];
+  // The chin strap of a helmet goes over the gaiter, or tighter on the skin without it.
+  const gaiter = outfit.hasGaiter ? ['bareStrapMaterial'] : ['gaiterMaterial', 'gaiterStrapMaterial'];
+  return [...gaiter, ...(hasSpeedBar ? [] : ['speedMaterial'])];
 }

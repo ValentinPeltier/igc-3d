@@ -1,6 +1,6 @@
 // The jet helmet, in the style of the Supair Pilot: open face, short peak and soft ear pads.
 import { around, build } from '../build.mjs';
-import { createChinStrap, createShell, createVents, HEAD, head } from '../pilot.mjs';
+import { createChinStraps, createShell, createVents, HEAD, head } from '../pilot.mjs';
 import { inflate, union } from '../shapes.mjs';
 import { worn } from './common.mjs';
 
@@ -13,6 +13,6 @@ export function createJet() {
     ...createShell(),
     ...build(scene, earPads, bounds, 0.009, { cover: union(helmet, inflate(face, -0.004)), material: 'earPads' }),
     { material: 'helmetTrim', mesh: createVents() },
-    { material: 'webbing', mesh: createChinStrap() },
+    ...createChinStraps(),
   ];
 }

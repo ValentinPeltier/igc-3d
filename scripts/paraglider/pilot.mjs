@@ -668,14 +668,38 @@ export function createVents() {
   );
 }
 
-/** Straps that hold the helmet, from the ears to the chin. */
-export function createChinStrap() {
-  const chin = union(neckWarmer, face, earPads);
-  const directions = Array.from({ length: 25 }, (_, step) => {
-    const angle = (Math.PI * (step / 24 - 0.5)) * 1.02;
-    return [0.62 * Math.cos(angle), -1 - 0.35 * Math.cos(angle), 0.95 * Math.sin(angle)];
-  });
-  return createBandOn(chin, directions, 0.017, 0.003, 0.0012);
+/**
+ * Where the chin strap goes on the right side: forward, up and across from the head. It leaves the inside of the
+ * ear pad, follows the jaw and passes under the chin.
+ */
+const STRAP = [
+  [-0.01, -0.025, 0.085],
+  [0.006, -0.058, 0.07],
+  [0.026, -0.082, 0.048],
+  [0.047, -0.097, 0.025],
+  [0.055, -0.101, 0],
+];
+/** How far the strap lies from what it presses on. */
+const STRAP_GAP = 0.0015;
+
+/** A strap under the chin, pulled tight on a surface. */
+function layStrap(surface) {
+  const from = add(HEAD, [0, -0.015, 0]);
+  const left = STRAP.slice(0, -1).map(([forward, up, across]) => [forward, up, -across]);
+  const guide = curveThrough([...STRAP, ...left.reverse()], 5);
+  const path = guide.map((point) => project(surface, from, normalize(subtract(add(HEAD, point), from)), STRAP_GAP));
+  return createBand(path, path.map((point) => normalize(gradient(surface, point))), 0.014, 0.003);
+}
+
+/**
+ * The strap that holds the helmet, twice: on the skin, and over the neck gaiter, which is too thick for one
+ * strap to be tight both with and without it. The site shows the one that goes with the outfit.
+ */
+export function createChinStraps() {
+  return [
+    { material: 'bareStrap', mesh: layStrap(face) },
+    { material: 'gaiterStrap', mesh: layStrap(union(neckWarmer, face)) },
+  ];
 }
 
 /** Arms of the sunglasses, which go under the helmet. */

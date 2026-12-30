@@ -15,6 +15,8 @@ const TRACK_HEIGHT = 0.26;
 const MATERIALS = {
   helmet: { color: '#F8FAFC', roughness: 0.25, isSolid: true },
   matte: { roughness: 0.75 },
+  bareStrap: { color: '#17191E', roughness: 0.75 },
+  gaiterStrap: { color: '#17191E', roughness: 0.75 },
   shield: { color: '#26313F', roughness: 0.08, metallic: 0.5, isSolid: true },
   visor: { color: '#64748B', roughness: 0.08, metallic: 0.5, opacity: 0.4 },
 };

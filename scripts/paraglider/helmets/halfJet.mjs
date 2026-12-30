@@ -1,6 +1,6 @@
 // The half jet helmet with a short visor, in the style of the Icaro Nerv or the Charly Loop.
 import { around, build } from '../build.mjs';
-import { createChinStrap, HEAD, head } from '../pilot.mjs';
+import { createChinStraps, HEAD, head } from '../pilot.mjs';
 import { blend, ellipsoid, inflate, intersect, union } from '../shapes.mjs';
 import { addVertex, createMesh } from '../surface.mjs';
 import { normalize } from '../vector.mjs';
@@ -77,7 +77,7 @@ export function createHalfJet() {
     }),
     ...build(scene, earPads, bounds, 0.009, { cover: union(helmet, inflate(head.face, -0.004)), material: 'earPads' }),
     ...build(scene, pivots, bounds, 0.004, { cover: helmet, material: 'helmetTrim' }),
-    { material: 'webbing', mesh: createChinStrap() },
+    ...createChinStraps(),
     { material: 'visor', mesh: createVisor() },
   ];
 }
