@@ -44,6 +44,7 @@ browser, on a phone or on a computer, in French and in English.
 ### On your device
 
 - Keeps your settings on the device, and copies them to another one with a JSON file.
+- Installs as an app, and opens without a network. The map still needs one.
 - Explains the controls of a computer and of a phone on its "About" page.
 
 A demo flight, which is invented, lets you try it without a file.
@@ -115,6 +116,7 @@ The browser tests need their own browsers, installed once with
 | `src/camera` | Camera modes and gestures |
 | `src/ui` | User interface |
 | `src/video` | Video of the flight |
+| `src/pwa` | Service worker, to open the app without a network |
 | `src/settings.ts`, `src/settingsFile.ts` | Choices of the user, and the file that copies them |
 | `src/boot.ts` | Shows the welcome screen while the 3D engine loads |
 | `public` | Files served as they are: 3D models, demo flight, headers of the hosting |

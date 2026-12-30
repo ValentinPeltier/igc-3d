@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { serviceWorker } from './scripts/serviceWorkerPlugin.ts';
 
 const cesiumSource = 'node_modules/cesium/Build/Cesium';
 // The version in the path lets the browser keep these files for good (public/_headers).
@@ -39,6 +40,7 @@ export default defineConfig({
   // The browser tests of `e2e` run with Playwright.
   test: { exclude: [...configDefaults.exclude, '.worktrees/**', 'e2e/**'] },
   plugins: [
+    serviceWorker(`/${cesiumBaseUrl}/`),
     viteStaticCopy({
       targets: cesiumFiles.map((path) => ({ src: `${cesiumSource}/${path}`, dest: cesiumBaseUrl, rename })),
     }),

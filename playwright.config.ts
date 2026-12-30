@@ -57,6 +57,8 @@ export default defineConfig({
     timezoneId: 'Europe/Paris',
     screenshot: 'only-on-failure',
     trace: 'off',
+    // Its cache would answer in place of the replaced services, and keep files from one test to the next.
+    serviceWorkers: 'block',
   },
   projects: [
     // The owner uses Firefox on a phone. This is Firefox for computers, with a small touch screen.

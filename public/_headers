@@ -5,6 +5,10 @@
 /cesiumStatic/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The browser checks for a new version of these on each visit.
+/sw.js
+  Cache-Control: no-cache
+
 # Cloudflare only compresses the types it knows, and these two files are text.
 /models/*
   Content-Type: application/json

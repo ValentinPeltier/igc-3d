@@ -422,3 +422,14 @@ late, frames are left out and the others last longer: the video keeps the right 
 The back leans 22° further than in a seat. The hands stay on the brakes, so the wing files do not change: only the
 upper arms take another length. The head moves back and down with the neck: the helmet, the eyes of the pilot view
 and the preview of the helmet move by `POD_HEAD_SHIFT`, which a test compares with the drawing.
+
+## Installable app
+
+- `public/manifest.webmanifest` and `public/icons` let the browser install the site. The icons are drawn from
+  `public/favicon.svg`: the maskable and Apple ones have a square background and a smaller drawing.
+- The service worker (`src/pwa/serviceWorker.ts`) is written without a library. The build adds to it the list of
+  its files (`scripts/serviceWorkerPlugin.ts`). The development server has none.
+- Offline, the app opens and replays a flight, without the map services: they are left to the browser. A 3D model
+  or the demo flight is only there if it was used before.
+- A new version of the worker waits for every tab to close, so that an open page keeps its own scripts. The page
+  itself is asked from the network first.

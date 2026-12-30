@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc -p tsconfig.sw.json && vite build",
     "preview": "vite preview",
     "generate:harnesses": "node --experimental-strip-types scripts/generateHarnessModels.mjs",
     "generate:wings": "node --experimental-strip-types scripts/generateWingModels.mjs",
