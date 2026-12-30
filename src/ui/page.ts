@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { closeOnOutsideClick, createButton, createElement, setLabel, type Text } from './dom';
+import { makeDraggable } from './draggable';
 import { createIcon } from './icons';
 
 /**
@@ -27,6 +28,7 @@ export function createPage(parent: HTMLElement, name: string, title: Text): Page
   close.append(createIcon('close'));
   setLabel(close, () => t('common.close'));
   header.append(heading, close);
+  makeDraggable(dialog, header);
   content.append(header);
   dialog.append(content);
   parent.append(dialog);

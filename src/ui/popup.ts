@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { closeOnOutsideClick, createButton, createElement } from './dom';
+import { makeDraggable } from './draggable';
 
 /** A window over the page, with its title at the top and its buttons at the bottom. */
 export interface Popup {
@@ -18,7 +19,9 @@ export function createPopup(
   if (closesOnOutsideClick) {
     closeOnOutsideClick(dialog);
   }
-  dialog.append(createElement('h2', 'popup-title', title));
+  const heading = createElement('h2', 'popup-title', title);
+  dialog.append(heading);
+  makeDraggable(dialog, heading);
   const actions = createElement('div', 'popup-actions');
   actions.append(createButton('popup-action', dismissLabel, () => dialog.close()));
   dialog.addEventListener('close', () => dialog.remove());

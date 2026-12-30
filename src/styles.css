@@ -1545,6 +1545,13 @@ button[title] {
     font-size: 30px;
   }
 
+  /* A finger on the bar moves the window instead of scrolling. */
+  .drag-bar {
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+  }
+
   /* The window keeps its size from one tab to the other. */
   .tabbed-page {
     height: min(720px, 100dvh - 48px);
