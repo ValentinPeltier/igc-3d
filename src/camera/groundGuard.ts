@@ -1,8 +1,10 @@
 import { Cartesian3, Cartographic, Matrix4, type Viewer } from 'cesium';
-import { CAMERA_GROUND_MARGIN_M } from '../config';
+import { CAMERA_CLOSE_GROUND_SHARE, CAMERA_GROUND_MARGIN_M } from '../config';
 
 /** Going around the paraglider also moves the camera over another point of the ground. */
 const FOLLOW_STEPS = 12;
+/** Highest place around the paraglider: the camera cannot tell its sides straight above. */
+const MAX_SLOPE = Math.tan((85 * Math.PI) / 180);
 
 /**
  * Keeps the camera above the ground. CesiumJS only leaves it 1 m, which shows the inside of a steep slope,
@@ -25,7 +27,7 @@ export function keepAboveGround(viewer: Viewer, isEnabled: () => boolean): void 
 
 function raiseFreeCamera(viewer: Viewer): void {
   const { camera } = viewer;
-  const missing = measureMissingHeight(viewer);
+  const missing = measureMissingHeight(viewer, CAMERA_GROUND_MARGIN_M);
   if (missing > 0) {
     camera.move(viewer.scene.globe.ellipsoid.geodeticSurfaceNormal(camera.positionWC), missing);
   }
@@ -34,13 +36,16 @@ function raiseFreeCamera(viewer: Viewer): void {
 /** Lifts the camera around the paraglider, at the same distance: the zoom belongs to the user. */
 function raiseFollowingCamera(viewer: Viewer): void {
   const { camera } = viewer;
+  const distance = Cartesian3.magnitude(camera.position);
+  const margin = Math.min(CAMERA_GROUND_MARGIN_M, distance * CAMERA_CLOSE_GROUND_SHARE);
   for (let step = 0; step < FOLLOW_STEPS; step += 1) {
-    const missing = measureMissingHeight(viewer);
-    if (missing <= 0) {
+    const missing = measureMissingHeight(viewer, margin);
+    const { x, y, z } = camera.position;
+    const highest = Math.hypot(x, y) * MAX_SLOPE;
+    if (missing <= 0 || z >= highest) {
       return;
     }
-    const distance = Cartesian3.magnitude(camera.position);
-    const raised = new Cartesian3(camera.position.x, camera.position.y, camera.position.z + missing);
+    const raised = new Cartesian3(x, y, Math.min(z + missing, highest));
     Cartesian3.multiplyByScalar(raised, distance / Cartesian3.magnitude(raised), camera.position);
     Cartesian3.normalize(Cartesian3.negate(camera.position, camera.direction), camera.direction);
     Cartesian3.normalize(
@@ -51,9 +56,9 @@ function raiseFollowingCamera(viewer: Viewer): void {
   }
 }
 
-/** Metres that the camera lacks above the ground, or a negative number. */
-function measureMissingHeight({ scene, camera }: Viewer): number {
+/** Metres that the camera lacks to be at the margin above the ground, or a negative number. */
+function measureMissingHeight({ scene, camera }: Viewer, margin: number): number {
   const position = Cartographic.fromCartesian(camera.positionWC);
   const ground = position && scene.globe.getHeight(position);
-  return ground === undefined ? 0 : ground + CAMERA_GROUND_MARGIN_M - position.height;
+  return ground === undefined ? 0 : ground + margin - position.height;
 }

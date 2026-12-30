@@ -63,8 +63,12 @@ export const FOLLOW_TARGET_HEIGHT_M = 3;
 /** Camera position when following starts, in metres relative to that point. */
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
-/** Lowest height of the camera above the ground, enough to never cut into a steep slope. */
+/**
+ * Lowest height of the camera above the ground, enough to never cut into a steep slope. Close to a paraglider
+ * near the ground, it is a share of the distance, or the camera could only look from above.
+ */
 export const CAMERA_GROUND_MARGIN_M = 4;
+export const CAMERA_CLOSE_GROUND_SHARE = 0.25;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
 export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;

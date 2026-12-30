@@ -107,7 +107,7 @@ All of these come from the owner and are not in the plan.
   `src/config.ts`, which are now the default values.
 - The model is a JSON file with its colors in named materials, so `src/map/paragliderModel.ts` changes
   them without a 3D library.
-- `src/camera/groundGuard.ts` keeps the camera `CAMERA_GROUND_MARGIN_M` above the ground. When it follows the
+- `src/camera/groundGuard.ts` keeps the camera `CAMERA_GROUND_MARGIN_M` above the ground, or less close to the paraglider. When it follows the
   paraglider, the camera goes up around it, at the same distance.
 - The pilot view keeps the horizon level and hides the head. The camera only
   turns, and its zoom changes the angle of view, because the eyes cannot move away from the pilot.
