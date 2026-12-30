@@ -28,8 +28,8 @@ test('a question opens in a small window on every screen', async ({ page, press 
   await openDemo(page);
   const settings = await openSettings(page, 'Lieux');
   await press(settings.getByRole('switch', { name: 'Lacs' }));
-  await press(settings.getByRole('button', { name: 'Réinitialiser « Lieux »' }));
-  const question = page.getByRole('dialog', { name: 'Réinitialiser « Lieux »' });
+  await press(settings.getByRole('button', { name: 'Réinitialiser « Lieux »' }));
+  const question = page.getByRole('dialog', { name: 'Réinitialiser « Lieux »' });
   await expectOnScreen(page, question);
   const { width, height } = page.viewportSize()!;
   const box = await boxOf(question);

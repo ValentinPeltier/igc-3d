@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { control, expect, openDemo, openSettings, seek, test } from './support/app';
 
-const RESET_GENERAL = 'Réinitialiser « Général »';
+const RESET_GENERAL = 'Réinitialiser « Général »';
 
 const colorLine = (settings: Locator, label: string) => settings.locator('.color', { hasText: label });
 
@@ -119,7 +119,7 @@ test('the default values come back for one tab only, after a confirmation', asyn
   await press(settings.getByRole('tab', { name: 'Trace' }));
   await expect(settings.getByRole('switch', { name: /Corriger les sauts/ })).not.toBeChecked();
   await press(settings.getByRole('tab', { name: 'Équipement' }));
-  await expect(settings.getByRole('button', { name: 'Réinitialiser « Équipement »' })).toBeDisabled();
+  await expect(settings.getByRole('button', { name: 'Réinitialiser « Équipement »' })).toBeDisabled();
 });
 
 test('a setting without effect because of another one is off', async ({ page, press }) => {

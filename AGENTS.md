@@ -71,6 +71,7 @@ server: restart it on port 5173.
 - Everything is in English: code, comments, commits and documentation.
 - The texts of the interface are the exception. They go through `t()` and live in `src/i18n/fr.ts` and
   `src/i18n/en.ts`: add each text to both files.
+- In French texts, the spaces inside « and » are non-breaking spaces (U+00A0).
 - Strict TypeScript without `any`, short functions, named exports, one line of JSDoc on each exported function.
   Comments explain why, not what.
 - The values to tune go in `src/config.ts`.

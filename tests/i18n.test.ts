@@ -14,6 +14,12 @@ import { chooseLanguage } from '../src/i18n/language';
 
 afterEach(() => setLanguage('fr'));
 
+describe('the French texts', () => {
+  it('keep their quotation marks with their words', () => {
+    expect(JSON.stringify(fr)).not.toMatch(/«[^\u00a0]|[^\u00a0]»/);
+  });
+});
+
 describe('t', () => {
   it('returns the text of a key in the current language', () => {
     expect(t('controls.play')).toBe('Lire');

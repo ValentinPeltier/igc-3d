@@ -72,12 +72,12 @@ export const fr = {
       },
       more: {
         title: 'Personnalisez et filmez',
-        text: 'Chargez un autre vol, choisissez votre voile dans les paramètres, ou filmez le vol. La page « À propos » explique les contrôles.',
+        text: 'Chargez un autre vol, choisissez votre voile dans les paramètres, ou filmez le vol. La page « À propos » explique les contrôles.',
       },
       install: {
         title: 'Installez l’application',
-        android: 'IGC 3D s’installe comme une application (PWA) : ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».',
-        ios: 'IGC 3D s’installe comme une application (PWA) : touchez Partager, puis « Sur l’écran d’accueil ».',
+        android: 'IGC 3D s’installe comme une application (PWA) : ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».',
+        ios: 'IGC 3D s’installe comme une application (PWA) : touchez Partager, puis « Sur l’écran d’accueil ».',
       },
     },
   },
@@ -213,7 +213,7 @@ export const fr = {
     stopAtLanding: 'Arrêter la trace à l’atterrissage',
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
-    reset: 'Réinitialiser « {section} »',
+    reset: 'Réinitialiser « {section} »',
     resetQuestion: 'Vos réglages de cet onglet seront perdus.',
     resetConfirm: 'Réinitialiser',
     transferTab: 'Transfert',
@@ -299,7 +299,7 @@ export const fr = {
       followTurnMouse: 'Glissez avec le bouton gauche pour tourner autour du parapente.',
       zoomTouch: 'Pincez à deux doigts. Ou, avec un seul, touchez deux fois en gardant le doigt posé, puis glissez : vers le bas pour approcher.',
       followZoomMouse: 'La molette, ou glissez avec le bouton droit.',
-      angleBoth: 'Le bouton « Garder le même angle par rapport au pilote » fait tourner la caméra avec lui.',
+      angleBoth: 'Le bouton « Garder le même angle par rapport au pilote » fait tourner la caméra avec lui.',
       pilotText: 'Vous voyez par les yeux du pilote. La caméra ne se déplace pas : vous tournez la tête et vous zoomez.',
       lookTouch: 'Glissez un doigt : le paysage reste sous votre doigt.',
       lookMouse: 'Glissez avec la souris.',
@@ -313,7 +313,7 @@ export const fr = {
       tiltMouse: 'Glissez vers le haut ou le bas avec le bouton gauche.',
       freeZoomTouch: 'Pincez à deux doigts pour viser le point entre eux. Ou touchez deux fois puis glissez, pour viser le milieu de l’écran.',
       freeZoomMouse: 'La molette, ou glissez avec le bouton droit : le zoom vise le point sous la souris.',
-      recenterBoth: 'Le bouton « Recentrer sur le parapente » ramène la caméra vers lui, avec le même angle.',
+      recenterBoth: 'Le bouton « Recentrer sur le parapente » ramène la caméra vers lui, avec le même angle.',
       seek: 'Changer de moment',
       seekTouch: 'Touchez ou faites glisser le profil.',
       seekMouse: 'Cliquez ou glissez sur le profil.',
@@ -412,7 +412,7 @@ export const fr = {
       replay:
         'Un vol de parapente rejoué sur le relief en 3D et les photos aériennes, à partir d’un fichier IGC, avec un vol de démo.',
       cameras:
-        'Trois vues : « Suivre le parapente », « Vue du pilote » et « Caméra libre ».',
+        'Trois vues : « Suivre le parapente », « Vue du pilote » et « Caméra libre ».',
       profile:
         'Lecture de 1× à 120×, avec un profil d’altitude coloré selon le taux de montée.',
       statistics:
