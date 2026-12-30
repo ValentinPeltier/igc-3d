@@ -81,7 +81,7 @@ test('the gear is chosen under a 3D preview, with the colorways of its maker', a
   await press(settings.getByText('Supair Delight 5'));
   await press(parts.getByText('Tenue'));
   await expect(trousers).toBeHidden();
-  await expect(settings).toContainText('Le cocon cache le pantalon');
+  await expect(settings).toContainText('Le cocon cache les jambes et les chaussures');
   // The preview gives its 3D context back once out of the screen.
   await press(settings.getByRole('tab', { name: 'Trace' }));
   await expect(settings.locator('.gear-preview canvas')).toHaveCount(0);
