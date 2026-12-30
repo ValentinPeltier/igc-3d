@@ -38,7 +38,7 @@ const CLOTHES = {
   gloves: '#30343C',
   boots: '#2B2D32',
   face: '#D9A07C',
-  lips: '#B06A5A',
+  lips: '#B87260',
   gaiter: '#1E3A5F',
 };
 /** Names of the parts in the shared helpers, and of their materials here. */
@@ -50,7 +50,7 @@ function createHead(scene, bare) {
   const { face, neck, neckWarmer, glasses } = head;
   const headBounds = around(HEAD, 0.24);
   return [
-    ...build(bare, blend(0.02, skull, neck), headBounds, 0.01, { cover: union(glasses, jacket), material: 'face' }),
+    ...build(bare, blend(0.008, skull, neck), headBounds, 0.007, { cover: union(glasses, jacket), material: 'face' }),
     // The nose and the lips are finer than the cells of the head: they have their own meshes, simplified less.
     ...build(bare, face, around(add(HEAD, [0.1, -0.014, 0]), 0.033), 0.0016, {
       cover: (point) => Math.min(skull(point) - 0.0062, glasses(point)),

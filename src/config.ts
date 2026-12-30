@@ -136,8 +136,8 @@ export const SKIN_TONES: readonly string[] = [
   '#3b2418',
 ];
 
-/** What the red, green and blue of the skin are multiplied by, for the color of the lips. */
-export const LIP_TINT: readonly number[] = [0.84, 0.64, 0.64];
+/** What the red, green and blue of the skin are multiplied by, for the color of the lips, which stays close to it. */
+export const LIP_TINT: readonly number[] = [0.85, 0.71, 0.69];
 /** What the pilot flies with and wears until the user changes it in the settings. */
 export const DEFAULT_OUTFIT: Outfit = {
   wingId: 'phi-sola',
