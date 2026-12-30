@@ -479,9 +479,11 @@ export const MANUAL_MIDDLE_FROM = 0.5;
 export const MANUAL_HIGH_COVER = 0.1;
 /** Moment of the light behind the welcome screen: an afternoon of June. */
 export const WELCOME_LIGHT_TIME = Date.UTC(2026, 5, 21, 15);
-/** Light on the paraglider, by day and by night. */
-export const SUN_LIGHT_INTENSITY = 2;
+/** Light on the paraglider, by day and by night. A surface facing a light of π shows its own color. */
+export const SUN_LIGHT_INTENSITY = 3.5;
 export const NIGHT_LIGHT_INTENSITY = 1;
+/** Light of the sky and of the ground on the paraglider, which keeps its shaded sides readable. */
+export const MODEL_SKY_LIGHT_INTENSITY = 3;
 
 /** Where the code is, for those who want to take part. */
 export const AUTHOR = { text: 'Valentin Peltier', url: 'https://github.com/ValentinPeltier' };

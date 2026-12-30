@@ -25,6 +25,7 @@ import {
 import {
   DEFAULT_MODEL_LOOK,
   FOLLOW_TARGET_HEIGHT_M,
+  MODEL_SKY_LIGHT_INTENSITY,
   PARAGLIDER_FAR_DISTANCE_M,
   PARAGLIDER_FAR_MAX_SIZE,
   PARAGLIDER_MIN_PIXEL_SIZE,
@@ -213,6 +214,7 @@ function createModel(
   return new ModelGraphics({
     uri,
     scale: size,
+    environmentMapOptions: { atmosphereScatteringIntensity: MODEL_SKY_LIGHT_INTENSITY },
     distanceDisplayCondition: new DistanceDisplayCondition(nearM, farM),
     minimumPixelSize: look.scalesModel ? PARAGLIDER_MIN_PIXEL_SIZE * size : 0,
     nodeTransformations: new PropertyBag(
