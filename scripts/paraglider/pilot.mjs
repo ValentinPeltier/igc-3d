@@ -131,10 +131,7 @@ export function createUpperBody(recline = 0) {
     y > waist[1]
       ? between(FLATNESS.waist, FLATNESS.chest, waist[1], chest[1], y)
       : between(FLATNESS.hips, FLATNESS.waist, HIP_CENTER[1], waist[1], y);
-  const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * narrowing(p[1])]);
-  /** One on each side: wide and flat, barely raised above the chest. */
-  const pecs = [-1, 1].map((side) => ellipsoid(lean([-0.197, 0.66, 0.06 * side]), [0.032, 0.06, 0.072]));
-  const torso = blend(0.03, chestAndBelly, ...pecs);
+  const torso = (p) => trunk([p[0], p[1], p[2] * narrowing(p[1])]);
   const sleeves = [-1, 1].map((side) => {
     const { elbow, wrist } = arms[side];
     // The elbow is bent a lot: a rounder turn keeps the sleeve from folding.
