@@ -6,6 +6,7 @@ import {
   Math as CesiumMath,
   type Proxy,
   type Request,
+  RequestState,
   RequestErrorEvent,
   Resource,
   type TileDiscardPolicy,
@@ -27,7 +28,7 @@ const NOT_FOUND = 404;
 const CHECK_SIZE = 32;
 
 /**
- * Aerial photos of the IGN in France, and images of Mapterhorn everywhere else.
+ * Aerial photos of the IGN in France, and images of Mapterhorn everywhere else, or when the IGN fails.
  *
  * Two layers would not do: where the IGN has no photo, CesiumJS would stretch a blurry one over the
  * layer below.
@@ -60,11 +61,12 @@ export class PhotoImageryProvider implements ImageryProvider {
     const photo = requestBlob(fillUrl(IGN_URL, x, y, level), request);
     const image = photo
       ?.then((blob) => completePhoto(blob, x, y, level))
+      // Whether the IGN has no photo there or is down. A cancelled request is left to CesiumJS.
       .catch((error: unknown) => {
-        if (isNotFound(error)) {
-          return requestWorldImage(x, y, level)!;
+        if (request?.state === RequestState.CANCELLED) {
+          throw error;
         }
-        throw error;
+        return requestWorldImage(x, y, level)!;
       });
     return this.watch(image);
   }

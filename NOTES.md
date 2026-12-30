@@ -184,6 +184,7 @@ README lists the new sources and what they promise.
   `ORTHOIMAGERY.ORTHOPHOTOS`, changes to a satellite image below level 13, with other colors: the owner saw
   the limit a few kilometres from the paraglider. The HR layer is white outside France, so
   `src/map/imageryProvider.ts` replaces the white parts with the images of the world.
+- When the IGN fails, the images of the world replace its photos, without a message.
 - One imagery provider chooses between the two sources. With two layers, CesiumJS would stretch a blurry
   IGN image over the better one below.
 - Checked with the three real flights and the example flight: the paraglider is 0 to 7 m above the ground
