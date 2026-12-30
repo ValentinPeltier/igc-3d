@@ -7,7 +7,7 @@ import {
   Math as CesiumMath,
   Viewer,
 } from 'cesium';
-import { MAX_PIXEL_RATIO, WELCOME_VIEW } from '../config';
+import { MAX_PIXEL_RATIO, MSAA_SAMPLES, WELCOME_VIEW } from '../config';
 import { PhotoImageryProvider } from './imageryProvider';
 import { setViewDetail } from './viewDetail';
 import { MapterhornTerrainProvider } from './terrainProvider';
@@ -44,6 +44,11 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
     infoBox: false,
     selectionIndicator: false,
     shouldAnimate: false,
+    msaaSamples:
+      window.devicePixelRatio >= MAX_PIXEL_RATIO ? MSAA_SAMPLES.dense : MSAA_SAMPLES.normal,
+    // Only the track, the names and the model are translucent: sorting them exactly would cost passes
+    // over the whole screen.
+    orderIndependentTranslucency: false,
   });
   // Mountains must hide the parts of the track that are behind them.
   viewer.scene.globe.depthTestAgainstTerrain = true;

@@ -17,6 +17,7 @@ import { measureHeightAboveGround } from './map/heightAboveGround';
 import { Paraglider } from './map/paraglider';
 import { loadParagliderModel } from './map/paragliderModel';
 import { pauseBehindPages } from './map/pauseBehindPages';
+import { renderOnDemand } from './map/renderOnDemand';
 import { preloadTilesAround } from './map/tilePreloader';
 import { Track } from './map/track';
 import { setViewDetail } from './map/viewDetail';
@@ -141,6 +142,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         timeMs: player.currentTimeMs(),
       },
   });
+  renderOnDemand(viewer, () => videoRecorder.isRecording());
   const controlBar = createControlBar(document.body, player, cameraModes, {
     showPlaces: (isShown) => placeLabels.setShown(isShown),
     showInfo: (isShown) => flightInfo.setShown(isShown),

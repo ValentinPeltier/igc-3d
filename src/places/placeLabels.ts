@@ -182,6 +182,8 @@ export class PlaceLabels {
     this.points.removeAll();
     this.items = items;
     this.refresh();
+    // Also for the labels removed above.
+    this.viewer.scene.requestRender();
   }
 
   private refresh(): void {
@@ -201,7 +203,9 @@ export class PlaceLabels {
       return item.check?.isHidden === false;
     };
     const chosen = new Set(chooseLabels(candidates, maxCount, isVisible).map(({ item }) => item));
+    let hasChanged = false;
     for (const item of this.items) {
+      hasChanged ||= chosen.has(item) !== (item.shown !== null);
       if (item.shown && !chosen.has(item)) {
         this.labels.remove(item.shown.label);
         this.points.remove(item.shown.point);
@@ -210,7 +214,9 @@ export class PlaceLabels {
         item.shown = this.draw(item);
       }
     }
-    scene.requestRender();
+    if (hasChanged) {
+      scene.requestRender();
+    }
   }
 
   /** Returns null when the place is too far for its importance, or outside the screen. */

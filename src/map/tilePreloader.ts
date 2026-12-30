@@ -12,6 +12,7 @@ import {
   PRELOAD_ERROR_FACTOR,
   PRELOAD_INTERVAL_MS,
   PRELOAD_MOVE_RATIO,
+  PRELOAD_PLAYING_INTERVAL_MS,
   TILE_CACHE_SIZE,
 } from '../config';
 
@@ -39,6 +40,13 @@ export function preloadTilesAround(viewer: Viewer, isEnabled: () => boolean): vo
     trackingChangedMs = performance.now();
   });
 
+  // On the window, before the gestures of the map hold the touches back.
+  let isPressed = false;
+  const options = { capture: true, passive: true };
+  window.addEventListener('pointerdown', () => (isPressed = true), options);
+  window.addEventListener('pointerup', () => (isPressed = false), options);
+  window.addEventListener('pointercancel', () => (isPressed = false), options);
+
   const hasMoved = (target: Cartesian3): boolean => {
     if (!preloadedFrom) {
       return true;
@@ -52,7 +60,9 @@ export function preloadTilesAround(viewer: Viewer, isEnabled: () => boolean): vo
     if (
       isPreloading ||
       !isEnabled() ||
-      nowMs - lastPassMs < PRELOAD_INTERVAL_MS ||
+      // A pass in the middle of a gesture would make it jerky.
+      isPressed ||
+      nowMs - lastPassMs < (clock.shouldAnimate ? PRELOAD_PLAYING_INTERVAL_MS : PRELOAD_INTERVAL_MS) ||
       // Cesium places the camera itself just after a change of tracked entity.
       nowMs - trackingChangedMs < TRACKING_SETTLE_MS ||
       !scene.globe.tilesLoaded
@@ -105,6 +115,7 @@ function renderFrom(viewer: Viewer, target: Cartesian3, angle: number): boolean 
     up: Cartesian3.clone(camera.up),
     right: Cartesian3.clone(camera.right),
     error: globe.maximumScreenSpaceError,
+    showsPrimitives: scene.primitives.show,
   };
 
   const vertical = Ellipsoid.WGS84.geodeticSurfaceNormal(target);
@@ -122,10 +133,13 @@ function renderFrom(viewer: Viewer, target: Cartesian3, angle: number): boolean 
     camera.up = up!;
     camera.right = right!;
     globe.maximumScreenSpaceError = saved.error * PRELOAD_ERROR_FACTOR;
+    // Nobody sees this rendering: the track, the names and the paraglider need no tiles.
+    scene.primitives.show = false;
     scene.render(clock.currentTime);
     return globe.tilesLoaded;
   } finally {
     globe.maximumScreenSpaceError = saved.error;
+    scene.primitives.show = saved.showsPrimitives;
     camera.lookAtTransform(saved.transform);
     camera.position = saved.position;
     camera.direction = saved.direction;

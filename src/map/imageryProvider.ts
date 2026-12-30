@@ -133,14 +133,18 @@ async function completePhoto(
   y: number,
   level: number,
 ): Promise<ImageBitmap> {
-  const photo = await createImageBitmap(blob);
-  checkContext.drawImage(photo, 0, 0, CHECK_SIZE, CHECK_SIZE);
+  // Decoded once: most photos have no blank part, and are used as they are.
+  const flipped = await createImageBitmap(blob, BITMAP_OPTIONS);
+  // Turns it back to read it.
+  checkContext.setTransform(1, 0, 0, -1, 0, CHECK_SIZE);
+  checkContext.drawImage(flipped, 0, 0, CHECK_SIZE, CHECK_SIZE);
   const { data } = checkContext.getImageData(0, 0, CHECK_SIZE, CHECK_SIZE);
   const blankCells = findBlankCells(data, CHECK_SIZE);
   if (blankCells.length === 0) {
-    photo.close();
-    return createImageBitmap(blob, BITMAP_OPTIONS);
+    return flipped;
   }
+  flipped.close();
+  const photo = await createImageBitmap(blob);
   const canvas = new OffscreenCanvas(TILE_SIZE, TILE_SIZE);
   const context = canvas.getContext('2d')!;
   context.drawImage(photo, 0, 0);

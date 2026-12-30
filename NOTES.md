@@ -184,6 +184,13 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   the time there.
 - Distant terrain uses images twice coarser (`TERRAIN_FULL_DETAIL_LEVEL`), 6.8 to 5.7 MB until the first
   view of the flight is complete.
+- The map is only drawn when something changes (`src/map/renderOnDemand.ts`): a paused flight goes from
+  every frame to 2 per second. While the video records, every frame is drawn.
+- While the flight plays, the camera never stops, so the other directions are loaded every 500 ms
+  instead of 150 ms, without the track, the names and the paraglider, and not during a gesture. With
+  2 antialiasing samples instead of 4 on dense screens, and without order independent translucency,
+  playing drew about 85 % more frames in Chromium (Intel integrated GPU, CPU slowed down 4 times).
+  Headless Firefox showed no difference. Not measured on a phone.
 
 ## Names of the places
 

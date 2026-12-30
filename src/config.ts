@@ -155,6 +155,14 @@ export const MAX_PIXEL_RATIO = 2;
 /** Time constant of the mouse smoothing, in milliseconds: higher is softer but lags more. */
 export const MOUSE_SMOOTHING_MS = 60;
 
+/** Antialiasing samples of the map. On dense screens, two are enough and much faster. */
+export const MSAA_SAMPLES = { normal: 4, dense: 2 } as const;
+
+/** The map is only drawn when it changes. It still draws this long after an input of the user. */
+export const RENDER_AFTER_INPUT_MS = 1000;
+/** And this often without any change, in case one was missed. */
+export const RENDER_IDLE_INTERVAL_MS = 500;
+
 /**
  * Detail of the map for each view. `error` is the accepted error in pixels: more is less detailed.
  * `haze` hides the distance, where `distantError` adds up to that many pixels to the error.
@@ -172,6 +180,8 @@ export const PRELOAD_DIRECTIONS = 5;
 export const PRELOAD_ERROR_FACTOR = 2;
 /** Delay between two preloading passes, in milliseconds. */
 export const PRELOAD_INTERVAL_MS = 150;
+/** The same while the flight plays: the camera never stops, and each pass delays a frame. */
+export const PRELOAD_PLAYING_INTERVAL_MS = 500;
 /** Camera move, relative to its distance to the target, after which preloading starts again. */
 export const PRELOAD_MOVE_RATIO = 0.15;
 /** Hidden tiles kept in memory. */
