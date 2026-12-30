@@ -204,17 +204,26 @@ function addSpeedSystem(parts, side, joint) {
 const createWheel = (center, radius, halfWidth) =>
   createRod([subtract(center, [0, 0, halfWidth]), add(center, [0, 0, halfWidth])], radius, 10);
 
-/** Handle of a brake: a padded bar in the closed hand, and two straps up to the brake line. */
+/**
+ * Handle of a brake, held like the loop of a ski pole: the hand goes through it, the padded bar rests under
+ * the wrist, and two straps go up along the hand to the brake line.
+ */
 function addBrakeHandle(parts, side) {
   const at = aroundHand[side];
   const [top, start] = [at(0, 0.118, 0.004), brakeStarts[side]];
-  parts.grip.push(createRod([at(-0.058, 0, 0), at(0.058, 0, 0)], 0.0125, 10));
+  parts.grip.push(createRod([at(-0.052, -0.066, 0.012), at(0.052, -0.066, 0.012)], 0.0115, 10));
   for (const end of [-1, 1]) {
     const path = curveThrough(
-      [at(0.051 * end, -0.006, 0), at(0.053 * end, 0.03, 0.002), at(0.036 * end, 0.075, 0.004), top],
+      [
+        at(0.046 * end, -0.072, 0.012),
+        at(0.056 * end, -0.03, 0.006),
+        at(0.057 * end, 0.02, 0),
+        at(0.038 * end, 0.075, 0.002),
+        top,
+      ],
       4,
     );
-    const outward = subtract(at(end, 0.45, 0), at(0, 0, 0));
+    const outward = subtract(at(end, 0.3, 0), at(0, 0, 0));
     parts.webbing.push(createBand(path, path.map(() => normalize(outward)), 0.017, 0.0035));
   }
   // The straps are sewn together under the knot of the line.

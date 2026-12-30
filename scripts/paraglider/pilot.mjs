@@ -245,7 +245,7 @@ const FINGERS = [
   [0.0305, 0.0102, 0.88],
 ];
 
-/** Gloved hand, closed around the handle of the brake. */
+/** Gloved hand, closed in a fist inside the handle of the brake. */
 function createHand(side) {
   const { at, toLocal, wrist, forearm } = arms[side];
   const fingers = FINGERS.map(([a, radius, reach]) =>
@@ -277,6 +277,8 @@ function createHand(side) {
   );
   // The skin between the thumb and the index finger.
   const thumbWeb = limb(at(-0.03, -0.028, -0.014), at(-0.036, -0.012, 0.004), 0.013, 0.009);
+  // Nothing goes through the fist: the handle is around the hand.
+  const hollow = limb(at(-0.03, 0.002, 0.004), at(0.03, 0.002, 0.004), 0.017, 0.017);
   const cuff = bentTube(
     [
       [at(0, -0.055, -0.027), 0.026],
@@ -287,7 +289,7 @@ function createHand(side) {
     0.02,
     3,
   );
-  return blend(0.007, blend(0.014, palm, cuff), blend(0.0035, ...fingers), blend(0.022, thumb, thumbWeb));
+  return blend(0.007, blend(0.014, palm, cuff), blend(0.0035, ...fingers, hollow), blend(0.022, thumb, thumbWeb));
 }
 
 /** Strap that closes the glove around the wrist. */
