@@ -8,8 +8,10 @@ overwriting each other. What the owner asks in a conversation takes precedence.
 - `develop` is the branch of the work, and the one to start from. It always builds and passes the tests.
 - `production` is the branch that Cloudflare puts online. It only moves forward to a commit of `develop`, and
   only when the owner asks for it: never commit on it.
-- Each time `production` moves forward, first add the main changes, under the date of the day, to the changelog
-  of the About page (`src/ui/aboutChangelog.ts`, texts in `src/i18n`), in a commit of `develop`.
+- Each time `production` moves forward, first propose to the owner the main changes to add, under the date of
+  the day, to the changelog of the About page (`src/ui/aboutChangelog.ts`, texts in `src/i18n`).
+- Never add texts to the release notes without the explicit agreement of the owner: show them the exact texts
+  first. Once they agree, add them in a commit of `develop`.
 - Commit messages: a gitmoji, an optional scope, a colon and a message in English, such as
   `✨(places): show the names of the summits`. The gitmoji replaces the type.
 - Push only when the owner asks for it.

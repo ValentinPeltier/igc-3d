@@ -46,6 +46,7 @@ test('the values are kept on the device', async ({ page, press }) => {
   await page.reload();
   await waitForSite(page);
   await press(page.locator('.welcome').getByRole('button', { name: 'Paramètres' }));
+  await press(settings.getByRole('radiogroup', { name: 'Partie à modifier' }).getByText('Casque'));
   await press(helmet.getByRole('button'));
   await expect(code).toHaveValue('#123456');
   await press(popup.getByRole('button', { name: 'Sélectionner' }));
