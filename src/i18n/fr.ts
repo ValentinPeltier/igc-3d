@@ -427,7 +427,7 @@ export const fr = {
       cameras:
         'Trois vues : « Suivre le parapente », « Vue du pilote » et « Caméra libre ».',
       profile:
-        'Lecture de 1× à 120×, avec un profil d’altitude coloré selon le taux de montée.',
+        'Profil d’altitude coloré selon le taux de montée.',
       statistics:
         'Altitude, vitesses verticale et au sol à chaque instant, et les statistiques du vol.',
       places:

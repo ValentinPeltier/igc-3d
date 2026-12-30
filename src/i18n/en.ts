@@ -426,7 +426,7 @@ export const en: Translation = {
       cameras:
         'Three views: “Follow the paraglider”, “Pilot’s view” and “Free camera”.',
       profile:
-        'Playback from 1× to 120×, with an altitude profile colored by the climb rate.',
+        'Altitude profile colored by the climb rate.',
       statistics:
         'Altitude, vertical and ground speeds at each moment, and the statistics of the flight.',
       places:
