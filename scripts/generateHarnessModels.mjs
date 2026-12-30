@@ -144,7 +144,7 @@ function createBody(scene, { shell, hasLegs }, body) {
   ].map(wear);
 }
 
-function createHarness(scene, { id, shell, hasLegs, isString, regions, material, details, bounds = SEATED_BOUNDS, cell = 0.0125 }, body) {
+function createHarness(scene, { id, shell, hasLegs, isString, regions = [], material, details, bounds = SEATED_BOUNDS, cell = 0.0125 }, body) {
   const { jacket } = body;
   const fabrics = build(scene, shell, bounds, cell, {
     cover: hasLegs ? union(jacket, trousers) : jacket,
