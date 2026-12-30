@@ -20,9 +20,9 @@ const PROJECTED_HALF_SPAN = 4.6;
 const TIP_ANGLE = (78 * Math.PI) / 180;
 const TOP_Y = 7.95;
 const ROOT_CHORD = 2.85;
-const LEADING_EDGE_X = 1;
-/** How far back the leading edge goes at the tips: the trailing edge stays almost straight. */
-const TIP_SWEEP = 1.9;
+/** The trailing edge is straight, and goes a little forward at the tips: the leading edge does the rest. */
+const TRAILING_EDGE_X = -1.85;
+const TIP_FORWARD = 0.75;
 const THICKNESS = 0.175;
 const CAMBER = 0.028;
 const CAMBER_X = 0.32;
@@ -80,7 +80,7 @@ function sectionAt(span) {
     chord,
     up: normalize([0, Math.cos(angle) / arc.height, (side * Math.sin(angle)) / arc.halfWidth]),
     front: [
-      LEADING_EDGE_X - TIP_SWEEP * Math.abs(span) ** 2.4,
+      TRAILING_EDGE_X + TIP_FORWARD * Math.abs(span) ** 3 + chord,
       TOP_Y + a.y + (b.y - a.y) * ratio,
       side * (a.z + (b.z - a.z) * ratio),
     ],
