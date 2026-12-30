@@ -10,7 +10,8 @@ test('the About page gives the licence, the project and the credits', async ({ p
   const project = about.getByRole('link', { name: 'Voir le projet sur GitHub' });
   await expect(project).toHaveAttribute('href', 'https://github.com/ValentinPeltier/igc-3d');
   await expect(project).toHaveAttribute('target', '_blank');
-  await expect(about).toContainText('n’est affiliée à aucune marque');
+  const brands = about.locator('section', { has: page.getByRole('heading', { name: 'Marques' }) });
+  await expect(brands).toContainText('n’est affiliée à aucune marque');
   const contribution = about.locator('section', { has: page.getByRole('heading', { name: 'Participer' }) });
   await expect(contribution).toContainText('issue');
   await expect(contribution).toContainText('pull request');
@@ -41,4 +42,6 @@ test('the About page gives the licence, the project and the credits', async ({ p
   await press(about.getByText('Mobile', { exact: true }));
   await expect(about).toContainText('le sol suit votre doigt');
   await expect(about).not.toContainText('Ctrl, Cmd ou Maj');
+  await press(about.getByRole('tab', { name: 'Version' }));
+  await expect(about.getByRole('heading', { name: /30.*2026/ })).toBeVisible();
 });

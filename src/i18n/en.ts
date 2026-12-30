@@ -233,6 +233,7 @@ export const en: Translation = {
       app: 'The app',
       credits: 'Credits',
       controls: 'Controls',
+      version: 'Version',
     },
     guide: {
       profile: 'Altitude profile',
@@ -360,6 +361,31 @@ export const en: Translation = {
     author: 'Author',
     ownWork: 'Paraglider and demo flight',
     ownWorkNote: 'Made for this site. The demo flight is invented.',
+    changes: {
+      replay:
+        'A paragliding flight replayed over 3D terrain and aerial photos, from an IGC file, with a demo flight.',
+      cameras:
+        'Three views: following the paraglider, the eyes of the pilot and a free camera.',
+      profile:
+        'Playback from 1× to 120×, with an altitude profile colored by the climb rate.',
+      statistics:
+        'Altitude, vertical and ground speeds at each moment, and the statistics of the flight.',
+      places:
+        'Names of summits, passes, lakes, towns, and take-offs and landings in France.',
+      sky:
+        'The sun and the clouds of the day of the flight.',
+      track:
+        'Smoothed track and corrected altitude, from take-off to landing.',
+      gear:
+        'Choice of the wing, the harness, the helmet, the clothes and their colors.',
+      video:
+        'Recording of the flight as an MP4 video.',
+      settings:
+        'Settings kept on the device, to export and import. In French and in English.',
+      install:
+        'Installation of the site as an app.',
+    },
+    brandsTitle: 'Brands',
     brands:
       'This app is not affiliated with any brand. A model is removed at the simple request of its ' +
       'brand.',

@@ -19,10 +19,8 @@ const COPERNICUS_TERRAIN_NOTICE =
 /** Describes who made what the site shows, and how to take part in it. */
 export function describeCredits(): HTMLElement[] {
   return [
-    createSection(t('about.credits'), [
-      listCredits(),
-      createElement('p', 'about-text', t('about.brands')),
-    ]),
+    createSection(t('about.credits'), [listCredits()]),
+    createSection(t('about.brandsTitle'), [createElement('p', 'about-text', t('about.brands'))]),
     createSection(t('about.contribute'), describeContribution()),
   ];
 }

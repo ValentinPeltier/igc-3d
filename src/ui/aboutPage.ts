@@ -1,5 +1,6 @@
 import { SHOWS_CLOUDS } from '../config';
 import { type MessageKey, onLanguageChange, t } from '../i18n';
+import { describeChangelog } from './aboutChangelog';
 import { describeControls } from './aboutControls';
 import { describeCredits } from './aboutCredits';
 import { createDescriptions } from './aboutList';
@@ -12,6 +13,7 @@ const PARTS = [
   { name: 'app', label: () => t('about.tabs.app'), describe: describeApp },
   { name: 'credits', label: () => t('about.tabs.credits'), describe: describeCredits },
   { name: 'controls', label: () => t('about.tabs.controls'), describe: describeControls },
+  { name: 'version', label: () => t('about.tabs.version'), describe: describeChangelog },
 ];
 
 /** Creates the page about the site, with a tab for each subject. Returns the function that opens it. */

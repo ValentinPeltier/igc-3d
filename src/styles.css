@@ -1503,6 +1503,14 @@ button[title] {
   gap: 12px;
 }
 
+.about-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
 .about-link {
   color: inherit;
   white-space: nowrap;
