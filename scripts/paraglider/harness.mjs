@@ -54,6 +54,8 @@ export const RISERS = [
   [0.105, 1.145, 0.252],
 ];
 const WEBBING = 0.026;
+/** Bar of the accelerator at rest, on the right side: under the seat, behind the heels. */
+const SPEED_BAR_END = [0.04, -0.035, 0.135];
 /** Half width of the harness: wide around the hips, narrow behind the arms. */
 const halfWidth = ([, y]) => 0.222 - 0.052 * smoothStep(0.42, 0.68, y) - 0.03 * smoothStep(0.2, 0.02, y);
 
@@ -108,7 +110,9 @@ export function createStraps() {
     addRisers(parts, side);
     addBrakeHandle(parts, side);
   }
+  addSpeedBar(parts);
   addChestStrap(parts);
+  addSternumStrap(parts);
   // Handle of the reserve parachute, on the right side: red, to find it at once.
   parts.redWebbing.push(
     createBand(
@@ -152,6 +156,16 @@ function addChestStrap(parts) {
     parts.stitching.push(straightBand([mix(from, to, 0.62), mix(from, to, 0.8)], facing, 0.026, 0.0125));
   }
   parts.buckle.push(straightBand([add(middle, [0, 0, -0.034]), add(middle, [0, 0, 0.034])], facing, 0.052, 0.018));
+}
+
+/** Thin strap across the chest, which keeps the shoulder straps from sliding off, with its small buckle. */
+function addSternumStrap(parts) {
+  const across = (z) => [-0.165 + 0.02 * (1 - (z / 0.112) ** 2), 0.675, z];
+  parts.webbing.push(layBand([-0.112, -0.06, 0, 0.06, 0.112].map(across), 0.015, jacket, 0.004));
+  parts.buckle.push(
+    layBand([across(-0.017), across(0.017)], 0.024, jacket, 0.011),
+    ...[-1, 1].map((side) => layBand([across(0.1 * side), across(0.116 * side)], 0.022, jacket, 0.022)),
+  );
 }
 
 /**
@@ -279,7 +293,36 @@ function addSpeedSystem(parts, side, joint) {
     createWire([add(high, [-0.007, 0, 0]), add(low, [-0.006, 0, 0])], 0.0014, 5),
     createWire([add(high, [0.007, 0, 0.002]), hook], 0.0014, 5),
   );
-  parts.buckle.push(createRod([hook, add(hook, [0, -0.022, 0])], 0.0048, 6));
+  const end = add(hook, [0, -0.022, 0]);
+  parts.buckle.push(createRod([hook, end], 0.0048, 6));
+  // Through the harness: in below the carabiner, and out at the front of the seat, down to the bar.
+  const entry = addEyelet(parts, onSide([0.085, 0.43, 0.24], side));
+  const exit = addEyelet(parts, onSide([0.13, 0.15, 0.2], side));
+  parts.cord.push(
+    createWire([end, entry], 0.0018, 5),
+    createWire([exit, onSide(SPEED_BAR_END, side)], 0.0018, 5),
+  );
+}
+
+/** Metal ring on the fabric of the harness, where a cord goes through. Returns its center. */
+function addEyelet(parts, near) {
+  const outward = normalize(gradient(harness, near, 0.012));
+  const center = add(near, scale(outward, -harness(near)));
+  parts.metal.push(createRod([add(center, scale(outward, -0.004)), add(center, scale(outward, 0.003))], 0.009, 10));
+  parts.buckle.push(createRod([center, add(center, scale(outward, 0.0036))], 0.005, 8));
+  return center;
+}
+
+/** Bar of the accelerator, which no foot pushes: an elastic cord holds it up under the seat. */
+function addSpeedBar(parts) {
+  const [left, right] = [onSide(SPEED_BAR_END, -1), SPEED_BAR_END];
+  parts.metal.push(createRod([left, right], 0.0085, 10));
+  parts.redWebbing.push(createRod([mix(left, right, 0.14), mix(left, right, 0.86)], 0.0115, 10));
+  for (const end of [left, right]) {
+    const outward = [0, 0, Math.sign(end[2])];
+    parts.buckle.push(createRod([add(end, scale(outward, -0.008)), add(end, scale(outward, 0.006))], 0.0115, 10));
+    parts.cord.push(createWire([mix(end, [end[0], end[1], 0], 0.2), [-0.05, 0.05, end[2] * 0.4]], 0.0014, 5));
+  }
 }
 
 const createWheel = (center, radius, halfWidth) =>
