@@ -15,7 +15,8 @@ const PRESS_SHARE = 0.8;
 const LINE_PX = 30;
 
 /**
- * A wheel only goes up and down: over a line, it moves along it. At an end, the page scrolls as usual.
+ * A wheel only goes up and down: over a line that overflows, it moves along it. At an end it does nothing: the
+ * page must not start to scroll under the pointer.
  */
 function turnWheel(list: HTMLElement, event: WheelEvent): void {
   const { deltaX, deltaY, deltaMode, ctrlKey } = event;
@@ -23,8 +24,7 @@ function turnWheel(list: HTMLElement, event: WheelEvent): void {
   if (ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) {
     return;
   }
-  const canMove = deltaY < 0 ? list.scrollLeft >= 1 : list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
-  if (canMove) {
+  if (list.scrollWidth > list.clientWidth) {
     event.preventDefault();
     list.scrollLeft += deltaY * (deltaMode === 1 ? LINE_PX : 1);
   }
