@@ -8,7 +8,6 @@ overwriting each other. What the owner asks in a conversation takes precedence.
 - `main` is the only long-lived branch. It always builds and passes the tests.
 - Commit messages: a gitmoji, an optional scope, a colon and a message in English, such as
   `✨(places): show the names of the summits`. The gitmoji replaces the type.
-- Do not open pull requests.
 - Push only when the owner asks for it.
 - Never commit secrets, nor the real flights of `flights.local/`, which hold personal data.
 
