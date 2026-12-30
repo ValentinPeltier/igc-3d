@@ -21,7 +21,8 @@ const TIP_ANGLE = (78 * Math.PI) / 180;
 const TOP_Y = 7.95;
 const ROOT_CHORD = 2.85;
 const LEADING_EDGE_X = 1;
-const TIP_SWEEP = 0.62;
+/** How far back the leading edge goes at the tips: the trailing edge stays almost straight. */
+const TIP_SWEEP = 1.9;
 const THICKNESS = 0.175;
 const CAMBER = 0.028;
 const CAMBER_X = 0.32;
@@ -204,10 +205,10 @@ function createTip(side) {
   return mesh;
 }
 
-/** Curve of the design: it sweeps from the trailing edge, near the middle, to the tips. */
+/** Curve of the design: it sweeps back from the leading edge, near the middle, to the tips. */
 const designEdge = (span, start, end) => {
   const ratio = clamp((span - start) / (end - start), 0, 1);
-  return 1.02 - 1.04 * Math.sin((ratio * Math.PI) / 2) ** 0.9;
+  return -0.02 + 1.04 * Math.sin((ratio * Math.PI) / 2) ** 0.9;
 };
 
 /** Creates the sail, with its design cut in fabrics of several colors. */
@@ -218,8 +219,8 @@ export function createWing() {
   const painted = paint(
     fabric,
     [
-      { material: 'sailTip', field: (_, [span, x]) => designEdge(span, 0.5, 0.94) - x },
-      { material: 'sailBand', field: (_, [span, x]) => designEdge(span, 0.42, 0.87) - x },
+      { material: 'sailTip', field: (_, [span, x]) => x - designEdge(span, 0.5, 0.94) },
+      { material: 'sailBand', field: (_, [span, x]) => x - designEdge(span, 0.42, 0.87) },
       { material: 'sailBand', field: (_, [, x, face]) => (face > 0 ? x - 0.022 : 1) },
     ],
     'sail',
