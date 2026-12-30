@@ -26,7 +26,9 @@ export function openRecordPopup({ createPreview, start, cancel }: RecordPopupAct
   preview.canvas.className = 'video-preview';
   preview.canvas.setAttribute('role', 'img');
   setLabel(preview.canvas, t('video.preview'));
-  popup.dialog.append(createElement('p', 'popup-text', t('video.question')), preview.canvas);
+  popup.dialog.classList.add('record-popup');
+  // Its own box, which the style sheet puts beside the preview on a computer.
+  const settings = createElement('div', 'record-settings');
   for (const key of VIDEO_CHOICE_KEYS) {
     const field = createElement('label', 'settings-field');
     const input = createElement('input', 'settings-switch');
@@ -38,7 +40,7 @@ export function openRecordPopup({ createPreview, start, cancel }: RecordPopupAct
       preview.refresh();
     });
     field.append(createElement('span', 'settings-field-text', t(`video.${key}`)), input);
-    popup.dialog.append(field);
+    settings.append(field);
   }
   const format = createChoiceField(
     'video-format',
@@ -53,7 +55,10 @@ export function openRecordPopup({ createPreview, start, cancel }: RecordPopupAct
   format.select(choices.format);
   const stopHint = createElement('p', 'popup-text video-stop-hint', t('video.stopHint'));
   stopHint.prepend(createIcon('stop'));
-  popup.dialog.append(format.element, stopHint);
+  settings.append(format.element, stopHint);
+  const body = createElement('div', 'record-body');
+  body.append(createElement('p', 'popup-text', t('video.question')), preview.canvas, settings);
+  popup.dialog.append(body);
   let isStarted = false;
   addConfirmation(popup, t('video.start'), () => {
     isStarted = true;
