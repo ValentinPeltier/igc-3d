@@ -61,6 +61,12 @@ function findElbow(shoulder, wrist, side) {
 }
 
 /** The pulleys of the brakes, behind the last risers: the brake lines go through them. */
+/**
+ * How far forward the wing is from where it is drawn, in metres: the files of the wings are shifted by it, so
+ * that the risers come down on top of the upright carabiners.
+ */
+export const WING_SHIFT = -0.035;
+/** The pulleys of the brakes, in the coordinates of the wing. */
 export const BRAKE_PULLEYS = { [-1]: [-0.068, 1.09, -0.258], 1: [-0.068, 1.09, 0.258] };
 /** Wrist from the point where the fingers hold the line: along the thumb, the forearm and the palm. */
 const WRIST = [0.034, -0.132, -0.034];

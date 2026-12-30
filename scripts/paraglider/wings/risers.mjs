@@ -2,14 +2,14 @@
 // three-liner, and on a parakite two straps linked to the brakes by pulleys. The shapes are those of the
 // risers drawn in harness.mjs, so that both line up.
 import { RISERS } from '../harness.mjs';
-import { BRAKE_PULLEYS } from '../pilot.mjs';
+import { BRAKE_PULLEYS, WING_SHIFT } from '../pilot.mjs';
 import { createBand, createRod, createWire } from '../surface.mjs';
 import { add, mix, onSide, subtract } from '../vector.mjs';
 
-const CARABINER = [-0.02, 0.69, 0.195];
-const CARABINER_LEAN = (28 * Math.PI) / 180;
+/** The carabiner in the coordinates of the wing, which its file shifts onto the one of the harness. */
+const CARABINER = [-0.0028, 0.6944, 0.195];
 /** Where the cord of the speed bar goes into the harness. */
-const SPEED_ENTRY = [0.085, 0.43, 0.24];
+const SPEED_ENTRY = [0.085 - WING_SHIFT, 0.43, 0.24];
 
 /** Indices in RISERS of the straps of each kind, from front to back. */
 export const RISER_ROWS = { '2-line': [0, 2], '3-line': [0, 1, 2], parakite: [0, 2] };
@@ -20,13 +20,8 @@ const straightBand = (points, outward, width, thickness) =>
 const createWheel = (center, radius, halfWidth) =>
   createRod([subtract(center, [0, 0, halfWidth]), add(center, [0, 0, halfWidth])], radius, 10);
 
-/** Point of the carabiner, which leans with its top forward, from its center. */
-const placeInCarabiner = (side, x, y) =>
-  add(onSide(CARABINER, side), [
-    x * Math.cos(CARABINER_LEAN) + y * Math.sin(CARABINER_LEAN),
-    y * Math.cos(CARABINER_LEAN) - x * Math.sin(CARABINER_LEAN),
-    0,
-  ]);
+/** Point of the carabiner, which hangs upright, from its center. */
+const placeInCarabiner = (side, x, y) => add(onSide(CARABINER, side), [x, y, 0]);
 
 /** Small oval link of steel, closed by a nut on one side. */
 function createLink(top) {

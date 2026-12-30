@@ -6,7 +6,7 @@ import { WING_MODELS } from '../src/gear/wings.ts';
 import { createGltf } from './paraglider/gltf.mjs';
 import { RISERS } from './paraglider/harness.mjs';
 import { groupByMaterial as groupMatte } from './paraglider/build.mjs';
-import { BRAKE_PULLEYS } from './paraglider/pilot.mjs';
+import { BRAKE_PULLEYS, WING_SHIFT } from './paraglider/pilot.mjs';
 import { outlineDistance } from './paraglider/shapes.mjs';
 import { simplify } from './paraglider/simplify.mjs';
 import { compact, mergeMeshes, paint, splitMaterials } from './paraglider/surface.mjs';
@@ -77,6 +77,14 @@ function createSail(shape, design, maxError) {
   return [...parts, ...others.map(({ material, mesh }) => ({ material, mesh: simplify(mesh, maxError) }))];
 }
 
+/** Moves a part onto the carabiners. Its vertices move, as all the files share their root node and its place. */
+function shiftPart({ material, mesh, segments }) {
+  const shift = (point) => add(point, [WING_SHIFT, 0, 0]);
+  return segments
+    ? { material, segments: segments.map(shift) }
+    : { material, mesh: { ...mesh, positions: mesh.positions.map(shift) } };
+}
+
 /** Joins the parts that share a material, and darkens their vertices. */
 function groupByMaterial(parts) {
   const groups = Map.groupBy(parts, ({ material }) => material);
@@ -123,7 +131,9 @@ for (const { id, risers, colorways } of WING_MODELS.filter(({ id }) => mine.incl
     [`${id}-far.gltf`, FAR_MAX_ERROR, {}],
   ].map(([file, maxError, extra]) => {
     const parts = groupByMaterial(createSail(shape, design, maxError));
-    const model = createGltf({ nodes: { wing: [...parts, lines], ...extra }, materials, offset: OFFSET });
+    const nodes = Object.entries({ wing: [...parts, lines], ...extra });
+    const shifted = Object.fromEntries(nodes.map(([name, members]) => [name, members.map(shiftPart)]));
+    const model = createGltf({ nodes: shifted, materials, offset: OFFSET });
     const text = `${JSON.stringify(model)}\n`;
     writeFileSync(new URL(file, OUTPUT), text);
     const triangles = parts.reduce((sum, { mesh }) => sum + mesh.indices.length / 3, 0);

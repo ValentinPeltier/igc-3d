@@ -7,6 +7,7 @@ import {
   strapStarts,
   torso,
   trousers,
+  WING_SHIFT,
 } from './pilot.mjs';
 import { blend, carve, extrude, gradient, inflate, intersect, union } from './shapes.mjs';
 import { createBand, createRod, createWire, mergeMeshes } from './surface.mjs';
@@ -44,8 +45,7 @@ const OPENING_OUTLINE = [
   [-0.33, 0.82],
 ];
 /** Close to the chest, and nearly as high as the elbows of a pilot who brings the arms forward. */
-const CARABINER = [-0.02, 0.69, 0.195];
-const CARABINER_LEAN = (28 * Math.PI) / 180;
+const CARABINER = [-0.0378, 0.6944, 0.195];
 /** Bar at the bottom of the carabiner, which holds the straps of the harness. */
 const CARABINER_BAR_Y = -0.038;
 /** Tops of the risers, from front to back, right above the carabiners as the sail is. The lines start there. */
@@ -104,16 +104,8 @@ function layBand(points, width, surface = clothes, thickness = 0.004) {
 const straightBand = (points, outward, width, thickness = 0.004) =>
   createBand(points, points.map(() => outward), width, thickness);
 
-/**
- * Point of a carabiner, from its center: forward and up along its own axes. In flight it leans, with its top
- * pulled ahead by the risers and its bottom held back by the harness.
- */
-const placeInCarabiner = (side, x, y, z = 0) =>
-  add(onSide(CARABINER, side), [
-    x * Math.cos(CARABINER_LEAN) + y * Math.sin(CARABINER_LEAN),
-    y * Math.cos(CARABINER_LEAN) - x * Math.sin(CARABINER_LEAN),
-    z * side,
-  ]);
+/** Point of a carabiner, which hangs upright, from its center. */
+const placeInCarabiner = (side, x, y, z = 0) => add(onSide(CARABINER, side), [x, y, z * side]);
 
 /** Where the leg strap of the right side hooks on the main strap, which runs from the carabiner to the seat. */
 const LEG_ANCHOR = mix(placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.0314), [0.085, 0.45, 0.232], 0.6);
@@ -123,7 +115,7 @@ const LEG_ANCHOR = mix(placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.0314), [0.085,
  * between them only say on which side of the body it goes. Its wide side lies on the body, then turns little by
  * little towards the given direction.
  */
-function pullTight(points, surface, facing) {
+export function pullTight(points, surface, facing) {
   const gap = 0.006;
   let path = curveThrough(points, 12 / (points.length - 1));
   const isEnd = (index) => index === 0 || index === path.length - 1;
@@ -553,5 +545,5 @@ function addBrakeHandle(parts, side) {
   const up = normalize(subtract(hand, start));
   const facing = normalize(subtract(start, center));
   parts.webbing.push(createBand([add(start, scale(up, -0.006)), add(start, scale(up, 0.02))], [facing, facing], 0.017, 0.008));
-  parts.cord.push(createWire([add(start, scale(up, 0.02)), hand], 0.0018, 5), createWire([hand, BRAKE_PULLEYS[side]], 0.0018, 5));
+  parts.cord.push(createWire([add(start, scale(up, 0.02)), hand], 0.0018, 5), createWire([hand, add(BRAKE_PULLEYS[side], [WING_SHIFT, 0, 0])], 0.0018, 5));
 }

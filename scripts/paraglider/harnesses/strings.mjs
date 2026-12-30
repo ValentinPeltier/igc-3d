@@ -1,6 +1,6 @@
 // The string harnesses, only straps and thin fabric, after the photos of their makers, without their logos.
 // Their fabric is drawn as smooth sheets around the body, so that its edges are clean.
-import { placeOnHarness } from '../harness.mjs';
+import { placeOnHarness, pullTight } from '../harness.mjs';
 import { HIP, jacket, LIMBS, trousers } from '../pilot.mjs';
 import { gradient } from '../shapes.mjs';
 import { simplify } from '../simplify.mjs';
@@ -114,18 +114,19 @@ const hangingTapes = (ends) =>
   );
 
 /**
- * Thin strap of each shoulder, in one piece: from the top of the sling up the back, over the shoulder, down the
- * chest, then to the carabiner.
+ * Thin strap of each shoulder, in one piece: from the top of the sling up the back and over the shoulder, then
+ * pulled tight to the carabiner.
  */
 function shoulderStraps() {
   const above = (p) => jacket(p) - 0.005;
   const way = [
     slingPoint(0, 0.7, OUTER_DEPTH), [-0.42, 0.64, 0.11], [-0.43, 0.74, 0.11], [-0.39, 0.83, 0.108],
-    [-0.31, 0.87, 0.11], [-0.23, 0.82, 0.125], [-0.17, 0.74, 0.15],
+    [-0.31, 0.87, 0.11],
   ];
-  const onBody = curveThrough(way, 5).map((point) => placeOnHarness(point, above));
-  const path = [...onBody, HANG];
-  const outward = path.map((point) => normalize(gradient(jacket, point, 0.012)));
+  const back = curveThrough(way, 5).map((point) => placeOnHarness(point, above));
+  const front = pullTight([back.at(-1), HANG], above, [0.3, 1, 0]);
+  const path = [...back, ...front.path.slice(1)];
+  const outward = [...back.map((point) => normalize(gradient(jacket, point, 0.012))), ...front.outward.slice(1)];
   return [-1, 1].map((side) => ({
     material: 'webbing',
     mesh: createBand(path.map((point) => onSide(point, side)), outward.map((o) => onSide(o, side)), 0.012, 0.003),
@@ -137,6 +138,9 @@ function neoString3() {
   const ends = [
     loopPoint(1, 1, OUTER_DEPTH),
     loopPoint(0, 1, OUTER_DEPTH),
+    // On the inner side of the thigh.
+    loopPoint(1, -1, OUTER_DEPTH),
+    loopPoint(0, -1, OUTER_DEPTH),
     slingPoint(0, 1, OUTER_DEPTH),
   ];
   return {
