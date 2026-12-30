@@ -2046,6 +2046,7 @@ button[title] {
 .popup .video-format {
   flex-wrap: wrap;
   padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .video-format .settings-choices {

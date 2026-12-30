@@ -50,7 +50,7 @@ export function openRecordPopup({ createPreview, start, cancel }: RecordPopupAct
   );
   format.element.classList.add('video-format');
   format.select(choices.format);
-  popup.dialog.append(format.element);
+  popup.dialog.append(format.element, createElement('p', 'popup-text', t('video.stopHint')));
   let isStarted = false;
   addConfirmation(popup, t('video.start'), () => {
     isStarted = true;

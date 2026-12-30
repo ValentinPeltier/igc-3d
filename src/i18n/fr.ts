@@ -92,6 +92,7 @@ export const fr = {
     time: 'L’heure',
     format: 'Format',
     formats: { screen: 'Écran', story: 'Story', square: 'Carré', classic: '4:3', wide: '16:9' },
+    stopHint: 'Pour terminer l’enregistrement, cliquez sur le carré rouge.',
     start: 'Démarrer',
     tutorial: {
       title: 'Avant d’enregistrer',
@@ -99,7 +100,6 @@ export const fr = {
         'La vidéo enregistre ce que montre l’écran : tout ce que vous y faites pendant l’enregistrement ' +
         'se voit dans le fichier exporté. Les boutons, eux, n’apparaissent pas.',
       moves: 'Vous pouvez donc déplacer la caméra, zoomer, dézoomer ou changer de vue.',
-      stop: 'Pour terminer l’enregistrement, cliquez sur le carré rouge.',
       hide: 'Ne plus afficher',
     },
   },

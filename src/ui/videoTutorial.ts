@@ -16,7 +16,6 @@ export function openVideoTutorial(next: () => void): void {
   popup.dialog.append(
     createElement('p', 'popup-text', t('video.tutorial.recorded')),
     createElement('p', 'popup-text', t('video.tutorial.moves')),
-    createElement('p', 'popup-text', t('video.tutorial.stop')),
   );
   addConfirmation(popup, t('video.tutorial.hide'), () => hideVideoTutorial(localStorage));
   popup.dialog.addEventListener('close', next);

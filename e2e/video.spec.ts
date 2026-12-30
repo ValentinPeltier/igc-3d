@@ -39,6 +39,7 @@ test('the video first asks what to show, with a preview, and can be cancelled', 
   for (const name of CHOICES) {
     await expect(question(page).getByRole('switch', { name })).toBeChecked();
   }
+  await expect(question(page).getByText('cliquez sur le carré rouge')).toBeVisible();
   await press(question(page).getByRole('button', { name: 'Annuler' }));
   await expect(question(page)).toHaveCount(0);
   await expect(control(page, RECORD)).toBeVisible();
