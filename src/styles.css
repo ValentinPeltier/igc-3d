@@ -105,12 +105,6 @@ input {
   padding: 24px max(24px, var(--safe-right))
     calc(var(--credits-height) + var(--safe-bottom) + 20px) max(24px, var(--safe-left));
   background: var(--glass);
-  /* The landscape behind also moves from here. */
-  pointer-events: none;
-}
-
-.welcome button {
-  pointer-events: auto;
 }
 
 .welcome-title {

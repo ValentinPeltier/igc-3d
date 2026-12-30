@@ -57,8 +57,8 @@ export class CameraModes {
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
       ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
-    // Until a flight opens, there is nothing to follow: the camera moves over the landscape.
-    gestures.applyFreeGestures();
+    // The welcome screen is a still picture: the camera moves once a flight opens.
+    gestures.block();
     viewer.scene.preUpdate.addEventListener(() => this.turnWithParaglider());
   }
 

@@ -22,6 +22,8 @@ type TunableController = ScreenSpaceCameraController & { _maximumRotateRate: num
 export interface Gestures {
   /** Follows the zooms of the free camera. */
   freeZoom: FreeZoom;
+  /** Nothing moves the camera. */
+  block: () => void;
   /** The camera turns around the paraglider and never moves away from it. */
   applyFollowGestures: () => void;
   /** The camera can move: a drag of the mouse turns it, and one finger moves it as on a map. */
@@ -66,13 +68,19 @@ export function createGestures(viewer: Viewer): Gestures {
 
   return {
     freeZoom,
+    block() {
+      setMode('off');
+      controller.enableInputs = false;
+    },
     applyFollowGestures() {
       setMode('follow');
+      controller.enableInputs = true;
       controller.tiltEventTypes = tiltEventTypes;
       controller.rotateEventTypes = rotateEventTypes;
       controller.zoomEventTypes = [CameraEventType.RIGHT_DRAG];
     },
     applyFreeGestures() {
+      controller.enableInputs = true;
       // The names are misleading: "tilt" turns the camera around the point it looks at, and
       // "rotate" spins the globe, which the user sees as moving the camera.
       controller.tiltEventTypes = [CameraEventType.LEFT_DRAG];

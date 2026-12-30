@@ -74,19 +74,21 @@ test('each notch enlarges the pilot view by the same ratio, quick or slow', asyn
   expect((await readStill(page)).fieldOfViewDeg).toBeCloseTo(cameras[0]!.fieldOfViewDeg, 1);
 });
 
-test('on the welcome screen, the wheel moves toward the landscape, not straight up or down', async ({ page }) => {
+test('the welcome screen stays still, whatever the wheel and the mouse do', async ({ page }) => {
   await openSite(page);
-  const readPlace = () =>
+  const readView = () =>
     page.evaluate(() => {
-      const { longitude, latitude } = window.testViewer.camera.positionCartographic;
-      return { longitude, latitude };
+      const { positionWC, heading, pitch } = window.testViewer.camera;
+      return [positionWC.x, positionWC.y, heading, pitch];
     });
-  const start = await readPlace();
+  await waitForMap(page);
+  const start = await readView();
   await turnWheel(page, -3);
-  await expect
-    .poll(async () => {
-      const { longitude, latitude } = await readPlace();
-      return Math.hypot(longitude - start.longitude, latitude - start.latitude);
-    })
-    .toBeGreaterThan(1e-5);
+  await page.mouse.move(200, 100);
+  await page.mouse.down();
+  await page.mouse.move(300, 160, { steps: 5 });
+  await page.mouse.up();
+  // There is no event to wait for when nothing must happen.
+  await page.waitForTimeout(700);
+  expect(await readView()).toEqual(start);
 });
