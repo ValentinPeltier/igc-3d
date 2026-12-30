@@ -11,8 +11,28 @@ const RECORD = 'Enregistrer une vidéo';
 const CHOICES = ['Les statistiques', 'La barre de relief', 'L’heure'];
 
 const question = (page: Page) => page.getByRole('dialog', { name: RECORD });
+const tutorial = (page: Page) => page.getByRole('dialog', { name: 'Avant d’enregistrer' });
+
+/** As a user who asked not to see the explanation of the video again. */
+const hideTutorial = (page: Page) => page.addInitScript(() => localStorage.setItem('videoTutorial', 'hidden'));
+
+test('the first video is explained, until the user asks not to see it again', async ({ page, press }) => {
+  await openFlight(page);
+  const askAgain = async () => {
+    await press(question(page).getByRole('button', { name: 'Annuler' }));
+    await press(control(page, RECORD));
+  };
+  await press(control(page, RECORD));
+  await press(tutorial(page).getByRole('button', { name: 'Fermer' }));
+  await askAgain();
+  await press(tutorial(page).getByRole('button', { name: 'Ne plus afficher' }));
+  await askAgain();
+  await expect(question(page)).toBeVisible();
+  await expect(tutorial(page)).toHaveCount(0);
+});
 
 test('the video first asks what to show, with a preview, and can be cancelled', async ({ page, press }) => {
+  await hideTutorial(page);
   await openFlight(page);
   await press(control(page, RECORD));
   await expect(question(page).getByRole('img', { name: 'Aperçu de la vidéo' })).toBeVisible();
@@ -25,6 +45,7 @@ test('the video first asks what to show, with a preview, and can be cancelled', 
 });
 
 test('the video is an MP4 file, and the choices are kept for the next one', async ({ page, press }) => {
+  await hideTutorial(page);
   await page.addInitScript(() => {
     const create = URL.createObjectURL.bind(URL);
     URL.createObjectURL = (file: Blob | MediaSource) => {

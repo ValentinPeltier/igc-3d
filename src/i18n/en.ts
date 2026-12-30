@@ -52,6 +52,14 @@ export const en: Translation = {
     profile: 'Altitude profile',
     time: 'Time',
     start: 'Start',
+    tutorial: {
+      title: 'Before you record',
+      recorded:
+        'The video records what the screen shows: everything you do on it while recording can be seen ' +
+        'in the exported file. The buttons do not appear.',
+      moves: 'So you can move the camera, zoom in and out, or change the view.',
+      hide: 'Don’t show again',
+    },
   },
   places: {
     takeoff: 'Take-off',

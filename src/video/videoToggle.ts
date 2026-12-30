@@ -1,11 +1,12 @@
 import type { FlightInfo } from '../ui/flightInfo';
 import type { Notifications } from '../ui/notifications';
 import { openRecordPopup } from '../ui/recordPopup';
+import { openVideoTutorial } from '../ui/videoTutorial';
 import type { VideoChoices } from './videoChoices';
 import type { VideoRecorder } from './videoRecorder';
 
 /**
- * Returns the action of the record button: it asks what to show and starts the video, or stops it.
+ * Returns the action of the record button: it explains the video and asks what to show, or stops it.
  * `show` is told whether the video is now recording.
  */
 export function createVideoToggle(
@@ -35,6 +36,15 @@ export function createVideoToggle(
     flightInfo.setRecorded(recordsStatistics);
     return recorder.start(choices);
   };
+  const ask = (show: (isRecording: boolean) => void) => {
+    // The preview reads the panel of the statistics, even if the user has hidden it.
+    flightInfo.setRecorded(true);
+    openRecordPopup({
+      createPreview: (choices) => recorder.preview(choices),
+      start: (choices) => void run(() => start(choices), show),
+      cancel: () => flightInfo.setRecorded(false),
+    });
+  };
   return (show) => {
     if (isBusy) {
       return;
@@ -42,13 +52,7 @@ export function createVideoToggle(
     if (recorder.isRecording()) {
       void run(() => recorder.stop(), show);
     } else {
-      // The preview reads the panel of the statistics, even if the user has hidden it.
-      flightInfo.setRecorded(true);
-      openRecordPopup({
-        createPreview: (choices) => recorder.preview(choices),
-        start: (choices) => void run(() => start(choices), show),
-        cancel: () => flightInfo.setRecorded(false),
-      });
+      openVideoTutorial(() => ask(show));
     }
   };
 }

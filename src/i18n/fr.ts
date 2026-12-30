@@ -53,6 +53,14 @@ export const fr = {
     profile: 'La barre de relief',
     time: 'L’heure',
     start: 'Démarrer',
+    tutorial: {
+      title: 'Avant d’enregistrer',
+      recorded:
+        'La vidéo enregistre ce que montre l’écran : tout ce que vous y faites pendant l’enregistrement ' +
+        'se voit dans le fichier exporté. Les boutons, eux, n’apparaissent pas.',
+      moves: 'Vous pouvez donc déplacer la caméra, zoomer, dézoomer ou changer de vue.',
+      hide: 'Ne plus afficher',
+    },
   },
   places: {
     takeoff: 'Déco',

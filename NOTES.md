@@ -326,6 +326,9 @@ interface, is now named full screen.
 The map is copied no more often than the video takes frames, so that a screen that draws 60 times a
 second does not copy half of them for nothing.
 
+The first time, the record button explains that what is done on the screen shows in the video. The
+explanation comes back until the user presses "Don't show again", which is kept in the browser.
+
 The record button first asks whether to show the statistics, the altitude profile and the time, and
 remembers the answer. The statistics are the top panel, with its details when they are open, even if the
 user hid it. The profile and the time are drawn from the flight itself, not from the control bar: the
