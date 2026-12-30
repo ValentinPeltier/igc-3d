@@ -36,8 +36,8 @@ const FOREARM = 0.27;
 
 /** Small differences between the two sides, for a natural pose. */
 const LIMBS = {
-  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.05, 0.885, 0.312] },
-  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.055, 0.905, 0.312] },
+  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.05, 0.955, 0.292] },
+  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.06, 0.97, 0.292] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
@@ -54,16 +54,28 @@ function findElbow(shoulder, wrist, side) {
   return add(shoulder, add(scale(axis, along), scale(pole, away)));
 }
 
+/** The pulleys of the brakes, behind the last risers: the brake lines go through them. */
+export const BRAKE_PULLEYS = { [-1]: [0.077, 1.09, -0.258], 1: [0.077, 1.09, 0.258] };
+/** Angle between the fist and the line that it holds, which leaves the wrist lower than the knuckles. */
+const GRIP_ANGLE = (28 * Math.PI) / 180;
+
+/** Direction of the brake line in each hand, up to the pulley. */
+export const brakeDirections = Object.fromEntries(
+  [-1, 1].map((side) => [side, normalize(subtract(BRAKE_PULLEYS[side], hands[side]))]),
+);
+
 /**
- * Each hand has its own axes, centered on the handle of the brake that it holds: outward along the
- * handle, up to the knuckles, and forward, to the fingers. The pilot sees the back of the hands.
+ * Each hand has its own axes, centered on the brake line that it holds: from the thumb to the little finger,
+ * which is down, to the knuckles, which is ahead, and to the closed fingers, on the side of the pilot.
  */
 const arms = Object.fromEntries(
   [-1, 1].map((side) => {
     const shoulder = onSide(SHOULDER, side);
     const hand = hands[side];
-    const up = normalize([0.2, 1, 0]);
-    const across = perpendicular([0.2, 0, side], up);
+    const line = brakeDirections[side];
+    const ahead = perpendicular([1, 0, -0.2 * side], line);
+    const up = add(scale(ahead, Math.cos(GRIP_ANGLE)), scale(line, Math.sin(GRIP_ANGLE)));
+    const across = subtract(scale(ahead, Math.sin(GRIP_ANGLE)), scale(line, Math.cos(GRIP_ANGLE)));
     const front = scale(cross(up, across), side);
     const at = (a, b, c) => add(hand, add(scale(across, a), add(scale(up, b), scale(front, c))));
     const wrist = at(0, -0.088, -0.028);
@@ -245,7 +257,7 @@ const FINGERS = [
   [0.0305, 0.0102, 0.88],
 ];
 
-/** Gloved hand, closed in a fist inside the handle of the brake. */
+/** Gloved hand, closed around the brake line. */
 function createHand(side) {
   const { at, toLocal, wrist, forearm } = arms[side];
   const fingers = FINGERS.map(([a, radius, reach]) =>
@@ -277,7 +289,7 @@ function createHand(side) {
   );
   // The skin between the thumb and the index finger.
   const thumbWeb = limb(at(-0.03, -0.028, -0.014), at(-0.036, -0.012, 0.004), 0.013, 0.009);
-  // Nothing goes through the fist: the handle is around the hand.
+  // The line is thin: the fist has no hole around it.
   const hollow = limb(at(-0.03, 0.002, 0.004), at(0.03, 0.002, 0.004), 0.017, 0.017);
   const cuff = bentTube(
     [
@@ -312,8 +324,25 @@ export function createGloveStrap(side) {
   return createBand(path, outward, 0.022, 0.005);
 }
 
-/** Gives the points around each hand from its axes, to place the handle that it holds. */
-export const aroundHand = { [-1]: arms[-1].at, 1: arms[1].at };
+/**
+ * Loop around each wrist, from a point under the hand, `knot`. The function gives the point at an angle, in
+ * degrees, that the glove pushes away by `gap`, with its direction from the wrist.
+ */
+export function createWristLoop(side, knot) {
+  const { wrist, forearm } = arms[side];
+  const center = add(wrist, scale(forearm, -0.03));
+  const down = perpendicular(subtract(knot, center), forearm);
+  const across = cross(forearm, down);
+  return (degrees, gap) => {
+    const angle = (degrees * Math.PI) / 180;
+    const direction = add(scale(down, Math.cos(angle)), scale(across, Math.sin(angle)));
+    let reach = 0.07;
+    for (let pass = 0; pass < 8; pass += 1) {
+      reach -= gloves[side](add(center, scale(direction, reach)));
+    }
+    return { point: add(center, scale(direction, reach + gap)), direction };
+  };
+}
 export { hands };
 
 const skull = blend(

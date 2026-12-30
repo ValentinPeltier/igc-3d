@@ -2,10 +2,11 @@
 // Everything is drawn by code, from general proportions. Model axes: +X forward, +Y up, +Z right.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createGltf, toLinearColor } from './paraglider/gltf.mjs';
-import { BRAKE_PULLEYS, createStraps, harness, RISERS } from './paraglider/harness.mjs';
+import { createStraps, harness, RISERS } from './paraglider/harness.mjs';
 import {
   boots,
   createGloveStrap,
+  BRAKE_PULLEYS,
   createGoggleStrap,
   createLaces,
   createSoles,
