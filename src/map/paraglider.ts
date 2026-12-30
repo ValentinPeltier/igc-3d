@@ -17,7 +17,7 @@ import {
   Transforms,
   type Viewer,
 } from 'cesium';
-import { DEFAULT_MODEL_LOOK, FOLLOW_VIEW_OFFSET, PARAGLIDER_MIN_PIXEL_SIZE } from '../config';
+import { DEFAULT_MODEL_LOOK, PARAGLIDER_MIN_PIXEL_SIZE } from '../config';
 import type { Flight } from '../igc/types';
 import { findDirections } from './flightDirection';
 
@@ -51,11 +51,6 @@ export class Paraglider {
     this.entity = this.viewer.entities.add({
       availability: createAvailability(flight),
       ...createMotion(flight, offsetM),
-      viewFrom: new Cartesian3(
-        FOLLOW_VIEW_OFFSET.east,
-        FOLLOW_VIEW_OFFSET.north,
-        FOLLOW_VIEW_OFFSET.up,
-      ),
     });
     this.refreshLook();
     return this.entity;

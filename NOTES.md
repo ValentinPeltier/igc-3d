@@ -61,6 +61,8 @@ Deviations from the plan and tuned settings.
 - The camera follows the paraglider as soon as a flight is opened, at the request of the owner. The
   `overview` mode of the plan, which framed the whole track, was removed.
 - The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.
+- The zoom stays the same from one view to another. `src/camera/freeZoom.ts` follows the zooms of the free
+  camera: its distance to the paraglider also changes when the user moves the map or the paraglider flies away.
 
 ## Milestones 7 and 8
 

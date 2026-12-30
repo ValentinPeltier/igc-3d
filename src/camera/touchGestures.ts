@@ -46,9 +46,13 @@ interface Pair {
 
 /**
  * Touch gestures of a map: one finger moves, two fingers zoom, turn and tilt, and a double tap
- * followed by a slide zooms with one finger. Returns the function that changes the mode.
+ * followed by a slide zooms with one finger. `runFreeZoom` runs the zooms of the free
+ * camera. Returns the function that changes the mode.
  */
-export function createTouchGestures(viewer: Viewer): (mode: TouchMode) => void {
+export function createTouchGestures(
+  viewer: Viewer,
+  runFreeZoom: (zoom: () => void) => void,
+): (mode: TouchMode) => void {
   const { canvas, camera, scene } = viewer;
   const fingers = new Map<number, Finger>();
   let mode: TouchMode = 'off';
@@ -166,7 +170,7 @@ export function createTouchGestures(viewer: Viewer): (mode: TouchMode) => void {
       const scale = Math.max(factor, TOUCH_MIN_DISTANCE_M / distance);
       camera.position = Cartesian3.multiplyByScalar(camera.position, scale, new Cartesian3());
     } else {
-      zoomTo(viewer, findGround(findCenter(canvas)), factor);
+      runFreeZoom(() => zoomTo(viewer, findGround(findCenter(canvas)), factor));
     }
   };
 
@@ -180,7 +184,8 @@ export function createTouchGestures(viewer: Viewer): (mode: TouchMode) => void {
     if (current.gesture === 'tilt') {
       tilt(viewer, findGround(findCenter(canvas)), current.last.middle.y - now.middle.y);
     } else if (current.gesture === 'transform') {
-      zoomTo(viewer, current.anchor, (current.last.gap / now.gap) ** TOUCH_PINCH_POWER);
+      const factor = (current.last.gap / now.gap) ** TOUCH_PINCH_POWER;
+      runFreeZoom(() => zoomTo(viewer, current.anchor, factor));
       if (current.isTurning) {
         turnAround(viewer, current.anchor, turnBetween(current.last.angle, now.angle));
       }

@@ -10,6 +10,7 @@ import {
   TOUCH_ROTATE_RATE,
   TOUCH_ZOOM_FACTOR,
 } from '../config';
+import { FreeZoom } from './freeZoom';
 import { createTouchGestures, type TouchMode } from './touchGestures';
 
 // Cesium has no public setting for the rotation speed: this private field is its upper limit,
@@ -18,6 +19,8 @@ type TunableController = ScreenSpaceCameraController & { _maximumRotateRate: num
 
 /** Mouse and touch gestures of the camera. */
 export interface Gestures {
+  /** Follows the zooms of the free camera. */
+  freeZoom: FreeZoom;
   /** The camera turns around the paraglider and never moves away from it. */
   applyFollowGestures: () => void;
   /** The camera can move: a drag of the mouse turns it, and one finger moves it as on a map. */
@@ -36,9 +39,13 @@ export function createGestures(viewer: Viewer): Gestures {
   // Ctrl + click opens the context menu on a Mac.
   viewer.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
-  const setTouchMode: (mode: TouchMode) => void = createTouchGestures(viewer);
+  const freeZoom = new FreeZoom(viewer);
+  const setTouchMode: (mode: TouchMode) => void = createTouchGestures(viewer, (zoom) =>
+    freeZoom.measure(zoom),
+  );
 
   return {
+    freeZoom,
     applyFollowGestures() {
       setTouchMode('follow');
       controller.tiltEventTypes = tiltEventTypes;
