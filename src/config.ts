@@ -185,6 +185,16 @@ export const DEFAULT_MODEL_LOOK = {
 export const MODEL_SIZES: readonly number[] = [
   100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 10000, 15000, 20000,
 ];
+/** Bounds of the numbers of the settings: those of the sliders, and of the values read from a file. */
+export const SETTING_RANGES = {
+  modelSize: { min: MODEL_SIZES[0]!, max: MODEL_SIZES.at(-1)! },
+  pathSeconds: { min: 0, max: 8 },
+  pathMaxShiftM: { min: 1, max: 15 },
+  spikeMinSpeedChange: { min: 3, max: 20 },
+  cloudCover: { min: 0, max: 100 },
+  sunPosition: { min: 0, max: 1 },
+  sunSeason: { min: 0, max: 1 },
+} as const;
 /** Speed, in m/s, under which the paraglider keeps its last direction. */
 export const MIN_DIRECTION_SPEED = 1.5;
 /** How the paraglider leans. The real angle in the turns, up to a limit. */

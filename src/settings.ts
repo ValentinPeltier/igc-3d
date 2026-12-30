@@ -3,12 +3,12 @@ import {
   DEFAULT_PLACE_CHOICES,
   DEFAULT_OUTFIT,
   DEFAULT_PREPARATION,
-  MODEL_SIZES,
   DEFAULT_SKY,
   DEFAULT_TRACK_MODE,
+  SETTING_RANGES,
   SKIN_TONES,
 } from './config';
-import { isGearId, type Outfit } from './gear/outfit';
+import { isColorwayId, isGearId, type Outfit } from './gear/outfit';
 import type { Preparation } from './igc/types';
 import type { ModelLook } from './map/paraglider';
 import type { PlaceChoices } from './places/places';
@@ -128,20 +128,24 @@ function isValid(key: SettingKey, value: unknown): boolean {
   if (key === 'wingId' || key === 'harnessId' || key === 'helmetId') {
     return isGearId(key, value);
   }
-  // An unknown colorway shows as the first one of the model.
+  // A colorway of another model shows as the first one of the model.
   if (key === 'wingColorway' || key === 'harnessColorway') {
-    return typeof value === 'string';
+    return isColorwayId(key, value);
   }
   if (key === 'skinColor') {
     return SKIN_TONES.some((tone) => tone === value);
   }
-  // Smaller and larger sizes were offered before.
-  if (key === 'modelSize') {
-    return typeof value === 'number' && value >= MODEL_SIZES[0]! && value <= MODEL_SIZES.at(-1)!;
+  if (isNumberKey(key)) {
+    const { min, max } = SETTING_RANGES[key];
+    return typeof value === 'number' && value >= min && value <= max;
   }
   const expected = DEFAULT_SETTINGS[key];
   if (typeof expected === 'string') {
     return typeof value === 'string' && COLOR_PATTERN.test(value);
   }
-  return typeof value === typeof expected && (typeof value !== 'number' || value >= 0);
+  return typeof value === typeof expected;
+}
+
+function isNumberKey(key: SettingKey): key is keyof typeof SETTING_RANGES {
+  return key in SETTING_RANGES;
 }

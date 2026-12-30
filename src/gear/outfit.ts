@@ -51,6 +51,12 @@ export function findColorway(model: GearModel, id: string): Colorway {
   return model.colorways.find((colorway) => colorway.id === id) ?? model.colorways[0]!;
 }
 
+/** Tells whether a stored value names a colorway of one of the wings, or of one of the harnesses. */
+export function isColorwayId(key: 'wingColorway' | 'harnessColorway', value: unknown): boolean {
+  const models: readonly GearModel[] = key === 'wingColorway' ? WING_MODELS : HARNESSES;
+  return models.some(({ colorways }) => colorways.some(({ id }) => id === value));
+}
+
 /** Tells whether a stored value names a piece of gear that the site has. */
 export function isGearId(key: 'wingId' | 'harnessId' | 'helmetId', value: unknown): boolean {
   const ids = {
