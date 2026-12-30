@@ -166,7 +166,11 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         timeMs: player.currentTimeMs(),
       },
   });
-  renderOnDemand(viewer, () => videoRecorder.isRecording());
+  renderOnDemand(
+    viewer,
+    () => videoRecorder.isRecording(),
+    () => welcomeGlider.isFlying(),
+  );
   // The popup of the video shows a preview, whose size is that of the video.
   adaptSharpness(
     viewer,

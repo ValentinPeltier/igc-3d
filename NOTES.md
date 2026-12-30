@@ -410,7 +410,8 @@ late, frames are left out and the others last longer: the video keeps the right 
 - A paraglider circles in the landscape behind the welcome screen, in the outfit of the settings. It is drawn on
   a canvas of its own, whose camera copies that of the map: the map then does not draw again at each frame. It
   moves and changes size with the view. It is always drawn 20 times larger than life, whatever the settings of the
-  size. Mountains do not hide it.
+  size. Mountains do not hide it. While it flies, the map skips its slow
+  redraw, which made it stutter.
 - The skin of the face is chosen among eight tones (`SKIN_TONES`), the neck gaiter takes any color.
 - The gloves can be taken off, and the sleeves and the legs cut short. The files hold both the clothes and the
   bare limbs (`limbs.mjs`), and the site hides what is not worn, so no model is made in the browser. Bare hands

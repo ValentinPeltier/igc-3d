@@ -20,9 +20,13 @@ const INPUT_EVENTS = [
  * costs a phone almost nothing. `isAlwaysNeeded` is true while a video records the frames.
  *
  * CesiumJS already draws again when the camera moves or data arrives. A slow redraw stays, for what it
- * would miss.
+ * would miss, unless `mustStaySmooth`: it takes long enough on a phone to make an animation stutter.
  */
-export function renderOnDemand(viewer: Viewer, isAlwaysNeeded: () => boolean): void {
+export function renderOnDemand(
+  viewer: Viewer,
+  isAlwaysNeeded: () => boolean,
+  mustStaySmooth: () => boolean,
+): void {
   const { scene, clock } = viewer;
   const drawnTime = new JulianDate();
   let inputMs = 0;
@@ -42,7 +46,7 @@ export function renderOnDemand(viewer: Viewer, isAlwaysNeeded: () => boolean): v
       !JulianDate.equals(clock.currentTime, drawnTime) ||
       !scene.globe.tilesLoaded ||
       nowMs - inputMs < RENDER_AFTER_INPUT_MS ||
-      nowMs - drawnMs >= RENDER_IDLE_INTERVAL_MS ||
+      (nowMs - drawnMs >= RENDER_IDLE_INTERVAL_MS && !mustStaySmooth()) ||
       isAlwaysNeeded()
     ) {
       JulianDate.clone(clock.currentTime, drawnTime);

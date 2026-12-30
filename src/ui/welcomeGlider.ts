@@ -19,6 +19,8 @@ import { WINDOWED_PAGES_QUERY } from './page';
 export interface WelcomeGlider {
   /** Follows the settings: the gear, the lean, and whether the model is shown. */
   update: () => void;
+  /** Tells whether it moves on the screen. */
+  isFlying: () => boolean;
   /** Takes it away with the welcome screen. */
   remove: () => void;
 }
@@ -46,6 +48,7 @@ export function createWelcomeGlider(
   }
   return {
     update: () => stage?.update(),
+    isFlying: () => stage?.isFlying() ?? false,
     remove() {
       stage?.destroy();
       stage = undefined;
@@ -72,7 +75,6 @@ function findFrame(): Matrix4 {
 /** The 3D scene, and its flight. */
 class Stage {
   private readonly scene: ModelScene;
-  private frame: number | undefined;
   private turned = 0;
   private previousMs: number | undefined;
 
@@ -87,7 +89,14 @@ class Stage {
     // The camera takes the axes of the map, those of the Earth.
     this.scene.widget.camera.lookAtTransform(Matrix4.IDENTITY);
     this.update();
-    this.animate(performance.now());
+    // Just before each frame of this canvas is drawn: a frame of its own would show one frame late.
+    this.scene.widget.scene.preUpdate.addEventListener(this.animate);
+  }
+
+  isFlying(): boolean {
+    return (
+      this.settings().showsModel && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
   update(): void {
@@ -97,12 +106,12 @@ class Stage {
   }
 
   destroy(): void {
-    cancelAnimationFrame(this.frame!);
     this.scene.destroy();
   }
 
-  private readonly animate = (nowMs: number): void => {
-    this.frame = requestAnimationFrame(this.animate);
+  private readonly animate = (): void => {
+    // The time of the frame, which is as regular as the screen, unlike the time of this call.
+    const nowMs = Number(document.timeline.currentTime);
     const seconds = (nowMs - (this.previousMs ?? nowMs)) / 1000;
     this.previousMs = nowMs;
     // Not behind the page of a phone, which it would make jerky.
@@ -111,7 +120,7 @@ class Stage {
     if (isCovered || !this.settings().showsModel) {
       return;
     }
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (this.isFlying()) {
       this.turned += (2 * Math.PI * seconds) / WELCOME_GLIDER.turnSeconds;
       this.fly();
     }
