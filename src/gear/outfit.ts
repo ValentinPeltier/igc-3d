@@ -1,4 +1,4 @@
-import { POD_HEAD_SHIFT } from '../config';
+import { LIP_TINT, POD_HEAD_SHIFT } from '../config';
 import type { Colorway, GearModel } from './colorways';
 import { HARNESSES, type HarnessModel } from './harnesses';
 import { HELMETS, type HelmetId } from './helmets';
@@ -71,6 +71,15 @@ export function findModelPaths(outfit: Outfit, isFar: boolean): string[] {
   ].map((path) => `${path}${suffix}`);
 }
 
+/** The lips follow the skin tone: a little darker, and redder. */
+function tintLips(skin: string): string {
+  const channels = LIP_TINT.map((factor, index) => {
+    const channel = parseInt(skin.slice(1 + 2 * index, 3 + 2 * index), 16);
+    return Math.round(channel * factor).toString(16).padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
 /** Color of each material of the model that the outfit paints. */
 export function findMaterialColors(outfit: Outfit): Record<string, string> {
   const parts = {
@@ -83,6 +92,7 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
     boots: outfit.bootsColor,
     gaiter: outfit.gaiterColor,
     face: outfit.skinColor,
+    lips: tintLips(outfit.skinColor),
   };
   return Object.fromEntries(
     Object.entries(parts).map(([part, color]) => [`${part}Material`, color]),

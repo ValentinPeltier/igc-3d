@@ -398,13 +398,24 @@ export function createWristLoop(side, knot, back = 0.018) {
 }
 export { hands };
 
-const skull = blend(
+export const skull = blend(
   0.04,
   ellipsoid(add(HEAD, [-0.012, 0.028, 0]), [0.103, 0.1, 0.08]),
   ellipsoid(add(HEAD, [0.022, -0.045, 0]), [0.074, 0.08, 0.063]),
 );
-const nose = limb(add(HEAD, [0.092, 0.008, 0]), add(HEAD, [0.112, -0.03, 0]), 0.008, 0.0135);
-const face = blend(0.018, skull, nose);
+const nose = limb(add(HEAD, [0.092, 0.008, 0]), add(HEAD, [0.11, -0.029, 0]), 0.0055, 0.0095);
+const face = blend(0.014, skull, nose);
+
+/** The two lips, barely raised above the face, so that the gaiter still covers them. */
+export const lips = union(
+  ...[[-0.0525, 0.018], [-0.0615, 0.015]].map(([height, halfWidth]) => {
+    let forward = 0.14;
+    for (let pass = 0; pass < 12; pass += 1) {
+      forward -= face(add(HEAD, [forward, height, 0]));
+    }
+    return ellipsoid(add(HEAD, [forward - 0.004, height, 0]), [0.0065, 0.0042, halfWidth]);
+  }),
+);
 
 /** Under the gaiter, and seen when the pilot wears none. */
 const neck = limb(add(NECK, [0.01, 0.01, 0]), add(HEAD, [-0.008, -0.065, 0]), 0.056, 0.052);
