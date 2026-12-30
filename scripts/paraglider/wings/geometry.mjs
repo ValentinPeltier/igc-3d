@@ -39,8 +39,8 @@ const INTAKE_DEPTH = 0.16;
 const CLOSED_SHARE = 0.065;
 const BRAKE_FANS = 4;
 /** Half thickness of a winglet at its foot, in metres, and how far its top leans out, as a share of its height. */
-const WINGLET_THICKNESS = 0.035;
-const WINGLET_LEAN = 0.45;
+const WINGLET_THICKNESS = 0.1;
+const WINGLET_LEAN = 0.35;
 const WINGLET_ROWS = 9;
 const WINGLET_STEPS = 13;
 
@@ -234,8 +234,8 @@ export function createFin(shape, side, span, { from, to, height }) {
 
   // `v` goes from the sail (0) to the top of the winglet (1), `u` from its leading edge (0) to the back (1).
   const point = (u, v, face) => {
-    const lead = from + length * 0.7 * v ** 1.8;
-    const trail = to - length * 0.14 * v ** 2;
+    const lead = from + length * 0.45 * v ** 1.8;
+    const trail = to - length * 0.08 * v ** 2;
     const x = mix([lead], [trail], u)[0];
     // Beyond the trailing edge, the winglet goes on straight back.
     const base = add(shape.point(at, Math.min(x, 1), 1), [-Math.max(x - 1, 0) * chord, 0, 0]);

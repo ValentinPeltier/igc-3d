@@ -52,7 +52,7 @@ const advance = {
     zone('wingLowerTrailingOuter', [[0.45, 0.83], [0.68, 0.68], [1.1, 0.7], [1.1, 1.1], [0.47, 1.1]]),
   ],
   belowRest: 'wingLower',
-  fin: { name: 'wingWinglet', span: 0.8, from: 0.3, to: 1.04, height: 0.23 },
+  fin: { name: 'wingWinglet', span: 0.8, from: 0.22, to: 1.08, height: 0.42 },
 };
 
 const omegaLeadingEdge = [
@@ -74,7 +74,7 @@ const omega = {
     ...omegaTrailing('Lower'),
   ],
   belowRest: 'wingLower',
-  fin: { name: 'wingWinglet', span: 0.83, from: 0.3, to: 0.95, height: 0.22 },
+  fin: { name: 'wingWinglet', span: 0.83, from: 0.22, to: 1.02, height: 0.4 },
 };
 
 /**
@@ -87,7 +87,7 @@ function ozone({ a, b, c, d, winglet }) {
     topRest: 'wingUpper',
     below: [],
     belowRest: 'wingLower',
-    ...(winglet && { fin: { name: 'wingBand', span: winglet, from: 0.28, to: 0.77, height: 0.2 } }),
+    ...(winglet && { fin: { name: 'wingBand', span: winglet, from: 0.2, to: 0.86, height: 0.34 } }),
   };
 }
 
@@ -140,7 +140,7 @@ const peak = {
     ]),
   ],
   belowRest: 'wingLower',
-  fin: { name: 'wingUpper', span: 0.88, from: 0.35, to: 0.85, height: 0.15 },
+  fin: { name: 'wingUpper', span: 0.88, from: 0.28, to: 0.92, height: 0.27 },
 };
 
 /** The same outlines read on the right half of a flat plan. */
