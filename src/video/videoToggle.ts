@@ -1,6 +1,7 @@
 import type { FlightInfo } from '../ui/flightInfo';
 import type { Notifications } from '../ui/notifications';
 import { openRecordPopup } from '../ui/recordPopup';
+import { showVideoSaved } from '../ui/videoSaved';
 import { openVideoTutorial } from '../ui/videoTutorial';
 import type { VideoChoices } from './videoChoices';
 import type { VideoFraming } from './videoFraming';
@@ -66,7 +67,7 @@ export function createVideoToggle(
       return;
     }
     if (recorder.isRecording()) {
-      void run(() => recorder.stop(), show);
+      void run(() => recorder.stop().then(showVideoSaved), show);
     } else {
       openVideoTutorial(() => ask(show));
     }

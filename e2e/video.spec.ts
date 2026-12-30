@@ -90,6 +90,9 @@ test('the video is an MP4 file, and the choices are kept for the next one', asyn
   const mark = await page.evaluate(() => window.lastFile!.slice(4, 8).text());
   expect(mark).toBe('ftyp');
 
+  const saved = page.getByRole('dialog', { name: 'Vidéo enregistrée' });
+  await press(saved.getByRole('button', { name: 'Fermer' }));
+  await expect(saved).toHaveCount(0);
   await press(control(page, RECORD));
   await expect(question(page).getByRole('switch', { name: 'Heure' })).not.toBeChecked();
   await expect(question(page).getByRole('switch', { name: 'Statistiques' })).toBeChecked();

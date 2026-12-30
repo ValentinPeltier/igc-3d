@@ -101,6 +101,7 @@ export const fr = {
     },
     stopHint: 'Pour terminer l’enregistrement, cliquez sur le carré rouge.',
     start: 'Démarrer',
+    saved: { title: 'Vidéo enregistrée', text: 'Vous la trouverez dans vos téléchargements.' },
     tutorial: {
       title: 'Avant d’enregistrer',
       recorded:

@@ -100,6 +100,7 @@ export const en: Translation = {
     },
     stopHint: 'To stop recording, click the red square.',
     start: 'Start',
+    saved: { title: 'Video saved', text: 'You will find it in your downloads.' },
     tutorial: {
       title: 'Before you record',
       recorded:
