@@ -20,8 +20,8 @@ folder or of the worktree of another agent.
 
 ```bash
 # From the main folder
-git worktree add .claude/worktrees/<subject> -b <subject> develop
-cd .claude/worktrees/<subject> && npm ci
+git worktree add .worktrees/<subject> -b <subject> develop
+cd .worktrees/<subject> && npm ci
 ```
 
 The main folder keeps port 5173, where the owner tests `develop`. Use another port in a worktree:
@@ -48,7 +48,7 @@ time: if `develop` moves in the meantime, start again from step 1.
 6. Stop the servers started from the worktree, move out of it, then clean up:
 
    ```bash
-   git worktree remove .claude/worktrees/<subject>
+   git worktree remove .worktrees/<subject>
    git branch -D <subject>
    # Only if the branch exists on the remote
    git push origin --delete <subject>
@@ -57,7 +57,8 @@ time: if `develop` moves in the meantime, start again from step 1.
    `-D` is needed because Git does not see a squashed branch as merged. If `git worktree remove` refuses, look at
    the files left there instead of forcing it. Only delete your own branch and worktree.
 
-If `package-lock.json` changed, run `npm ci` in the main folder after the merge.
+If `package-lock.json` changed, run `npm ci` in the main folder after the merge. This removes the cache of the development
+server: restart it on port 5173.
 
 ## Code
 

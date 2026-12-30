@@ -35,9 +35,9 @@ export default defineConfig({
   // also uses this file.
   // Without `ws: false`, Firefox on Android reloads the page on each return to it: it cuts the connection
   // of the hot reload, and Vite reloads once it is back. Reload by hand after a change.
-  server: { ws: false, watch: { ignored: [`${import.meta.dirname}/.claude/**`] } },
+  server: { ws: false, watch: { ignored: [`${import.meta.dirname}/.worktrees/**`] } },
   // The browser tests of `e2e` run with Playwright.
-  test: { exclude: [...configDefaults.exclude, '.claude/**', 'e2e/**'] },
+  test: { exclude: [...configDefaults.exclude, '.worktrees/**', 'e2e/**'] },
   plugins: [
     viteStaticCopy({
       targets: cesiumFiles.map((path) => ({ src: `${cesiumSource}/${path}`, dest: cesiumBaseUrl, rename })),
