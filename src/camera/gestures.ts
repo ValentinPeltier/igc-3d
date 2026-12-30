@@ -74,9 +74,14 @@ export function createGestures(viewer: Viewer): Gestures {
     applyFreeGestures() {
       // The names are misleading: "tilt" turns the camera around the point it looks at, and
       // "rotate" spins the globe, which the user sees as moving the camera.
-      controller.tiltEventTypes = [CameraEventType.LEFT_DRAG, CameraEventType.MIDDLE_DRAG];
+      controller.tiltEventTypes = [CameraEventType.LEFT_DRAG];
+      // Moves the camera: with Ctrl or Shift, or with the button of the wheel, whatever is held with it.
       controller.rotateEventTypes = [
         { eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.CTRL },
+        { eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.SHIFT },
+        CameraEventType.MIDDLE_DRAG,
+        { eventType: CameraEventType.MIDDLE_DRAG, modifier: KeyboardEventModifier.CTRL },
+        { eventType: CameraEventType.MIDDLE_DRAG, modifier: KeyboardEventModifier.SHIFT },
       ];
       controller.zoomEventTypes = [CameraEventType.RIGHT_DRAG];
       setMode('free');

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { boxOf, choose, control, expect, openFlight, repeatUntil, seek, test, waitForRest } from '../support/app';
-import { readCamera, waitForMap } from '../support/viewer';
+import { distanceBetween, readCamera, waitForMap } from '../support/viewer';
 
 /** Height of the ground in the tests. */
 const GROUND_M = 467;
@@ -26,6 +26,35 @@ test('a drag turns the camera around the paraglider, and never tilts the horizon
   const after = await readCamera(page);
   expect(after.rollDeg).toBeCloseTo(0, 1);
   expect(Math.abs(after.distanceM / distance - 1)).toBeLessThan(0.02);
+});
+
+test('Ctrl, Shift and the button of the wheel move the free camera, without turning it', async ({ page }) => {
+  await openFlight(page);
+  await choose(page, 'camera', 'Caméra libre');
+  await waitForMap(page);
+  for (const [button, key] of [
+    ['left', 'Control'],
+    ['left', 'Shift'],
+    ['middle', null],
+    ['middle', 'Control'],
+  ] as const) {
+    await waitForRest(async () => (await readCamera(page)).x);
+    const before = await readCamera(page);
+    if (key) {
+      await page.keyboard.down(key);
+    }
+    await page.mouse.move(640, 400);
+    await page.mouse.down({ button });
+    await page.mouse.move(800, 480, { steps: 10 });
+    await page.mouse.up({ button });
+    if (key) {
+      await page.keyboard.up(key);
+    }
+    await expect.poll(async () => distanceBetween(before, await readCamera(page))).toBeGreaterThan(10);
+    await waitForRest(async () => (await readCamera(page)).x);
+    // Moving over the globe changes the heading by a hair; turning changes it by tens of degrees.
+    expect(Math.abs((await readCamera(page)).headingDeg - before.headingDeg)).toBeLessThan(2);
+  }
 });
 
 test('the camera stays above the ground', async ({ page }) => {
