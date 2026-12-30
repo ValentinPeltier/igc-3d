@@ -62,6 +62,7 @@ These are free public services, without any guarantee of availability. Their cre
 | `npm test` | Unit tests |
 | `npm run test:e2e` | Tests in a browser, on the production build |
 | `npm run generate:model` | Build the 3D model in `public/models` |
+| `npm run generate:wings` | Build the models of the wings in `public/models/wings` |
 
 The browser tests need their own browsers, installed once with
 `npx playwright install firefox chromium --only-shell`.

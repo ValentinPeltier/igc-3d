@@ -1,0 +1,358 @@
+import type { GearModel } from './colorways';
+
+/** A model of wing: its sail and lines are in `models/wings/<id>.gltf`, and `<id>-far.gltf` for far away. */
+export interface WingModel extends GearModel {
+  /** Kind of risers, according to the maker. */
+  risers: '2-line' | '3-line' | 'parakite';
+  /** EN certification class, or parakite for the wings flown with the brakes, that have none. */
+  category: 'A' | 'B' | 'C' | 'D' | 'parakite';
+}
+
+/** Wings to choose from, with the standard colorways on the websites of their makers on 2026-12-30. */
+export const WING_MODELS: readonly WingModel[] = [
+  {
+    id: 'phi-sola',
+    name: 'Phi Sola',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue--orange',
+        name: 'Blue / Orange',
+        colors: { wingUpper: '#009ee0', wingPatches: '#ff6a00', wingLower: '#009ee0' },
+      },
+      {
+        id: 'orange--blue',
+        name: 'Orange / Blue',
+        colors: { wingUpper: '#ff6a00', wingPatches: '#009ee0', wingLower: '#ff6a00' },
+      },
+      {
+        id: 'lime--black',
+        name: 'Lime / Black',
+        colors: { wingUpper: '#c6e86b', wingPatches: '#000000', wingLower: '#c6e86b' },
+      },
+    ],
+  },
+  {
+    id: 'advance-alpha-dls',
+    name: 'Advance Alpha DLS',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'lime',
+        name: 'lime',
+        colors: { wingLeadingEdge: '#003b6a', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#c1cc26', wingUpperTrailingOuter: '#003b6a', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#003b6a', wingLowerTrailingInner: '#c1cc26', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'fire',
+        name: 'fire',
+        colors: { wingLeadingEdge: '#c1cc26', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#f73f08', wingUpperTrailingOuter: '#c1cc26', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#c1cc26', wingLowerTrailingInner: '#f73f08', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'petrol',
+        name: 'petrol',
+        colors: { wingLeadingEdge: '#f73f08', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#003b6a', wingUpperTrailingOuter: '#f73f08', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#f73f08', wingLowerTrailingInner: '#003b6a', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'spectra',
+        name: 'spectra',
+        colors: { wingLeadingEdge: '#d90064', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#05a69e', wingUpperTrailingOuter: '#d90064', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#d90064', wingLowerTrailingInner: '#05a69e', wingWinglet: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'gin-bolero-8',
+    name: 'Gin Bolero 8',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'turquoise',
+        name: 'Turquoise',
+        colors: { wingFront: '#eef0f3', wingStripe: '#1d1f22', wingRear: '#36c5cc' },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingFront: '#bccb34', wingStripe: '#1d1f22', wingRear: '#eef0f3' },
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingFront: '#2fae78', wingStripe: '#1d1f22', wingRear: '#eef0f3' },
+      },
+      {
+        id: 'sangria',
+        name: 'Sangria',
+        colors: { wingFront: '#eef0f3', wingStripe: '#1d1f22', wingRear: '#e8115f' },
+      },
+    ],
+  },
+  {
+    id: 'advance-epsilon-dls',
+    name: 'Advance Epsilon DLS',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'petrol-white-fire',
+        name: 'petrol/white/fire',
+        colors: { wingLeadingEdge: '#003b6a', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#f73f08', wingUpperTrailingOuter: '#003b6a', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#003b6a', wingLowerTrailingInner: '#f73f08', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'spectra',
+        name: 'spectra',
+        colors: { wingLeadingEdge: '#ff7000', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#05a69e', wingUpperTrailingOuter: '#ff7000', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#ff7000', wingLowerTrailingInner: '#05a69e', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'royal',
+        name: 'royal',
+        colors: { wingLeadingEdge: '#d90064', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#1773c5', wingUpperTrailingOuter: '#d90064', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#d90064', wingLowerTrailingInner: '#1773c5', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'gold',
+        name: 'gold',
+        colors: { wingLeadingEdge: '#05a69e', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#ffc82f', wingUpperTrailingOuter: '#05a69e', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#05a69e', wingLowerTrailingInner: '#ffc82f', wingWinglet: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'advance-iota-dls',
+    name: 'Advance Iota DLS',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'grey',
+        name: 'grey',
+        colors: { wingLeadingEdge: '#d90064', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#a5abaf', wingUpperTrailingOuter: '#d90064', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#d90064', wingLowerTrailingInner: '#a5abaf', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'spectra',
+        name: 'spectra',
+        colors: { wingLeadingEdge: '#6f3e6d', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#05a69e', wingUpperTrailingOuter: '#6f3e6d', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#6f3e6d', wingLowerTrailingInner: '#05a69e', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'royal',
+        name: 'royal',
+        colors: { wingLeadingEdge: '#f73f08', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#1773c5', wingUpperTrailingOuter: '#f73f08', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#f73f08', wingLowerTrailingInner: '#1773c5', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'fire',
+        name: 'fire',
+        colors: { wingLeadingEdge: '#05a69e', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#f73f08', wingUpperTrailingOuter: '#05a69e', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#05a69e', wingLowerTrailingInner: '#f73f08', wingWinglet: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'ozone-rush-6',
+    name: 'Ozone Rush 6',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'rua-r',
+        name: 'RUA/R',
+        colors: { wingUpper: '#f91a05', wingStripe: '#fdd800', wingBand: '#1e3f5f', wingLower: '#f91a05' },
+      },
+      {
+        id: 'hib-h',
+        name: 'HIB/H',
+        colors: { wingUpper: '#b4e817', wingStripe: '#248ccc', wingBand: '#1e00a8', wingLower: '#b4e817' },
+      },
+      {
+        id: 'ihk-i',
+        name: 'IHK/I',
+        colors: { wingUpper: '#248ccc', wingStripe: '#b4e817', wingBand: '#000000', wingLower: '#248ccc' },
+      },
+    ],
+  },
+  {
+    id: 'ozone-delta-5',
+    name: 'Ozone Delta 5',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'hxk-h',
+        name: 'HXK/H',
+        colors: { wingUpper: '#c6f028', wingStripe: '#1e9bb0', wingBand: '#000000', wingLower: '#c6f028' },
+      },
+      {
+        id: 'xtk-x',
+        name: 'XTK/X',
+        colors: { wingUpper: '#00a3b4', wingStripe: '#e8268c', wingBand: '#000000', wingLower: '#00a3b4' },
+      },
+      {
+        id: 'rya-r',
+        name: 'RYA/R',
+        colors: { wingUpper: '#f91a05', wingStripe: '#fbf933', wingBand: '#1e3f5f', wingLower: '#f91a05' },
+      },
+    ],
+  },
+  {
+    id: 'ozone-photon',
+    name: 'Ozone Photon',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'uia-u',
+        name: 'UIA/U',
+        colors: { wingUpper: '#fcd800', wingStripe: '#2f8cff', wingBand: '#1e3f5f', wingLower: '#fcd800' },
+      },
+      {
+        id: 'rai-r',
+        name: 'RAI/R',
+        colors: { wingUpper: '#f91a05', wingStripe: '#1e3f5f', wingBand: '#2f8cff', wingLower: '#f91a05' },
+      },
+    ],
+  },
+  {
+    id: 'advance-sigma-dls',
+    name: 'Advance Sigma DLS',
+    category: 'C',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'petrol',
+        name: 'petrol',
+        colors: { wingLeadingEdge: '#c1cc26', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#003b6a', wingUpperTrailingOuter: '#c1cc26', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#c1cc26', wingLowerTrailingInner: '#003b6a', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'fire',
+        name: 'fire',
+        colors: { wingLeadingEdge: '#003b6a', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#f73f08', wingUpperTrailingOuter: '#003b6a', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#003b6a', wingLowerTrailingInner: '#f73f08', wingWinglet: '#ffffff' },
+      },
+      {
+        id: 'spectra',
+        name: 'spectra',
+        colors: { wingLeadingEdge: '#000000', wingLeadingEdgeCenter: '#ffffff', wingUpper: '#05a69e', wingUpperTrailingOuter: '#000000', wingUpperTrailingInner: '#ffffff', wingLower: '#ffffff', wingLowerTrailingOuter: '#000000', wingLowerTrailingInner: '#05a69e', wingWinglet: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'ozone-zeno-2',
+    name: 'Ozone Zeno 2',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'ruy-r',
+        name: 'RUY/R',
+        colors: { wingUpper: '#ff0016', wingStripe: '#ffcd2b', wingBand: '#dcd63c', wingLower: '#ff0016' },
+      },
+      {
+        id: 'lou-l',
+        name: 'LOU/L',
+        colors: { wingUpper: '#2f8cff', wingStripe: '#ff9500', wingBand: '#dcbc00', wingLower: '#2f8cff' },
+      },
+      {
+        id: 'yai-y',
+        name: 'YAI/Y',
+        colors: { wingUpper: '#fdfd35', wingStripe: '#1e3f5f', wingBand: '#1e77ac', wingLower: '#fdfd35' },
+      },
+    ],
+  },
+  {
+    id: 'advance-omega-uls',
+    name: 'Advance Omega ULS',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'white',
+        name: 'white',
+        colors: { wingLeadingEdge: '#d90064', wingUpper: '#ffffff', wingUpperTrailingOuter: '#a5abaf', wingUpperTrailingInner: '#d90064', wingLower: '#ffffff', wingLowerTrailingOuter: '#a5abaf', wingLowerTrailingInner: '#d90064', wingWinglet: '#d90064', wingLeadingEdgeOuter: '#a5abaf' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-peak-7',
+    name: 'Niviuk Peak 7',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'venus',
+        name: 'Venus',
+        colors: { wingUpper: '#daab00', wingUpperStripe: '#101010', wingUpperTip: '#ba370b', wingLower: '#ffffff', wingLowerMain: '#daab00', wingLowerTip: '#ba370b' },
+      },
+      {
+        id: 'azara',
+        name: 'Azara',
+        colors: { wingUpper: '#84bd00', wingUpperStripe: '#056e5e', wingUpperTip: '#16445b', wingLower: '#ffffff', wingLowerMain: '#84bd00', wingLowerTip: '#16445b' },
+      },
+      {
+        id: 'petal',
+        name: 'Petal',
+        colors: { wingUpper: '#ab0955', wingUpperStripe: '#101010', wingUpperTip: '#af9f13', wingLower: '#ffffff', wingLowerMain: '#ab0955', wingLowerTip: '#af9f13' },
+      },
+    ],
+  },
+  {
+    id: 'ozone-vapor',
+    name: 'Ozone Vapor',
+    category: 'parakite',
+    risers: 'parakite',
+    colorways: [
+      {
+        id: 'xw',
+        name: 'XW',
+        colors: { wingUpper: '#48a1b3', wingPanels: '#eef0f3', wingLower: '#48a1b3' },
+      },
+      {
+        id: 'tw',
+        name: 'TW',
+        colors: { wingUpper: '#ea30a6', wingPanels: '#eef0f3', wingLower: '#ea30a6' },
+      },
+    ],
+  },
+  {
+    id: 'phi-rowdy',
+    name: 'Phi Rowdy',
+    category: 'parakite',
+    risers: 'parakite',
+    colorways: [
+      {
+        id: 'cc01-spectra-green',
+        name: 'CC01 Spectra Green',
+        colors: { wingUpper: '#00a29e', wingPanels: '#ffffff', wingEdges: '#101010', wingLower: '#ffffff', wingLowerEdge: '#101010' },
+      },
+      {
+        id: 'cc02-sangria',
+        name: 'CC02 Sangria',
+        colors: { wingUpper: '#c62a6b', wingPanels: '#ffffff', wingEdges: '#101010', wingLower: '#ffffff', wingLowerEdge: '#101010' },
+      },
+      {
+        id: 'cc03-gold',
+        name: 'CC03 Gold',
+        colors: { wingUpper: '#ffc72c', wingPanels: '#ffffff', wingEdges: '#101010', wingLower: '#ffffff', wingLowerEdge: '#101010' },
+      },
+      {
+        id: 'cc04-orange',
+        name: 'CC04 Orange',
+        colors: { wingUpper: '#ff6600', wingPanels: '#ffffff', wingEdges: '#101010', wingLower: '#ffffff', wingLowerEdge: '#101010' },
+      },
+    ],
+  },
+  {
+    id: 'flare-moustache-2',
+    name: 'Flare Moustache 2',
+    category: 'parakite',
+    risers: 'parakite',
+    colorways: [
+      {
+        id: 'dove--ceramic',
+        name: 'Dove / Ceramic',
+        colors: { wingUpper: '#dfe4e6', wingMoustache: '#12bfa9', wingTipBand: '#12bfa9', wingTipStripe: '#14687a', wingLower: '#dfe4e6' },
+      },
+      {
+        id: 'burgundy--ceramic',
+        name: 'Burgundy / Ceramic',
+        colors: { wingUpper: '#7f2f4e', wingMoustache: '#1fb5b0', wingTipBand: '#1fb5b0', wingTipStripe: '#eef0f3', wingLower: '#7f2f4e' },
+      },
+    ],
+  },
+];

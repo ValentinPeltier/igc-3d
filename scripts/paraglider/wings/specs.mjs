@@ -1,0 +1,20 @@
+// Figures published by the makers, for a middle size of each wing: flat span, projected span and largest
+// chord in metres, and number of cells. Read on their websites on 2026-12-30. `lines` is the published line
+// length; without it, the lines are as long for their span as those of the makers who publish it.
+export const SPECS = {
+  'phi-sola': { span: 11.08, projectedSpan: 8.85, chord: 2.93, cells: 36, lines: 6.77 },
+  'advance-alpha-dls': { span: 11.23, projectedSpan: 8.93, chord: 2.83, cells: 38 },
+  'gin-bolero-8': { span: 11.23, projectedSpan: 8.89, chord: 2.89, cells: 36 },
+  'advance-epsilon-dls': { span: 11.5, projectedSpan: 8.91, chord: 2.81, cells: 47 },
+  'advance-iota-dls': { span: 11.88, projectedSpan: 9.42, chord: 2.63, cells: 59 },
+  'ozone-rush-6': { span: 12.03, projectedSpan: 9.49, chord: 2.66, cells: 62 },
+  'ozone-delta-5': { span: 12.16, projectedSpan: 9.73, chord: 2.53, cells: 65 },
+  'ozone-photon': { span: 12.0, projectedSpan: 9.4, chord: 2.34, cells: 71 },
+  'advance-sigma-dls': { span: 11.98, projectedSpan: 9.5, chord: 2.47, cells: 65 },
+  'ozone-zeno-2': { span: 12.5, projectedSpan: 9.8, chord: 2.26, cells: 78 },
+  'advance-omega-uls': { span: 12.37, projectedSpan: 9.77, chord: 2.27, cells: 63 },
+  'niviuk-peak-7': { span: 12.46, projectedSpan: 9.8, chord: 2.29, cells: 80 },
+  'ozone-vapor': { span: 9.9, projectedSpan: 7.93, chord: 2.2, cells: 55 },
+  'phi-rowdy': { span: 9.43, projectedSpan: 7.4, chord: 2.49, cells: 40, lines: 5.75 },
+  'flare-moustache-2': { span: 10, projectedSpan: 7.95, chord: 2.16, cells: 52 },
+};

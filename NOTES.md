@@ -353,3 +353,18 @@ late, frames are left out and the others last longer: the video keeps the right 
   Access 3 was found: those two are guesses.
 - A cocoon draws no legs nor boots: its pod hides them.
 - The jacket, trousers, gloves and boots have their own materials, for the user to color each of them.
+
+## Wing models
+
+- `scripts/generateWingModels.mjs` writes one file per wing in `public/models/wings/`, and a lighter one for far
+  away: the sail, the lines and, seen from close, the risers. They are drawn with the files of the harnesses, on
+  the same axes, origin and carabiners. The wings and their colorways are listed in `src/gear/wings.ts`. The site does not offer them yet.
+- The risers follow the wing, the user does not choose them: two-line, three-line or parakite, in
+  `scripts/paraglider/wings/risers.mjs`.
+- Each part that a colorway paints has its own material. The parts differ from one wing to another.
+- Span, chord and cells are those of a middle size on the websites of the makers. Line lengths are published for
+  the Sola and the Rowdy only: the others are 61 % of the span. Two-liners and parakites have two rows of lines.
+- The patterns are traced from the renders of the makers on 2026-12-30, without their logos. Some undersides and
+  color codes are estimated, in particular the Burgundy colorway of the Moustache, read on a photo in flight.
+- The parakites are the Ozone Vapor, the Phi Rowdy and the Flare Moustache 2. They have no EN class.
+
