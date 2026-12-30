@@ -40,8 +40,8 @@ const FOREARM = 0.27;
  * of the left one.
  */
 const LIMBS = {
-  [-1]: { knee: [0.31, 0.41, 0.175], ankle: [0.19, 0.06, -0.042], hand: [0.05, 0.965, 0.28] },
-  1: { knee: [0.33, 0.425, 0.18], ankle: [0.34, 0.055, -0.042], hand: [0.06, 0.98, 0.28] },
+  [-1]: { knee: [0.31, 0.41, 0.175], ankle: [0.19, 0.06, -0.042], hand: [-0.04, 0.965, 0.285] },
+  1: { knee: [0.33, 0.425, 0.18], ankle: [0.34, 0.055, -0.042], hand: [-0.03, 0.98, 0.285] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
@@ -60,7 +60,7 @@ function findElbow(shoulder, wrist, side) {
 }
 
 /** The pulleys of the brakes, behind the last risers: the brake lines go through them. */
-export const BRAKE_PULLEYS = { [-1]: [0.077, 1.09, -0.258], 1: [0.077, 1.09, 0.258] };
+export const BRAKE_PULLEYS = { [-1]: [-0.068, 1.09, -0.258], 1: [-0.068, 1.09, 0.258] };
 /** Wrist from the point where the fingers hold the line: along the thumb, the forearm and the palm. */
 const WRIST = [0.034, -0.132, -0.034];
 

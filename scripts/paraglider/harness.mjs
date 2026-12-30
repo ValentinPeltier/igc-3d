@@ -48,11 +48,11 @@ const CARABINER = [-0.02, 0.69, 0.195];
 const CARABINER_LEAN = (28 * Math.PI) / 180;
 /** Bar at the bottom of the carabiner, which holds the straps of the harness. */
 const CARABINER_BAR_Y = -0.038;
-/** Tops of the risers, from front to back. The lines start there. */
+/** Tops of the risers, from front to back, right above the carabiners as the sail is. The lines start there. */
 export const RISERS = [
-  [0.195, 1.15, 0.245],
-  [0.15, 1.155, 0.25],
-  [0.105, 1.145, 0.252],
+  [0.05, 1.15, 0.245],
+  [0.005, 1.155, 0.25],
+  [-0.04, 1.145, 0.252],
 ];
 const WEBBING = 0.026;
 /** Bar of the accelerator at rest, on the right side: under the seat, behind the heels. */
