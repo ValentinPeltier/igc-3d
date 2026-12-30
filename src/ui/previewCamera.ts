@@ -39,6 +39,23 @@ export function turn(orbit: Orbit, heading: number, pitch: number): Orbit {
   };
 }
 
+/**
+ * The view at a share of the way from one to another, slow at both ends. It turns the shortest way, and zooms by
+ * the same ratio at each step.
+ */
+export function moveToward(from: Orbit, to: Orbit, share: number): Orbit {
+  const done = limit(share, 0, 1);
+  const eased = done * done * (3 - 2 * done);
+  const mix = (start: number, end: number) => start + (end - start) * eased;
+  const round = Math.atan2(Math.sin(to.heading - from.heading), Math.cos(to.heading - from.heading));
+  return {
+    target: from.target.map((value, axis) => mix(value, to.target[axis]!)) as Vector,
+    heading: from.heading + round * eased,
+    pitch: mix(from.pitch, to.pitch),
+    range: from.range * (to.range / from.range) ** eased,
+  };
+}
+
 /** Comes closer (factor under 1) or goes farther, within the limits. */
 export function zoom(orbit: Orbit, factor: number, { min, max }: { min: number; max: number }): Orbit {
   return { ...orbit, range: limit(orbit.range * factor, min, max) };

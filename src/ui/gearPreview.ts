@@ -11,9 +11,9 @@ import {
 import {
   type GearPart,
   MAX_PIXEL_RATIO,
-  PREVIEW_ANGLE,
   PREVIEW_FIELD_OF_VIEW_DEG,
   PREVIEW_FRAMES,
+  PREVIEW_MOVE_MS,
   PREVIEW_RANGE_M,
 } from '../config';
 import { t } from '../i18n';
@@ -21,7 +21,7 @@ import type { Outfit } from '../gear/outfit';
 import type { ModelUris } from '../map/paraglider';
 import { createElement, createIconButton, keepTranslated } from './dom';
 import { listenToOrbit, type OrbitMoves } from './previewGestures';
-import { type Orbit, pan, placeCamera, turn, zoom } from './previewCamera';
+import { moveToward, type Orbit, pan, placeCamera, turn, zoom } from './previewCamera';
 
 /** Any place does: the preview shows no ground. */
 const FRAME = Transforms.eastNorthUpToFixedFrame(Cartesian3.fromDegrees(0, 0, 1000));
@@ -50,7 +50,7 @@ export function createGearPreview(
   keepTranslated(view, () => view.setAttribute('aria-label', t('settings.preview')));
   let part: GearPart = 'wing';
   let stage: Stage | undefined;
-  const recenter = createIconButton('recenter', () => t('settings.recenterPreview'), () => stage?.focus(part));
+  const recenter = createIconButton('recenter', () => t('settings.recenterPreview'), () => stage?.focus(part, true));
   recenter.classList.add('gear-recenter');
   element.append(view, recenter);
 
@@ -75,7 +75,7 @@ export function createGearPreview(
     element,
     focus: (next) => {
       part = next;
-      stage?.focus(part);
+      stage?.focus(part, true);
     },
     show: (next) => void stage?.show(next),
   };
@@ -86,7 +86,9 @@ class Stage {
   private readonly widget: CesiumWidget;
   private model: Model | undefined;
   private part: GearPart = 'wing';
-  private orbit: Orbit = createOrbit([0, 0, 0], 1);
+  private orbit: Orbit = { target: [0, 0, 0], heading: 0, pitch: 0, range: 1 };
+  /** The next frame of a move of the camera, while it goes to a part. */
+  private moving: number | undefined;
   private start: Orbit['target'] = [0, 0, 0];
   private latest = 0;
   private readonly resize: ResizeObserver;
@@ -118,15 +120,28 @@ class Stage {
     (camera.frustum as PerspectiveFrustum).fov = radians(PREVIEW_FIELD_OF_VIEW_DEG);
     camera.frustum.near = 0.05;
     this.stopListening = listenToOrbit(view, this.createMoves());
-    this.resize = new ResizeObserver(() => this.focus(this.part));
+    // A change of size during a move, such as a scrollbar that appears, does not cut it short.
+    this.resize = new ResizeObserver(() => this.focus(this.part, this.moving !== undefined));
     this.resize.observe(view);
   }
 
-  focus(part: GearPart): void {
+  /** Frames a part, at once or with a move of the camera. */
+  focus(part: GearPart, isMoving = false): void {
     this.part = part;
-    const { forward, up, radius } = PREVIEW_FRAMES[part];
+    const { forward, up, radius, headingDeg, pitchDeg } = PREVIEW_FRAMES[part];
     this.start = [forward, 0, up];
-    this.orbit = createOrbit(this.start, this.fitRange(radius));
+    const end: Orbit = {
+      target: this.start,
+      range: this.fitRange(radius),
+      heading: radians(headingDeg),
+      pitch: radians(pitchDeg),
+    };
+    this.stopMoving();
+    if (isMoving && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.moveTo(end);
+      return;
+    }
+    this.orbit = end;
     this.apply();
   }
 
@@ -153,9 +168,29 @@ class Stage {
 
   destroy(): void {
     this.latest += 1;
+    this.stopMoving();
     this.stopListening();
     this.resize.disconnect();
     this.widget.destroy();
+  }
+
+  private moveTo(end: Orbit): void {
+    const from = this.orbit;
+    const begin = performance.now();
+    const step = (now: number) => {
+      const share = (now - begin) / PREVIEW_MOVE_MS;
+      this.orbit = moveToward(from, end, share);
+      this.moving = share < 1 ? requestAnimationFrame(step) : undefined;
+      this.apply();
+    };
+    this.moving = requestAnimationFrame(step);
+  }
+
+  private stopMoving(): void {
+    if (this.moving !== undefined) {
+      cancelAnimationFrame(this.moving);
+      this.moving = undefined;
+    }
   }
 
   /** The previous model stays on the screen until the new one is ready. */
@@ -196,7 +231,9 @@ class Stage {
   }
 
   private createMoves(): OrbitMoves {
+    // A gesture takes over from a move of the camera.
     const move = (orbit: Orbit) => {
+      this.stopMoving();
       this.orbit = orbit;
       this.apply();
     };
@@ -229,9 +266,4 @@ class Stage {
     });
     scene.requestRender();
   }
-}
-
-function createOrbit(target: Orbit['target'], range: number): Orbit {
-  const { headingDeg, pitchDeg } = PREVIEW_ANGLE;
-  return { target, range, heading: radians(headingDeg), pitch: radians(pitchDeg) };
 }

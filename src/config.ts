@@ -78,18 +78,29 @@ export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
 /** The parts of the gear, which the preview of the settings frames. */
 export const GEAR_PARTS = ['wing', 'harness', 'helmet', 'outfit'] as const;
 export type GearPart = (typeof GEAR_PARTS)[number];
-/**
- * What the preview shows for each part: a point of the 3D model, forward and up from its origin, and the radius
- * around it that fills the view. The one of the wing holds the whole paraglider.
- */
-export const PREVIEW_FRAMES: Record<GearPart, { forward: number; up: number; radius: number }> = {
-  wing: { forward: -0.3, up: 3.3, radius: 5.6 },
-  harness: { forward: 0.25, up: -0.1, radius: 1.1 },
-  helmet: { forward: PILOT_EYES.forward, up: PILOT_EYES.up, radius: 0.36 },
-  outfit: { forward: 0.25, up: -0.05, radius: 1 },
+/** What the preview shows for a part, and from where. */
+export interface PreviewFrame {
+  /** Point of the 3D model that the camera looks at, forward and up from its origin. */
+  forward: number;
+  up: number;
+  /** Radius around this point that fills the view. */
+  radius: number;
+  /** Where the camera looks: its heading (0 to the north, the pilot faces 90) and its pitch. */
+  headingDeg: number;
+  pitchDeg: number;
+}
+
+/** The front left of the pilot. */
+const PILOT_ANGLE = { headingDeg: 232, pitchDeg: -6 };
+export const PREVIEW_FRAMES: Record<GearPart, PreviewFrame> = {
+  // From above and in front, to see the top of the wing, with the pilot at the bottom of the view.
+  wing: { forward: -0.4, up: 5.9, radius: 5, headingDeg: 270, pitchDeg: -40 },
+  harness: { forward: 0, up: 0.05, radius: 1.1, ...PILOT_ANGLE },
+  helmet: { forward: PILOT_EYES.forward, up: PILOT_EYES.up, radius: 0.36, ...PILOT_ANGLE },
+  outfit: { forward: 0, up: 0.05, radius: 1, ...PILOT_ANGLE },
 };
-/** Where the camera of the preview is at first: its heading (0 to the north) and its pitch, in degrees. */
-export const PREVIEW_ANGLE = { headingDeg: 232, pitchDeg: -6 } as const;
+/** Time the camera of the preview takes to go from a part to another. */
+export const PREVIEW_MOVE_MS = 700;
 export const PREVIEW_FIELD_OF_VIEW_DEG = 40;
 /** How far the preview zooms: the closest and the farthest, in metres from what the camera looks at. */
 export const PREVIEW_RANGE_M = { min: 0.6, max: 60 } as const;
