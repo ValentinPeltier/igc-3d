@@ -3,6 +3,7 @@ import './styles.css';
 import type { Viewer } from 'cesium';
 import { CameraModes } from './camera/cameraModes';
 import { createGestures } from './camera/gestures';
+import { keepAboveGround } from './camera/groundGuard';
 import { smoothMouseInput } from './camera/inputSmoothing';
 import { DEFAULT_PLACE_CHOICES, EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
 import { AppError } from './errors';
@@ -84,6 +85,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const cameraModes = new CameraModes(viewer, createGestures(viewer), (time, distanceM) =>
     paraglider.findTarget(time, distanceM),
   );
+  keepAboveGround(viewer, () => cameraModes.getMode() !== 'pilot');
   const player = new Player(viewer);
   const settings = new SettingsStore(localStorage);
   const track = new Track(viewer, settings.get().trackMode);

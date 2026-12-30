@@ -63,6 +63,9 @@ export const FOLLOW_TARGET_HEIGHT_M = 3;
 /** Camera position when following starts, in metres relative to that point. */
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
+/** Lowest height of the camera above the ground, enough to never cut into a steep slope. */
+export const CAMERA_GROUND_MARGIN_M = 4;
+
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
 export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
 /** Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom. */
