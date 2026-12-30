@@ -1127,6 +1127,13 @@ button[title] {
 }
 
 /* Saturation from left to right, brightness from bottom to top. */
+.color-preview {
+  height: var(--touch);
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--color);
+}
+
 .color-map {
   position: relative;
   height: 220px;

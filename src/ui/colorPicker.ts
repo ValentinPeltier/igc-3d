@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import { createButton, createElement, setLabel } from './dom';
 import { fromHex, type Hsv, readHex, toHex } from './hsv';
 import { createPhotoPicker } from './photoPicker';
-import { createPopup, showPopup } from './popup';
+import { addConfirmation, createPopup, showPopup } from './popup';
 
 const KEY_STEP = 0.02;
 const KEY_MOVES: Partial<Record<string, readonly [saturation: number, brightness: number]>> = {
@@ -21,12 +21,13 @@ const limit = (value: number) => Math.min(Math.max(value, 0), 1);
 export class ColorPicker {
   readonly element = createElement('div', 'color');
   private readonly panel = createElement('div', 'color-panel');
+  private readonly preview = createElement('div', 'color-preview');
   private readonly map = createElement('div', 'color-map');
   private readonly hue = createElement('input', 'color-hue');
   private readonly code = createElement('input', 'settings-input color-code');
   private color: Hsv = { hue: 0, saturation: 0, brightness: 0 };
 
-  /** `onChange` is called once the user releases the color, not at each move. */
+  /** `onChange` is called once the user selects the color of the popup. */
   constructor(
     label: () => string,
     private readonly onChange: (hex: string) => void,
@@ -41,9 +42,8 @@ export class ColorPicker {
     codeField.append(this.code);
     const photo = createPhotoPicker((hex) => {
       this.setColor(hex);
-      this.commit();
     });
-    this.panel.append(this.map, this.hue, codeField, photo);
+    this.panel.append(this.preview, this.map, this.hue, codeField, photo);
     this.element.append(line);
     this.map.append(createElement('div', 'color-cursor'));
     this.listenToMap(label);
@@ -59,10 +59,18 @@ export class ColorPicker {
     this.show();
   }
 
+  /** Every way out but the button to select gives the previous color back. */
   private openPopup(title: string): void {
-    // The colors apply as soon as released: the button only closes the popup.
-    const popup = createPopup(title, t('common.select'));
-    popup.actions.firstElementChild!.classList.add('popup-confirm');
+    const popup = createPopup(title, t('common.close'));
+    let kept = this.color;
+    addConfirmation(popup, t('common.select'), () => {
+      kept = this.color;
+      this.onChange(toHex(this.color));
+    });
+    popup.dialog.addEventListener('close', () => {
+      this.color = kept;
+      this.show();
+    });
     popup.dialog.append(this.panel);
     showPopup(popup);
   }
@@ -80,7 +88,6 @@ export class ColorPicker {
         this.pick(event);
       }
     });
-    this.map.addEventListener('lostpointercapture', () => this.commit());
     this.map.addEventListener('keydown', (event) => {
       const move = KEY_MOVES[event.key];
       if (move) {
@@ -91,11 +98,6 @@ export class ColorPicker {
         });
       }
     });
-    this.map.addEventListener('keyup', (event) => {
-      if (KEY_MOVES[event.key]) {
-        this.commit();
-      }
-    });
   }
 
   private listenToHue(): void {
@@ -103,7 +105,6 @@ export class ColorPicker {
     this.hue.max = '360';
     setLabel(this.hue, () => t('settings.hue'));
     this.hue.addEventListener('input', () => this.change({ hue: Number(this.hue.value) }));
-    this.hue.addEventListener('change', () => this.commit());
   }
 
   private listenToCode(): void {
@@ -114,7 +115,6 @@ export class ColorPicker {
       const hex = readHex(this.code.value);
       if (hex) {
         this.setColor(hex);
-        this.commit();
       } else {
         this.show();
       }
@@ -132,10 +132,6 @@ export class ColorPicker {
   private change(part: Partial<Hsv>): void {
     this.color = { ...this.color, ...part };
     this.show();
-  }
-
-  private commit(): void {
-    this.onChange(toHex(this.color));
   }
 
   private show(): void {
