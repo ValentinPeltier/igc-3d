@@ -268,3 +268,20 @@ of the map is copied to a canvas, and the texts of the statistics and of the map
 licences require, are drawn over it from where they are on the page. The preloading of the tiles stops
 meanwhile, as its renderings would appear in the video. The former recording mode, which only hides the
 interface, is now named full screen.
+
+## Loading
+
+- `src/boot.ts` shows the welcome screen, its buttons off, then loads `main.ts` and CesiumJS. On a computer
+  slowed down 4 times with a 10 Mbit/s network, the title shows after 0.25 s instead of 1.8 s, and the
+  buttons work after 1.35 s instead of 1.6 s. Not measured on a phone.
+- CesiumJS is in its own file, which a new version of the site does not change unless it uses other parts of
+  it.
+- `@spz-loader/core`, a decoder of Gaussian splats that CesiumJS always bundles, is replaced by an empty
+  function: 90 KB less to download, compressed.
+- Only the files of CesiumJS that the site can load are copied, under a folder named after its version, so
+  that the browser can keep them. Check this list in `vite.config.ts` when using a new feature of CesiumJS,
+  or when upgrading it: a missing file only shows at run time.
+- Using `CesiumWidget` of `@cesium/engine` instead of `Viewer` would drop the widgets the site hides. Not
+  done: the type `Viewer` is used all over the code.
+- Cloudflare does not compress `.gltf` and `.igc` files by itself, hence their types in `public/_headers`.
+  Check after the first deployment that they arrive compressed.

@@ -7,7 +7,7 @@ The user interface is in French and English. Non-commercial use only.
 
 ## Setup
 
-Requires Node.js 20 or later.
+Requires Node.js 22.17 or later.
 
 ```bash
 npm install
@@ -24,6 +24,7 @@ No account, key or token is needed.
 | Photos of France | [IGN, Géoplateforme](https://cartes.gouv.fr/cgu/?lang=fr) | Tiles are exempt from the rate limits |
 | Weather of the flight | [Open-Meteo](https://open-meteo.com/en/terms) | Non-commercial use, below 10,000 requests a day |
 | Names of places | [OpenFreeMap](https://openfreemap.org/), from OpenStreetMap | No limit of requests |
+| Take-offs and landings, in France | [FFVL, on data.gouv.fr](https://www.data.gouv.fr/) | Licence Ouverte 2.0 |
 | Images elsewhere | [Mapterhorn](https://mapterhorn.com/attribution): Sentinel-2, 10 m per pixel, and swisstopo photos in Switzerland | Same as the terrain |
 
 These are free public services, without any guarantee of availability. Their credits must stay on the map.
@@ -50,7 +51,16 @@ These are free public services, without any guarantee of availability. Their cre
 | `src/playback` | Clock and playback controls |
 | `src/camera` | Camera modes and gestures |
 | `src/ui` | User interface |
-| `scripts` | Generator of the 3D model |
+| `src/video` | Video of the flight |
+| `src/boot.ts` | Shows the welcome screen while the 3D engine loads |
+| `public` | Files served as they are: 3D model, demo flight, headers of the hosting |
+| `scripts` | Generators of the 3D model and of the demo flight, and the stub of an unused decoder |
 | `tests` | Automated tests and sample files |
 
 `src/config.ts` holds every tunable value.
+
+## Hosting
+
+`dist/` is a static site, with no server code. For Cloudflare Pages: build command `npm run build`,
+output folder `dist`. `.node-version` chooses Node.js, and `public/_headers` sets the caching. The build is
+far from the limits of the free plan (25 MiB a file, 20,000 files). The site must be at the root of its domain.
