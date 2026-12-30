@@ -1,6 +1,8 @@
 import {
+  Cartesian2,
   Cartesian3,
   Color,
+  Ellipsoid,
   type Entity,
   JulianDate,
   LinearApproximation,
@@ -15,9 +17,15 @@ import {
   TimeInterval,
   TimeIntervalCollection,
   Transforms,
+  type PerspectiveFrustum,
   type Viewer,
 } from 'cesium';
-import { DEFAULT_MODEL_LOOK, PARAGLIDER_MIN_PIXEL_SIZE } from '../config';
+import {
+  DEFAULT_MODEL_LOOK,
+  FOLLOW_TARGET_HEIGHT_M,
+  PARAGLIDER_MIN_PIXEL_SIZE,
+  PARAGLIDER_RADIUS_M,
+} from '../config';
 import type { Flight } from '../igc/types';
 import { findDirections } from './flightDirection';
 
@@ -82,6 +90,37 @@ export class Paraglider {
     return orientation
       ? Matrix3.getColumn(Matrix3.fromQuaternion(orientation), 0, new Cartesian3())
       : null;
+  }
+
+  /**
+   * Point that the camera looks at from a distance: the lines, as high as they are drawn. Undefined out of
+   * the time of the flight.
+   */
+  findTarget(time: JulianDate, distanceM: number): Cartesian3 | undefined {
+    const position = this.entity?.position?.getValue(time);
+    if (!position || !this.look.showsModel) {
+      return position;
+    }
+    const up = Ellipsoid.WGS84.geodeticSurfaceNormal(position);
+    const height = FOLLOW_TARGET_HEIGHT_M * this.findDrawnScale(distanceM);
+    return Cartesian3.add(position, Cartesian3.multiplyByScalar(up, height, up), up);
+  }
+
+  /** From far away, CesiumJS enlarges the model to its minimum size in pixels. */
+  private findDrawnScale(distanceM: number): number {
+    const { camera, scene } = this.viewer;
+    const { width, height, clientWidth } = scene.canvas;
+    const { x, y } = (camera.frustum as PerspectiveFrustum).getPixelDimensions(
+      width,
+      height,
+      Math.max(distanceM - PARAGLIDER_RADIUS_M, 1),
+      width / clientWidth,
+      new Cartesian2(),
+    );
+    const minScale = this.look.scalesModel
+      ? (PARAGLIDER_MIN_PIXEL_SIZE * Math.max(x, y)) / (2 * PARAGLIDER_RADIUS_M)
+      : 0;
+    return (this.look.modelSize / 100) * Math.max(minScale, 1);
   }
 
   /** Without the model, the paraglider is a point. */

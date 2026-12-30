@@ -22,8 +22,18 @@ import {
   turnBetween,
 } from './fingers';
 
-/** `follow` only adds the zoom with one finger, and `free` handles all the touches. */
-export type TouchMode = 'off' | 'follow' | 'free';
+/**
+ * `follow` only adds the zoom with one finger, `pilot` handles the zooms, and `free` handles all the
+ * touches.
+ */
+export type TouchMode = 'off' | 'follow' | 'pilot' | 'free';
+
+/** Runs the zooms that depend on the view. */
+export interface TouchZooms {
+  runFree: (zoom: () => void) => void;
+  /** `factor` is under 1 to get closer. */
+  zoomPilot: (factor: number) => void;
+}
 
 const DOUBLE_TAP_MAX_DELAY_MS = 300;
 const DOUBLE_TAP_MAX_DISTANCE_PX = 40;
@@ -46,12 +56,11 @@ interface Pair {
 
 /**
  * Touch gestures of a map: one finger moves, two fingers zoom, turn and tilt, and a double tap
- * followed by a slide zooms with one finger. `runFreeZoom` runs the zooms of the free
- * camera. Returns the function that changes the mode.
+ * followed by a slide zooms with one finger. Returns the function that changes the mode.
  */
 export function createTouchGestures(
   viewer: Viewer,
-  runFreeZoom: (zoom: () => void) => void,
+  { runFree, zoomPilot }: TouchZooms,
 ): (mode: TouchMode) => void {
   const { canvas, camera, scene } = viewer;
   const fingers = new Map<number, Finger>();
@@ -110,8 +119,8 @@ export function createTouchGestures(
     if (mode === 'free' || isZooming) {
       event.stopPropagation();
     }
-    if (mode === 'free' && !isZooming) {
-      panAnchor = fingers.size === 1 ? findGround(finger) : null;
+    if (mode !== 'follow' && !isZooming) {
+      panAnchor = mode === 'free' && fingers.size === 1 ? findGround(finger) : null;
       pair = null;
       if (fingers.size === 2) {
         startPair();
@@ -126,7 +135,7 @@ export function createTouchGestures(
     }
     const finger = readFinger(event);
     fingers.set(event.pointerId, finger);
-    if (mode !== 'free' && !isZooming) {
+    if (mode !== 'free' && !isZooming && !pair) {
       return;
     }
     event.stopPropagation();
@@ -169,8 +178,10 @@ export function createTouchGestures(
       const distance = Cartesian3.magnitude(camera.position);
       const scale = Math.max(factor, TOUCH_MIN_DISTANCE_M / distance);
       camera.position = Cartesian3.multiplyByScalar(camera.position, scale, new Cartesian3());
+    } else if (mode === 'pilot') {
+      zoomPilot(factor);
     } else {
-      runFreeZoom(() => zoomTo(viewer, findGround(findCenter(canvas)), factor));
+      runFree(() => zoomTo(viewer, findGround(findCenter(canvas)), factor));
     }
   };
 
@@ -179,13 +190,15 @@ export function createTouchGestures(
     if (!a || !b || fingers.size !== 2) {
       return;
     }
-    current.gesture ??= recognizePair(current.start, [a, b]);
     const now = measurePair(a, b);
-    if (current.gesture === 'tilt') {
+    const factor = (current.last.gap / now.gap) ** TOUCH_PINCH_POWER;
+    current.gesture ??= recognizePair(current.start, [a, b]);
+    if (mode === 'pilot') {
+      zoomPilot(factor);
+    } else if (current.gesture === 'tilt') {
       tilt(viewer, findGround(findCenter(canvas)), current.last.middle.y - now.middle.y);
     } else if (current.gesture === 'transform') {
-      const factor = (current.last.gap / now.gap) ** TOUCH_PINCH_POWER;
-      runFreeZoom(() => zoomTo(viewer, current.anchor, factor));
+      runFree(() => zoomTo(viewer, current.anchor, factor));
       if (current.isTurning) {
         turnAround(viewer, current.anchor, turnBetween(current.last.angle, now.angle));
       }

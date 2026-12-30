@@ -80,11 +80,13 @@ function start(): void {
 function startApp(map: HTMLElement, notifications: Notifications): void {
   const viewer = createMap(map, notifications);
   pauseBehindPages(viewer);
-  const cameraModes = new CameraModes(viewer, createGestures(viewer));
+  const paraglider = new Paraglider(viewer);
+  const cameraModes = new CameraModes(viewer, createGestures(viewer), (time, distanceM) =>
+    paraglider.findTarget(time, distanceM),
+  );
   const player = new Player(viewer);
   const settings = new SettingsStore(localStorage);
   const track = new Track(viewer, settings.get().trackMode);
-  const paraglider = new Paraglider(viewer);
   paraglider.setLook(settings.get());
   settings.onChange((changed) => {
     if (changed.has('showsModel') || changed.has('scalesModel') || changed.has('modelSize')) {

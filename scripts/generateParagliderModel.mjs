@@ -199,9 +199,10 @@ const nodes = {
   helmet: groupByMaterial(headParts.filter(isShell)),
 };
 
-// The origin is under the feet, so that the pilot stands on the ground at take-off and landing.
+// The origin is where the track reaches the pilot: at the middle of the back, above the feet.
+const TRACK_HEIGHT = 0.55;
 const lowest = Math.min(...bootParts.flatMap(({ mesh }) => mesh.positions.map((point) => point[1])));
-const offset = [0, -lowest, 0];
+const offset = [0, -lowest - TRACK_HEIGHT, 0];
 const eyes = add(EYES, offset);
 
 mkdirSync(new URL('.', OUTPUT), { recursive: true });

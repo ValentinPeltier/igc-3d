@@ -107,7 +107,12 @@ All of these come from the owner and are not in the plan.
   `src/config.ts`, which are now the default values.
 - The model is a JSON file with its colors in named materials, so `src/map/paragliderModel.ts` changes
   them without a 3D library.
-- The pilot view keeps the horizon level and hides the head. The camera only turns.
+- The pilot view keeps the horizon level and hides the head. The camera only
+  turns, and its zoom changes the angle of view, because the eyes cannot move away from the pilot.
+- The origin of the model is at the middle of the back of the pilot, where the owner wants the track to arrive.
+  The feet are therefore a little under the track.
+- The camera looks at the lines, not at the pilot (`Paraglider.findTarget`). CesiumJS enlarges the model from
+  far away, so the height of that point follows the size drawn, and moves when the user zooms.
 - The altitude profile zooms with a pinch or the wheel. Shift + wheel moves it, and a double click
   shows the whole flight again.
 - The model was redrawn a second time, much more realistic, with a classic seated harness instead of

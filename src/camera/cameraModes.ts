@@ -1,10 +1,13 @@
 import {
+  CallbackPositionProperty,
   Cartesian3,
   ConstantProperty,
+  Color,
   type Entity,
   HeadingPitchRange,
   Matrix4,
   ScreenSpaceEventType,
+  type JulianDate,
   type Viewer,
 } from 'cesium';
 import { FOLLOW_VIEW_OFFSET, TOUCH_MIN_DISTANCE_M } from '../config';
@@ -14,11 +17,16 @@ import { PilotView } from './pilotView';
 export const CAMERA_MODES = ['follow', 'pilot', 'free'] as const;
 export type CameraMode = (typeof CAMERA_MODES)[number];
 
+/** Finds what the camera looks at on the paraglider, from a distance in metres. */
+export type FindTarget = (time: JulianDate, distanceM: number) => Cartesian3 | undefined;
+
 /** Switches between a camera that follows the paraglider, the eyes of the pilot and a free camera. */
 export class CameraModes {
   private mode: CameraMode = 'follow';
   private paraglider: Entity | undefined;
-  /** Place of the camera around the paraglider: metres to the east, to the north and up. */
+  /** What the camera follows: a point of the paraglider, which depends on the zoom. */
+  private readonly target: Entity;
+  /** Place of the camera around the target: metres to the east, to the north and up. */
   private offset = createFirstOffset();
   private readonly pilotView: PilotView;
   private readonly listeners = new Set<() => void>();
@@ -26,7 +34,16 @@ export class CameraModes {
   constructor(
     private readonly viewer: Viewer,
     private readonly gestures: Gestures,
+    private readonly findTarget: FindTarget,
   ) {
+    // Cesium only follows what is drawn on the map: an invisible point is enough.
+    this.target = viewer.entities.add({
+      point: { color: Color.TRANSPARENT },
+      position: new CallbackPositionProperty(
+        (time) => time && this.findTarget(time, this.measureDistance()),
+        false,
+      ),
+    });
     this.pilotView = new PilotView(viewer);
     // By default, a double click makes Cesium follow whatever is under the mouse.
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
@@ -39,6 +56,7 @@ export class CameraModes {
   setParaglider(entity: Entity): void {
     this.paraglider = entity;
     this.offset = createFirstOffset();
+    this.pilotView.resetZoom();
     this.changeMode('follow');
   }
 
@@ -74,7 +92,7 @@ export class CameraModes {
       this.startFreeZoom();
     }
     if (mode === 'pilot' && this.paraglider) {
-      this.gestures.disableTouch();
+      this.gestures.applyPilotGestures((factor) => this.pilotView.zoom(factor));
       this.pilotView.start(this.paraglider);
     }
     for (const listener of this.listeners) {
@@ -97,36 +115,46 @@ export class CameraModes {
 
   /** Remembers the place of the camera around the paraglider, before it leaves it. */
   private saveOffset(): void {
-    const { camera } = this.viewer;
     if (this.mode === 'free') {
       const distance = Math.max(this.gestures.freeZoom.stop(), TOUCH_MIN_DISTANCE_M);
       const scale = distance / Cartesian3.magnitude(this.offset);
       Cartesian3.multiplyByScalar(this.offset, scale, this.offset);
-    } else if (this.mode === 'follow' && !Matrix4.equals(camera.transform, Matrix4.IDENTITY)) {
-      // Cesium starts to follow at the next frame only: before it, the position is that on the Earth.
-      Cartesian3.clone(camera.position, this.offset);
+    } else if (this.isFollowing()) {
+      Cartesian3.clone(this.viewer.camera.position, this.offset);
     }
+  }
+
+  /** Cesium starts to follow at the next frame only: before it, the camera has its position on the Earth. */
+  private isFollowing(): boolean {
+    return (
+      this.mode === 'follow' &&
+      !Matrix4.equals(this.viewer.camera.transform, Matrix4.IDENTITY)
+    );
+  }
+
+  private measureDistance(): number {
+    return Cartesian3.magnitude(this.isFollowing() ? this.viewer.camera.position : this.offset);
   }
 
   private startFreeZoom(): void {
     const distance = Cartesian3.magnitude(this.offset);
-    this.gestures.freeZoom.start(distance, () => this.findParaglider());
+    this.gestures.freeZoom.start(distance, () => this.locateTarget());
   }
 
-  private findParaglider(): Cartesian3 | undefined {
-    return this.paraglider?.position?.getValue(this.viewer.clock.currentTime);
+  private locateTarget(): Cartesian3 | undefined {
+    return this.findTarget(this.viewer.clock.currentTime, this.measureDistance());
   }
 
   private follow(): void {
-    if (this.paraglider) {
-      this.paraglider.viewFrom = new ConstantProperty(this.offset.clone());
-    }
-    this.viewer.trackedEntity = this.paraglider;
+    // Following the same point again would keep the previous place of the camera.
+    this.viewer.trackedEntity = undefined;
+    this.target.viewFrom = new ConstantProperty(this.offset.clone());
+    this.viewer.trackedEntity = this.paraglider && this.target;
   }
 
   /** Turns the free camera to the paraglider, from a place around it. */
   private lookFrom(offset: Cartesian3 | HeadingPitchRange): void {
-    const position = this.findParaglider();
+    const position = this.locateTarget();
     if (position) {
       this.viewer.camera.lookAt(position, offset);
       this.viewer.camera.lookAtTransform(Matrix4.IDENTITY);

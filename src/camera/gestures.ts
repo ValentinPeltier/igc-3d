@@ -25,8 +25,8 @@ export interface Gestures {
   applyFollowGestures: () => void;
   /** The camera can move: a drag of the mouse turns it, and one finger moves it as on a map. */
   applyFreeGestures: () => void;
-  /** Leaves the touches to someone else, such as the pilot view. */
-  disableTouch: () => void;
+  /** The fingers only zoom: the pilot view does the rest. `zoom` receives a factor, under 1 to get closer. */
+  applyPilotGestures: (zoom: (factor: number) => void) => void;
 }
 
 /** Prepares the gestures of the map. Must be called before any other change to the controller. */
@@ -40,9 +40,11 @@ export function createGestures(viewer: Viewer): Gestures {
   viewer.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   const freeZoom = new FreeZoom(viewer);
-  const setTouchMode: (mode: TouchMode) => void = createTouchGestures(viewer, (zoom) =>
-    freeZoom.measure(zoom),
-  );
+  let zoomPilot: (factor: number) => void = () => undefined;
+  const setTouchMode: (mode: TouchMode) => void = createTouchGestures(viewer, {
+    runFree: (zoom) => freeZoom.measure(zoom),
+    zoomPilot: (factor) => zoomPilot(factor),
+  });
 
   return {
     freeZoom,
@@ -62,8 +64,9 @@ export function createGestures(viewer: Viewer): Gestures {
       controller.zoomEventTypes = [CameraEventType.WHEEL, CameraEventType.RIGHT_DRAG];
       setTouchMode('free');
     },
-    disableTouch() {
-      setTouchMode('off');
+    applyPilotGestures(zoom) {
+      zoomPilot = zoom;
+      setTouchMode('pilot');
     },
   };
 }

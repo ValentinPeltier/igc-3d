@@ -55,13 +55,20 @@ export const MAX_AUTO_OFFSET_M = 150;
 export const MANUAL_OFFSET_MIN_M = -300;
 export const MANUAL_OFFSET_MAX_M = 300;
 
-/** Camera position when following starts, in metres relative to the paraglider. */
+/**
+ * What the camera looks at, in metres above the origin of the 3D model at its real size: the lines, halfway
+ * between the pilot and the sail.
+ */
+export const FOLLOW_TARGET_HEIGHT_M = 3;
+/** Camera position when following starts, in metres relative to that point. */
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
-export const PILOT_EYES = { forward: -0.18, up: 1.094 } as const;
-/** Angle seen by the pilot along the longest side of the screen. */
-export const PILOT_FIELD_OF_VIEW_DEG = 80;
+export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
+/** Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom. */
+export const PILOT_FIELD_OF_VIEW_DEG = { start: 80, min: 15, max: 120 } as const;
+/** Movement of the wheel, in pixels, that makes this angle 2.7 times wider. */
+export const PILOT_WHEEL_ZOOM_PX = 700;
 /** In the pilot view, the track stops this long behind the pilot, in seconds. */
 export const PILOT_TRACK_GAP_S = 1;
 /** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
@@ -78,6 +85,8 @@ export const DEFAULT_COLORS: ParagliderColors = {
   clothesColor: '#b91c1c',
 };
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
+/** Radius of the sphere around the 3D model, in metres. */
+export const PARAGLIDER_RADIUS_M = 6.4;
 /**
  * The 3D model until the user changes it: shown, kept visible from far away, and at its real size.
  * The size is a percentage.
