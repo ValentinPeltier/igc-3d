@@ -41,6 +41,12 @@ export const HARNESSES: readonly HarnessModel[] = [
     ],
   },
   {
+    id: 'neo-string-3',
+    kind: 'seated',
+    name: 'Neo String 3.0',
+    colorways: [{ id: 'standard', name: 'Standard', colors: { harnessShell: '#e6e8ec', harnessTrim: '#a7abb2' } }],
+  },
+  {
     id: 'supair-access-3',
     kind: 'seated',
     name: 'Supair Access 3',

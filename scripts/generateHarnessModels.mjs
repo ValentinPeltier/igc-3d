@@ -5,6 +5,7 @@ import { createGltf } from './paraglider/gltf.mjs';
 import { around, build, createGlove, groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
 import { PODS } from './paraglider/harnesses/pods.mjs';
 import { SEATED } from './paraglider/harnesses/seated.mjs';
+import { STRINGS } from './paraglider/harnesses/strings.mjs';
 import { podBody, rig } from './paraglider/harnesses/common.mjs';
 import {
   boots,
@@ -104,9 +105,9 @@ function createBody(scene, { shell, hasLegs }, { jacket }) {
   ].map(wear);
 }
 
-function createHarness(scene, { shell, hasLegs, regions, material, details, bounds = SEATED_BOUNDS }, body) {
+function createHarness(scene, { shell, hasLegs, regions, material, details, bounds = SEATED_BOUNDS, cell = 0.0125 }, body) {
   const { jacket } = body;
-  const fabrics = build(scene, shell, bounds, 0.0125, {
+  const fabrics = build(scene, shell, bounds, cell, {
     cover: hasLegs ? union(jacket, trousers) : jacket,
     regions,
     material,
@@ -132,7 +133,7 @@ function createMaterials(colors, parts) {
 }
 
 mkdirSync(OUTPUT, { recursive: true });
-for (const harness of [...PODS, ...SEATED]) {
+for (const harness of [...PODS, ...SEATED, ...STRINGS]) {
   const { id, shell, hasLegs } = harness;
   // The pod of a cocoon goes with a pilot who leans back.
   const body = hasLegs ? { jacket, lean: (point) => point, headShift: [0, 0, 0] } : podBody;
