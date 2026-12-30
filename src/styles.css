@@ -1339,7 +1339,7 @@ button[title] {
 }
 
 .about-devices {
-  align-self: flex-start;
+  justify-self: start;
 }
 
 .about-link {

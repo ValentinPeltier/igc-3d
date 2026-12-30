@@ -81,7 +81,9 @@ export function describeControls(): HTMLElement[] {
     chosenDevice = choice;
     write(choice);
   });
-  return [picker, groups];
+  const header = createElement('div', 'about-introduction');
+  header.append(picker, createElement('p', 'about-text', t('about.guide.byView')));
+  return [header, groups];
 }
 
 const detectDevice = (): Device => (matchMedia('(pointer: coarse)').matches ? 'mobile' : 'computer');
