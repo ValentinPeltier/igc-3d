@@ -1,17 +1,46 @@
 import { createIcon, type IconName } from './icons';
 import { UI_REFRESH_HZ } from '../config';
+import { onLanguageChange } from '../i18n';
 
 const NO_BREAK_SPACE = '\u00A0';
+
+/** A text that never changes, or a function that gives it in the current language. */
+export type Text = string | (() => string);
+
+const translated = new Map<Node, () => void>();
+onLanguageChange(() => {
+  for (const [node, write] of translated) {
+    if (node.isConnected) {
+      write();
+    } else {
+      // It left the page, as a closed message does.
+      translated.delete(node);
+    }
+  }
+});
+
+/** Writes the text of a node now, then after each change of language. A node has one such function. */
+export function keepTranslated(node: Node, write: () => void): void {
+  translated.set(node, write);
+  write();
+}
 
 /** Creates an element with a class and a text. */
 export function createElement<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string,
-  text = '',
+  text: Text = '',
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
   element.className = className;
-  element.textContent = text;
+  if (typeof text === 'string') {
+    element.textContent = text;
+  } else {
+    // Its own node: other elements can follow the text.
+    const node = document.createTextNode('');
+    keepTranslated(node, () => (node.data = text()));
+    element.append(node);
+  }
   return element;
 }
 
@@ -25,7 +54,7 @@ export function setText(element: HTMLElement, text: string): void {
 /** Creates a button with a text or a symbol. */
 export function createButton(
   className: string,
-  text: string,
+  text: Text,
   onClick: () => void,
 ): HTMLButtonElement {
   const button = createElement('button', className, text);
@@ -35,9 +64,12 @@ export function createButton(
 }
 
 /** Names an element that shows a symbol, for screen readers and as a tooltip. */
-export function setLabel(element: HTMLElement, label: string): void {
-  element.setAttribute('aria-label', label);
-  element.title = label;
+export function setLabel(element: HTMLElement, label: Text): void {
+  keepTranslated(element, () => {
+    const text = typeof label === 'string' ? label : label();
+    element.setAttribute('aria-label', text);
+    element.title = text;
+  });
 }
 
 /** Joins a number and its unit so that they stay on the same line. */
@@ -60,7 +92,7 @@ export function throttleRefresh(action: () => void): () => void {
 /** Creates a button that only shows an icon, named by its label. */
 export function createIconButton(
   icon: IconName,
-  label: string,
+  label: Text,
   onClick: () => void,
 ): HTMLButtonElement {
   const button = createButton('control-button', '', onClick);

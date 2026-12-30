@@ -8,13 +8,13 @@ import {
   MODEL_SIZES,
   SHOWS_CLOUDS,
 } from '../config';
-import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n';
+import { formatNumber, getLanguage, type Language, LANGUAGES, onLanguageChange, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
 import type { SettingKey, Settings, SettingsStore } from '../settings';
 import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
-import { createElement, createIconButton, withUnit } from './dom';
+import { createElement, createIconButton, keepTranslated, type Text, withUnit } from './dom';
 import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage, createSection } from './page';
 import { SunChart } from './sunChart';
@@ -47,8 +47,8 @@ interface Slider {
   /** Values of the positions of the slider, when they are not evenly spaced. */
   values?: readonly number[];
   key: NumberKey;
-  label: string;
-  help?: string;
+  label: Text;
+  help?: Text;
   min: number;
   max: number;
   format: (value: number) => string;
@@ -81,31 +81,41 @@ export function createSettingsPage(
   store: SettingsStore,
   actions: SettingsActions,
 ): SettingsPage {
-  const { dialog, content } = createPage(parent, 'settings', t('settings.title'));
+  const { dialog, content } = createPage(parent, 'settings', () => t('settings.title'));
   const offset = createOffsetField(actions.changeOffset);
   const language = createLanguageField(actions.changeLanguage);
   const appearance = [
-    createColorField(store, 'sailColor', t('settings.sailColor')),
-    createColorField(store, 'harnessColor', t('settings.harnessColor')),
-    createColorField(store, 'helmetColor', t('settings.helmetColor')),
-    createColorField(store, 'clothesColor', t('settings.clothesColor')),
+    createColorField(store, 'sailColor', () => t('settings.sailColor')),
+    createColorField(store, 'harnessColor', () => t('settings.harnessColor')),
+    createColorField(store, 'helmetColor', () => t('settings.helmetColor')),
+    createColorField(store, 'clothesColor', () => t('settings.clothesColor')),
   ];
   const model = [
-    createSwitchField(store, 'showsModel', t('settings.showModel'), t('settings.showModelHelp')),
-    createSwitchField(store, 'scalesModel', t('settings.scaleModel'), t('settings.scaleModelHelp')),
+    createSwitchField(
+      store,
+      'showsModel',
+      () => t('settings.showModel'),
+      () => t('settings.showModelHelp'),
+    ),
+    createSwitchField(
+      store,
+      'scalesModel',
+      () => t('settings.scaleModel'),
+      () => t('settings.scaleModelHelp'),
+    ),
     createSliderField(store, {
       key: 'modelSize',
-      label: t('settings.modelSize'),
-      help: t('settings.modelSizeHelp'),
+      label: () => t('settings.modelSize'),
+      help: () => t('settings.modelSizeHelp'),
       min: 0,
       max: MODEL_SIZES.length - 1,
       values: MODEL_SIZES,
-      format: formatWithUnit(t('units.percent')),
+      format: formatWithUnit(() => t('units.percent')),
       isUseful: ({ showsModel }) => showsModel,
     }),
   ];
   const places = PLACE_KEYS.map((key) =>
-    createSwitchField(store, key, t(`settings.placeKinds.${key}`)),
+    createSwitchField(store, key, () => t(`settings.placeKinds.${key}`)),
   );
   const sunChart = new SunChart(({ position, season }) =>
     store.update({ sunPosition: position, sunSeason: season }),
@@ -115,8 +125,8 @@ export function createSettingsPage(
     createSwitchField(
       store,
       'usesFlightTime',
-      t('settings.flightTimeLight'),
-      t('settings.flightTimeLightHelp'),
+      () => t('settings.flightTimeLight'),
+      () => t('settings.flightTimeLightHelp'),
     ),
     createSunField(store, sunChart),
   ];
@@ -125,54 +135,54 @@ export function createSettingsPage(
     createSwitchField(
       store,
       'startsAtTakeoff',
-      t('settings.startAtTakeoff'),
-      t('settings.startAtTakeoffHelp'),
+      () => t('settings.startAtTakeoff'),
+      () => t('settings.startAtTakeoffHelp'),
     ),
     createSwitchField(
       store,
       'stopsAtLanding',
-      t('settings.stopAtLanding'),
-      t('settings.stopAtLandingHelp'),
+      () => t('settings.stopAtLanding'),
+      () => t('settings.stopAtLandingHelp'),
     ),
     createSliderField(store, {
       key: 'pathSeconds',
-      label: t('settings.pathSmoothing'),
-      help: t('settings.pathSmoothingHelp'),
+      label: () => t('settings.pathSmoothing'),
+      help: () => t('settings.pathSmoothingHelp'),
       min: 0,
       max: 8,
-      format: formatWithUnit(t('units.second')),
+      format: formatWithUnit(() => t('units.second')),
     }),
     createSliderField(store, {
       key: 'pathMaxShiftM',
-      label: t('settings.pathMaxShift'),
-      help: t('settings.pathMaxShiftHelp'),
+      label: () => t('settings.pathMaxShift'),
+      help: () => t('settings.pathMaxShiftHelp'),
       min: 1,
       max: 15,
-      format: formatWithUnit(t('units.metre')),
+      format: formatWithUnit(() => t('units.metre')),
       isUseful: ({ pathSeconds }) => pathSeconds > 0,
     }),
     createSwitchField(
       store,
       'fixesSpikes',
-      t('settings.fixSpikes'),
-      t('settings.fixSpikesHelp'),
+      () => t('settings.fixSpikes'),
+      () => t('settings.fixSpikesHelp'),
     ),
     createSliderField(store, {
       key: 'spikeMinSpeedChange',
-      label: t('settings.spikeThreshold'),
-      help: t('settings.spikeThresholdHelp'),
+      label: () => t('settings.spikeThreshold'),
+      help: () => t('settings.spikeThresholdHelp'),
       min: 3,
       max: 20,
-      format: formatWithUnit(t('units.metrePerSecond')),
+      format: formatWithUnit(() => t('units.metrePerSecond')),
       isUseful: ({ fixesSpikes }) => fixesSpikes,
     }),
   ];
 
   const resets: Field[] = [];
   const addSection = (name: keyof typeof SECTION_KEYS, elements: HTMLElement[]) => {
-    const reset = createResetButton(store, t(`settings.${name}`), SECTION_KEYS[name]);
+    const reset = createResetButton(store, () => t(`settings.${name}`), SECTION_KEYS[name]);
     resets.push(reset);
-    content.append(createSection(t(`settings.${name}`), elements, reset.element));
+    content.append(createSection(() => t(`settings.${name}`), elements, reset.element));
   };
   content.append(language);
   addSection('appearance', [...appearance, ...model].map((field) => field.element));
@@ -186,6 +196,7 @@ export function createSettingsPage(
     }
   };
   store.onChange(refresh);
+  onLanguageChange(refresh);
   refresh();
   // The offset belongs to one flight: it appears once there is one.
   offset.element.hidden = true;
@@ -202,11 +213,13 @@ export function createSettingsPage(
 /** Button that resets one section. It is off while there is nothing to reset. */
 function createResetButton(
   store: SettingsStore,
-  section: string,
+  section: () => string,
   keys: readonly SettingKey[],
 ): Field {
-  const element = createIconButton('reset', t('settings.reset', { section }), () =>
-    confirmReset(section, () => store.reset(keys)),
+  const element = createIconButton(
+    'reset',
+    () => t('settings.reset', { section: section() }),
+    () => confirmReset(section(), () => store.reset(keys)),
   );
   element.classList.add('page-section-action');
   return {
@@ -230,7 +243,7 @@ function keysOf<T extends object>(values: T): (keyof T)[] {
 }
 
 /** Creates a line with its label on the left and its control on the right. */
-function createField(label: string, control: HTMLElement, help = ''): HTMLElement {
+function createField(label: Text, control: HTMLElement, help: Text = ''): HTMLElement {
   const field = createElement('label', 'settings-field');
   const text = createElement('span', 'settings-field-text', label);
   if (help) {
@@ -240,15 +253,15 @@ function createField(label: string, control: HTMLElement, help = ''): HTMLElemen
   return field;
 }
 
-function createColorField(store: SettingsStore, key: ColorKey, label: string): Field {
+function createColorField(store: SettingsStore, key: ColorKey, label: () => string): Field {
   const picker = new ColorPicker(label, (hex) => store.update({ [key]: hex }));
   return { element: picker.element, refresh: () => picker.setColor(store.get()[key]) };
 }
 
 function createSunField(store: SettingsStore, chart: SunChart): Field {
   const element = createElement('div', 'settings-field');
-  const text = createElement('span', 'settings-field-text', t('settings.sunPosition'));
-  text.append(createElement('small', 'settings-field-help', t('settings.sunPositionHelp')));
+  const text = createElement('span', 'settings-field-text', () => t('settings.sunPosition'));
+  text.append(createElement('small', 'settings-field-help', () => t('settings.sunPositionHelp')));
   element.append(text, chart.element);
   return {
     element,
@@ -300,8 +313,8 @@ function createSwitchField(
     | 'startsAtTakeoff'
     | 'stopsAtLanding'
     | 'usesFlightTime',
-  label: string,
-  help = '',
+  label: Text,
+  help: Text = '',
 ): Field {
   const input = createElement('input', 'settings-switch');
   input.type = 'checkbox';
@@ -318,8 +331,8 @@ function createSwitchField(
 function createTrackModeField(store: SettingsStore): Field {
   const { element, select } = createChoiceField(
     'track-mode',
-    t('settings.trackMode'),
-    TRACK_MODES.map((mode) => [mode, t(`settings.trackModes.${mode}`)]),
+    () => t('settings.trackMode'),
+    TRACK_MODES.map((mode) => [mode, () => t(`settings.trackModes.${mode}`)]),
     (trackMode) => store.update({ trackMode }),
   );
   return { element, refresh: () => select(store.get().trackMode) };
@@ -329,8 +342,8 @@ function createTrackModeField(store: SettingsStore): Field {
 function createComingWeatherField(): Field {
   const element = createElement('div', 'settings-field');
   element.append(
-    createElement('span', 'settings-field-text', t('settings.clouds')),
-    createElement('span', 'settings-soon', t('settings.comingSoon')),
+    createElement('span', 'settings-field-text', () => t('settings.clouds')),
+    createElement('span', 'settings-soon', () => t('settings.comingSoon')),
   );
   return { element, refresh: () => undefined };
 }
@@ -338,8 +351,8 @@ function createComingWeatherField(): Field {
 function createWeatherField(store: SettingsStore): Field {
   const { element, select } = createChoiceField(
     'weather',
-    t('settings.weather'),
-    WEATHER_CHOICES.map((choice) => [choice, t(`settings.weatherChoices.${choice}`)]),
+    () => t('settings.weather'),
+    WEATHER_CHOICES.map((choice) => [choice, () => t(`settings.weatherChoices.${choice}`)]),
     (weather) => store.update({ weather }),
   );
   return { element, refresh: () => select(store.get().weather) };
@@ -348,7 +361,7 @@ function createWeatherField(store: SettingsStore): Field {
 function createLanguageField(onChange: (language: Language) => void): HTMLElement {
   const { element, select } = createChoiceField(
     'language',
-    t('settings.language'),
+    () => t('settings.language'),
     LANGUAGES.map((language) => [language, LANGUAGE_NAMES[language]]),
     onChange,
   );
@@ -359,23 +372,23 @@ function createLanguageField(onChange: (language: Language) => void): HTMLElemen
 /** Creates a line where the user picks one of a few choices, all visible. */
 function createChoiceField<T extends string>(
   name: string,
-  label: string,
-  options: readonly (readonly [value: T, text: string])[],
+  label: () => string,
+  options: readonly (readonly [value: T, text: Text])[],
   onChange: (value: T) => void,
 ) {
   const element = createElement('div', 'settings-field');
   element.setAttribute('role', 'radiogroup');
-  element.setAttribute('aria-label', label);
+  keepTranslated(element, () => element.setAttribute('aria-label', label()));
   const choices = createElement('div', 'settings-choices');
   const radios = options.map(([value, text]) => {
     const choice = createElement('label', 'settings-choice');
     const radio = createElement('input', 'settings-radio');
     radio.type = 'radio';
     radio.name = name;
-    // Without this, Firefox restores the previous choice when the page is loaded again.
+    // Without this, Firefox restores the previous choice when the user loads the page again.
     radio.autocomplete = 'off';
     radio.addEventListener('change', () => onChange(value));
-    choice.append(radio, text);
+    choice.append(radio, createElement('span', '', text));
     choices.append(choice);
     return { value, radio };
   });
@@ -397,8 +410,8 @@ function findNearest(values: readonly number[], target: number): number {
 }
 
 /** Formats the value of a slider where 0 means that the feature is off. */
-function formatWithUnit(unit: string): (value: number) => string {
-  return (value) => (value === 0 ? t('settings.off') : withUnit(formatNumber(value, 0), unit));
+function formatWithUnit(unit: () => string): (value: number) => string {
+  return (value) => (value === 0 ? t('settings.off') : withUnit(formatNumber(value, 0), unit()));
 }
 
 function createOffsetField(onChange: (offsetM: number) => void) {
@@ -415,7 +428,11 @@ function createOffsetField(onChange: (offsetM: number) => void) {
     }
   });
   return {
-    element: createField(t('settings.altitudeOffset'), input, t('settings.altitudeOffsetHelp')),
+    element: createField(
+      () => t('settings.altitudeOffset'),
+      input,
+      () => t('settings.altitudeOffsetHelp'),
+    ),
     set: (offsetM: number) => {
       input.value = String(offsetM);
     },

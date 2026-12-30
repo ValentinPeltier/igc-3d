@@ -28,7 +28,7 @@ import {
   PLACES_REFRESH_MS,
   PLACES_RELOAD_DISTANCE_M,
 } from '../config';
-import { formatNumber, t } from '../i18n';
+import { formatNumber, onLanguageChange, t } from '../i18n';
 import { chooseLabels, type LabelBox, type LabelCandidate, overlaps } from './chooseLabels';
 import type { PlaceLoader } from './placeLoader';
 import { loadFlyingSites } from './flyingSites';
@@ -91,6 +91,7 @@ export class PlaceLabels {
     this.points = scene.primitives.add(new PointPrimitiveCollection()) as PointPrimitiveCollection;
     // Not during the rendering: the preloading of the tiles also renders other directions.
     clock.onTick.addEventListener(() => this.update());
+    onLanguageChange(() => this.reload());
   }
 
   setShown(isShown: boolean): void {

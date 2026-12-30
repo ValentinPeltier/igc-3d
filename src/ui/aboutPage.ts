@@ -1,5 +1,5 @@
 import { REPOSITORY_URL, SHOWS_CLOUDS } from '../config';
-import { type MessageKey, t } from '../i18n';
+import { type MessageKey, onLanguageChange, t } from '../i18n';
 import { createElement } from './dom';
 import { createGroundSample } from './groundSample';
 import { createPage, createSection } from './page';
@@ -23,20 +23,31 @@ const COPERNICUS_TERRAIN_NOTICE =
 
 /** Creates the page with the limits and the credits of the site. Returns the function that opens it. */
 export function createAboutPage(parent: HTMLElement): () => void {
-  const { dialog, content } = createPage(parent, 'about', t('about.title'));
+  const { dialog, content } = createPage(parent, 'about', () => t('about.title'));
+  let sections: HTMLElement[] = [];
+  const write = () => {
+    sections.forEach((section) => section.remove());
+    sections = describeApp();
+    content.append(...sections);
+  };
+  write();
+  onLanguageChange(write);
+  return () => dialog.showModal();
+}
+
+function describeApp(): HTMLElement[] {
   const introduction = createElement('div', 'about-introduction');
   introduction.append(
     createElement('p', 'about-purpose', t('about.purpose')),
     createElement('p', 'about-text', t(SHOWS_CLOUDS ? 'about.privacyWithWeather' : 'about.privacy')),
   );
-  content.append(
+  return [
     introduction,
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
     createSection(t('about.credits'), [listCredits()]),
     createSection(t('about.contribute'), [describeContribution()]),
-  );
-  return () => dialog.showModal();
+  ];
 }
 
 function describeContribution(): HTMLElement {

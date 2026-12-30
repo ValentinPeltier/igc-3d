@@ -224,9 +224,9 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - `src/i18n/fr.ts` is the reference: a text missing from `en.ts`, or left there by mistake, fails the type
   check. A test compares the parameters of the texts.
 - English uses the British formats: metric units, day before month and a 24-hour clock.
-- The texts are written once, so a new language loads the page again. The flight, its altitude offset and its
-  position are kept in `sessionStorage` meanwhile (`src/reloadState.ts`). A file of several megabytes can
-  exceed this storage: it must then be opened again.
+- A new language does not load the page again, at the request of the owner. The elements get a function that
+  gives their text (`keepTranslated` in `src/ui/dom.ts`), called again after each change. What also shows
+  numbers or dates listens to `onLanguageChange`. The names of the places are read again in the new language.
 - At the request of the owner, the welcome screen offers a gear and an "i" besides the files, for the
   settings and the About page. The control bar has the same two icons, on a second line on phones.
 

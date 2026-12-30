@@ -26,7 +26,7 @@ export class SeekSlider {
   constructor(private readonly player: Player) {
     this.slider.type = 'range';
     this.slider.step = 'any';
-    setLabel(this.slider, t('controls.seek'));
+    setLabel(this.slider, () => t('controls.seek'));
     this.element.append(this.upcoming, this.elapsed, this.slider, this.overview);
     this.listenToSlider();
     this.listenToPinch();

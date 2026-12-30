@@ -15,8 +15,8 @@ export class Notifications {
     const banner = createElement('div', 'notification notification-error');
     banner.setAttribute('role', 'alert');
     banner.append(
-      createElement('p', 'notification-text', t(message.key, message.params)),
-      createButton('notification-close', t('common.close'), () => banner.remove()),
+      createElement('p', 'notification-text', () => t(message.key, message.params)),
+      createButton('notification-close', () => t('common.close'), () => banner.remove()),
     );
     this.list.append(banner);
   }
@@ -29,7 +29,9 @@ export class Notifications {
     const banner = createElement('div', 'notification notification-warning');
     banner.setAttribute('role', 'status');
     for (const message of messages) {
-      banner.append(createElement('p', 'notification-text', t(message.key, message.params)));
+      banner.append(
+        createElement('p', 'notification-text', () => t(message.key, message.params)),
+      );
     }
     this.list.append(banner);
     setTimeout(() => banner.remove(), WARNING_DURATION_S * 1000);

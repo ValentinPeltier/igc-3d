@@ -1,12 +1,13 @@
 import { CAMERA_MODES, type CameraMode, type CameraModes } from '../camera/cameraModes';
 import { PLAYBACK_SPEEDS } from '../config';
-import { formatDate, formatTime, t } from '../i18n';
+import { formatDate, formatTime, onLanguageChange, t } from '../i18n';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
 import {
   createButton,
   createElement,
   createIconButton,
+  keepTranslated,
   setLabel,
   setText,
   throttleRefresh,
@@ -48,7 +49,7 @@ export function createControlBar(
   moment.append(time, date);
   const speedSelect = createSpeedSelect(player);
   const camera = createCameraSelect(cameraModes);
-  const recenter = createIconButton('recenter', t('controls.recenter'), actions.recenter);
+  const recenter = createIconButton('recenter', () => t('controls.recenter'), actions.recenter);
   const refreshRecenter = () => {
     recenter.hidden = cameraModes.getMode() !== 'free';
   };
@@ -56,13 +57,13 @@ export function createControlBar(
   const pages = createElement('div', 'control-pages');
   pages.append(
     createRecordButton(actions.toggleVideo),
-    createIconButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
-    createIconButton('settings', t('controls.settings'), actions.openSettings),
-    createIconButton('about', t('controls.about'), actions.openAbout),
+    createIconButton('otherFile', () => t('controls.otherFile'), actions.openFilePicker),
+    createIconButton('settings', () => t('controls.settings'), actions.openSettings),
+    createIconButton('about', () => t('controls.about'), actions.openAbout),
   );
 
   bar.append(
-    createIconButton('restart', t('controls.restart'), () => player.restart()),
+    createIconButton('restart', () => t('controls.restart'), () => player.restart()),
     playButton,
     seekSlider.element,
     moment,
@@ -71,7 +72,7 @@ export function createControlBar(
     recenter,
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
-    createIconButton('fullscreen', t('controls.fullscreen'), actions.startFullscreenMode),
+    createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
     pages,
   );
   parent.append(bar);
@@ -82,12 +83,13 @@ export function createControlBar(
   };
   const refreshState = () => {
     playButton.replaceChildren(createIcon(player.isPlaying() ? 'pause' : 'play'));
-    setLabel(playButton, t(player.isPlaying() ? 'controls.pause' : 'controls.play'));
+    setLabel(playButton, () => t(player.isPlaying() ? 'controls.pause' : 'controls.play'));
     speedSelect.value = String(player.speed());
     refreshPosition();
   };
 
   player.onChange(refreshState);
+  onLanguageChange(refreshPosition);
   player.onTick(throttleRefresh(refreshPosition));
   cameraModes.onChange(camera.refresh);
   cameraModes.onChange(refreshRecenter);
@@ -100,7 +102,9 @@ export function createControlBar(
   return {
     setFlight(flight, isSameFlight) {
       bar.hidden = false;
-      date.textContent = flight.hasDate ? formatDate(flight.startMs) : '';
+      keepTranslated(date, () =>
+        setText(date, flight.hasDate ? formatDate(flight.startMs) : ''),
+      );
       seekSlider.setFlight(flight, isSameFlight);
       refreshState();
       camera.refresh();
@@ -115,7 +119,7 @@ function createRecordButton(toggle: ControlBarActions['toggleVideo']): HTMLButto
   const show = (isRecording: boolean) => {
     button.classList.toggle('is-recording', isRecording);
     button.replaceChildren(createIcon(isRecording ? 'stop' : 'record'));
-    setLabel(button, t(isRecording ? 'controls.stopVideo' : 'controls.recordVideo'));
+    setLabel(button, () => t(isRecording ? 'controls.stopVideo' : 'controls.recordVideo'));
   };
   show(false);
   return button;
@@ -135,7 +139,7 @@ function createToggleButton(
   let isShown = isShownAtStart;
   const refresh = () => {
     button.classList.toggle('is-active', isShown);
-    setLabel(button, t(TOGGLE_LABELS[name][isShown ? 'shown' : 'hidden']));
+    setLabel(button, () => t(TOGGLE_LABELS[name][isShown ? 'shown' : 'hidden']));
   };
   const button = createButton('control-button', '', () => {
     isShown = !isShown;
@@ -151,9 +155,9 @@ function createToggleButton(
 function createCameraSelect(cameraModes: CameraModes) {
   const element = createElement('label', 'control-camera');
   const select = createElement('select', 'control-select');
-  setLabel(select, t('controls.camera'));
+  setLabel(select, () => t('controls.camera'));
   for (const mode of CAMERA_MODES) {
-    select.add(new Option(t(`controls.cameraModes.${mode}`), mode));
+    select.add(createOption(() => t(`controls.cameraModes.${mode}`), mode));
   }
   select.addEventListener('change', () =>
     cameraModes.setCameraMode(select.value as CameraMode),
@@ -167,11 +171,17 @@ function createCameraSelect(cameraModes: CameraModes) {
   };
 }
 
+function createOption(text: () => string, value: string): HTMLOptionElement {
+  const option = new Option('', value);
+  keepTranslated(option, () => (option.text = text()));
+  return option;
+}
+
 function createSpeedSelect(player: Player): HTMLSelectElement {
   const select = createElement('select', 'control-select control-speed');
-  setLabel(select, t('controls.speed'));
+  setLabel(select, () => t('controls.speed'));
   for (const speed of PLAYBACK_SPEEDS) {
-    select.add(new Option(t('controls.speedOption', { speed }), String(speed)));
+    select.add(createOption(() => t('controls.speedOption', { speed }), String(speed)));
   }
   select.addEventListener('change', () => player.setSpeed(Number(select.value)));
   return select;

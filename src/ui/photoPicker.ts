@@ -15,7 +15,7 @@ export function createPhotoPicker(onPick: (hex: string) => void): HTMLElement {
   input.type = 'file';
   input.accept = 'image/*';
   input.hidden = true;
-  const button = createButton('photo-button', t('settings.photo'), () => input.click());
+  const button = createButton('photo-button', () => t('settings.photo'), () => input.click());
   element.append(button, input);
 
   input.addEventListener('change', async () => {

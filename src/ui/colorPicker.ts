@@ -27,7 +27,7 @@ export class ColorPicker {
 
   /** `onChange` is called once the user releases the color, not at each move. */
   constructor(
-    label: string,
+    label: () => string,
     private readonly onChange: (hex: string) => void,
   ) {
     // Only one color map is open at a time.
@@ -38,7 +38,7 @@ export class ColorPicker {
       createElement('span', 'color-swatch'),
     );
     const panel = createElement('div', 'color-panel');
-    const codeField = createElement('label', 'color-code-field', t('settings.colorCode'));
+    const codeField = createElement('label', 'color-code-field', () => t('settings.colorCode'));
     codeField.append(this.code);
     const photo = createPhotoPicker((hex) => {
       this.setColor(hex);
@@ -60,10 +60,10 @@ export class ColorPicker {
     this.show();
   }
 
-  private listenToMap(label: string): void {
+  private listenToMap(label: () => string): void {
     this.map.tabIndex = 0;
     this.map.setAttribute('role', 'slider');
-    setLabel(this.map, t('settings.colorMap', { label }));
+    setLabel(this.map, () => t('settings.colorMap', { label: label() }));
     this.map.addEventListener('pointerdown', (event) => {
       this.map.setPointerCapture(event.pointerId);
       this.pick(event);
@@ -94,7 +94,7 @@ export class ColorPicker {
   private listenToHue(): void {
     this.hue.type = 'range';
     this.hue.max = '360';
-    setLabel(this.hue, t('settings.hue'));
+    setLabel(this.hue, () => t('settings.hue'));
     this.hue.addEventListener('input', () => this.change({ hue: Number(this.hue.value) }));
     this.hue.addEventListener('change', () => this.commit());
   }

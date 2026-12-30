@@ -68,11 +68,11 @@ export class SunChart {
   constructor(private readonly onChange: (place: SunPlace) => void) {
     this.drawing.width = width;
     this.drawing.height = height;
-    const horizon = createElement('div', 'sun-horizon', t('settings.horizon'));
+    const horizon = createElement('div', 'sun-horizon', () => t('settings.horizon'));
     horizon.style.top = `${(maxHeight / HEIGHT_RANGE) * 100}%`;
     this.map.append(this.drawing, horizon, createElement('div', 'sun-cursor'));
     this.map.setAttribute('role', 'slider');
-    setLabel(this.map, t('settings.sunPosition'));
+    setLabel(this.map, () => t('settings.sunPosition'));
     this.map.setAttribute('aria-valuemin', String(minHeight));
     this.map.setAttribute('aria-valuemax', String(maxHeight));
     this.compass.setAttribute('aria-hidden', 'true');
@@ -87,7 +87,9 @@ export class SunChart {
     this.latitude = latitude;
     const letters = [0, 1, 2, 3, 4].map((quarter) => {
       const direction = DIRECTIONS[(quarter + this.leftAzimuth() / 90) % 4]!;
-      return createElement('span', 'sun-direction', t(`settings.directions.${direction}`));
+      return createElement('span', 'sun-direction', () =>
+        t(`settings.directions.${direction}`),
+      );
     });
     this.compass.replaceChildren(...letters);
     this.draw();

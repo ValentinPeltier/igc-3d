@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { createButton, createElement, setLabel } from './dom';
+import { createButton, createElement, setLabel, type Text } from './dom';
 import { createIcon } from './icons';
 
 /**
@@ -15,7 +15,7 @@ export interface Page {
 }
 
 /** Creates a page with its title and its close button. `name` identifies the title. */
-export function createPage(parent: HTMLElement, name: string, title: string): Page {
+export function createPage(parent: HTMLElement, name: string, title: Text): Page {
   const dialog = createElement('dialog', 'page');
   const content = createElement('div', 'page-content');
   const header = createElement('header', 'page-header');
@@ -24,7 +24,7 @@ export function createPage(parent: HTMLElement, name: string, title: string): Pa
   dialog.setAttribute('aria-labelledby', heading.id);
   const close = createButton('control-button', '', () => dialog.close());
   close.append(createIcon('close'));
-  setLabel(close, t('common.close'));
+  setLabel(close, () => t('common.close'));
   header.append(heading, close);
   content.append(header);
   dialog.append(content);
@@ -34,7 +34,7 @@ export function createPage(parent: HTMLElement, name: string, title: string): Pa
 
 /** Creates a part of a page. `action` is a button at the right of its title. */
 export function createSection(
-  title: string,
+  title: Text,
   content: readonly HTMLElement[],
   action?: HTMLElement,
 ): HTMLElement {

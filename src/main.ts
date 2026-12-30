@@ -25,7 +25,6 @@ import { setViewDetail } from './map/viewDetail';
 import { PlaceLabels } from './places/placeLabels';
 import { PlaceLoader } from './places/placeLoader';
 import { Player } from './playback/player';
-import { keepForReload, type ReloadState, takeReloadState } from './reloadState';
 import { type SettingKey, SettingsStore } from './settings';
 import { Sky } from './sky/sky';
 import { createAboutPage } from './ui/aboutPage';
@@ -48,26 +47,22 @@ const PREPARATION_KEYS: readonly SettingKey[] = [
   'stopsAtLanding',
 ];
 
-/** The flight on screen, with the file content needed to prepare it again. */
+/** The flight on screen, with what the file says to prepare it again. */
 interface OpenedFlight {
-  igc: string;
   source: IgcParseResult;
   flight: Flight;
   offsetM: number;
   isExample: boolean;
 }
 
-interface OpeningOptions {
-  isExample: boolean;
-  /** Where the flight was before the page was loaded again. */
-  offsetM: number;
-  elapsedSeconds: number;
-}
-
-setLanguage(findLanguage());
-document.documentElement.lang = getLanguage();
-document.title = t('app.title');
+showLanguage(findLanguage());
 start();
+
+function showLanguage(language: Language): void {
+  setLanguage(language);
+  document.documentElement.lang = language;
+  document.title = t('app.title');
+}
 
 function start(): void {
   const notifications = new Notifications(document.body);
@@ -106,7 +101,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const openAbout = createAboutPage(document.body);
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
-    openExample: () => void open(readExample, { isExample: true }),
+    openExample: () => void open(readExample, true),
     openSettings: () => settingsPage.open(),
     openAbout,
   });
@@ -115,7 +110,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   );
   const placeLabels = new PlaceLabels(
     viewer,
-    new PlaceLoader(viewer.terrainProvider, getLanguage()),
+    new PlaceLoader(viewer.terrainProvider, getLanguage),
     findPanels,
     () => notifications.showWarnings([{ key: 'warnings.placesNotLoaded' }]),
     () => notifications.showWarnings([{ key: 'warnings.sitesNotLoaded' }]),
@@ -135,7 +130,10 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
         redrawFlight({ ...opened, offsetM });
       }
     },
-    changeLanguage,
+    changeLanguage: (language) => {
+      storeLanguage(language);
+      showLanguage(language);
+    },
   });
   const videoRecorder = new VideoRecorder(viewer, {
     statistics: () => flightInfo.element,
@@ -165,7 +163,6 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   });
 
   void showModel();
-  restore(takeReloadState(sessionStorage));
 
   /** Without the 3D model, the site still works with a point. */
   async function showModel(): Promise<void> {
@@ -193,49 +190,18 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     }
   });
 
-  /** Loads the page again, because its texts are written once, then shows the same flight. */
-  function changeLanguage(language: Language): void {
-    storeLanguage(language);
-    keepForReload(sessionStorage, {
-      flight: opened && {
-        igc: opened.igc,
-        isExample: opened.isExample,
-        offsetM: opened.offsetM,
-        elapsedSeconds: player.elapsedSeconds(),
-      },
-      // The language is chosen there.
-      showsSettings: true,
-    });
-    location.reload();
-  }
-
-  function restore(state: ReloadState | null): void {
-    if (state?.showsSettings) {
-      settingsPage.open();
-    }
-    if (state?.flight) {
-      const { igc, ...previous } = state.flight;
-      void open(async () => igc, previous);
-    }
-  }
-
-  async function open(
-    read: () => Promise<string>,
-    { isExample = false, offsetM: previousOffsetM, elapsedSeconds = 0 }: Partial<OpeningOptions> = {},
-  ): Promise<void> {
+  async function open(read: () => Promise<string>, isExample = false): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
     fileDrop.setBusy(true);
     try {
-      const igc = await read();
-      const source = parseIgc(igc);
+      const source = parseIgc(await read());
       const flight = prepareFlight(source, settings.get());
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ igc, source, flight, offsetM: previousOffsetM ?? offsetM, isExample });
-        player.seek(elapsedSeconds);
+        showFlight({ source, flight, offsetM, isExample });
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
       }
     } catch (error) {

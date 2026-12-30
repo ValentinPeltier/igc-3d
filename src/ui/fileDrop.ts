@@ -36,18 +36,18 @@ export function createFileDrop(
   });
 
   const welcome = createElement('main', 'welcome');
-  const button = createButton('welcome-button', t('fileDrop.button'), () => input.click());
-  const example = createButton('welcome-example', t('fileDrop.example'), actions.openExample);
+  const button = createButton('welcome-button', () => t('fileDrop.button'), () => input.click());
+  const example = createButton('welcome-example', () => t('fileDrop.example'), actions.openExample);
   const buttons = createElement('div', 'welcome-actions');
   buttons.append(button, example);
   const pages = createElement('div', 'welcome-pages');
   pages.append(
-    createIconButton('settings', t('controls.settings'), actions.openSettings),
-    createIconButton('about', t('controls.about'), actions.openAbout),
+    createIconButton('settings', () => t('controls.settings'), actions.openSettings),
+    createIconButton('about', () => t('controls.about'), actions.openAbout),
   );
   welcome.append(
-    createElement('h1', 'welcome-title', t('app.title')),
-    createElement('p', 'welcome-prompt', t('fileDrop.prompt')),
+    createElement('h1', 'welcome-title', () => t('app.title')),
+    createElement('p', 'welcome-prompt', () => t('fileDrop.prompt')),
     buttons,
     pages,
   );

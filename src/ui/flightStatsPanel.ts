@@ -18,7 +18,7 @@ export class FlightStatsPanel {
 
   constructor(private readonly onOpen: () => void) {
     this.button.append(createIcon('chevron'));
-    setLabel(this.button, t('stats.title'));
+    setLabel(this.button, () => t('stats.title'));
     this.button.setAttribute('aria-expanded', 'false');
     this.element.hidden = true;
   }

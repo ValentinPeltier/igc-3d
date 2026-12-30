@@ -1,9 +1,9 @@
 import { UI_REFRESH_HZ } from '../config';
-import { formatNumber, formatSignedNumber, t } from '../i18n';
+import { formatNumber, formatSignedNumber, onLanguageChange, t } from '../i18n';
 import { findPointIndex } from '../igc/findPointIndex';
 import type { Flight } from '../igc/types';
 import type { Player } from '../playback/player';
-import { createElement, setText, throttleRefresh } from './dom';
+import { createElement, setText, type Text, throttleRefresh } from './dom';
 import { FlightStatsPanel } from './flightStatsPanel';
 
 const KMH_PER_MS = 3.6;
@@ -19,9 +19,9 @@ const STILL_HEIGHT_DELAY_MS = 1000;
 export class FlightInfo {
   readonly element = createElement('div', 'flight-info');
   private readonly readings = createElement('dl', 'readings');
-  private readonly altitude = this.addReading(t('flightInfo.altitude'), t('units.metre'));
-  private readonly vario = this.addReading(t('flightInfo.verticalSpeed'), t('units.metrePerSecond'));
-  private readonly speed = this.addReading(t('flightInfo.groundSpeed'), t('units.kilometrePerHour'));
+  private readonly altitude = this.addReading(() => t('flightInfo.altitude'), () => t('units.metre'));
+  private readonly vario = this.addReading(() => t('flightInfo.verticalSpeed'), () => t('units.metrePerSecond'));
+  private readonly speed = this.addReading(() => t('flightInfo.groundSpeed'), () => t('units.kilometrePerHour'));
   private readonly stats: FlightStatsPanel;
   private flight: Flight | null = null;
   private isShown = true;
@@ -45,6 +45,7 @@ export class FlightInfo {
     parent.append(this.element);
     player.onChange(() => this.refresh());
     player.onTick(throttleRefresh(() => this.refresh()));
+    onLanguageChange(() => this.flight && this.setFlight(this.flight));
   }
 
   setFlight(flight: Flight): void {
@@ -96,7 +97,7 @@ export class FlightInfo {
     }
   }
 
-  private addReading(label: string, unit: string): HTMLElement {
+  private addReading(label: Text, unit: Text): HTMLElement {
     const reading = createElement('div', 'reading');
     const value = createElement('dd', 'reading-value');
     const number = createElement('span', 'reading-number');

@@ -25,7 +25,7 @@ export class PlaceLoader {
 
   constructor(
     private readonly terrain: TerrainProvider,
-    private readonly language: string,
+    private readonly findLanguage: () => string,
   ) {}
 
   /** Loads the detailed tiles first: their copy of a place is more accurate. */
@@ -42,19 +42,24 @@ export class PlaceLoader {
   }
 
   private loadTile(tile: TileAddress, isRegional: boolean): Promise<Place[]> {
-    const key = `${tile.level}/${tile.x}/${tile.y}`;
+    const language = this.findLanguage();
+    const key = `${language}/${tile.level}/${tile.x}/${tile.y}`;
     const known = this.tiles.get(key);
     if (known) {
       return known;
     }
-    const places = this.fetchTile(tile, isRegional);
+    const places = this.fetchTile(tile, language, isRegional);
     this.tiles.set(key, places);
     // A failed request must be tried again the next time.
     places.catch(() => this.tiles.delete(key));
     return places;
   }
 
-  private async fetchTile(tile: TileAddress, isRegional: boolean): Promise<Place[]> {
+  private async fetchTile(
+    tile: TileAddress,
+    language: string,
+    isRegional: boolean,
+  ): Promise<Place[]> {
     const template = await this.findTemplate();
     const url = template
       .replace('{z}', String(tile.level))
@@ -65,7 +70,7 @@ export class PlaceLoader {
       return [];
     }
     const points = readTilePoints(new Uint8Array(await readBody(response)), PLACE_LAYERS);
-    const places = toPlaces(points, tile, this.language, isRegional);
+    const places = toPlaces(points, tile, language, isRegional);
     await this.measureAltitudes(places, tile.level + PLACES_TERRAIN_SHIFT);
     return places;
   }

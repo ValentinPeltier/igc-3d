@@ -22,11 +22,18 @@ export interface Message {
 
 let language: Language = 'fr';
 let dateFormats = createDateFormats();
+const listeners: (() => void)[] = [];
 
-/** Chooses the language of the texts, numbers and dates. To call before anything is shown. */
+/** Chooses the language of the texts, numbers and dates, then has what is shown written again. */
 export function setLanguage(newLanguage: Language): void {
   language = newLanguage;
   dateFormats = createDateFormats();
+  listeners.forEach((listener) => listener());
+}
+
+/** Calls the listener after each change of language, until the page is closed. */
+export function onLanguageChange(listener: () => void): void {
+  listeners.push(listener);
 }
 
 export function getLanguage(): Language {
