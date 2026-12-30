@@ -144,6 +144,7 @@ export const DEFAULT_OUTFIT: Outfit = {
   trousersColor: '#1f2937',
   glovesColor: '#30343c',
   bootsColor: '#2b2d32',
+  hasGaiter: true,
   gaiterColor: '#1e3a5f',
   skinColor: '#d9a07c',
 };

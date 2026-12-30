@@ -379,6 +379,9 @@ const skull = blend(
 const nose = limb(add(HEAD, [0.092, 0.008, 0]), add(HEAD, [0.112, -0.03, 0]), 0.008, 0.0135);
 const face = blend(0.018, skull, nose);
 
+/** Under the gaiter, and seen when the pilot wears none. */
+const neck = limb(add(NECK, [0.01, 0.01, 0]), add(HEAD, [-0.008, -0.065, 0]), 0.056, 0.052);
+
 const neckWarmer = blend(
   0.03,
   limb(add(NECK, [0.01, 0.03, 0]), add(HEAD, [-0.01, -0.07, 0]), 0.071, 0.066),
@@ -434,7 +437,7 @@ export const jacket = createJacket();
 export const trousers = createTrousers();
 export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };
-export const head = { face, neckWarmer, glasses, earPads, helmet };
+export const head = { face, neck, neckWarmer, glasses, earPads, helmet };
 
 /** Negative on the glass of the sunglasses, under a thicker upper frame. */
 export const sunglassLens = createShield(0.0065, 0.002, 0.007);

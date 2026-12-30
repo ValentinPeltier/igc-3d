@@ -1,5 +1,10 @@
 import { Color } from 'cesium';
-import { findMaterialColors, findModelPaths, type Outfit } from '../gear/outfit';
+import {
+  findHiddenMaterials,
+  findMaterialColors,
+  findModelPaths,
+  type Outfit,
+} from '../gear/outfit';
 import type { ModelUris } from './paraglider';
 
 interface GltfMaterial {
@@ -111,7 +116,8 @@ export function createModelLoader(): (outfit: Outfit) => Promise<ModelUris> {
     const [near, far] = await Promise.all(
       [false, true].map(async (isFar) => {
         const parts = await Promise.all(findModelPaths(outfit, isFar).map(load));
-        const model = paintModel(mergeModels(parts), findMaterialColors(outfit));
+        const worn = hideMaterials(mergeModels(parts), findHiddenMaterials(outfit));
+        const model = paintModel(worn, findMaterialColors(outfit));
         const content = new Blob([JSON.stringify(model)], { type: 'model/gltf+json' });
         return URL.createObjectURL(content);
       }),
@@ -126,6 +132,15 @@ async function fetchModel(path: string): Promise<Gltf> {
     throw new Error(`3D model not available: ${response.status}`);
   }
   return (await response.json()) as Gltf;
+}
+
+/** Returns a copy of the model without what is made of the materials named. */
+export function hideMaterials(model: Gltf, names: readonly string[]): Gltf {
+  const isShown = ({ material }: GltfPrimitive) => !names.includes(model.materials[material]!.name);
+  return {
+    ...model,
+    meshes: model.meshes.map((mesh) => ({ ...mesh, primitives: mesh.primitives.filter(isShown) })),
+  };
 }
 
 /** Returns a copy of the model with the given color for each material named. */

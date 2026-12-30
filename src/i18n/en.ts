@@ -101,6 +101,7 @@ export const en: Translation = {
     glovesColor: 'Gloves color',
     trousersColor: 'Trousers color',
     bootsColor: 'Boots color',
+    hasGaiter: 'Neck gaiter',
     gaiterColor: 'Neck gaiter color',
     skinColor: 'Skin color',
     skinTone: 'Tone {number} of {count}',

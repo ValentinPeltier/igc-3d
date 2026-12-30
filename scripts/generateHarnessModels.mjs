@@ -19,7 +19,7 @@ import {
   sunglassLens,
   trousers,
 } from './paraglider/pilot.mjs';
-import { inflate, intersect, union } from './paraglider/shapes.mjs';
+import { inflate, intersect, blend, union } from './paraglider/shapes.mjs';
 import { shadeHollows } from './paraglider/surface.mjs';
 import { HARNESSES } from '../src/gear/harnesses.ts';
 
@@ -40,11 +40,12 @@ const CLOTHES = {
 const WORN = { glove: 'gloves', boot: 'boots' };
 const SEATED_BOUNDS = [[-0.6, -0.09, -0.35], [0.36, 0.9, 0.35]];
 
-function createHead(scene) {
-  const { face, neckWarmer, glasses } = head;
+/** `bare` is the scene without the neck gaiter: the skin under it shows when the user takes it off. */
+function createHead(scene, bare) {
+  const { face, neck, neckWarmer, glasses } = head;
   const headBounds = around(HEAD, 0.24);
   return [
-    ...build(scene, face, headBounds, 0.01, { cover: union(glasses, neckWarmer), material: 'face' }),
+    ...build(bare, blend(0.02, face, neck), headBounds, 0.01, { cover: union(glasses, jacket), material: 'face' }),
     ...build(scene, neckWarmer, headBounds, 0.01, { cover: jacket, material: 'gaiter' }),
     ...build(scene, glasses, headBounds, 0.0045, {
       cover: inflate(face, -0.004),
@@ -111,17 +112,17 @@ function createMaterials(colors, parts) {
 mkdirSync(OUTPUT, { recursive: true });
 for (const harness of [...PODS, ...SEATED]) {
   const { id, shell, hasLegs } = harness;
-  const scene = union(
+  const bare = union(
     jacket,
     ...(hasLegs ? [trousers, boots] : []),
     shell,
     gloves[-1],
     gloves[1],
     head.face,
-    head.neckWarmer,
     head.glasses,
   );
-  const headParts = createHead(scene);
+  const scene = union(bare, head.neckWarmer);
+  const headParts = createHead(scene, bare);
   const bodyParts = [...createHarness(scene, harness), ...createBody(scene, harness)];
   const nodes = { body: groupByMaterial(bodyParts), head: groupByMaterial(headParts) };
   const farNodes = { paraglider: groupByMaterial(simplifyForFar([...bodyParts, ...headParts])) };

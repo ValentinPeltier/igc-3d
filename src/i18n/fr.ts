@@ -102,6 +102,7 @@ export const fr = {
     glovesColor: 'Couleur des gants',
     trousersColor: 'Couleur du pantalon',
     bootsColor: 'Couleur des chaussures',
+    hasGaiter: 'Tour de cou',
     gaiterColor: 'Couleur du tour de cou',
     skinColor: 'Couleur de la peau',
     skinTone: 'Teinte {number} sur {count}',

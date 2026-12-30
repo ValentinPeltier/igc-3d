@@ -316,7 +316,7 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
     helmet: [createHelmetField(store), color('helmetColor')],
     outfit: [
       createSkin(store),
-      color('gaiterColor'),
+      ...createGaiter(store, color('gaiterColor')),
       color('jacketColor'),
       color('glovesColor'),
       trousers,
@@ -428,6 +428,19 @@ function createGroup(content: HTMLElement[], refresh: () => void): Field {
   return { element, refresh };
 }
 
+/** The neck gaiter, and its color while it is worn. */
+function createGaiter(store: SettingsStore, color: Field): Field[] {
+  const worn = createSwitchField(store, 'hasGaiter', () => t('settings.hasGaiter'));
+  const shown: Field = {
+    element: color.element,
+    refresh: () => {
+      color.refresh();
+      color.element.hidden = !store.get().hasGaiter;
+    },
+  };
+  return [worn, shown];
+}
+
 /** A pod hides the legs: their two colors give way to a line that says so. */
 function createPodNote(store: SettingsStore, hidden: readonly Field[]): Field {
   const element = createElement('p', 'gear-note', () => t('settings.podHidesLegs'));
@@ -493,6 +506,7 @@ function createSwitchField(
   key:
     | (typeof PLACE_KEYS)[number]
     | 'showsClouds'
+    | 'hasGaiter'
     | 'showsModel'
     | 'scalesModel'
     | 'leans'

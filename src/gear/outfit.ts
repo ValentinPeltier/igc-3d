@@ -15,6 +15,8 @@ export interface Outfit {
   trousersColor: string;
   glovesColor: string;
   bootsColor: string;
+  /** The neck gaiter, which the pilot can leave at home. */
+  hasGaiter: boolean;
   gaiterColor: string;
   /** One of the `SKIN_TONES`. */
   skinColor: string;
@@ -71,4 +73,9 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
   return Object.fromEntries(
     Object.entries(parts).map(([part, color]) => [`${part}Material`, color]),
   );
+}
+
+/** Materials of the parts that the pilot does not wear. */
+export function findHiddenMaterials(outfit: Outfit): string[] {
+  return outfit.hasGaiter ? [] : ['gaiterMaterial'];
 }
