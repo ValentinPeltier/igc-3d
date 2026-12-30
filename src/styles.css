@@ -1865,6 +1865,11 @@ button[title] {
   line-height: 1.2;
 }
 
+.popup .color-panel {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .popup::backdrop {
   background: rgba(0, 0, 0, 0.6);
 }

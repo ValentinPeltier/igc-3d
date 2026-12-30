@@ -32,8 +32,14 @@ test('the values are kept on the device', async ({ page, press }) => {
   const helmet = colorLine(settings, 'Couleur du casque');
   await press(settings.getByRole('radiogroup', { name: 'Partie à modifier' }).getByText('Casque'));
   await press(helmet.locator('summary'));
-  await helmet.getByLabel('Code couleur').fill('#123456');
-  await helmet.getByLabel('Code couleur').blur();
+  // A popup holds the picker on a phone, the line itself on a computer.
+  const code = page.locator('.color-panel:visible').getByLabel('Code couleur');
+  await code.fill('#123456');
+  await code.blur();
+  const popup = page.locator('.popup');
+  if (await popup.isVisible()) {
+    await press(popup.getByRole('button', { name: 'Fermer' }));
+  }
   await press(settings.getByRole('tab', { name: 'Général' }));
   await press(settings.getByRole('switch', { name: /Mouvements naturels/ }));
   await settings.getByRole('slider', { name: /Taille du parapente/ }).fill('2');
