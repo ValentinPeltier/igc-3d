@@ -66,7 +66,8 @@ const WRIST = [0.034, -0.132, -0.034];
 
 /**
  * Each hand has its own axes, centered on the point of the brake line that it pinches: from the thumb to the
- * little finger, from the wrist to the fingers, and from the back of the hand to the palm, which looks ahead.
+ * little finger, from the wrist to the fingers, and from the back of the hand to the palm. The thumbs point
+ * back to the eyes, so that the backs of the hands look outward and the palms face each other.
  * The hand is in line with the forearm, whose direction depends on the place of the wrist: a few passes find it.
  */
 function placeArm(side) {
@@ -76,7 +77,7 @@ function placeArm(side) {
   let arm;
   for (let pass = 0; pass < 30; pass += 1) {
     const up = forearm;
-    const across = perpendicular([0.3, 0, side], up);
+    const across = perpendicular([1, 0, 0.3 * side], up);
     const front = scale(cross(up, across), side);
     const at = (a, b, c) => add(hand, add(scale(across, a), add(scale(up, b), scale(front, c))));
     const wrist = at(...WRIST);
