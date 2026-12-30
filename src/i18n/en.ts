@@ -117,7 +117,9 @@ export const en: Translation = {
     fixSpikes: 'Correct altitude jumps',
     fixSpikesHelp: 'Replaces brief GPS errors with a steady line.',
     spikeThreshold: 'Jump detection threshold',
-    spikeThresholdHelp: 'The lower it is, the smaller the jumps that are corrected.',
+    spikeThresholdHelp:
+      'A change of altitude more sudden than this value is taken for a GPS error. Lower it if peaks ' +
+      'remain in the altitude, raise it if real manoeuvres disappear.',
     startAtTakeoff: 'Start the track at take-off',
     startAtTakeoffHelp: 'Removes the waiting on the ground before the flight.',
     stopAtLanding: 'Stop the track at landing',

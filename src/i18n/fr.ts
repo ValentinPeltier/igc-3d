@@ -118,7 +118,9 @@ export const fr = {
     fixSpikes: 'Corriger les sauts d’altitude',
     fixSpikesHelp: 'Remplace les erreurs brèves du GPS par une ligne régulière.',
     spikeThreshold: 'Seuil de détection des sauts',
-    spikeThresholdHelp: 'Plus il est bas, plus les petits sauts sont corrigés.',
+    spikeThresholdHelp:
+      'Un changement d’altitude plus brusque que cette valeur est pris pour une erreur du GPS. À baisser ' +
+      's’il reste des pics dans l’altitude, à augmenter si de vraies manœuvres disparaissent.',
     startAtTakeoff: 'Commencer la trace au décollage',
     startAtTakeoffHelp: 'Retire la préparation au sol avant le vol.',
     stopAtLanding: 'Arrêter la trace à l’atterrissage',
