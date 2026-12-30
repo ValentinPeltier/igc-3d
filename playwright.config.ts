@@ -47,7 +47,7 @@ export default defineConfig({
   forbidOnly: isCi,
   // A test that only passes the second time hides a problem.
   retries: 0,
-  timeout: 60_000,
+  timeout: isCi ? 120_000 : 60_000,
   expect: { timeout: 15_000 },
   reporter: isCi ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

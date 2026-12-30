@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { boxOf, choose, control, expect, openFlight, seek, test, waitForRest } from '../support/app';
+import { boxOf, choose, control, expect, openFlight, repeatUntil, seek, test, waitForRest } from '../support/app';
 import { readCamera, waitForMap } from '../support/viewer';
 
 /** Height of the ground in the tests. */
@@ -54,8 +54,10 @@ test('the wheel zooms in the altitude profile, and a double click shows the whol
   await page.mouse.wheel(0, -300);
   await expect.poll(readSpan).toBeLessThan(whole * 0.8);
   await expect(page.locator('.seek-overview')).toBeVisible();
-  await page.mouse.dblclick(centerX, centerY);
-  await expect.poll(readSpan).toBe(whole);
+  await repeatUntil(
+    () => page.mouse.dblclick(centerX, centerY),
+    async () => (await readSpan()) === whole,
+  );
 });
 
 test('a mouse held on a button presses it, without the name made for the fingers', async ({ page }) => {

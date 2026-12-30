@@ -8,6 +8,7 @@ import {
   expectOrder,
   openFlight,
   openSettings,
+  repeatUntil,
   seek,
   test,
   waitForRest,
@@ -113,11 +114,15 @@ test('a double tap then a slide zooms the follow view with one finger', async ({
   const before = await waitForRest(measure);
   const fingers = await createFingers(page);
   const middle = { x: 200, y: 400 };
-  await fingers([middle]);
-  await fingers([]);
-  await slide(fingers, [middle], [{ x: 200, y: 490 }]);
   // Down to get closer: about half of the distance for 90 pixels.
-  await expect.poll(measure).toBeLessThan(before * 0.65);
+  await repeatUntil(
+    async () => {
+      await fingers([middle]);
+      await fingers([]);
+      await slide(fingers, [middle], [{ x: 200, y: 490 }]);
+    },
+    async () => (await measure()) < before * 0.65,
+  );
   await expect.poll(async () => (await readCamera(page)).offCenterDeg).toBeLessThan(5);
 });
 

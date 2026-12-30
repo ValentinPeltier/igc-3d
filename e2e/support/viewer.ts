@@ -20,7 +20,12 @@ export function keepViewer(): void {
       properties.clock = {
         ...clock,
         get(this: Viewer) {
-          window.testViewer = this;
+          if (window.testViewer !== this && this.scene) {
+            window.testViewer = this;
+            // Smooth edges and small tiles take most of the time without a graphics card, and no test looks at them.
+            this.scene.msaaSamples = 1;
+            Object.defineProperty(this.scene.globe, 'maximumScreenSpaceError', { get: () => 16, set: () => {} });
+          }
           return get.call(this) as unknown;
         },
       };

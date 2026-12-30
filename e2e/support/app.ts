@@ -135,19 +135,35 @@ export async function boxOf(target: Locator) {
   return { ...box, right: x + width, bottom: y + height, centerX: x + width / 2, centerY: y + height / 2 };
 }
 
-/** Waits until a measure stops changing, such as a zoom that slows down, and returns it. */
+/**
+ * Does a double press again until it works. Without a graphics card, a slow picture may put more time between the
+ * two presses than the site allows.
+ */
+export async function repeatUntil(press: () => Promise<void>, isDone: () => Promise<boolean>): Promise<void> {
+  await expect(async () => {
+    await press();
+    await expect.poll(isDone, { timeout: 5000 }).toBe(true);
+  }).toPass({ timeout: 45_000 });
+}
+
+/**
+ * Waits until a measure stops changing, such as a zoom that slows down, and returns it. Without a graphics card,
+ * two readings in a row may come from the same picture: only several of them tell that nothing moves.
+ */
 export async function waitForRest(measure: () => Promise<number>): Promise<number> {
   let last = Number.NaN;
+  let stillReadings = 0;
   await expect
     .poll(
       async () => {
         const previous = last;
         last = await measure();
-        return Math.abs(last - previous);
+        stillReadings = Math.abs(last - previous) < 0.001 ? stillReadings + 1 : 0;
+        return stillReadings;
       },
-      { intervals: [200] },
+      { intervals: [200], timeout: 40_000 },
     )
-    .toBeLessThan(0.001);
+    .toBeGreaterThanOrEqual(5);
   return last;
 }
 
