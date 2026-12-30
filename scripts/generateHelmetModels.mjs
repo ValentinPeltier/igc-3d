@@ -1,6 +1,7 @@
 // Generates public/models/helmets/<id>.gltf and <id>-far.gltf: each helmet alone, with its pads, strap and visor.
 // Same axes and origin as the other files, so that it lines up with the pilot of any harness.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { modelsToGenerate } from './parallelModels.mjs';
 import { createGltf } from './paraglider/gltf.mjs';
 import { groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
 import { createCompetition } from './paraglider/helmets/competition.mjs';
@@ -28,8 +29,8 @@ const HELMETS = {
 };
 
 mkdirSync(OUTPUT, { recursive: true });
-for (const [id, create] of Object.entries(HELMETS)) {
-  const parts = create();
+for (const id of await modelsToGenerate(import.meta.url, Object.keys(HELMETS))) {
+  const parts = HELMETS[id]();
   for (const [name, drawn] of [[`${id}.gltf`, parts], [`${id}-far.gltf`, simplifyForFar(parts)]]) {
     const grouped = groupByMaterial(drawn);
     const materials = Object.fromEntries(grouped.map(({ material }) => [material, MATERIALS[material]]));

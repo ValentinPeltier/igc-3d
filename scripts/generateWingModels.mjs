@@ -1,6 +1,7 @@
 // Generates public/models/wings/<id>.gltf and <id>-far.gltf: the sail and the lines of each model of wing,
 // with its risers, without the pilot nor the harness. Same axes and same origin as theirs, to be drawn with them.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { modelsToGenerate } from './parallelModels.mjs';
 import { WING_MODELS } from '../src/gear/wings.ts';
 import { createGltf } from './paraglider/gltf.mjs';
 import { RISERS } from './paraglider/harness.mjs';
@@ -107,7 +108,8 @@ function createMaterials(colorway, parts) {
 }
 
 mkdirSync(OUTPUT, { recursive: true });
-for (const { id, risers, colorways } of WING_MODELS) {
+const mine = await modelsToGenerate(import.meta.url, WING_MODELS.map(({ id }) => id));
+for (const { id, risers, colorways } of WING_MODELS.filter(({ id }) => mine.includes(id))) {
   const shape = createShape(SPECS[id]);
   const design = DESIGNS[id];
   const lines = { material: 'line', segments: createLines(shape, design.rows, RISERS, BRAKE_PULLEYS).flat() };

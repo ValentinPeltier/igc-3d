@@ -1,6 +1,7 @@
 // Generates public/models/harnesses/<id>.gltf and <id>-far.gltf: the pilot in each harness, without wing, lines
 // nor helmet. Same axes and origin as the other files, so that the wing and the helmet files line up with them.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { modelsToGenerate } from './parallelModels.mjs';
 import { createGltf } from './paraglider/gltf.mjs';
 import { around, build, createGlove, groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
 import { PODS } from './paraglider/harnesses/pods.mjs';
@@ -144,7 +145,9 @@ function createMaterials(colors, parts) {
 }
 
 mkdirSync(OUTPUT, { recursive: true });
-for (const harness of [...PODS, ...SEATED, ...STRINGS]) {
+const harnesses = [...PODS, ...SEATED, ...STRINGS];
+const mine = await modelsToGenerate(import.meta.url, harnesses.map(({ id }) => id));
+for (const harness of harnesses.filter(({ id }) => mine.includes(id))) {
   const { id, shell, hasLegs } = harness;
   // The pod of a cocoon goes with a pilot who leans back.
   const body = hasLegs ? { jacket, collar, lean: (point) => point, headShift: [0, 0, 0] } : podBody;

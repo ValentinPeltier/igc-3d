@@ -95,6 +95,9 @@ These are free public services, without any guarantee of availability. Their cre
 | `npm run generate:harnesses` | Build the models of the pilot in each harness |
 | `npm run generate:helmets` | Build the models of the helmets |
 
+The three `generate:` commands use every core. To build some models only, name them after `--`, as in
+`npm run generate:harnesses -- gin-verso-4`.
+
 The browser tests need their own browsers, installed once with
 `npx playwright install firefox chromium --only-shell`.
 

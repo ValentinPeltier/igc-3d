@@ -76,6 +76,15 @@ server: restart it on port 5173.
   the owner.
 - Add only what was asked. Ideas go to `IDEAS.md`, and the choices worth explaining to `NOTES.md`.
 
+## 3D models
+
+- The files of `public/models` come from the scripts of `scripts/`: never edit them by hand. After changing a
+  generator, build them again (`npm run generate:wings`, `generate:harnesses` or `generate:helmets`) and commit
+  them. While working, build only the model you look at, as in `npm run generate:harnesses -- gin-verso-4`, and
+  all of them before the commit.
+- Never resolve a conflict on a `.gltf` file by hand: take either side, finish resolving the generators, then
+  build the models again.
+
 ## Interface
 
 - Follow `.agents/skills/frontend-design/SKILL.md` for any change to the interface.
