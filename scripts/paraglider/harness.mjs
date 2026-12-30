@@ -109,10 +109,7 @@ export function createStraps() {
     addRisers(parts, side, carabiner);
     addBrakeHandle(parts, side);
   }
-  parts.webbing.push(
-    straightBand([[0.1, 0.59, -0.205], [0.02, 0.575, -0.1], [0.0, 0.572, 0], [0.02, 0.575, 0.1], [0.1, 0.59, 0.205]], [0.2, 1, 0], 0.025),
-  );
-  parts.buckle.push(straightBand([[0.004, 0.574, -0.03], [0.0, 0.574, 0.03]], [0.2, 1, 0], 0.045, 0.016));
+  addChestStrap(parts);
   // Handle of the reserve parachute, on the right side.
   parts.webbing.push(
     createBand(
@@ -123,6 +120,25 @@ export function createStraps() {
     ),
   );
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
+}
+
+/** Strap across the belly, pulled tight from one carabiner to the other, with its buckle in the middle. */
+function addChestStrap(parts) {
+  // Its wide side is seen from the front, and by the pilot who looks down.
+  const facing = normalize([1, 1, 0]);
+  const [x, y, z] = CARABINER;
+  const end = [x + 0.002, y - 0.022, z - 0.002];
+  const middle = [x - 0.022, y - 0.034, 0];
+  const quarter = [x - 0.016, y - 0.031, z / 2];
+  const path = [end, quarter, middle, onSide(quarter, -1), onSide(end, -1)];
+  parts.webbing.push(straightBand(path, facing, 0.034, 0.005));
+  for (const side of [-1, 1]) {
+    // The strap goes around the carabiner and is sewn back on itself.
+    const [from, to] = [onSide(end, side), mix(onSide(end, side), onSide(quarter, side), 0.45)];
+    parts.webbing.push(straightBand([from, to], facing, 0.034, 0.011));
+    parts.stitching.push(straightBand([mix(from, to, 0.62), mix(from, to, 0.8)], facing, 0.026, 0.0125));
+  }
+  parts.buckle.push(straightBand([add(middle, [0, 0, -0.034]), add(middle, [0, 0, 0.034])], facing, 0.052, 0.018));
 }
 
 function createCarabiner(center) {
