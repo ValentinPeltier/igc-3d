@@ -52,6 +52,7 @@ export const en: Translation = {
     exitHint: 'Double-click or double-tap the screen to exit',
   },
   settings: {
+    general: 'General',
     places: 'Places',
     placeKinds: {
       showsTakeoffs: 'Take-offs (France)',

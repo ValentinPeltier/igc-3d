@@ -5,7 +5,7 @@ export interface Tab {
   name: string;
   label: Text;
   content: readonly HTMLElement[];
-  action: HTMLElement;
+  action?: HTMLElement;
 }
 
 /** Creates a row of tabs with the part of the first one under it. `scroller` is what scrolls around them. */
@@ -22,7 +22,9 @@ export function createTabs(scroller: HTMLElement, tabs: readonly Tab[]): HTMLEle
       part.button.setAttribute('aria-selected', String(isSelected));
       part.button.tabIndex = isSelected ? 0 : -1;
       part.panel.hidden = !isSelected;
-      part.action.hidden = !isSelected;
+      if (part.action) {
+        part.action.hidden = !isSelected;
+      }
     }
     // Shows the start of the part. The bar stays at the top of the page once scrolled past.
     const hidden = bar.getBoundingClientRect().top - element.getBoundingClientRect().top;
@@ -40,7 +42,7 @@ export function createTabs(scroller: HTMLElement, tabs: readonly Tab[]): HTMLEle
   });
 
   list.append(...parts.map(({ button }) => button));
-  bar.append(list, ...parts.map(({ action }) => action));
+  bar.append(list, ...parts.flatMap(({ action }) => action ?? []));
   element.append(bar, ...parts.map(({ panel }) => panel));
   select(parts[0]!.name);
   return element;

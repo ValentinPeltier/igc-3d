@@ -53,6 +53,7 @@ export const fr = {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
   },
   settings: {
+    general: 'Général',
     places: 'Lieux',
     placeKinds: {
       showsTakeoffs: 'Décollages (France)',

@@ -194,12 +194,12 @@ export function createSettingsPage(
   };
   dialog.classList.add('settings-page');
   content.append(
-    language,
     createTabs(dialog, [
       createTab('paraglider', [...appearance, ...model].map((field) => field.element)),
       createTab('track', [...track.map((field) => field.element), offset.element]),
       createTab('places', places.map((field) => field.element)),
       createTab('sky', sky.map((field) => field.element)),
+      { name: 'general', label: () => t('settings.general'), content: [language] },
     ]),
   );
 
