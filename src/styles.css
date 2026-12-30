@@ -16,6 +16,7 @@
   --sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 64px rgba(0, 0, 0, 0.6);
   --alert: #b91c1c;
   --caution: #c2410c;
+  --success: #4ade80;
   --touch: 44px;
   --profile-height: 56px;
   --credits-height: 34px;
@@ -1672,6 +1673,9 @@ button[title] {
 }
 
 .toast {
+  display: flex;
+  gap: 10px;
+  align-items: center;
   position: fixed;
   z-index: 4;
   bottom: calc(24px + var(--safe-bottom));
@@ -1685,6 +1689,11 @@ button[title] {
   box-shadow: var(--sheet-shadow);
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+.toast .icon {
+  flex: none;
+  color: var(--success);
 }
 
 /* Video recording */
