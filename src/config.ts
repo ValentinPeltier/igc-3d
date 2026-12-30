@@ -249,6 +249,15 @@ export const TOUCH_TILT_DEG_PER_PX = 0.25;
 export const ZOOM_MIN_DISTANCE_M = 4;
 /** Farthest one: further, the camera leaves the region of the flight and its drags flip it over. */
 export const ZOOM_MAX_DISTANCE_M = 300_000;
+/**
+ * A finger moves the map with the point under it, up to this distance to it, in heights of the camera above it.
+ * Further, near the horizon, a few pixels would cross a valley.
+ */
+export const TOUCH_PAN_EXACT_HEIGHTS = 5;
+/** The same from close to the ground, in metres. */
+export const TOUCH_PAN_MIN_REACH_M = 1500;
+/** Fingers this close to the paraglider, in pixels, zoom, turn and tilt around it rather than the ground. */
+export const TOUCH_PARAGLIDER_RADIUS_PX = 90;
 /** Finger travel needed to recognize a gesture with two fingers. */
 export const TILT_MIN_MOVE_PX = 10;
 /** Two fingers turn the map only after this angle, because a pinch always turns them a little. */

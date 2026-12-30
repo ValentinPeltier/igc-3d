@@ -51,6 +51,11 @@ export class FreeZoom {
     return this.distance;
   }
 
+  /** Where the paraglider is, or nothing before a flight and outside of the free camera. */
+  locate(): Cartesian3 | undefined {
+    return this.findParaglider?.();
+  }
+
   /** Runs a zoom that moves the camera at once, and gives it the distance to the paraglider. */
   measure(zoom: (distanceM: number) => void): void {
     this.end();

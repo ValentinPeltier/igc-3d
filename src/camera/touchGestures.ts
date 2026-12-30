@@ -3,15 +3,20 @@ import {
   Cartesian3,
   Math as CesiumMath,
   Matrix3,
+  type PerspectiveFrustum,
   Quaternion,
+  SceneTransforms,
   type Viewer,
 } from 'cesium';
 import {
   DOUBLE_TAP_ZOOM_PX,
+  TOUCH_PAN_EXACT_HEIGHTS,
+  TOUCH_PAN_MIN_REACH_M,
+  TOUCH_PARAGLIDER_RADIUS_PX,
   TOUCH_PINCH_POWER,
   TOUCH_TILT_DEG_PER_PX,
 } from '../config';
-import { findCenter, findGround, placeCamera } from './cameraMoves';
+import { findCenter, findGround, pickGround, placeCamera } from './cameraMoves';
 import {
   type Finger,
   type FingerPair,
@@ -39,6 +44,8 @@ const TAP_MAX_MOVE_PX = 10;
 /** Pitch limits of the camera: nearly straight down, and nearly at the horizon. */
 const MIN_PITCH = CesiumMath.toRadians(-89);
 const MAX_PITCH = CesiumMath.toRadians(-3);
+/** A finger on the sky may also look up. */
+const MAX_UP_PITCH = CesiumMath.toRadians(45);
 
 interface Pair {
   start: readonly [Finger, Finger];
@@ -46,8 +53,14 @@ interface Pair {
   gesture: PairGesture | null;
   isTurning: boolean;
   startAngle: number;
-  /** Point of the ground that stays under the fingers. */
-  anchor: Cartesian3;
+  /** Point that the fingers zoom, turn and move. */
+  anchor: Anchor;
+}
+
+interface Anchor {
+  point: Cartesian3;
+  /** The paraglider rather than the ground: the zoom and the turn keep it in place, and nothing moves it. */
+  isParaglider: boolean;
 }
 
 /**
@@ -57,6 +70,7 @@ interface Pair {
 export function createTouchGestures(
   viewer: Viewer,
   zooms: Zooms,
+  findParaglider: () => Cartesian3 | undefined,
 ): (mode: TouchMode) => void {
   const { canvas } = viewer;
   const fingers = new Map<number, Finger>();
@@ -64,6 +78,7 @@ export function createTouchGestures(
   let lastTap: (Finger & { timeMs: number }) | null = null;
   let pressed: (Finger & { timeMs: number }) | null = null;
   let isZooming = false;
+  /** Ground held by the only finger, or null when it is on the sky and turns the view. */
   let panAnchor: Cartesian3 | null = null;
   let pair: Pair | null = null;
 
@@ -84,8 +99,27 @@ export function createTouchGestures(
       gesture: null,
       isTurning: false,
       startAngle: last.angle,
-      anchor: findGround(viewer, last.middle),
+      anchor: findAnchor(last.middle),
     };
+  };
+
+  /**
+   * Point that two fingers hold: the paraglider when they are on it, else the ground under them. Never a point
+   * of the sky, which a zoom would fly to: the ground lower on the screen stands for it.
+   */
+  const findAnchor = (point: Finger): Anchor => {
+    const paraglider = findParaglider();
+    const shown = paraglider && SceneTransforms.worldToWindowCoordinates(viewer.scene, paraglider);
+    if (shown && distanceBetween(shown, point) < TOUCH_PARAGLIDER_RADIUS_PX) {
+      return { point: paraglider, isParaglider: true };
+    }
+    const { x, y } = findCenter(canvas);
+    const ground =
+      pickGround(viewer, point) ??
+      pickGround(viewer, { x, y }) ??
+      pickGround(viewer, { x, y: 1.5 * y }) ??
+      findGround(viewer, point);
+    return { point: ground, isParaglider: false };
   };
 
   const onDown = (event: PointerEvent) => {
@@ -106,7 +140,7 @@ export function createTouchGestures(
       event.stopPropagation();
     }
     if (!isZooming) {
-      panAnchor = mode === 'free' && fingers.size === 1 ? findGround(viewer, finger) : null;
+      panAnchor = fingers.size === 1 ? (pickGround(viewer, finger) ?? null) : null;
       pair = null;
       if (fingers.size === 2) {
         startPair();
@@ -134,6 +168,8 @@ export function createTouchGestures(
       movePair(pair);
     } else if (panAnchor) {
       holdGround(viewer, panAnchor, finger);
+    } else if (fingers.size === 1) {
+      lookAround(viewer, finger.x - before.x, finger.y - before.y);
     }
   };
 
@@ -157,13 +193,13 @@ export function createTouchGestures(
     isZooming &&= fingers.size > 0;
     // The finger that stays on the screen goes on moving the map.
     const [remaining] = fingers.values();
-    panAnchor = mode === 'free' && remaining && fingers.size === 1 ? findGround(viewer, remaining) : null;
+    panAnchor = remaining && fingers.size === 1 ? (pickGround(viewer, remaining) ?? null) : null;
   };
 
   const zoomWithOneFinger = (movedY: number) => {
     const strength = -movedY / DOUBLE_TAP_ZOOM_PX;
     if (mode === 'free') {
-      zooms.free(strength, findGround(viewer, findCenter(canvas)));
+      zooms.free(strength, findAnchor(findCenter(canvas)).point);
     } else if (mode !== 'off') {
       zooms[mode](strength);
     }
@@ -180,14 +216,17 @@ export function createTouchGestures(
     if (mode === 'pilot' || mode === 'follow') {
       zooms[mode](strength);
     } else if (current.gesture === 'tilt') {
-      tilt(viewer, findGround(viewer, findCenter(canvas)), current.last.middle.y - now.middle.y);
+      tilt(viewer, findAnchor(findCenter(canvas)).point, current.last.middle.y - now.middle.y);
     } else if (current.gesture === 'transform') {
-      zooms.free(strength, current.anchor);
+      const { point, isParaglider } = current.anchor;
+      zooms.free(strength, point);
       if (current.isTurning) {
-        turnAround(viewer, current.anchor, turnBetween(current.last.angle, now.angle));
+        turnAround(viewer, point, turnBetween(current.last.angle, now.angle));
       }
       current.isTurning ||= isTwisted(turnBetween(current.startAngle, now.angle));
-      holdGround(viewer, current.anchor, now.middle);
+      if (!isParaglider) {
+        holdGround(viewer, point, now.middle);
+      }
     }
     current.last = now;
   };
@@ -221,13 +260,29 @@ function holdGround(viewer: Viewer, anchor: Cartesian3, finger: Finger): void {
   const height = Cartesian3.dot(toAnchor, up);
   const slope = Cartesian3.dot(ray.direction, up);
   const distance = Cartesian3.magnitude(toAnchor);
+  const exactReach = Math.max(TOUCH_PAN_EXACT_HEIGHTS * Math.abs(height), TOUCH_PAN_MIN_REACH_M);
   // Close to the horizon, one pixel would move the camera by kilometres.
   const reach = height * slope > 0 ? Math.min(height / slope, 2 * distance) : distance;
   const under = Cartesian3.multiplyByScalar(ray.direction, reach, new Cartesian3());
   const move = Cartesian3.subtract(toAnchor, under, new Cartesian3());
   const climb = Cartesian3.multiplyByScalar(up, Cartesian3.dot(move, up), new Cartesian3());
   Cartesian3.subtract(move, climb, move);
+  Cartesian3.multiplyByScalar(move, Math.min(exactReach / distance, 1), move);
   placeCamera(viewer, Cartesian3.add(camera.positionWC, move, move));
+}
+
+/** Turns the view from where the camera is, so that the sky follows the finger. */
+function lookAround(viewer: Viewer, movedX: number, movedY: number): void {
+  const { camera, canvas } = viewer;
+  const radiansPerPixel =
+    (camera.frustum as PerspectiveFrustum).fov! / Math.max(canvas.clientWidth, canvas.clientHeight);
+  camera.setView({
+    orientation: {
+      heading: camera.heading - movedX * radiansPerPixel,
+      pitch: CesiumMath.clamp(camera.pitch + movedY * radiansPerPixel, MIN_PITCH, MAX_UP_PITCH),
+      roll: 0,
+    },
+  });
 }
 
 /** Turns the camera around the vertical of a point, so that the map follows the fingers. */

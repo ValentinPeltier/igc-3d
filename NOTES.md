@@ -140,6 +140,8 @@ All of these come from the owner and are not in the plan.
 - Touch gestures of the free camera are those of a map: one finger moves, two fingers zoom, turn and
   tilt. They are written in `src/camera/touchGestures.ts`, because CesiumJS cannot tell these gestures
   apart. The touches are held back before CesiumJS sees them.
+- On a phone, the sky fills much of the screen. A finger on it turns the view, two fingers on it hold the
+  ground lower on the screen, and two fingers on the paraglider hold it rather than the ground behind.
 - A double tap followed by a slide zooms with one finger, down to get closer. The recording mode now
   ends when the second tap is released without a slide.
 - The flight stops at the landing, unless the setting is off (`src/igc/landing.ts`). The landing is the

@@ -14,7 +14,7 @@ import {
   waitForRest,
 } from '../support/app';
 import { createFingers, type Point, slide } from '../support/fingers';
-import { distanceBetween, readCamera, waitForMap } from '../support/viewer';
+import { distanceBetween, gapBetween, readCamera, waitForMap } from '../support/viewer';
 
 const RESTART = 'Revenir au début';
 const tooltip = (page: Page) => page.locator('.touch-tooltip');
@@ -93,6 +93,33 @@ test('one finger moves the free camera without turning it', async ({ page }) => 
   expect(after.headingDeg).toBeCloseTo(before.headingDeg, 1);
   expect(after.rollDeg).toBeCloseTo(0, 1);
   expect(after.heightM).toBeCloseTo(before.heightM, 0);
+});
+
+test('one finger on the sky turns the view of the free camera, without moving it', async ({ page }) => {
+  await openFlight(page);
+  await choose(page, 'camera', 'Caméra libre');
+  await waitForMap(page);
+  const before = await readCamera(page);
+  await slide(await createFingers(page), [{ x: 120, y: 120 }], [{ x: 260, y: 120 }]);
+  const after = await readCamera(page);
+  expect(gapBetween(after.headingDeg, before.headingDeg)).toBeGreaterThan(8);
+  expect(distanceBetween(before, after)).toBeLessThan(1);
+  expect(after.rollDeg).toBeCloseTo(0, 1);
+});
+
+test('two fingers on the paraglider zoom on it, not on the ground behind', async ({ page }) => {
+  await openFlight(page);
+  await choose(page, 'camera', 'Caméra libre');
+  await waitForMap(page);
+  const before = await readCamera(page);
+  // The paraglider is in the middle of the screen.
+  const together = [{ x: 175, y: 410 }, { x: 215, y: 410 }];
+  const apart = [{ x: 110, y: 410 }, { x: 280, y: 410 }];
+  await slide(await createFingers(page), together, apart);
+  const after = await readCamera(page);
+  expect(after.distanceM).toBeLessThan(before.distanceM * 0.6);
+  // The camera aims at the lines, above the pilot whose place is measured: the angle grows from close.
+  expect(after.offCenterDeg).toBeLessThan(15);
 });
 
 test('two fingers zoom the free camera, with a level horizon', async ({ page }) => {

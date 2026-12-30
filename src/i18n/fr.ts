@@ -241,7 +241,7 @@ export const fr = {
       lookMouse: 'Glissez avec la souris.',
       pilotZoomMouse: 'La molette.',
       freeText: 'La caméra reste où vous la mettez, pendant que le parapente continue son vol.',
-      moveTouch: 'Glissez un doigt : le sol suit votre doigt.',
+      moveTouch: 'Glissez un doigt : le sol suit votre doigt. Sur le ciel, il tourne le regard.',
       moveMouse: 'Glissez avec Ctrl, Cmd ou Maj enfoncée, ou avec le bouton de la molette.',
       freeTurnTouch: 'Faites tourner deux doigts l’un autour de l’autre.',
       freeTurnMouse: 'Glissez de côté avec le bouton gauche pour tourner autour du point du sol saisi.',

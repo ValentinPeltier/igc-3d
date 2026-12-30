@@ -50,7 +50,7 @@ export function createGestures(viewer: Viewer): Gestures {
       freeZoom.measure((distanceM) => zoomTo(viewer, anchor, strength, distanceM)),
     pilot: () => undefined,
   };
-  const applyTouchMode = createTouchGestures(viewer, zooms);
+  const applyTouchMode = createTouchGestures(viewer, zooms, () => freeZoom.locate());
   let mode: TouchMode = 'off';
   const setMode = (newMode: TouchMode) => {
     mode = newMode;
