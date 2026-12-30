@@ -109,7 +109,7 @@ function createJacket() {
         [elbow, 0.054],
         [mix(elbow, wrist, 0.8), 0.038],
       ],
-      0.13,
+      0.19,
       9,
     );
   });

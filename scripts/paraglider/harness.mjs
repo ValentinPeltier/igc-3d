@@ -104,21 +104,72 @@ function layBand(points, width, surface = clothes, thickness = 0.004) {
 const straightBand = (points, outward, width, thickness = 0.004) =>
   createBand(points, points.map(() => outward), width, thickness);
 
+/**
+ * Point of a carabiner, from its center: forward and up along its own axes. In flight it leans, with its top
+ * pulled ahead by the risers and its bottom held back by the harness.
+ */
+const placeInCarabiner = (side, x, y, z = 0) =>
+  add(onSide(CARABINER, side), [
+    x * Math.cos(CARABINER_LEAN) + y * Math.sin(CARABINER_LEAN),
+    y * Math.cos(CARABINER_LEAN) - x * Math.sin(CARABINER_LEAN),
+    z * side,
+  ]);
+
+/**
+ * Pulls a strap tight from its first point to its last one: straight, unless the body is in its way. The points
+ * between them only say on which side of the body it goes. Its wide side lies on the body, then turns little by
+ * little towards the given direction.
+ */
+function pullTight(points, surface, facing) {
+  const gap = 0.006;
+  let path = curveThrough(points, 12 / (points.length - 1));
+  const isEnd = (index) => index === 0 || index === path.length - 1;
+  for (let pass = 0; pass < 400; pass += 1) {
+    path = path.map((point, index) => {
+      if (isEnd(index)) {
+        return point;
+      }
+      const middle = mix(path[index - 1], path[index + 1], 0.5);
+      const depth = gap - surface(middle);
+      return depth > 0 ? add(middle, scale(normalize(gradient(surface, middle, 0.012)), depth)) : middle;
+    });
+  }
+  const last = path.findLastIndex((point) => surface(point) < gap + 0.002);
+  const outward = path.map((point, index) => {
+    const start = normalize(gradient(surface, path[Math.min(index, Math.max(last, 0))], 0.012));
+    return index <= last ? start : normalize(mix(start, facing, (index - last) / (path.length - 1 - last)));
+  });
+  return { path, outward };
+}
+
+const mirrorBand = ({ path, outward }, side) => ({
+  path: path.map((point) => onSide(point, side)),
+  outward: outward.map((direction) => onSide(direction, side)),
+});
+
+/** Part of a tight strap, for a buckle. */
+const bandAlong = ({ path, outward }, start, end, width, thickness) =>
+  createBand(path.slice(start, end), outward.slice(start, end), width, thickness);
+
+/** Shoulder strap of the right side: pulled tight from the top of the back to the carabiner, over the shoulder. */
+const SHOULDER_STRAP = pullTight(
+  [
+    [-0.41, 0.8, 0.1],
+    [-0.35, 0.87, 0.105],
+    [-0.28, 0.84, 0.115],
+    placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.02, -0.006),
+  ],
+  jacket,
+  [0.3, 1, 0],
+);
+
 /** Straps, buckles, carabiners, risers and handles. */
 export function createStraps() {
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
-    const at = (x, y, z) => onSide([x, y, z], side);
-    // Behind the loop of the main strap.
-    const joint = placeInCarabiner(side, 0, CARABINER_BAR_Y - 0.02, -0.006);
-    // Shoulder strap: from the top of the back, over the shoulder, and down the chest.
-    parts.webbing.push(
-      layBand([at(-0.41, 0.8, 0.1), at(-0.34, 0.87, 0.105), at(-0.24, 0.8, 0.11), at(-0.17, 0.68, 0.115), at(-0.13, 0.6, 0.13)], 0.042, jacket, 0.009),
-      straightBand([at(-0.13, 0.61, 0.135), joint], [0.3, 1, 0], 0.022),
-    );
-    parts.buckle.push(
-      layBand([at(-0.165, 0.675, 0.115), at(-0.145, 0.63, 0.12)], 0.05, jacket, 0.02),
-    );
+    const shoulderStrap = mirrorBand(SHOULDER_STRAP, side);
+    parts.webbing.push(bandAlong(shoulderStrap, 0, 13, 0.034, 0.005));
+    parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.044, 0.014));
     addCarabiner(parts, side);
     addMainStrap(parts, side);
     addLegStrap(parts, side);
@@ -141,18 +192,13 @@ export function createStraps() {
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
 }
 
-/** Leg strap: pulled tight from the carabiner to the inside of the thigh, then down between the legs. */
+/** Leg strap: pulled tight from the carabiner to between the legs, over the inside of the thigh. */
 function addLegStrap(parts, side) {
   const top = placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.012, -0.007);
-  const thigh = [0.07, 0.44, 0.085];
-  const points = [top, mix(top, thigh, 0.5), thigh, [0.055, 0.385, 0.035], [0.035, 0.31, 0.012]];
-  const path = curveThrough(points.map((point) => onSide(point, side)), 5);
-  const outward = path.map((point) => normalize(gradient(trousers, point, 0.012)));
-  // It only touches the leg where the leg is in its way.
-  const lay = (thickness) => (point, index) =>
-    add(point, scale(outward[index], Math.max(thickness / 2 + 0.002 - trousers(point), 0)));
-  parts.webbing.push(createBand(path.map(lay(0.004)), outward, 0.03, 0.004));
-  parts.buckle.push(createBand(path.map(lay(0.016)).slice(4, 7), outward.slice(4, 7), 0.042, 0.016));
+  const strap = pullTight([[0.05, 0.32, 0.014], top], union(jacket, trousers), [1, 0.5, 0]);
+  const band = mirrorBand(strap, side);
+  parts.webbing.push(bandAlong(band, 0, 13, 0.03, 0.004));
+  parts.buckle.push(bandAlong(band, 7, 9, 0.042, 0.014));
 }
 
 /** Strap across the belly, pulled tight from one carabiner to the other, with its buckle in the middle. */
@@ -176,24 +222,14 @@ function addChestStrap(parts) {
 
 /** Thin strap across the chest, which keeps the shoulder straps from sliding off, with its small buckle. */
 function addSternumStrap(parts) {
-  const across = (z) => [-0.2 + 0.02 * (1 - (z / 0.112) ** 2), 0.735, z];
-  parts.webbing.push(layBand([-0.112, -0.06, 0, 0.06, 0.112].map(across), 0.015, jacket, 0.004));
+  const end = SHOULDER_STRAP.path[7];
+  const strap = pullTight([onSide(end, -1), end], jacket, [1, 0.5, 0]);
+  parts.webbing.push(bandAlong(strap, 0, 13, 0.015, 0.004));
   parts.buckle.push(
-    layBand([across(-0.017), across(0.017)], 0.024, jacket, 0.011),
-    ...[-1, 1].map((side) => layBand([across(0.1 * side), across(0.116 * side)], 0.022, jacket, 0.022)),
+    bandAlong(strap, 5, 8, 0.024, 0.011),
+    ...[-1, 1].map((side) => bandAlong(mirrorBand(SHOULDER_STRAP, side), 6, 9, 0.04, 0.009)),
   );
 }
-
-/**
- * Point of a carabiner, from its center: forward and up along its own axes. In flight it leans, with its top
- * pulled ahead by the risers and its bottom held back by the harness.
- */
-const placeInCarabiner = (side, x, y, z = 0) =>
-  add(onSide(CARABINER, side), [
-    x * Math.cos(CARABINER_LEAN) + y * Math.sin(CARABINER_LEAN),
-    y * Math.cos(CARABINER_LEAN) - x * Math.sin(CARABINER_LEAN),
-    z * side,
-  ]);
 
 /** Carabiner closed by a screw sleeve, which is on the side of the pilot and at the bottom of the gate. */
 function addCarabiner(parts, side) {

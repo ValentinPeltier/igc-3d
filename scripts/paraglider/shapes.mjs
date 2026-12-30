@@ -59,7 +59,9 @@ export function bentTube(joints, bend = 0.08, steps = 6) {
   for (let index = 1; index < joints.length - 1; index += 1) {
     const [before, joint, after] = joints.slice(index - 1, index + 2);
     const enter = mixJoints(joint, before, Math.min(bend / distance(joint[0], before[0]), 0.45));
-    const leave = mixJoints(joint, after, Math.min(bend / distance(joint[0], after[0]), 0.45));
+    // The last part has no other turn at its end: the curve may use nearly all of it.
+    const room = index === joints.length - 2 ? 0.9 : 0.45;
+    const leave = mixJoints(joint, after, Math.min(bend / distance(joint[0], after[0]), room));
     for (let step = 0; step <= steps; step += 1) {
       const t = step / steps;
       path.push(mixJoints(mixJoints(enter, joint, t), mixJoints(joint, leave, t), t));
