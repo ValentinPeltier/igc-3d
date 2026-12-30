@@ -1,4 +1,4 @@
-import { LICENCE, REPOSITORY_URL, SHOWS_CLOUDS } from '../config';
+import { AUTHOR, LICENCE, REPOSITORY_URL, SHOWS_CLOUDS } from '../config';
 import { type MessageKey, t } from '../i18n';
 import { createDescriptions, createLink, type Link } from './aboutList';
 import { createElement } from './dom';
@@ -136,7 +136,10 @@ function listCredits(): HTMLElement {
     },
     { subject: 'about.ownWork', sources: [], note: t('about.ownWorkNote') },
   ];
-  return createDescriptions(credits.map((credit) => [t(credit.subject), describeCredit(credit)]));
+  return createDescriptions([
+    [t('about.author'), [AUTHOR]],
+    ...credits.map((credit): [string, (Node | string)[]] => [t(credit.subject), describeCredit(credit)]),
+  ]);
 }
 
 const WEATHER_CREDIT: Credit = {

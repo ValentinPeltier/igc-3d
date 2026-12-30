@@ -259,11 +259,15 @@ export const en: Translation = {
     title: 'About',
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
+    privacyPromise:
+      'Your file stays on your device: it is never sent anywhere. The site collects no data.',
+    noTracking: 'No account, cookie or audience measurement: your settings stay on your device too.',
+    servicesSee: 'The services that answer see your IP address, as with any site.',
     privacy:
-      'Your file stays on your device. The site only asks for the images and the names of the ' +
+      'The site only asks for the images and the names of the ' +
       'places you look at.',
     privacyWithWeather:
-      'Your file stays on your device. The site only asks for the images and names of the places ' +
+      'The site only asks for the images and names of the places ' +
       'you look at, and for the weather on the day of the flight, within 10 km.',
     countries: 'The map in each country',
     scale: 'The same 30 m square of ground, with a 10 m wing.',
@@ -322,14 +326,15 @@ export const en: Translation = {
     globe: '3D display',
     videoEncoding: 'Video encoding',
     imageDecoding: 'Terrain decoding',
+    author: 'Author',
     ownWork: 'Paraglider and demo flight',
     ownWorkNote: 'Made for this site. The demo flight is invented.',
     contribute: 'Take part',
     contributeText:
-      'The code of the site is public. Suggest an idea or report a problem with an issue, or send a ' +
-      'pull request.',
+      'The code of the site is public. To suggest an idea or report a problem, open an issue. You can ' +
+      'also send a pull request.',
     repository: 'See the project on GitHub',
-    projectLicence: 'The code is open source, for commercial use too.',
+    projectLicence: 'The code is open source.',
     licence: 'Licence:',
     openData: 'open government data',
   },

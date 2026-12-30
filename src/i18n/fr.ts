@@ -260,11 +260,15 @@ export const fr = {
     title: 'À propos',
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
+    privacyPromise:
+      'Votre fichier reste sur votre appareil : il n’est jamais envoyé. Le site ne collecte aucune donnée.',
+    noTracking: 'Pas de compte, de cookie ni de mesure d’audience : vos réglages restent aussi sur votre appareil.',
+    servicesSee: 'Les services qui répondent voient votre adresse IP, comme avec tout site.',
     privacy:
-      'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
+      'Le site demande seulement les images et les noms ' +
       'des endroits que vous regardez.',
     privacyWithWeather:
-      'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
+      'Le site demande seulement les images et les noms ' +
       'des endroits que vous regardez, et la météo du jour du vol, à 10 km près.',
     countries: 'La carte selon le pays',
     scale: 'Le même carré de 30 m au sol, avec une voile de 10 m.',
@@ -323,14 +327,15 @@ export const fr = {
     globe: 'Affichage en 3D',
     videoEncoding: 'Encodage des vidéos',
     imageDecoding: 'Lecture du relief',
+    author: 'Auteur',
     ownWork: 'Parapente et vol de démo',
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
     contribute: 'Participer',
     contributeText:
-      'Le code du site est public. Proposez une idée ou signalez un défaut avec une issue, ou ' +
-      'envoyez une pull request.',
+      'Le code du site est public. Pour proposer une idée ou signaler un défaut, ouvrez une issue. ' +
+      'Vous pouvez aussi envoyer une pull request.',
     repository: 'Voir le projet sur GitHub',
-    projectLicence: 'Le code est libre, y compris pour un usage commercial.',
+    projectLicence: 'Le code est libre.',
     licence: 'Licence :',
     openData: 'données publiques ouvertes',
   },

@@ -35,13 +35,24 @@ function describeApp(): HTMLElement[] {
   const introduction = createElement('div', 'about-introduction');
   introduction.append(
     createElement('p', 'about-purpose', t('about.purpose')),
-    createElement('p', 'about-text', t(SHOWS_CLOUDS ? 'about.privacyWithWeather' : 'about.privacy')),
+    ...describePrivacy(),
   );
   return [
     introduction,
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
   ];
+}
+
+/** Says first, and in bold, that the file never leaves the device and that nothing is collected. */
+function describePrivacy(): HTMLElement[] {
+  const promise = createElement('p', 'about-text');
+  promise.append(
+    createElement('strong', '', t('about.privacyPromise')),
+    ` ${t('about.noTracking')}`,
+  );
+  const requests = t(SHOWS_CLOUDS ? 'about.privacyWithWeather' : 'about.privacy');
+  return [promise, createElement('p', 'about-text', `${requests} ${t('about.servicesSee')}`)];
 }
 
 function describeCountries(): HTMLElement[] {
