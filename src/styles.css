@@ -816,6 +816,7 @@ button[title] {
 }
 
 .tabs-list {
+  position: relative;
   display: flex;
   gap: clamp(8px, 5vw - 8px, 20px);
 }
@@ -838,8 +839,45 @@ button[title] {
 }
 
 .tab[aria-selected='true'] {
-  border-bottom-color: var(--wing);
   color: var(--wing);
+}
+
+/* The line under the selected tab, one for the whole row, so that it can slide. */
+.tabs-list::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--mark-width, 0);
+  height: 3px;
+  background: var(--wing);
+  content: '';
+  translate: var(--mark-x, 0) 0;
+}
+
+.tabs-list.has-mark::after {
+  transition:
+    translate 250ms ease-in-out,
+    width 250ms ease-in-out;
+}
+
+.tab-panel {
+  animation: tab-appear 200ms ease-out;
+}
+
+@keyframes tab-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs-list.has-mark::after {
+    transition: none;
+  }
+
+  .tab-panel {
+    animation: none;
+  }
 }
 
 /* Tall enough for the bar to stay in place when a short tab replaces a long one. */
@@ -2292,6 +2330,73 @@ button[title] {
 
   .select-list {
     animation: none;
+  }
+}
+
+/*
+ * The line under a link is drawn, not a text decoration, so that it can leave on one side and come back from the
+ * other. It sits under the text, which the buttons centre in a taller box.
+ */
+.welcome-example,
+.about-link,
+.onboarding .onboarding-skip,
+.cesium-widget-credits a {
+  --line-y: 100%;
+  background-image: linear-gradient(currentcolor, currentcolor);
+  background-origin: content-box;
+  background-position: 0 var(--line-y);
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  text-decoration: none;
+}
+
+.welcome-example,
+.onboarding .onboarding-skip {
+  --line-y: calc(50% + 0.7em);
+}
+
+.welcome-example:focus-visible,
+.about-link:focus-visible,
+.onboarding .onboarding-skip:focus-visible,
+.cesium-widget-credits a:focus-visible {
+  animation: underline-sweep 400ms ease-in-out;
+}
+
+@media (hover: hover) {
+  .welcome-example:hover:enabled,
+  .about-link:hover,
+  .onboarding .onboarding-skip:hover:enabled,
+  .cesium-widget-credits a:hover {
+    animation: underline-sweep 400ms ease-in-out;
+  }
+}
+
+/* The line leaves to the right, then comes back from the left. */
+@keyframes underline-sweep {
+  0% {
+    background-position: 100% var(--line-y);
+    background-size: 100% 1px;
+  }
+  49.9% {
+    background-position: 100% var(--line-y);
+    background-size: 0% 1px;
+  }
+  50% {
+    background-position: 0 var(--line-y);
+    background-size: 0% 1px;
+  }
+  100% {
+    background-position: 0 var(--line-y);
+    background-size: 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-example,
+  .about-link,
+  .onboarding .onboarding-skip,
+  .cesium-widget-credits a {
+    animation: none !important;
   }
 }
 

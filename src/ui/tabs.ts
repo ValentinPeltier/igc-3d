@@ -28,6 +28,7 @@ export function createTabs(tabs: readonly Tab[]): HTMLElement {
   // The names change width with the language, which the size of the row does not tell.
   onLanguageChange(() => requestAnimationFrame(row.refresh));
 
+  const mark = createSelectionMark(list);
   const select = (name: string) => {
     for (const part of parts) {
       const isSelected = part.name === name;
@@ -40,6 +41,7 @@ export function createTabs(tabs: readonly Tab[]): HTMLElement {
     }
     // Shows the start of the part.
     body.scrollTop = 0;
+    mark();
   };
   list.addEventListener('keydown', (event) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -57,7 +59,24 @@ export function createTabs(tabs: readonly Tab[]): HTMLElement {
   body.append(...parts.map(({ panel }) => panel));
   element.append(bar, body);
   select(parts[0]!.name);
+  // The tabs have no size while the page is closed, and change width with the language.
+  const observer = new ResizeObserver(mark);
+  parts.forEach(({ button }) => observer.observe(button));
   return element;
+}
+
+/** Returns how to move the line of the row under the selected tab, from which it slides to the next one. */
+function createSelectionMark(list: HTMLElement): () => void {
+  return () => {
+    const selected = list.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!selected?.offsetWidth) {
+      return;
+    }
+    list.style.setProperty('--mark-x', `${selected.offsetLeft}px`);
+    list.style.setProperty('--mark-width', `${selected.offsetWidth}px`);
+    // The line appears in its place the first time: it only slides afterwards.
+    requestAnimationFrame(() => list.classList.add('has-mark'));
+  };
 }
 
 function createPart({ name, label, content, action }: Tab, onClick: () => void) {
