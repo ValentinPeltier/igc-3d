@@ -32,6 +32,8 @@ export function keepViewer(): void {
 export interface CameraState {
   fieldOfViewDeg: number;
   headingDeg: number;
+  /** Under 0 when the camera looks down. */
+  pitchDeg: number;
   /** From -180 to 180: 0 when the horizon is level. */
   rollDeg: number;
   heightM: number;
@@ -73,6 +75,7 @@ export function readCamera(page: Page): Promise<CameraState> {
     return {
       fieldOfViewDeg: (camera.frustum as PerspectiveFrustum).fov! * degrees,
       headingDeg: camera.heading * degrees,
+      pitchDeg: camera.pitch * degrees,
       rollDeg: roll > 180 ? roll - 360 : roll,
       heightM: scene.globe.ellipsoid.cartesianToCartographic(camera.positionWC).height,
       distanceM: size(fromParaglider),

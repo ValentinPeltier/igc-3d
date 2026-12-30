@@ -141,15 +141,13 @@ export class CameraModes {
     return position && direction ? measureHeading(position, direction) : null;
   }
 
-  /** Brings the free camera back to the paraglider, with the same zoom. */
+  /** Moves the free camera back in front of the paraglider, with the same angle and the same zoom. */
   recenter(): void {
     if (this.mode !== 'free') {
       return;
     }
     this.saveOffset();
-    const { east, north, up } = FOLLOW_VIEW_OFFSET;
-    const pitch = -Math.atan2(up, Math.hypot(east, north));
-    const { heading } = this.viewer.camera;
+    const { heading, pitch } = this.viewer.camera;
     this.lookFrom(new HeadingPitchRange(heading, pitch, Cartesian3.magnitude(this.offset)));
     this.startFreeZoom();
   }

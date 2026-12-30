@@ -69,6 +69,24 @@ test('recentering brings the free camera back to the paraglider, as close as bef
   await expectDistance(page, distance);
 });
 
+test('recentering moves the camera without turning it', async ({ page, press }) => {
+  await openFlight(page);
+  await choose(page, 'camera', FREE);
+  // Another angle than the first one, away from the paraglider.
+  await page.evaluate(() => {
+    const { camera } = window.testViewer;
+    const pitch = camera.pitch - 0.5;
+    camera.setView({ orientation: { heading: camera.heading + 1, pitch, roll: 0 } });
+  });
+  const before = await readCamera(page);
+  expect(before.offCenterDeg).toBeGreaterThan(20);
+  await press(control(page, RECENTER));
+  await expect.poll(() => readOffCenter(page)).toBeLessThan(5);
+  const after = await readCamera(page);
+  expect(gapBetween(after.headingDeg, before.headingDeg)).toBeLessThan(0.1);
+  expect(Math.abs(after.pitchDeg - before.pitchDeg)).toBeLessThan(0.1);
+});
+
 test('the angle to the pilot only stays while it is locked', async ({ page, press }) => {
   await openFlight(page);
   await seek(page, 60);
