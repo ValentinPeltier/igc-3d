@@ -26,6 +26,11 @@ describe('measureZoomStep', () => {
     expect(steps).toEqual(steps.toSorted((a, b) => a - b));
   });
 
+  it('zooms the same, whether the notches come one by one or all at once', () => {
+    const oneByOne = turnWheel(1700, NOTCH, 60).reduce((sum, step) => sum + step, 0);
+    expect(measureZoomStep(1700, 60 * NOTCH) / oneByOne).toBeCloseTo(1, 1);
+  });
+
   it('covers a smaller share of the distance from far away', () => {
     const shareAt = (distance: number) => measureZoomStep(distance, NOTCH) / distance;
     expect(shareAt(100)).toBeCloseTo(0.18, 2);

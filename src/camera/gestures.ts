@@ -7,6 +7,7 @@ import {
 import {
   MOUSE_ROTATE_RATE,
   TOUCH_ROTATE_RATE,
+  ZOOM_MAX_DISTANCE_M,
 } from '../config';
 import { FreeZoom } from './freeZoom';
 import { findCenter, findGround, pickGround, type ScreenPoint, zoomFollowing, zoomTo } from './cameraMoves';
@@ -36,6 +37,8 @@ export function createGestures(viewer: Viewer): Gestures {
   tuneCameraSensitivity(viewer);
   // Shift + drag turns the head of the camera, which leaves the horizon at an angle.
   controller.enableLook = false;
+  // The right drag of the mouse is the zoom of Cesium.
+  controller.maximumZoomDistance = ZOOM_MAX_DISTANCE_M;
   // Ctrl + click opens the context menu on a Mac.
   viewer.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 

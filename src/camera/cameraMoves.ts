@@ -1,5 +1,5 @@
-import { Cartesian2, Cartesian3, type Viewer } from 'cesium';
-import { ZOOM_MIN_DISTANCE_M } from '../config';
+import { Cartesian2, Cartesian3, Matrix4, type Viewer } from 'cesium';
+import { ZOOM_MAX_DISTANCE_M, ZOOM_MIN_DISTANCE_M } from '../config';
 import { measureZoomStep } from './zoomSteps';
 
 /** Used where the sky is, and where there is no ground to hold. */
@@ -37,8 +37,12 @@ export function findGround(viewer: Viewer, point: ScreenPoint): Cartesian3 {
 
 /** Zooms on the paraglider, which the camera follows: its position is relative to it. */
 export function zoomFollowing({ camera }: Viewer, strength: number): void {
+  // Until Cesium follows, the position is from the centre of the Earth: scaling it would change the height.
+  if (Matrix4.equals(camera.transform, Matrix4.IDENTITY)) {
+    return;
+  }
   const distance = Cartesian3.magnitude(camera.position);
-  const wanted = Math.max(distance + measureZoomStep(distance, strength), ZOOM_MIN_DISTANCE_M);
+  const wanted = limitZoom(distance, measureZoomStep(distance, strength), ZOOM_MIN_DISTANCE_M);
   camera.position = Cartesian3.multiplyByScalar(camera.position, wanted / distance, new Cartesian3());
 }
 
@@ -52,9 +56,14 @@ export function zoomTo(
   const offset = Cartesian3.subtract(viewer.camera.positionWC, anchor, new Cartesian3());
   const distance = Cartesian3.magnitude(offset);
   const step = measureZoomStep(Math.min(distance, paragliderDistanceM), strength);
-  const wanted = Math.max(distance + step, Math.min(distance, ZOOM_MIN_DISTANCE_M));
+  const wanted = limitZoom(distance, step, Math.min(distance, ZOOM_MIN_DISTANCE_M));
   Cartesian3.multiplyByScalar(offset, wanted / distance, offset);
   placeCamera(viewer, Cartesian3.add(anchor, offset, offset));
+}
+
+/** Distance after a zoom. A camera already too far stays there, and can come back. */
+function limitZoom(distance: number, step: number, min: number): number {
+  return Math.min(Math.max(distance + step, min), Math.max(distance, ZOOM_MAX_DISTANCE_M));
 }
 
 /** Moves the camera without turning it, and keeps the horizon level. */

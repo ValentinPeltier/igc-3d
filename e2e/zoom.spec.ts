@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { choose, expect, expectOrder, openFlight, test, turnWheel, waitForRest } from './support/app';
+import { choose, expect, expectOrder, openFlight, openSite, test, turnWheel, waitForRest } from './support/app';
 import { type CameraState, distanceBetween, readCamera, waitForMap } from './support/viewer';
 
 const FREE = 'Caméra libre';
@@ -72,4 +72,21 @@ test('each notch enlarges the pilot view by the same ratio, quick or slow', asyn
   }
   await turnWheel(page, 5);
   expect((await readStill(page)).fieldOfViewDeg).toBeCloseTo(cameras[0]!.fieldOfViewDeg, 1);
+});
+
+test('on the welcome screen, the wheel moves toward the landscape, not straight up or down', async ({ page }) => {
+  await openSite(page);
+  const readPlace = () =>
+    page.evaluate(() => {
+      const { longitude, latitude } = window.testViewer.camera.positionCartographic;
+      return { longitude, latitude };
+    });
+  const start = await readPlace();
+  await turnWheel(page, -3);
+  await expect
+    .poll(async () => {
+      const { longitude, latitude } = await readPlace();
+      return Math.hypot(longitude - start.longitude, latitude - start.latitude);
+    })
+    .toBeGreaterThan(1e-5);
 });

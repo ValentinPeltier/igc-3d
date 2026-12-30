@@ -180,6 +180,8 @@ export const DOUBLE_TAP_ZOOM_PX = 130;
 export const TOUCH_TILT_DEG_PER_PX = 0.25;
 /** Closest distance of the camera when the user zooms, in metres. */
 export const ZOOM_MIN_DISTANCE_M = 4;
+/** Farthest one: further, the camera leaves the region of the flight and its drags flip it over. */
+export const ZOOM_MAX_DISTANCE_M = 300_000;
 /** Finger travel needed to recognize a gesture with two fingers. */
 export const TILT_MIN_MOVE_PX = 10;
 /** Two fingers turn the map only after this angle, because a pinch always turns them a little. */
