@@ -1,5 +1,4 @@
 import {
-  BoundingSphere,
   Cartesian2,
   Cartesian3,
   Color,
@@ -30,7 +29,6 @@ import {
   PARAGLIDER_FAR_MAX_SIZE,
   PARAGLIDER_MIN_PIXEL_SIZE,
   PARAGLIDER_RADIUS_M,
-  TRACK_CLEARANCE_M,
 } from '../config';
 import type { Flight } from '../igc/types';
 import { findDirections, measureHeading } from './flightDirection';
@@ -134,15 +132,9 @@ export class Paraglider {
     return Cartesian3.add(position, Cartesian3.multiplyByScalar(up, height, up), up);
   }
 
-  /** Sphere around the pilot that the track being drawn must not enter. It has no size without the 3D model. */
-  findClearance(time: JulianDate): BoundingSphere | null {
-    const position = this.entity?.position?.getValue(time);
-    if (!position) {
-      return null;
-    }
-    const distanceM = Cartesian3.distance(this.viewer.camera.positionWC, position);
-    const scale = this.look.showsModel ? this.findDrawnScale(distanceM) : 0;
-    return new BoundingSphere(position, TRACK_CLEARANCE_M * scale);
+  /** Where the pilot is at a time, or null out of the time of the flight. */
+  findPosition(time: JulianDate): Cartesian3 | null {
+    return this.entity?.position?.getValue(time) ?? null;
   }
 
   /** From far away, CesiumJS enlarges the model to its minimum size in pixels. */

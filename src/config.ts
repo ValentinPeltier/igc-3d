@@ -46,9 +46,7 @@ export const PLAYBACK_SPEEDS = [1, 2, 5, 10, 30, 60, 120] as const;
 export const DEFAULT_PLAYBACK_SPEED = 30;
 
 export const TRACK_WIDTH_PX = 3;
-/** The track being drawn stops this far from the pilot, in metres for the 3D model at its real size. */
-export const TRACK_CLEARANCE_M = 2;
-/** Only this part of the track, around the current time, keeps away from the pilot, in seconds. */
+/** Only this part of the track, around the current time, ends at the pilot, in seconds. */
 export const TRACK_TIP_S = 5;
 /** Part of the track shown at first: 'flown', 'full' or 'hidden'. */
 export const DEFAULT_TRACK_MODE = 'flown';

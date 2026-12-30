@@ -1,6 +1,5 @@
 import {
   ArcType,
-  type BoundingSphere,
   Cartesian3,
   Color,
   GeometryInstance,
@@ -60,18 +59,17 @@ export class Track {
     this.refresh();
   }
 
-  /** Keeps the part being drawn behind the pilot, out of a sphere around them. The older turns stay whole. */
-  setPilot(sphere: BoundingSphere | null, direction: Cartesian3 | null): void {
+  /** Ends the part being drawn at the pilot: it never goes past them. The older turns stay whole. */
+  setPilot(position: Cartesian3 | null, direction: Cartesian3 | null): void {
     const { uniforms } = this.material;
     // The whole track goes on ahead of the pilot.
     const endsAtPilot = this.mode === 'flown' || this.isPilotView;
-    uniforms.flightDirection = (sphere && endsAtPilot && direction) || Cartesian3.ZERO;
-    uniforms.clearance = sphere?.radius ?? 0;
-    if (sphere) {
-      const { x, y, z } = sphere.center;
+    uniforms.flightDirection = (position && endsAtPilot && direction) || Cartesian3.ZERO;
+    if (position) {
+      const { x, y, z } = position;
       const high = [x, y, z].map((value) => Math.trunc(value / SPLIT_M) * SPLIT_M);
       uniforms.pilotHigh = Cartesian3.fromArray(high);
-      uniforms.pilotLow = Cartesian3.subtract(sphere.center, uniforms.pilotHigh, new Cartesian3());
+      uniforms.pilotLow = Cartesian3.subtract(position, uniforms.pilotHigh, new Cartesian3());
     }
   }
 

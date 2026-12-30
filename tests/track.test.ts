@@ -1,4 +1,4 @@
-import { BoundingSphere, Cartesian3, type Primitive, type Viewer } from 'cesium';
+import { Cartesian3, type Primitive, type Viewer } from 'cesium';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { Flight } from '../src/igc/types';
 import { Track, TRACK_MODES, type TrackMode } from '../src/map/track';
@@ -25,7 +25,7 @@ const FLIGHT: Flight = {
   altitudeSource: 'gps',
   warnings: [],
 };
-const PILOT = new BoundingSphere(Cartesian3.fromDegrees(6.2, 45.8, 1000), 2);
+const PILOT = Cartesian3.fromDegrees(6.2, 45.8, 1000);
 const DIRECTION = new Cartesian3(1, 0, 0);
 
 /** Draws a track in a map without graphics, 100 seconds after the start. */
@@ -75,7 +75,6 @@ describe('Track', () => {
     const { uniforms } = drawTrack('flown');
     expect(uniforms.currentSeconds).toBe(100);
     expect(uniforms.tipSeconds).toBe(5);
-    expect(uniforms.clearance).toBe(PILOT.radius);
   });
 
   it('offers three modes', () => {

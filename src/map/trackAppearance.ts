@@ -54,12 +54,11 @@ czm_material czm_getMaterial(czm_materialInput materialInput)
     vec3 pilotEC = czm_viewRotation *
         ((pilotHigh - czm_encodedCameraPositionMCHigh) + (pilotLow - czm_encodedCameraPositionMCLow));
     vec3 fromPilotEC = -materialInput.positionToEyeEC - pilotEC;
-    // The older turns stay whole, even close to the pilot.
+    // The older turns stay whole, even ahead of the pilot.
     bool isCurrent = abs(materialInput.s - currentSeconds) < tipSeconds;
-    bool isClose = length(fromPilotEC) < clearance;
     // The time is not exact between two points on every graphics card: the end could go past the pilot.
     bool isPast = dot(fromPilotEC, czm_viewRotation * flightDirection) > 0.0;
-    if (materialInput.s > visibleSeconds || (isCurrent && (isClose || isPast))) {
+    if (materialInput.s > visibleSeconds || (isCurrent && isPast)) {
         discard;
     }
     return czm_getDefaultMaterial(materialInput);
@@ -68,8 +67,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput)
 
 /**
  * Creates a material that hides the track after `uniforms.visibleSeconds`. Around `uniforms.currentSeconds`, it
- * also hides what is closer to the pilot than `uniforms.clearance`, in metres, and what is ahead of them along
- * `uniforms.flightDirection`, nothing when it is zero.
+ * also hides what is ahead of the pilot along `uniforms.flightDirection`, nothing when it is zero.
  */
 export function createTrackMaterial(visibleSeconds: number): Material {
   return new Material({
@@ -81,7 +79,6 @@ export function createTrackMaterial(visibleSeconds: number): Material {
         // In two parts: the numbers of the graphics card are too short for a position on the Earth.
         pilotHigh: new Cartesian3(),
         pilotLow: new Cartesian3(),
-        clearance: 0,
         flightDirection: new Cartesian3(),
       },
       source: MATERIAL_SOURCE,

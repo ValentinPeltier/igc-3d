@@ -106,7 +106,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     const { currentTime } = viewer.clock;
     track.setElapsedSeconds(player.elapsedSeconds());
     track.setPilotView(cameraModes.getMode() === 'pilot');
-    track.setPilot(paraglider.findClearance(currentTime), paraglider.findDirection(currentTime));
+    track.setPilot(paraglider.findPosition(currentTime), paraglider.findDirection(currentTime));
   });
   let opened: OpenedFlight | null = null;
   let lastRequest = 0;

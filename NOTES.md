@@ -146,8 +146,9 @@ All of these come from the owner and are not in the plan.
   end of the last period of at least `MIN_FLYING_S` spent fast, or climbing or sinking steadily. A
   recording that goes on in a car or a lift is therefore not cut. The time before take-off is kept, at
   the request of the owner.
-- Only the part of the track being drawn (`TRACK_TIP_S`) keeps away from the pilot, in every view: it stops
-  behind them, `PILOT_TRACK_GAP_S` later in the pilot view. The older turns always stay visible, even in front. The elapsed
+- The part of the track being drawn (`TRACK_TIP_S`) ends where the pilot is, inside the harness, and never goes
+  past them: no gap, at the request of the owner. In the pilot view it stops `PILOT_TRACK_GAP_S` earlier. The
+  older turns always stay visible, even in front. The elapsed
   time is also corrected for the perspective in the shader: Cesium draws its lines flat on the screen,
   which moved the end of the track by several metres when the camera was close.
 - The time is in the control bar only, next to the altitude profile.
