@@ -48,12 +48,7 @@ function createSail(shape, design) {
     ...[-1, 1].map((side) => ({ material: design.topRest, mesh: createTip(shape, side) })),
   ];
   if (design.fin) {
-    const { name, span, from, to, height } = design.fin;
-    const length = to - from;
-    const outline = [[0, 0], [0.25, 0.7], [0.55, 1], [0.85, 0.85], [1, 0]].map(([x, h]) => [
-      from + x * length,
-      h * height,
-    ]);
+    const { name, span, ...outline } = design.fin;
     parts.push(...[-1, 1].map((side) => ({ material: name, mesh: createFin(shape, side, span, outline) })));
   }
   const intakes = cells.flatMap((cell) => (cell.intake ? [cell.intake] : []));

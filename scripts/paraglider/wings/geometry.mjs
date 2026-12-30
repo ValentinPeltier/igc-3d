@@ -1,11 +1,12 @@
 // The sail and the lines of one model of wing, drawn from the figures that its maker publishes. The method is
 // the one of `wing.mjs`, with the dimensions as parameters and a finer mesh for the patterns to be cut in.
-import { addVertex, createMesh } from '../surface.mjs';
+import { addVertex, createMesh, mergeMeshes } from '../surface.mjs';
 import {
   add,
   average,
   clamp,
   cross,
+  dot,
   mix,
   normalize,
   onSide,
@@ -37,6 +38,11 @@ const INTAKE_DEPTH = 0.16;
 /** Share of the cells that are closed next to each tip. */
 const CLOSED_SHARE = 0.065;
 const BRAKE_FANS = 4;
+/** Half thickness of a winglet at its foot, in metres, and how far its top leans out, as a share of its height. */
+const WINGLET_THICKNESS = 0.035;
+const WINGLET_LEAN = 0.45;
+const WINGLET_ROWS = 9;
+const WINGLET_STEPS = 13;
 
 /** Ellipse followed by the wing, seen from the front, by distance from its middle. */
 function measureArc(halfSpan, projectedHalfSpan) {
@@ -215,22 +221,53 @@ export function createTip(shape, side) {
   return mesh;
 }
 
-/** Upright fin on the upper side. `outline` gives, from front to back, [position on the chord, height in m]. */
-export function createFin(shape, side, span, outline) {
-  const mesh = createMesh();
+/**
+ * Winglet on the upper side: an inflated blade with a rounded section, which narrows towards its top, sweeps
+ * back and curves away from the middle. `from` and `to` are its ends on the chord, `height` is in metres.
+ */
+export function createFin(shape, side, span, { from, to, height }) {
   const at = side * span;
   const { up, chord } = shape.sectionAt(at);
-  const normal = normalize(cross([1, 0, 0], up));
-  outline.forEach(([x, height], index) => {
-    // Beyond the trailing edge, the fin goes on straight back.
+  const across = normalize(cross([1, 0, 0], up));
+  const outward = across[2] * side > 0 ? across : scale(across, -1);
+  const length = to - from;
+
+  // `v` goes from the sail (0) to the top of the winglet (1), `u` from its leading edge (0) to the back (1).
+  const point = (u, v, face) => {
+    const lead = from + length * 0.7 * v ** 1.8;
+    const trail = to - length * 0.14 * v ** 2;
+    const x = mix([lead], [trail], u)[0];
+    // Beyond the trailing edge, the winglet goes on straight back.
     const base = add(shape.point(at, Math.min(x, 1), 1), [-Math.max(x - 1, 0) * chord, 0, 0]);
-    addVertex(mesh, base, normal);
-    addVertex(mesh, add(base, scale(up, height)), normal);
-    if (index > 0) {
-      const last = index * 2;
-      mesh.indices.push(last - 2, last - 1, last + 1, last - 2, last + 1, last);
-    }
-  });
+    const lean = WINGLET_LEAN * height * v ** 2;
+    const thickness = WINGLET_THICKNESS * Math.sqrt(1 - 0.9 * v ** 2) * 2.6 * Math.sqrt(u) * (1 - u);
+    // The foot sinks a little into the fabric, to leave no gap under it.
+    const rise = height * v - 0.012 * (1 - v);
+    return add(add(base, scale(up, rise)), scale(outward, lean + face * thickness));
+  };
+
+  return mergeMeshes([-1, 1].map((face) => createFinFace(point, face, scale(outward, face))));
+}
+
+/** One side of a winglet, whose triangles look towards `facing`. */
+function createFinFace(point, face, facing) {
+  const mesh = createMesh();
+  const columns = Array.from({ length: WINGLET_ROWS }, (_, row) =>
+    Array.from({ length: WINGLET_STEPS }, (_, step) => {
+      const [u, v] = [spread(step, WINGLET_STEPS), row / (WINGLET_ROWS - 1)];
+      // Darker at its foot and along its edges, for its volume to show on a pale fabric.
+      // Seams between its small cells, as on the sail.
+      const seam = 1 - 0.22 * Math.exp(-((Math.min(Math.abs(u - 0.33), Math.abs(u - 0.66)) / 0.05) ** 2));
+      const shade = (1 - 0.42 * (1 - v) ** 1.5) * (1 - 0.18 * (2 * u - 1) ** 4) * seam;
+      return addVertex(mesh, point(u, v, face), [0, 0, 0], shade);
+    }),
+  );
+  const [first, second, third] = [columns[0][4], columns[0][5], columns[1][5]].map((index) => mesh.positions[index]);
+  const isTurned = dot(cross(subtract(second, first), subtract(third, first)), facing) < 0;
+  forEachQuad(columns, (a, b, c, d) =>
+    mesh.indices.push(...(isTurned ? [a, c, b, a, d, c] : [a, b, c, a, c, d])),
+  );
+  setSmoothNormals(mesh);
   return mesh;
 }
 
