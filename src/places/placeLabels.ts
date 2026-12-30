@@ -17,6 +17,8 @@ import {
   type Viewer,
 } from 'cesium';
 import {
+  DEFAULT_PLACE_CHOICES,
+  FLYING_SITES_CREDIT,
   PLACE_COLORS,
   PLACE_LIFT_M,
   PLACES_CREDIT,
@@ -29,7 +31,8 @@ import {
 import { formatNumber, t } from '../i18n';
 import { chooseLabels, type LabelBox, type LabelCandidate, overlaps } from './chooseLabels';
 import type { PlaceLoader } from './placeLoader';
-import { findReach, type Place } from './places';
+import { loadFlyingSites } from './flyingSites';
+import { findReach, isChosen, type Place, type PlaceChoices } from './places';
 
 const FONT_FAMILY = "'Roboto Condensed', 'Arial Narrow', Arial, sans-serif";
 const FONT_SIZE_PX = 15;
@@ -73,12 +76,15 @@ export class PlaceLabels {
   private isShown = false;
   private loadedAt: Cartesian3 | null = null;
   private lastRefreshMs = 0;
+  private choices: PlaceChoices = DEFAULT_PLACE_CHOICES;
+  private readonly sitesCredit = new Credit(FLYING_SITES_CREDIT, true);
 
   constructor(
     private readonly viewer: Viewer,
     private readonly loader: PlaceLoader,
     private readonly findPanels: () => LabelBox[],
     private readonly onLoadError: () => void,
+    private readonly onSitesError: () => void,
   ) {
     const { scene, clock } = viewer;
     this.labels = scene.primitives.add(new LabelCollection({ scene })) as LabelCollection;
@@ -94,9 +100,30 @@ export class PlaceLabels {
       creditDisplay.addStaticCredit(this.credit);
     } else {
       creditDisplay.removeStaticCredit(this.credit);
-      this.loadedAt = null;
-      this.replaceItems([]);
+      this.reload();
     }
+    this.showSitesCredit();
+  }
+
+  /** Changes the kinds of places whose name shows. */
+  setChoices(choices: PlaceChoices): void {
+    this.choices = { ...choices };
+    this.showSitesCredit();
+    this.reload();
+  }
+
+  private showSitesCredit(): void {
+    const { creditDisplay } = this.viewer;
+    if (this.isShown && wantsSites(this.choices)) {
+      creditDisplay.addStaticCredit(this.sitesCredit);
+    } else {
+      creditDisplay.removeStaticCredit(this.sitesCredit);
+    }
+  }
+
+  private reload(): void {
+    this.loadedAt = null;
+    this.replaceItems([]);
   }
 
   private update(): void {
@@ -116,18 +143,38 @@ export class PlaceLabels {
     this.loadedAt = position;
     const { longitude, latitude } = Cartographic.fromCartesian(position);
     try {
-      const places = await this.loader.loadAround(
-        CesiumMath.toDegrees(longitude),
-        CesiumMath.toDegrees(latitude),
-      );
+      const [places, sites] = await Promise.all([
+        this.loader.loadAround(CesiumMath.toDegrees(longitude), CesiumMath.toDegrees(latitude)),
+        this.findSitesAround(position),
+      ]);
       // The camera may have moved again, or the names may be hidden.
       if (this.loadedAt === position) {
-        this.replaceItems(places.map(prepareLabel));
+        const chosen = places.filter((place) => isChosen(place, this.choices));
+        this.replaceItems([...sites, ...chosen].map(prepareLabel));
       }
     } catch (error) {
       console.warn(error);
       this.onLoadError();
     }
+  }
+
+  /** The take-offs and landings that could show before the next loading. */
+  private async findSitesAround(position: Cartesian3): Promise<Place[]> {
+    if (!wantsSites(this.choices)) {
+      return [];
+    }
+    // Without this list, the other names still show.
+    const sites = await loadFlyingSites().catch((error: unknown) => {
+      console.warn(error);
+      this.onSitesError();
+      return [];
+    });
+    return sites.filter(
+      (site) =>
+        isChosen(site, this.choices) &&
+        Cartesian3.distance(position, Cartesian3.fromDegrees(site.longitude, site.latitude)) <
+          findReach(site) + PLACES_RELOAD_DISTANCE_M,
+    );
   }
 
   private replaceItems(items: LabelledPlace[]): void {
@@ -217,14 +264,21 @@ export class PlaceLabels {
   }
 }
 
+function wantsSites({ showsTakeoffs, showsLandings }: PlaceChoices): boolean {
+  return showsTakeoffs || showsLandings;
+}
+
 const measuring = document.createElement('canvas').getContext('2d')!;
 
 function prepareLabel(place: Place): LabelledPlace {
   const altitude =
     place.altitude === null
-      ? []
-      : [t('places.altitude', { altitude: formatNumber(place.altitude, 0) })];
-  const lines = [place.name, ...altitude];
+      ? ''
+      : t('places.altitude', { altitude: formatNumber(place.altitude, 0) });
+  const use =
+    place.kind === 'takeoff' || place.kind === 'landing' ? t(`places.${place.kind}`) : '';
+  const details = [use, altitude].filter(Boolean).join(' · ');
+  const lines = [place.name, ...(details ? [details] : [])];
   measuring.font = `600 ${FONT_SIZE_PX}px ${FONT_FAMILY}`;
   return {
     place,

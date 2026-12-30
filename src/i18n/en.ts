@@ -34,12 +34,23 @@ export const en: Translation = {
     otherFile: 'Other file',
   },
   places: {
+    takeoff: 'Take-off',
+    landing: 'Landing',
     altitude: '{altitude} m',
   },
   recording: {
     exitHint: 'Double-click or double-tap the screen to exit',
   },
   settings: {
+    places: 'Names shown',
+    placeKinds: {
+      showsTakeoffs: 'Take-offs (France)',
+      showsLandings: 'Landings (France)',
+      showsPeaks: 'Summits',
+      showsPasses: 'Passes',
+      showsTowns: 'Towns and villages',
+      showsLakes: 'Lakes',
+    },
     showModel: '3D paraglider',
     showModelHelp: 'Otherwise, a point shows the position.',
     scaleModel: 'Enlarge from far away',
@@ -130,6 +141,7 @@ export const en: Translation = {
     hoursAndMinutes: '{hours} h {minutes} min',
   },
   about: {
+    flyingSites: 'Take-offs and landings',
     title: 'About',
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
@@ -217,6 +229,7 @@ export const en: Translation = {
     unexpected: 'An unexpected error occurred.',
   },
   warnings: {
+    sitesNotLoaded: 'Take-offs and landings are unavailable for now.',
     missingDate: 'The file does not give the date of the flight.',
     pressureAltitudeUsed: 'No GPS altitude: the barometric altitude is used.',
     skippedLine: 'One unreadable line was ignored.',

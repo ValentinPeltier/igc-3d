@@ -18,6 +18,15 @@ const OFFSET_STEP_M = 5;
 const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
 type ColorKey = keyof ParagliderColors;
+const PLACE_KEYS = [
+  'showsTakeoffs',
+  'showsLandings',
+  'showsPeaks',
+  'showsPasses',
+  'showsTowns',
+  'showsLakes',
+] as const;
+
 type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
 
 interface Slider {
@@ -76,6 +85,9 @@ export function createSettingsPage(
       isUseful: ({ showsModel }) => showsModel,
     }),
   ];
+  const places = PLACE_KEYS.map((key) =>
+    createSwitchField(store, key, t(`settings.placeKinds.${key}`)),
+  );
   const sky = [
     SHOWS_CLOUDS ? createWeatherField(store) : createComingWeatherField(),
     createSwitchField(
@@ -149,13 +161,14 @@ export function createSettingsPage(
   content.append(
     language,
     createSection(t('settings.appearance'), [...appearance, ...model].map((field) => field.element)),
+    createSection(t('settings.places'), places.map((field) => field.element)),
     createSection(t('settings.sky'), sky.map((field) => field.element)),
     createSection(t('settings.track'), [...track.map((field) => field.element), offset.element]),
     buttons,
   );
 
   const refresh = () => {
-    for (const field of [...appearance, ...model, ...sky, ...track]) {
+    for (const field of [...appearance, ...model, ...places, ...sky, ...track]) {
       field.refresh();
     }
   };
@@ -217,9 +230,16 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
 
 function createSwitchField(
   store: SettingsStore,
-  key: 'showsModel' | 'scalesModel' | 'fixesSpikes' | 'startsAtTakeoff' | 'stopsAtLanding' | 'usesFlightTime',
+  key:
+    | (typeof PLACE_KEYS)[number]
+    | 'showsModel'
+    | 'scalesModel'
+    | 'fixesSpikes'
+    | 'startsAtTakeoff'
+    | 'stopsAtLanding'
+    | 'usesFlightTime',
   label: string,
-  help: string,
+  help = '',
 ): Field {
   const input = createElement('input', 'settings-switch');
   input.type = 'checkbox';

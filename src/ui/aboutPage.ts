@@ -144,6 +144,21 @@ function listCredits(): HTMLElement {
       ],
       licences: [{ text: 'ODbL', url: 'https://opendatacommons.org/licenses/odbl/' }],
     },
+    {
+      subject: 'about.flyingSites',
+      sources: [
+        {
+          text: 'FFVL, terrains de pratique',
+          url: 'https://www.data.gouv.fr/datasets/terrains-de-pratique-de-la-ffvl-federation-francaise-de-vol-libre',
+        },
+      ],
+      licences: [
+        {
+          text: 'Licence Ouverte 2.0',
+          url: 'https://github.com/etalab/licence-ouverte/blob/master/LO.md',
+        },
+      ],
+    },
     ...(SHOWS_CLOUDS ? [WEATHER_CREDIT] : []),
     {
       subject: 'about.globe',

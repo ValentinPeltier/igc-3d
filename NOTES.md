@@ -254,3 +254,9 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 
 At the request of the owner, the clouds are off until they look right (`SHOWS_CLOUDS`). The code stays, the
 settings say "coming soon", and no weather is loaded.
+
+## Take-offs and landings
+
+From the list of sites of the FFVL on data.gouv.fr (Licence Ouverte 2.0): France only. The whole file
+(2 MB) is loaded once, when the names are first shown, so no position is sent. ParaglidingEarth, which
+covers the world, was down for maintenance on 2026-12-30.

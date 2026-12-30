@@ -82,6 +82,15 @@ export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
  * The 3D model until the user changes it: shown, kept visible from far away, and at its real size.
  * The size is a percentage.
  */
+/** Kinds of places whose name shows until the user changes it. */
+export const DEFAULT_PLACE_CHOICES = {
+  showsPeaks: true,
+  showsPasses: true,
+  showsTowns: true,
+  showsLakes: true,
+  showsTakeoffs: true,
+  showsLandings: true,
+} as const;
 export const DEFAULT_MODEL_LOOK = { showsModel: true, scalesModel: true, modelSize: 100 } as const;
 export const MODEL_SIZE_RANGE = { min: 50, max: 500, step: 25 } as const;
 /** Speed, in m/s, under which the paraglider keeps its last direction. */
@@ -224,6 +233,14 @@ export const PLACES_URL = 'https://tiles.openfreemap.org/planet';
 export const PLACES_CREDIT =
   '<a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> ' +
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+/**
+ * Take-offs and landings of the French federation of free flight, under the Licence Ouverte. The whole
+ * list is loaded, without a key or a limit of requests.
+ */
+export const FLYING_SITES_URL =
+  'https://www.data.gouv.fr/api/1/datasets/r/d96c3264-c090-4cfc-9f11-5f0fe4df7da1';
+export const FLYING_SITES_CREDIT =
+  '<a href="https://federation.ffvl.fr" target="_blank" rel="noopener">© FFVL</a>';
 /** The near tiles have every pass and summit, and the far ones only the main ones. */
 export const PLACES_LEVELS = { near: 12, far: 10 } as const;
 /** Tiles loaded on each side of the camera: about 7 km each for the near ones, and 28 km for the others. */
@@ -245,6 +262,8 @@ export const PLACE_LIFT_M = 25;
  * `firstRank`, then less for each rank. `local` is for the places missing from the map of the region.
  */
 export const PLACE_REACH_M = {
+  takeoff: { first: 12_000, local: 12_000, firstRank: 1, decrease: 0 },
+  landing: { first: 9_000, local: 9_000, firstRank: 1, decrease: 0 },
   city: { first: 80_000, local: 80_000, firstRank: 1, decrease: 0 },
   town: { first: 30_000, local: 15_000, firstRank: 11, decrease: 0.1 },
   peak: { first: 50_000, local: 6_000, firstRank: 1, decrease: 0.5 },
@@ -254,6 +273,8 @@ export const PLACE_REACH_M = {
   hamlet: { first: 2_500, local: 2_500, firstRank: 11, decrease: 0 },
 } as const;
 export const PLACE_COLORS = {
+  takeoff: '#8ef29a',
+  landing: '#ffb37a',
   city: '#ffffff',
   town: '#ffffff',
   village: '#ffffff',

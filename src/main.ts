@@ -4,7 +4,7 @@ import type { Viewer } from 'cesium';
 import { CameraModes } from './camera/cameraModes';
 import { createGestures } from './camera/gestures';
 import { smoothMouseInput } from './camera/inputSmoothing';
-import { EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
+import { DEFAULT_PLACE_CHOICES, EXAMPLE_FLIGHT_PATH, MAX_FILE_SIZE_MB, PARAGLIDER_MODEL_PATH } from './config';
 import { AppError } from './errors';
 import { getLanguage, type Language, type Message, setLanguage, t } from './i18n';
 import { findLanguage, storeLanguage } from './i18n/language';
@@ -109,7 +109,14 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     new PlaceLoader(viewer.terrainProvider, getLanguage()),
     findPanels,
     () => notifications.showWarnings([{ key: 'warnings.placesNotLoaded' }]),
+    () => notifications.showWarnings([{ key: 'warnings.sitesNotLoaded' }]),
   );
+  placeLabels.setChoices(settings.get());
+  settings.onChange((changed) => {
+    if ([...changed].some((key) => key in DEFAULT_PLACE_CHOICES)) {
+      placeLabels.setChoices(settings.get());
+    }
+  });
   const sky = new Sky(viewer, settings, () =>
     notifications.showWarnings([{ key: 'warnings.weatherNotLoaded' }]),
   );

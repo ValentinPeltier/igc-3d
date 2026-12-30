@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_COLORS,
   DEFAULT_MODEL_LOOK,
+  DEFAULT_PLACE_CHOICES,
   DEFAULT_PREPARATION,
   DEFAULT_SKY,
 } from '../src/config';
@@ -34,6 +35,7 @@ describe('SettingsStore', () => {
         ...DEFAULT_COLORS,
         ...DEFAULT_PREPARATION,
         ...DEFAULT_MODEL_LOOK,
+        ...DEFAULT_PLACE_CHOICES,
         ...DEFAULT_SKY,
         trackMode: 'flown',
       });

@@ -1,7 +1,43 @@
 import { PLACE_REACH_M } from '../config';
 import type { TilePoint } from './vectorTile';
 
-export type PlaceKind = 'peak' | 'pass' | 'city' | 'town' | 'village' | 'hamlet' | 'lake';
+export type PlaceKind =
+  | 'peak'
+  | 'pass'
+  | 'city'
+  | 'town'
+  | 'village'
+  | 'hamlet'
+  | 'lake'
+  | 'takeoff'
+  | 'landing';
+
+/** The kinds as the user chooses them in the settings. */
+export interface PlaceChoices {
+  showsPeaks: boolean;
+  showsPasses: boolean;
+  showsTowns: boolean;
+  showsLakes: boolean;
+  showsTakeoffs: boolean;
+  showsLandings: boolean;
+}
+
+const CHOICE_OF_KIND: Record<PlaceKind, keyof PlaceChoices> = {
+  peak: 'showsPeaks',
+  pass: 'showsPasses',
+  city: 'showsTowns',
+  town: 'showsTowns',
+  village: 'showsTowns',
+  hamlet: 'showsTowns',
+  lake: 'showsLakes',
+  takeoff: 'showsTakeoffs',
+  landing: 'showsLandings',
+};
+
+/** Tells whether the user wants the name of this place. */
+export function isChosen({ kind }: Pick<Place, 'kind'>, choices: PlaceChoices): boolean {
+  return choices[CHOICE_OF_KIND[kind]];
+}
 
 /** A place with a name on the map. */
 export interface Place {

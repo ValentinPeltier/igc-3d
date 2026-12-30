@@ -35,12 +35,23 @@ export const fr = {
     otherFile: 'Autre fichier',
   },
   places: {
+    takeoff: 'Déco',
+    landing: 'Atterro',
     altitude: '{altitude} m',
   },
   recording: {
     exitHint: 'Double-cliquez ou double-touchez l’écran pour quitter',
   },
   settings: {
+    places: 'Noms affichés',
+    placeKinds: {
+      showsTakeoffs: 'Décollages (France)',
+      showsLandings: 'Atterrissages (France)',
+      showsPeaks: 'Sommets',
+      showsPasses: 'Cols',
+      showsTowns: 'Villes et villages',
+      showsLakes: 'Lacs',
+    },
     showModel: 'Parapente en 3D',
     showModelHelp: 'Sinon, un point montre la position.',
     scaleModel: 'Agrandir de loin',
@@ -131,6 +142,7 @@ export const fr = {
     hoursAndMinutes: '{hours} h {minutes} min',
   },
   about: {
+    flyingSites: 'Décollages et atterrissages',
     title: 'À propos',
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
@@ -218,6 +230,7 @@ export const fr = {
     unexpected: 'Une erreur inattendue est survenue.',
   },
   warnings: {
+    sitesNotLoaded: 'Décollages et atterrissages indisponibles pour le moment.',
     missingDate: 'Date du vol absente du fichier.',
     pressureAltitudeUsed: 'Altitude GPS absente : altitude barométrique utilisée.',
     skippedLine: 'Une ligne illisible a été ignorée.',
