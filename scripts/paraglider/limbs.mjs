@@ -8,7 +8,9 @@ import { add, cross, distance, dot, mix, normalize, perpendicular, scale, subtra
 /** Where the short sleeves end, from the shoulder to the elbow. */
 const SLEEVE_END = 0.65;
 /** Where the shorts end, from the hip to the knee. */
-const SHORTS_END = 0.8;
+const SHORTS_END = 0.87;
+/** The widest the trousers are around the thigh, above the knee. */
+const THIGH_REACH = 0.08;
 /** Length of the bare forearm that shows between a long sleeve and a bare hand, in metres. */
 const WRIST_LENGTH = 0.075;
 /** Where the hem of a long sleeve is, behind the wrist: it covers the end of a glove. */
@@ -49,12 +51,17 @@ export const longSleeve = (body) => (p) => {
 
 const legPaths = () => [-1, 1].map((side) => [legs[side].hip, legs[side].knee, legs[side].ankle]);
 
-/** Negative on the part of the trousers that shorts leave out. */
+/**
+ * Negative on the part of the trousers that shorts leave out: past a plane across the thigh, the same one as their
+ * hem, and on what is away from the thigh under the bent knee.
+ */
 export function trouserLegs(p) {
   const [nearest] = legPaths()
-    .map((path) => ({ ...follow(path, p), end: SHORTS_END * distance(path[0], path[1]) }))
+    .map(([hip, knee]) => ({ ...follow([hip, knee], p), hip, knee }))
     .sort((a, b) => a.away - b.away);
-  return Math.max(nearest.end - nearest.along, nearest.away - 0.1);
+  const length = distance(nearest.hip, nearest.knee);
+  const along = dot(subtract(p, nearest.hip), normalize(subtract(nearest.knee, nearest.hip)));
+  return Math.min(SHORTS_END * length - along, Math.max(0.5 * length - along, THIGH_REACH - nearest.away));
 }
 
 /** Bare forearms, from inside the upper part of the sleeves to inside the hands. */
@@ -66,8 +73,8 @@ export const bareArms = (body) =>
           [mix(shoulder, elbow, 0.45), 0.047],
           [elbow, 0.042],
           [mix(elbow, wrist, 0.3), 0.037],
-          [wrist, 0.0275],
-          [add(wrist, scale(forearm, 0.02)), 0.0235],
+          [wrist, 0.028],
+          [add(wrist, scale(forearm, 0.02)), 0.024],
         ],
         0.06,
       ),
@@ -87,7 +94,7 @@ export const bareWrist = (body) => (p) => {
 export const bareLegs = () =>
   legPaths().map(([hip, knee, ankle]) =>
     bentTube([
-      [mix(hip, knee, 0.74), 0.059],
+      [mix(hip, knee, 0.8), 0.056],
       [knee, 0.053],
       [mix(knee, ankle, 0.28), 0.051],
       [mix(knee, ankle, 0.75), 0.043],
@@ -96,14 +103,14 @@ export const bareLegs = () =>
   );
 
 /** Points around an opening of a garment: where it ends, in the plane across `axis` at `center`. */
-function findEdge(surface, center, axis) {
+function findEdge(surface, center, axis, limit = 0.1) {
   const down = perpendicular([0, -1, 0], axis);
   const across = cross(axis, down);
   return Array.from({ length: 24 }, (_, step) => {
     const angle = (step * Math.PI) / 12;
     const direction = add(scale(down, Math.cos(angle)), scale(across, Math.sin(angle)));
     let far = 0;
-    while (far < 0.1 && surface(add(center, scale(direction, far))) < 0) {
+    while (far < limit && surface(add(center, scale(direction, far))) < 0) {
       far += 0.001;
     }
     return add(center, scale(direction, far - 0.001));
@@ -111,10 +118,10 @@ function findEdge(surface, center, axis) {
 }
 
 /** Closes an opening, a little inside it and darker, so that nobody sees through a garment. */
-function createCap(surface, center, axis) {
+function createCap(edgePoints, center, axis) {
   const mesh = createMesh();
   const middle = addVertex(mesh, add(center, scale(axis, -CAP_DEPTH)), axis, CAP_SHADE);
-  const edge = findEdge(surface, center, axis).map((point) => addVertex(mesh, point, axis, CAP_SHADE));
+  const edge = edgePoints.map((point) => addVertex(mesh, point, axis, CAP_SHADE));
   edge.forEach((vertex, index) => mesh.indices.push(middle, vertex, edge[(index + 1) % edge.length]));
   return mesh;
 }
@@ -124,11 +131,26 @@ const along = (from, to, fraction) => [mix(from, to, fraction), normalize(subtra
 
 /** What closes the short sleeves around the arms. */
 export const sleeveCaps = (body) =>
-  body.arms.map(({ shoulder, elbow }) => createCap(body.jacket, ...along(shoulder, elbow, SLEEVE_END)));
+  body.arms.map(({ shoulder, elbow }) => {
+    const [center, axis] = along(shoulder, elbow, SLEEVE_END);
+    return createCap(findEdge(body.jacket, center, axis), center, axis);
+  });
 
-/** What closes the shorts around the legs. */
+/** An opening without the points that stray further than its usual radius. */
+function roundEdge(edge, center) {
+  const radii = edge.map((point) => distance(point, center)).sort((a, b) => a - b);
+  const widest = radii[radii.length >> 1] + 0.003;
+  return edge.map((point) => mix(center, point, Math.min(1, widest / distance(point, center))));
+}
+
+/** What closes the shorts around the legs, with a thin hem that keeps their edge clean. */
 export const shortsCaps = (trousers) =>
-  legPaths().map(([hip, knee]) => createCap(trousers, ...along(hip, knee, SHORTS_END)));
+  legPaths().flatMap(([hip, knee]) => {
+    const [center, axis] = along(hip, knee, SHORTS_END);
+    // The plane also crosses the shin, under the bent knee: the edge must not follow it.
+    const edge = roundEdge(findEdge(trousers, center, axis), center);
+    return [createCap(edge, center, axis), createWire([...edge, edge[0]], 0.0016, 5)];
+  });
 
 /** Negative past the hem of a long sleeve, toward the hand: the jacket is cut there. */
 export const pastHems = (body) => (p) => {
@@ -143,7 +165,7 @@ export const sleeveHems = (body) =>
   body.arms.flatMap(({ wrist, forearm }) => {
     const center = add(wrist, scale(forearm, -WRIST_HEM));
     const edge = findEdge(body.jacket, center, forearm);
-    return [createWire([...edge, edge[0]], 0.0014, 4), createCap(body.jacket, center, forearm)];
+    return [createWire([...edge, edge[0]], 0.0014, 4), createCap(edge, center, forearm)];
   });
 
 /** Gloves without their fingers: negative behind the wrist, on the cuff that a bare hand does not have. */

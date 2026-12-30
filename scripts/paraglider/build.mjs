@@ -2,7 +2,8 @@
 import { toLinearColor } from './gltf.mjs';
 import {
   hands,
-  gloves,
+  createDigits,
+  palms,
   pastCuffs,
 } from './pilot.mjs';
 import { gloveCuff } from './limbs.mjs';
@@ -54,7 +55,7 @@ export function build(scene, shape, [min, max], cell, { cover = () => 1, regions
 
 /** A glove and its cuff, cut where the sleeve goes on. */
 export function createGlove(scene, side) {
-  const parts = build(scene, gloves[side], around(hands[side], 0.19), 0.003, {
+  const parts = build(scene, palms[side], around(hands[side], 0.19), 0.004, {
     regions: [
       { material: 'cut', field: pastCuffs[side] },
       { material: 'glovesCuff', field: gloveCuff(side) },
@@ -62,7 +63,10 @@ export function createGlove(scene, side) {
     material: 'glove',
     maxError: HAND_MAX_ERROR,
   });
-  return parts.filter(({ material }) => material !== 'cut');
+  return [
+    ...parts.filter(({ material }) => material !== 'cut'),
+    { material: 'glove', mesh: shadeHollows(createDigits(side), scene) },
+  ];
 }
 
 /** Keeps what shows from far away: the large parts, with few triangles. */

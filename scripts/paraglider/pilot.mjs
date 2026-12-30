@@ -12,7 +12,7 @@ import {
   limb,
   union,
 } from './shapes.mjs';
-import { addVertex, createBand, createMesh, createWire, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
+import { addVertex, createBand, createFinger, keepTriangles, createMesh, createWire, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
 import {
   add,
   cross,
@@ -384,60 +384,85 @@ export function createLaces() {
  * between the thumb, which is straight, and the side of the index finger, bent over it. The others are closed.
  */
 const FINGERS = [
-  [[0.012, -0.038, -0.034, 0.0108], [0.0108, 0.004, -0.029, 0.0104], [0.0108, 0.0055, -0.004, 0.0095], [0.0105, -0.005, 0.012, 0.0083]],
-  [[0.031, -0.036, -0.036, 0.0108], [0.0285, -0.003, -0.023, 0.0103], [0.0265, -0.019, -0.001, 0.0096], [0.022, -0.044, -0.0075, 0.0086]],
-  [[0.049, -0.041, -0.035, 0.0104], [0.047, -0.016, -0.015, 0.01], [0.043, -0.036, 0.002, 0.0093], [0.037, -0.059, -0.007, 0.0083]],
-  [[0.065, -0.05, -0.033, 0.0094], [0.0635, -0.033, -0.012, 0.009], [0.0585, -0.052, 0.001, 0.0084], [0.051, -0.071, -0.008, 0.0076]],
+  [[0.012, -0.038, -0.034, 0.0092], [0.0108, 0.004, -0.029, 0.0089], [0.0108, 0.0055, -0.004, 0.0083], [0.0105, -0.005, 0.012, 0.0075]],
+  [[0.0325, -0.036, -0.036, 0.0093], [0.031, -0.003, -0.023, 0.009], [0.0305, -0.019, -0.001, 0.0084], [0.028, -0.044, -0.0075, 0.0076]],
+  [[0.0525, -0.041, -0.035, 0.009], [0.0515, -0.016, -0.015, 0.0086], [0.0495, -0.036, 0.002, 0.0081], [0.046, -0.059, -0.007, 0.0073]],
+  [[0.0715, -0.05, -0.033, 0.0081], [0.0705, -0.033, -0.012, 0.0078], [0.067, -0.052, 0.001, 0.0073], [0.063, -0.071, -0.008, 0.0067]],
 ];
+/** Its first joint is in the ball of the thumb, which is part of the palm. */
 const THUMB = [
-  [0.022, -0.096, -0.03, 0.014],
-  [0.002, -0.066, -0.02, 0.0115],
-  [-0.0085, -0.036, -0.01, 0.01],
-  [-0.009, -0.008, -0.0025, 0.0084],
+  [0.01, -0.082, -0.028, 0.0112],
+  [-0.0035, -0.06, -0.021, 0.0108],
+  [-0.0095, -0.033, -0.009, 0.0095],
+  [-0.009, -0.007, -0.0025, 0.0082],
 ];
+/** The ball of the thumb, from the wrist to its first knuckle. */
+const THENAR = [[0.022, -0.108, -0.033, 0.016], [-0.001, -0.066, -0.023, 0.0115]];
+/** How far inside the palm each finger starts, so that its open end does not show. */
+const FINGER_ROOT = 0.024;
 /** Where the strap of the brake leaves the closed hand, under the little finger. */
 const PALM_HEEL = [0.036, -0.088, -0.004];
 
 /** Length of the gloves behind the wrist: their end stays under a long sleeve. */
 const CUFF_LENGTH = 0.065;
 
+/** A finger starts thinner and deeper than its first knuckle, toward the middle of the palm. */
+const rootFinger = ([[a, b, c, radius], ...rest]) => [
+  [a + (0.038 - a) * 0.4, b - FINGER_ROOT, c, radius * 0.7],
+  [a, b, c, radius],
+  ...rest,
+];
+
 /** The digits of a hand, as joints in the axes of the model. */
 const placeDigits = (side) =>
-  [...FINGERS, THUMB].map((joints) => joints.map(([a, b, c, radius]) => [arms[side].at(a, b, c), radius]));
+  [...FINGERS.map(rootFinger), THUMB].map((joints) =>
+    joints.map(([a, b, c, radius]) => [arms[side].at(a, b, c), radius]),
+  );
 
-/** Glove without the fingers: the palm and the cuff. */
+/** Glove without the fingers: the palm, the ball of the thumb and the cuff. */
 function createPalm(side) {
   const { at, toLocal, wrist, forearm } = arms[side];
   const palm = box((p) => {
     const [a, b, c] = toLocal(p);
-    const x = a - 0.037;
+    const x = a - 0.04;
     // Narrower at the wrist, and slightly domed.
     return [x / (1 - 0.24 * smoothStep(-0.065, -0.125, b)), b + 0.085 + 3 * x * x, c + 0.036 + 3.2 * x * x];
-  }, [0.041, 0.041, 0.0155], 0.015);
+  }, [0.0415, 0.041, 0.015], 0.015);
   // The box is drawn in the axes of the larger hand.
   const scaledPalm = (p) => palm(p) * HAND_SCALE;
   const cuff = bentTube(
     [
-      [add(wrist, scale(forearm, 0.025)), 0.026],
-      [wrist, 0.028],
+      [add(wrist, scale(forearm, 0.02)), 0.026],
+      [wrist, 0.0275],
       // Close around the forearm, so that no ring floats around a bare arm.
-      [subtract(wrist, scale(forearm, 0.03)), 0.0305],
+      [subtract(wrist, scale(forearm, 0.03)), 0.0303],
       [subtract(wrist, scale(forearm, CUFF_LENGTH)), 0.0325],
       [subtract(wrist, scale(forearm, CUFF_LENGTH + 0.02)), 0.0335],
     ],
     0.02,
     3,
   );
-  return blend(0.022, scaledPalm, cuff);
+  const [[from, fromRadius], [to, toRadius]] = THENAR.map(([a, b, c, radius]) => [at(a, b, c), radius]);
+  // A small fillet only: a large one would swell the wrist, thicker than the forearm.
+  return blend(0.008, blend(0.012, scaledPalm, limb(from, to, fromRadius, toRadius)), cuff);
 }
 const palms = { [-1]: createPalm(-1), 1: createPalm(1) };
 
 /**
- * Gloved hand, which pinches the brake line: one skin, where the fingers melt into the palm but keep their
- * creases between them.
+ * Gloved hand, which pinches the brake line, as a shape: what the straps go around and the sleeves stop at. The
+ * model draws each digit as its own tube.
  */
 const createHand = (side) =>
-  blend(0.007, palms[side], union(...placeDigits(side).map((joints) => bentTube(joints, 0.014, 4))));
+  union(palms[side], ...placeDigits(side).map((joints) => bentTube(joints, 0.014, 4)));
+
+/** The fingers and the thumb, each on its own: meshed with the palm, small triangles would join them. */
+export function createDigits(side) {
+  return mergeMeshes(
+    placeDigits(side).map((joints) =>
+      keepTriangles(createFinger(joints, 9, 3), (point) => palms[side](point) > -0.002),
+    ),
+  );
+}
 
 /** Negative past the end of each glove, on the sleeve: the glove is cut there. */
 export const pastCuffs = Object.fromEntries(
@@ -580,6 +605,7 @@ export const jacket = seatedBody.jacket;
 export const trousers = createTrousers();
 export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };
+export { palms };
 export const head = { face, neck, neckWarmer, glasses, earPads, helmet };
 
 
