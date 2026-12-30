@@ -72,7 +72,6 @@ const MATTE_COLORS = {
   buckle: '#23262B',
   metal: '#AEB4BD',
   stitching: '#6B717D',
-  grip: '#454A54',
   cord: '#D5D9E0',
   glove: '#30343C',
   boot: '#2B2D32',

@@ -74,9 +74,9 @@ export const CAMERA_CLOSE_GROUND_SHARE = 0.25;
 export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
 /**
  * Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom.
- * A flat image cannot reach 180, and what is straight ahead becomes a dot just before.
+ * Much wider, the edges stretch and what is straight ahead becomes tiny.
  */
-export const PILOT_FIELD_OF_VIEW_DEG = { start: 80, min: 15, max: 170 } as const;
+export const PILOT_FIELD_OF_VIEW_DEG = { start: 80, min: 15, max: 125 } as const;
 /** Movement of the wheel, in pixels, that makes this angle 2.7 times wider. */
 export const PILOT_WHEEL_ZOOM_PX = 700;
 /** In the pilot view, the track stops this long behind the pilot, in seconds. */

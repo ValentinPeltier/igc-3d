@@ -1,10 +1,10 @@
 // A classic seated harness with a back protector, in the style of school and progression models.
 import {
   BRAKE_PULLEYS,
-  brakeDirections,
   createWristLoop,
   hands,
   jacket,
+  strapStarts,
   torso,
   trousers,
 } from './pilot.mjs';
@@ -86,7 +86,7 @@ const straightBand = (points, outward, width, thickness = 0.004) =>
 
 /** Straps, buckles, carabiners, risers and handles. */
 export function createStraps() {
-  const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], grip: [], cord: [] };
+  const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
     const at = (x, y, z) => onSide([x, y, z], side);
     const carabiner = onSide(CARABINER, side);
@@ -208,25 +208,22 @@ const createWheel = (center, radius, halfWidth) =>
   createRod([subtract(center, [0, 0, halfWidth]), add(center, [0, 0, halfWidth])], radius, 10);
 
 /**
- * Handle of a brake, worn like the strap of a ski pole: the wrist goes through it, and the fingers hold the
- * line just above it, under the pulley.
+ * Handle of a brake, worn like the strap of a ski pole: a soft loop around the wrist, whose ends meet in the
+ * closed hand. The line goes from there to the pulley, between the thumb and the index finger.
  */
 function addBrakeHandle(parts, side) {
-  const [hand, line, pulley] = [hands[side], brakeDirections[side], BRAKE_PULLEYS[side]];
-  const along = (height) => add(hand, scale(line, height));
-  const knot = along(-0.074);
-  const loop = createWristLoop(side, knot);
-  const bar = loop(180, 0.0125);
-  const beside = normalize(subtract(loop(90, 0).point, loop(-90, 0).point));
-  const barEnd = (end) => add(bar.point, scale(beside, 0.05 * end));
-  parts.grip.push(createRod([barEnd(-1), barEnd(1)], 0.0115, 10));
-  for (const end of [-1, 1]) {
-    const sides = [45, 80, 115].map((angle) => loop(angle * end, 0.005));
-    const path = curveThrough([knot, ...sides.map(({ point }) => point), barEnd(0.88 * end)], 4);
-    const outward = path.map((point) => normalize(subtract(point, mix(knot, bar.point, 0.6))));
-    parts.webbing.push(createBand(path, outward, 0.017, 0.0035));
-  }
-  // The straps are sewn together under the knot of the line.
-  parts.webbing.push(createBand([along(-0.08), along(-0.058)], [beside, beside], 0.013, 0.017));
-  parts.cord.push(createRod([along(-0.058), along(-0.048)], 0.004, 6), createWire([along(-0.05), pulley], 0.0018, 5));
+  const [hand, start] = [hands[side], strapStarts[side]];
+  const loop = createWristLoop(side, start);
+  // Loose on the sides, and laid on the back of the wrist.
+  const round = [50, 80, 115, 150, 180, 210, 245, 280, 310].map((angle) =>
+    loop(angle, 0.003 + 0.011 * Math.abs(Math.sin((angle * Math.PI) / 180))),
+  );
+  const center = mix(loop(0, 0).point, loop(180, 0).point, 0.5);
+  const path = curveThrough([start, ...round.map(({ point }) => point), start], 4);
+  const outward = path.map((point) => normalize(subtract(point, center)));
+  parts.redWebbing.push(createBand(path, outward, 0.026, 0.003));
+  const up = normalize(subtract(hand, start));
+  const facing = normalize(subtract(start, center));
+  parts.webbing.push(createBand([add(start, scale(up, -0.006)), add(start, scale(up, 0.02))], [facing, facing], 0.022, 0.009));
+  parts.cord.push(createWire([add(start, scale(up, 0.02)), hand], 0.0018, 5), createWire([hand, BRAKE_PULLEYS[side]], 0.0018, 5));
 }
