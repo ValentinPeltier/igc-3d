@@ -88,7 +88,7 @@ export const fr = {
     question: 'Que montrer dans la vidéo ?',
     preview: 'Aperçu de la vidéo',
     statistics: 'Statistiques',
-    profile: 'Barre de relief',
+    profile: 'Profil d’altitude',
     time: 'Heure',
     format: 'Format',
     formats: {

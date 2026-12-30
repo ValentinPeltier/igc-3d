@@ -8,7 +8,7 @@ declare global {
 }
 
 const RECORD = 'Enregistrer une vidéo';
-const CHOICES = ['Statistiques', 'Barre de relief', 'Heure'];
+const CHOICES = ['Statistiques', 'Profil d’altitude', 'Heure'];
 
 const question = (page: Page) => page.getByRole('dialog', { name: RECORD });
 const tutorial = (page: Page) => page.getByRole('dialog', { name: 'Avant d’enregistrer' });
