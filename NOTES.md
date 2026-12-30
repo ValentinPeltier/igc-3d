@@ -294,6 +294,10 @@ steps along the line of sight drew walls and stripes above the horizon:
 
 This was only checked in Firefox on a computer.
 
+The phone still drew a panel with a sharp edge and stripes at the horizon. The likely cause, not reproduced:
+it interpolates the line of sight between the corners of the dome with too little precision. The shader now
+computes it from the position of the pixel.
+
 ## Take-offs and landings
 
 From the list of sites of the FFVL on data.gouv.fr (Licence Ouverte 2.0): France only. The whole file

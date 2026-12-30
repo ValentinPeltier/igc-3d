@@ -167,9 +167,19 @@ void addHeaps(inout vec4 sum, vec3 view)
     }
 }
 
+// Direction of the line of sight of the pixel. It is not interpolated between the corners of the dome:
+// the graphics card of a phone loses too much precision on triangles this large, which draws edges and
+// stripes across the sky.
+vec3 findLineOfSight()
+{
+    vec2 screen = 2.0 * (gl_FragCoord.xy - czm_viewport.xy) / czm_viewport.zw - 1.0;
+    vec2 slope = (screen + czm_projection[2].xy) / vec2(czm_projection[0][0], czm_projection[1][1]);
+    return czm_inverseViewRotation * normalize(vec3(slope, -1.0));
+}
+
 czm_material czm_getMaterial(czm_materialInput materialInput)
 {
-    vec3 direction = czm_inverseViewRotation * normalize(-materialInput.positionToEyeEC);
+    vec3 direction = findLineOfSight();
     vec3 view = vec3(dot(direction, east), dot(direction, north), dot(direction, up));
     // Below, there is only ground. Seen from high above the valleys, it starts a bit under the horizontal.
     if (view.z < -0.06) {

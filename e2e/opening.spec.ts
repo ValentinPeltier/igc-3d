@@ -44,8 +44,9 @@ test('the demo flight opens, paused at its start, with its date and the free map
   await expect(page.locator('.flight-info')).toContainText(/1\s268/);
   await waitForMap(page);
   // No weather for the invented flight, no Cesium ion, and no place names until they are shown.
-  const hosts = new Set(requests.replaced.map((url) => new URL(url).host));
-  expect([...hosts].sort()).toEqual(['data.geopf.fr', 'tiles.mapterhorn.com']);
+  // The map can look loaded before its last photos are asked.
+  const hosts = () => [...new Set(requests.replaced.map((url) => new URL(url).host))].sort();
+  await expect.poll(hosts).toEqual(['data.geopf.fr', 'tiles.mapterhorn.com']);
 });
 
 test('a file of the user opens, from the welcome screen then from the control bar', async ({ page, press }) => {
