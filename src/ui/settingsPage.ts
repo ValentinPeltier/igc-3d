@@ -28,7 +28,7 @@ const PLACE_KEYS = [
   'showsLakes',
 ] as const;
 
-type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'lightHour';
+type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'sunPosition';
 
 interface Slider {
   /** Values of the positions of the slider, when they are not evenly spaced. */
@@ -39,7 +39,8 @@ interface Slider {
   min: number;
   max: number;
   step?: number;
-  format: (value: number) => string;
+  /** Without it, the slider shows no value. */
+  format?: (value: number) => string;
   /** False when another setting makes this one useless. The line is then disabled. */
   isUseful?: (settings: Readonly<Settings>) => boolean;
 }
@@ -102,12 +103,11 @@ export function createSettingsPage(
       t('settings.flightTimeLightHelp'),
     ),
     createSliderField(store, {
-      key: 'lightHour',
-      label: t('settings.lightHour'),
+      key: 'sunPosition',
+      label: t('settings.sunPosition'),
       min: 0,
-      max: 23.75,
-      step: 0.25,
-      format: formatHour,
+      max: 1,
+      step: 0.01,
       isUseful: ({ usesFlightTime }) => !usesFlightTime,
     }),
   ];
@@ -225,12 +225,12 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
   const { values } = slider;
   const readValue = () => (values ? values[Number(input.value)]! : Number(input.value));
   const showValue = () => {
-    value.textContent = slider.format(readValue());
+    value.textContent = slider.format?.(readValue()) ?? '';
   };
   input.addEventListener('input', showValue);
   // Only once released, because the whole flight is computed again.
   input.addEventListener('change', () => store.update({ [slider.key]: readValue() }));
-  control.append(input, value);
+  control.append(input, ...(slider.format ? [value] : []));
   const element = createField(slider.label, control, slider.help);
   return {
     element,
@@ -353,11 +353,6 @@ function findNearest(values: readonly number[], target: number): number {
 /** Formats the value of a slider where 0 means that the feature is off. */
 function formatWithUnit(unit: string): (value: number) => string {
   return (value) => (value === 0 ? t('settings.off') : withUnit(formatNumber(value, 0), unit));
-}
-
-function formatHour(value: number): string {
-  const minutes = String(Math.round((value % 1) * 60)).padStart(2, '0');
-  return t('units.timeOfDay', { hours: Math.floor(value), minutes });
 }
 
 function createOffsetField(onChange: (offsetM: number) => void) {

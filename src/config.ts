@@ -336,8 +336,11 @@ export const CLOUD_STEPS = 12;
 /** Seen from higher, the clouds fade out: they would be on the ground. */
 export const CLOUD_FADE_ALTITUDES_M = [9_000, 14_000] as const;
 
-/** Sky shown until the user changes it in the settings. The hour is only used when it is imposed. */
-export const DEFAULT_SKY = { weather: 'real', usesFlightTime: true, lightHour: 12 } as const;
+/**
+ * Sky shown until the user changes it in the settings. The sun goes from 0, at night, to 0.5, its
+ * highest point, and to 1, at night again. Its position is only used when it is imposed.
+ */
+export const DEFAULT_SKY = { weather: 'real', usesFlightTime: true, sunPosition: 0.5 } as const;
 export const IMPOSED_WEATHERS: Record<Exclude<WeatherChoice, 'real'>, Weather | null> = {
   clear: null,
   cumulus: { low: 0.35, middle: 0, high: 0.1, baseM: 2800 },

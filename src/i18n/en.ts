@@ -98,8 +98,8 @@ export const en: Translation = {
       overcast: 'Overcast',
     },
     flightTimeLight: 'Sun at the time of the flight',
-    flightTimeLightHelp: 'Otherwise, the sun stays at the time you choose, on the day of the flight.',
-    lightHour: 'Time of the sun',
+    flightTimeLightHelp: 'Otherwise, you choose its position.',
+    sunPosition: 'Position of the sun',
     altitudeOffset: 'Altitude offset (m)',
     altitudeOffsetHelp: 'For this flight only. Matched to the terrain when the file is opened.',
     pathSmoothing: 'Track smoothing',
@@ -149,7 +149,6 @@ export const en: Translation = {
     kilometrePerHour: 'km/h',
     second: 's',
     minutes: '{minutes} min',
-    timeOfDay: '{hours}:{minutes}',
     hoursAndMinutes: '{hours} h {minutes} min',
   },
   about: {

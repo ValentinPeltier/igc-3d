@@ -42,14 +42,14 @@ describe('SettingsStore', () => {
     },
   );
 
-  it('keeps the chosen weather and hour', () => {
+  it('keeps the chosen weather and position of the sun', () => {
     const storage = createStorage();
-    new SettingsStore(storage).update({ weather: 'overcast', usesFlightTime: false, lightHour: 6.5 });
+    new SettingsStore(storage).update({ weather: 'overcast', usesFlightTime: false, sunPosition: 0.3 });
     const restored = new SettingsStore(storage).get();
-    expect([restored.weather, restored.usesFlightTime, restored.lightHour]).toEqual([
+    expect([restored.weather, restored.usesFlightTime, restored.sunPosition]).toEqual([
       'overcast',
       false,
-      6.5,
+      0.3,
     ]);
   });
 

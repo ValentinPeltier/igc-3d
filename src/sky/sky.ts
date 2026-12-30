@@ -25,7 +25,7 @@ import type { Flight } from '../igc/types';
 import type { Settings, SettingsStore } from '../settings';
 import { Clouds } from './clouds';
 import { computeLighting, type Lighting } from './lighting';
-import { findLightTime } from './lightTime';
+import { findLightTime, findSunPositionTime } from './lightTime';
 import { findWeather, type Weather, type WeatherSample } from './weather';
 import { loadWeather } from './weatherLoader';
 
@@ -113,14 +113,7 @@ export class Sky {
   private update(): void {
     const settings = this.settings.get();
     const timeMs = JulianDate.toDate(this.viewer.clock.currentTime).getTime();
-    const lightMs = this.current
-      ? findLightTime(
-          this.current.flight,
-          timeMs,
-          settings.usesFlightTime ? null : settings.lightHour,
-        )
-      : WELCOME_LIGHT_TIME;
-    JulianDate.fromDate(new Date(lightMs), this.lightTime);
+    JulianDate.fromDate(new Date(this.findLightTime(settings, timeMs)), this.lightTime);
     findSunDirection(this.lightTime, this.sunDirection);
 
     const weather = this.findWeather(settings, timeMs);
@@ -129,6 +122,16 @@ export class Sky {
     const lighting = computeLighting(sunHeight, weather);
     this.applyLight(lighting, up);
     this.clouds?.update(weather, lighting, this.sunDirection);
+  }
+
+  private findLightTime(settings: Readonly<Settings>, timeMs: number): number {
+    if (!this.current) {
+      return WELCOME_LIGHT_TIME;
+    }
+    const { flight } = this.current;
+    return settings.usesFlightTime
+      ? findLightTime(flight, timeMs)
+      : findSunPositionTime(settings.sunPosition, flight.points[0]!.longitude);
   }
 
   private findWeather(settings: Readonly<Settings>, timeMs: number): Weather | null {

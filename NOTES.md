@@ -241,6 +241,8 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   same grid of 65 x 65 points.
 - CesiumJS places the sun, the moon and the stars at the time given to `scene.render`. `src/sky/sky.ts`
   replaces that method to pass the time of the light, which can differ from the time of the flight.
+- The slider of the sun moves it along its path of 21 June, whatever the date of the flight: the owner wants a
+  position, not an hour.
 - At night, the sun is below the horizon, so a soft light from above lights the map. Without it, the relief
   would be black. The moon stays removed: by day it was a black dot.
 - The weather comes from Open-Meteo, one request for each opened flight, with the position rounded to 0.1

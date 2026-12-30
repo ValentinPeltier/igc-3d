@@ -99,8 +99,8 @@ export const fr = {
       overcast: 'Couvert',
     },
     flightTimeLight: 'Soleil à l’heure du vol',
-    flightTimeLightHelp: 'Sinon, le soleil reste à l’heure choisie, le jour du vol.',
-    lightHour: 'Heure du soleil',
+    flightTimeLightHelp: 'Sinon, vous choisissez sa position.',
+    sunPosition: 'Position du soleil',
     altitudeOffset: 'Décalage d’altitude (m)',
     altitudeOffsetHelp: 'Pour ce vol seulement. Calé sur le terrain à l’ouverture du fichier.',
     pathSmoothing: 'Lissage de la trace',
@@ -150,7 +150,6 @@ export const fr = {
     kilometrePerHour: 'km/h',
     second: 's',
     minutes: '{minutes} min',
-    timeOfDay: '{hours} h {minutes}',
     hoursAndMinutes: '{hours} h {minutes} min',
   },
   about: {
