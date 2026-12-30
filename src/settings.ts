@@ -2,6 +2,7 @@ import {
   DEFAULT_COLORS,
   DEFAULT_MODEL_LOOK,
   DEFAULT_PLACE_CHOICES,
+  MODEL_SIZES,
   DEFAULT_PREPARATION,
   DEFAULT_SKY,
   DEFAULT_TRACK_MODE,
@@ -108,6 +109,10 @@ function isValid(key: SettingKey, value: unknown): boolean {
   }
   if (key === 'weather') {
     return WEATHER_CHOICES.some((choice) => choice === value);
+  }
+  // Smaller sizes were offered before.
+  if (key === 'modelSize') {
+    return typeof value === 'number' && value >= MODEL_SIZES[0]!;
   }
   const expected = DEFAULT_SETTINGS[key];
   if (typeof expected === 'string') {

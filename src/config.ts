@@ -94,7 +94,7 @@ export const DEFAULT_PLACE_CHOICES = {
 export const DEFAULT_MODEL_LOOK = { showsModel: true, scalesModel: true, modelSize: 100 } as const;
 /** Sizes of the paraglider to choose from, in percents: wider apart as they grow. */
 export const MODEL_SIZES: readonly number[] = [
-  50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000,
+  100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000,
 ];
 /** Speed, in m/s, under which the paraglider keeps its last direction. */
 export const MIN_DIRECTION_SPEED = 1.5;
