@@ -1291,6 +1291,17 @@ input {
   cursor: crosshair;
 }
 
+/* The whole picture, in the shape of the screen, with the switches still in sight under it. */
+.video-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 38dvh;
+  margin-right: auto;
+  margin-left: auto;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--outline);
+}
+
 .photo-colors {
   display: flex;
   gap: 12px;

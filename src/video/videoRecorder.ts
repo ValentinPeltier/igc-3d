@@ -13,6 +13,14 @@ interface Recording {
   stopDrawing: () => void;
 }
 
+/** The picture that a video would show, kept up to date. */
+export interface VideoPreview {
+  canvas: HTMLCanvasElement;
+  /** Shows a change of the choices. */
+  refresh: () => void;
+  stop: () => void;
+}
+
 /** Records the map and what goes over it, without the controls, then downloads the video. */
 export class VideoRecorder {
   private recording: Recording | null = null;
@@ -24,6 +32,19 @@ export class VideoRecorder {
 
   isRecording(): boolean {
     return this.recording !== null;
+  }
+
+  /** Draws what a video would show. It reads the choices again at each refresh. */
+  preview(choices: Readonly<VideoChoices>): VideoPreview {
+    const { scene } = this.viewer;
+    const frame = new VideoFrame(this.viewer, this.content, choices);
+    const refresh = () => {
+      frame.refresh();
+      scene.requestRender();
+    };
+    const stop = scene.postRender.addEventListener(() => frame.draw(performance.now()));
+    refresh();
+    return { canvas: frame.canvas, refresh, stop };
   }
 
   /** Starts once the encoder is loaded. Fails without a network the first time. */

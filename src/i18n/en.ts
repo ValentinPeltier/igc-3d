@@ -37,6 +37,7 @@ export const en: Translation = {
   },
   video: {
     question: 'What should the video show?',
+    preview: 'Preview of the video',
     statistics: 'Statistics',
     profile: 'Altitude profile',
     time: 'Time',

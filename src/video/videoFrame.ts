@@ -34,6 +34,11 @@ export class VideoFrame {
     this.timeline = new VideoTimeline(choices);
   }
 
+  /** Shows a change of the choices at the next picture. */
+  refresh(): void {
+    this.overlayDrawnMs = -Infinity;
+  }
+
   /** Copies the map as it is now. To call right after one of its renderings. */
   draw(nowMs: number): void {
     const map = this.viewer.scene.canvas;

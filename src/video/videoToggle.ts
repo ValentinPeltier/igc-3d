@@ -42,7 +42,13 @@ export function createVideoToggle(
     if (recorder.isRecording()) {
       void run(() => recorder.stop(), show);
     } else {
-      openRecordPopup((choices) => void run(() => start(choices), show));
+      // The preview reads the panel of the statistics, even if the user has hidden it.
+      flightInfo.setRecorded(true);
+      openRecordPopup({
+        createPreview: (choices) => recorder.preview(choices),
+        start: (choices) => void run(() => start(choices), show),
+        cancel: () => flightInfo.setRecorded(false),
+      });
     }
   };
 }
