@@ -3,7 +3,7 @@ import { control, expect, openDemo, openSettings, seek, test } from './support/a
 
 const RESET_GENERAL = 'Réinitialiser « Général »';
 
-const colorLine = (settings: Locator, label: string) => settings.locator('details.color', { hasText: label });
+const colorLine = (settings: Locator, label: string) => settings.locator('.color', { hasText: label });
 
 test('the settings are sorted into tabs, one shown at a time', async ({ page, press }) => {
   await openDemo(page);
@@ -31,15 +31,12 @@ test('the values are kept on the device', async ({ page, press }) => {
   const settings = await openSettings(page, 'Équipement');
   const helmet = colorLine(settings, 'Couleur du casque');
   await press(settings.getByRole('radiogroup', { name: 'Partie à modifier' }).getByText('Casque'));
-  await press(helmet.locator('summary'));
-  // A popup holds the picker on a phone, the line itself on a computer.
-  const code = page.locator('.color-panel:visible').getByLabel('Code couleur');
+  await press(helmet.getByRole('button'));
+  const popup = page.locator('.popup');
+  const code = popup.getByLabel('Code couleur');
   await code.fill('#123456');
   await code.blur();
-  const popup = page.locator('.popup');
-  if (await popup.isVisible()) {
-    await press(popup.getByRole('button', { name: 'Fermer' }));
-  }
+  await press(popup.getByRole('button', { name: 'Sélectionner' }));
   await press(settings.getByRole('tab', { name: 'Général' }));
   await press(settings.getByRole('switch', { name: /Mouvements naturels/ }));
   await settings.getByRole('slider', { name: /Taille du parapente/ }).fill('2');
@@ -49,7 +46,9 @@ test('the values are kept on the device', async ({ page, press }) => {
   await page.reload();
   await expect(page.locator('.welcome-example')).toBeEnabled();
   await press(page.locator('.welcome').getByRole('button', { name: 'Paramètres' }));
-  await expect(helmet.locator('.color-code')).toHaveValue('#123456');
+  await press(helmet.getByRole('button'));
+  await expect(code).toHaveValue('#123456');
+  await press(popup.getByRole('button', { name: 'Sélectionner' }));
   await press(settings.getByRole('tab', { name: 'Général' }));
   await expect(settings.getByRole('switch', { name: /Mouvements naturels/ })).not.toBeChecked();
   await expect(settings.getByRole('tabpanel').locator('output').first()).toHaveText('2×');

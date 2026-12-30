@@ -1,7 +1,6 @@
 import { t } from '../i18n';
-import { createElement, setLabel } from './dom';
+import { createButton, createElement, setLabel } from './dom';
 import { fromHex, type Hsv, readHex, toHex } from './hsv';
-import { WINDOWED_PAGES_QUERY } from './page';
 import { createPhotoPicker } from './photoPicker';
 import { createPopup, showPopup } from './popup';
 
@@ -16,12 +15,11 @@ const KEY_MOVES: Partial<Record<string, readonly [saturation: number, brightness
 const limit = (value: number) => Math.min(Math.max(value, 0), 1);
 
 /**
- * A line that opens a color map, a hue slider, a field for the code of the color and a photo to take it from:
- * under the line on a computer, in a popup on a phone, which has no room for them there. The pickers of the
- * browsers differ too much: some only offer a few colors.
+ * A line that opens a popup with a color map, a hue slider, a field for the code of the color and a photo to
+ * take it from. The pickers of the browsers differ too much: some only offer a few colors.
  */
 export class ColorPicker {
-  readonly element = createElement('details', 'color');
+  readonly element = createElement('div', 'color');
   private readonly panel = createElement('div', 'color-panel');
   private readonly map = createElement('div', 'color-map');
   private readonly hue = createElement('input', 'color-hue');
@@ -33,10 +31,9 @@ export class ColorPicker {
     label: () => string,
     private readonly onChange: (hex: string) => void,
   ) {
-    // Only one color map is open at a time.
-    this.element.name = 'color';
-    const summary = createElement('summary', 'settings-field');
-    summary.append(
+    const line = createButton('settings-field color-line', '', () => this.openPopup(label()));
+    line.setAttribute('aria-haspopup', 'dialog');
+    line.append(
       createElement('span', 'settings-field-text', label),
       createElement('span', 'color-swatch'),
     );
@@ -47,8 +44,7 @@ export class ColorPicker {
       this.commit();
     });
     this.panel.append(this.map, this.hue, codeField, photo);
-    this.element.append(summary, this.panel);
-    this.listenToSummary(summary, label);
+    this.element.append(line);
     this.map.append(createElement('div', 'color-cursor'));
     this.listenToMap(label);
     this.listenToHue();
@@ -63,20 +59,11 @@ export class ColorPicker {
     this.show();
   }
 
-  private listenToSummary(summary: HTMLElement, label: () => string): void {
-    summary.addEventListener('click', (event) => {
-      if (!window.matchMedia(WINDOWED_PAGES_QUERY).matches) {
-        event.preventDefault();
-        this.openPopup(label());
-      }
-    });
-  }
-
   private openPopup(title: string): void {
-    const popup = createPopup(title, t('common.close'));
+    // The colors apply as soon as released: the button only closes the popup.
+    const popup = createPopup(title, t('common.select'));
+    popup.actions.firstElementChild!.classList.add('popup-confirm');
     popup.dialog.append(this.panel);
-    // The popup removes itself once closed: the panel goes back under its line.
-    popup.dialog.addEventListener('close', () => this.element.append(this.panel));
     showPopup(popup);
   }
 
@@ -154,7 +141,7 @@ export class ColorPicker {
   private show(): void {
     const { hue, saturation, brightness } = this.color;
     const hex = toHex(this.color);
-    // The panel leaves the line on a phone: both need the color.
+    // The panel is in its popup, away from the swatch: both need the color.
     for (const { style } of [this.element, this.panel]) {
       style.setProperty('--color', hex);
       style.setProperty('--hue', String(hue));

@@ -833,13 +833,14 @@ button[title] {
   font-size: 14px;
 }
 
-.color summary {
+.color-line {
+  width: 100%;
+  border-width: 0 0 1px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  list-style: none;
-}
-
-.color summary::-webkit-details-marker {
-  display: none;
 }
 
 /* The character screen of a game: the pilot on a stage, the choices under it or beside it. */
@@ -1116,11 +1117,6 @@ button[title] {
   border: 1px solid var(--outline);
   border-radius: 6px;
   background: var(--color);
-}
-
-.color[open] .color-swatch {
-  outline: 3px solid var(--wing);
-  outline-offset: 2px;
 }
 
 .color-panel {
