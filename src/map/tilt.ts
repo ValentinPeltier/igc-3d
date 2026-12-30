@@ -1,6 +1,7 @@
 import {
   MAX_BANK_DEG,
   MAX_PITCH_DEG,
+  PITCH_DELAY_S,
   PITCH_PER_ACCELERATION,
   TILT_SMOOTHING_S,
 } from '../config';
@@ -25,7 +26,7 @@ export function findTilts(points: readonly Motion[], headings: readonly number[]
   const times = points.map((point) => point.timeMs / 1000);
   const climbs = points.map((point) => point.verticalSpeed);
   const turnRates = smooth(measureRates(unwind(headings), times), times);
-  const accelerations = smooth(measureRates(climbs, times), times);
+  const accelerations = smooth(measureRates(climbs, times), times, PITCH_DELAY_S);
   return points.map(({ groundSpeed }, index) => ({
     bank: limit(Math.atan((groundSpeed * turnRates[index]!) / GRAVITY), MAX_BANK_DEG),
     pitch: limit(accelerations[index]! * PITCH_PER_ACCELERATION * RADIANS_PER_DEGREE, MAX_PITCH_DEG),
@@ -52,12 +53,15 @@ function measureRates(values: readonly number[], times: readonly number[]): numb
   });
 }
 
-/** Average of the close values, which count more, following a Gaussian curve. */
-function smooth(values: readonly number[], times: readonly number[]): number[] {
+/**
+ * Average of the close values, which count more, following a Gaussian curve. It takes them equally before and
+ * after each time, so it moves ahead of a sudden change, unless `delayS` holds it back.
+ */
+function smooth(values: readonly number[], times: readonly number[], delayS = 0): number[] {
   const reach = TILT_SMOOTHING_S * 3;
   let from = 0;
   return values.map((_, index) => {
-    const time = times[index]!;
+    const time = times[index]! - delayS;
     while (times[from]! < time - reach) {
       from += 1;
     }

@@ -44,6 +44,15 @@ describe('findTilts', () => {
     expect(tilts[32]!.pitch).toBeLessThan(-4);
   });
 
+  it('moves its nose a little after the change of vertical speed', () => {
+    // It changes the most between 30 and 31 seconds.
+    const pitches = tiltsOf(60, (second) => ({ climb: second > 30 ? 2 : 0 })).map(({ pitch }) => pitch);
+    const highest = pitches.indexOf(Math.max(...pitches));
+    expect(highest).toBeGreaterThan(31);
+    expect(highest).toBeLessThan(34);
+    expect(pitches[28]!).toBeLessThan(pitches[highest]! / 4);
+  });
+
   it('lifts its nose when it enters a thermal, then comes back', () => {
     const tilts = tiltsOf(60, (second) => ({ climb: Math.min(Math.max(second - 30, -1), 3) }));
     expect(tilts[31]!.pitch).toBeGreaterThan(4);
