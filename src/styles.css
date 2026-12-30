@@ -2052,7 +2052,9 @@ button[title] {
 .video-format .settings-choices {
   display: grid;
   flex: 1 0 100%;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
 }
 
 .video-format .settings-choice {

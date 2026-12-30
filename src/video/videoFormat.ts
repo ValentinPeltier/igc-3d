@@ -1,13 +1,7 @@
 import { VIDEO_PANELS_ROOM_PX, VIDEO_RATIOS } from '../config';
 
-export const VIDEO_FORMATS = [
-  'screen',
-  'square',
-  'classic',
-  'portrait',
-  'wide',
-  'tall',
-] as const;
+/** In pairs, which the window of the video shows one above the other. */
+export const VIDEO_FORMATS = ['screen', 'square', 'wide', 'tall', 'classic', 'portrait'] as const;
 export type VideoFormat = (typeof VIDEO_FORMATS)[number];
 
 export interface Size {
