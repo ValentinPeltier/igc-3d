@@ -171,8 +171,8 @@ export const DEFAULT_PLACE_CHOICES = {
 } as const;
 export const DEFAULT_MODEL_LOOK = {
   showsModel: true,
-  scalesModel: true,
-  modelSize: 100,
+  scalesModel: false,
+  modelSize: 2000,
   leans: true,
 } as const;
 /** Sizes of the paraglider to choose from, in percents: wider apart as they grow. */

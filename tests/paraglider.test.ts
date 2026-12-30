@@ -100,11 +100,11 @@ describe('Paraglider', () => {
     expect(entity.point).toBeUndefined();
   });
 
-  it('stays visible from far away, unless the setting is off', () => {
+  it('stays visible from far away only when the setting is on', () => {
     const { paraglider, entity } = placeParaglider();
     const readMinimum = () => entity.model!.minimumPixelSize!.getValue(new JulianDate());
-    expect(readMinimum()).toBeGreaterThan(0);
-    paraglider.setLook({ ...DEFAULT_MODEL_LOOK, scalesModel: false });
     expect(readMinimum()).toBe(0);
+    paraglider.setLook({ ...DEFAULT_MODEL_LOOK, scalesModel: true });
+    expect(readMinimum()).toBeGreaterThan(0);
   });
 });

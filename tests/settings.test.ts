@@ -73,7 +73,8 @@ describe('SettingsStore', () => {
     expect(new SettingsStore(createStorage()).get()).toMatchObject({
       trackMode: 'flown',
       leans: true,
-      modelSize: 100,
+      scalesModel: false,
+      modelSize: 2000,
       startsAtTakeoff: true,
       stopsAtLanding: true,
       fixesSpikes: true,
@@ -90,7 +91,7 @@ describe('SettingsStore', () => {
   it('drops a paraglider smaller than its real size, which was offered before', () => {
     const readSize = (size: number) =>
       new SettingsStore(createStorage(`{"modelSize":${size}}`)).get().modelSize;
-    expect([readSize(50), readSize(99), readSize(100), readSize(5000)]).toEqual([100, 100, 100, 5000]);
+    expect([readSize(50), readSize(99), readSize(100), readSize(5000)]).toEqual([2000, 2000, 100, 5000]);
   });
 
   it('works when the browser blocks the storage', () => {
