@@ -11,6 +11,24 @@ export interface ScrollRow {
 
 /** Part of the width that one press on an arrow scrolls. */
 const PRESS_SHARE = 0.8;
+/** What a wheel that counts in lines moves by for each. */
+const LINE_PX = 30;
+
+/**
+ * A wheel only goes up and down: over a line, it moves along it. At an end, the page scrolls as usual.
+ */
+function turnWheel(list: HTMLElement, event: WheelEvent): void {
+  const { deltaX, deltaY, deltaMode, ctrlKey } = event;
+  // A touchpad that moves sideways already does it, and Ctrl zooms the page.
+  if (ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) {
+    return;
+  }
+  const canMove = deltaY < 0 ? list.scrollLeft >= 1 : list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
+  if (canMove) {
+    event.preventDefault();
+    list.scrollLeft += deltaY * (deltaMode === 1 ? LINE_PX : 1);
+  }
+}
 
 /**
  * A single line that scrolls sideways, so that its height never changes. An arrow on a fade shows each side where
@@ -35,6 +53,7 @@ export function createScrollRow(className: string): ScrollRow {
     right.hidden = list.scrollLeft + list.clientWidth > list.scrollWidth - 1;
   };
   list.addEventListener('scroll', refresh, { passive: true });
+  element.addEventListener('wheel', (event) => turnWheel(list, event), { passive: false });
   new ResizeObserver(refresh).observe(list);
   element.append(list, left, right);
   return { element, list, refresh };
