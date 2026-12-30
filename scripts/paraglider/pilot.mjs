@@ -339,24 +339,40 @@ const neckWarmer = blend(
 );
 
 const headBox = (center, half, radius) => box((p) => subtract(subtract(p, HEAD), center), half, radius);
-const goggles = intersect(
-  0.01,
-  inflate(skull, 0.024),
-  headBox([0.085, 0.012, 0], [0.06, 0.041, 0.081], 0.026),
+/** Sport sunglasses: two lenses that follow the face, and the bridge between them. */
+const lensBox = (side, margin) =>
+  headBox([0.1, 0.004, 0.035 * side], [0.055, 0.021 - margin, 0.032 - margin], 0.013 - margin);
+const glasses = intersect(
+  0.002,
+  inflate(skull, 0.013),
+  union(lensBox(-1, 0), lensBox(1, 0), headBox([0.1, 0.014, 0], [0.05, 0.0055, 0.012], 0.003)),
 );
 
-const HELMET_CENTER = add(HEAD, [-0.012, 0.03, 0]);
-const helmetShell = blend(
-  0.05,
-  ellipsoid(HELMET_CENTER, [0.144, 0.131, 0.12]),
-  ellipsoid(add(HEAD, [-0.03, -0.035, 0]), [0.103, 0.075, 0.108]),
+const HELMET_CENTER = add(HEAD, [-0.014, 0.034, 0]);
+/** Sides of the ridge on the top of the helmet, wider at the back. */
+const ridgeSide = (p) => Math.abs(p[2]) - 0.026 - 0.12 * Math.max(HEAD[0] + 0.1 - p[0], 0);
+const smoothShell = blend(
+  0.045,
+  ellipsoid(HELMET_CENTER, [0.146, 0.128, 0.118]),
+  // The back goes down on the neck.
+  ellipsoid(add(HEAD, [-0.045, -0.025, 0]), [0.106, 0.075, 0.106]),
 );
-const faceOpening = headBox([0.13, -0.12, 0], [0.1, 0.18, 0.2], 0.03);
-const helmetBottom = (p) => p[1] - (HEAD[1] - 0.075);
-const helmet = carve(
-  0.008,
-  intersect(0.012, helmetShell, (p) => -helmetBottom(p)),
-  faceOpening,
+const helmetShell = blend(
+  0.006,
+  smoothShell,
+  intersect(0.004, inflate(smoothShell, 0.0085), ridgeSide),
+  // The short peak, which goes along the forehead.
+  ellipsoid(add(HEAD, [0.028, 0.058, 0]), [0.142, 0.017, 0.112]),
+);
+/** Lower edge: above the eyes at the front, then behind the ears down to the neck. */
+const helmetEdge = (p) => HEAD[1] + 0.046 - 0.112 * smoothStep(0.03, -0.055, p[0] - HEAD[0]);
+const helmetBottom = (p) => p[1] - helmetEdge(p);
+const helmet = intersect(0.006, helmetShell, (p) => -helmetBottom(p));
+/** Soft pads that cover the ears, and the padding seen under the edge. */
+const earPads = blend(
+  0.02,
+  intersect(0.01, inflate(smoothShell, -0.012), (p) => helmetEdge(p) - 0.014 - p[1], (p) => p[0] - HEAD[0] - 0.03),
+  ...[-1, 1].map((side) => ellipsoid(add(HEAD, [-0.012, -0.038, 0.088 * side]), [0.044, 0.056, 0.021])),
 );
 
 export { torso };
@@ -365,25 +381,67 @@ export const jacket = createJacket();
 export const trousers = createTrousers();
 export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };
-export const head = { face, neckWarmer, goggles, helmet };
+export const head = { face, neckWarmer, glasses, earPads, helmet };
 
 /** Negative on the dark lower edge of the helmet. */
-export const helmetTrim = (p) => helmetBottom(p) - 0.012;
-/** Negative on the glass of the goggles. */
-export const goggleLens = headBox([0.12, 0.012, 0], [0.08, 0.031, 0.07], 0.022);
+export const helmetTrim = (p) => helmetBottom(p) - 0.006;
+/** Negative on the glass of the sunglasses. */
+export const sunglassLens = union(lensBox(-1, 0.0035), lensBox(1, 0.0035));
 
-/** Elastic of the goggles, around the back of the helmet. */
-export function createGoggleStrap() {
-  const start = add(HEAD, [-0.02, 0.014, 0]);
-  const path = Array.from({ length: 19 }, (_, step) => {
-    const angle = Math.PI * (0.36 + (1.28 * step) / 18);
-    const direction = [Math.cos(angle), 0, Math.sin(angle)];
-    let reach = 0.1;
-    for (let pass = 0; pass < 8; pass += 1) {
-      reach -= helmetShell(add(start, scale(direction, reach)));
-    }
-    return add(start, scale(direction, reach + 0.001));
+/** Point of a surface seen from inside, in a direction, pushed away by `gap`. */
+function project(shape, from, direction, gap) {
+  let reach = 0.14;
+  for (let pass = 0; pass < 12; pass += 1) {
+    reach -= shape(add(from, scale(direction, reach)));
+  }
+  return add(from, scale(direction, reach + gap));
+}
+
+/** Band laid on a surface, through the points where the given directions meet it. */
+function createBandOn(shape, directions, width, thickness, gap) {
+  const path = directions.map((direction) => project(shape, HELMET_CENTER, normalize(direction), gap));
+  return createBand(path, path.map((point) => normalize(gradient(shape, point))), width, thickness);
+}
+
+/** Dark slots that let the air in: two at the front, and three on each side. */
+const VENTS = [
+  [[0.8, 0.42, 0.24], [0.76, 0.41, 0.34], [0.7, 0.39, 0.44]],
+  [[0.34, 0.5, 0.75], [0.28, 0.37, 0.8]],
+  [[0.0, 0.52, 0.8], [-0.04, 0.38, 0.86]],
+  [[-0.34, 0.5, 0.74], [-0.37, 0.37, 0.8]],
+];
+
+/** Draws the slots of the helmet. */
+export function createVents() {
+  return mergeMeshes(
+    [-1, 1].flatMap((side) =>
+      VENTS.map((vent) =>
+        createBandOn(helmetShell, vent.map((direction) => onSide(direction, side)), 0.0085, 0.0015, 0.0002),
+      ),
+    ),
+  );
+}
+
+/** Straps that hold the helmet, from the ears to the chin. */
+export function createChinStrap() {
+  const chin = union(neckWarmer, face, earPads);
+  const directions = Array.from({ length: 25 }, (_, step) => {
+    const angle = (Math.PI * (step / 24 - 0.5)) * 1.02;
+    return [0.62 * Math.cos(angle), -1 - 0.35 * Math.cos(angle), 0.95 * Math.sin(angle)];
   });
-  return createBand(path, path.map((point) => normalize(gradient(helmetShell, point))), 0.032, 0.008);
+  return createBandOn(chin, directions, 0.017, 0.003, 0.0012);
+}
+
+/** Arms of the sunglasses, which go under the helmet. */
+export function createGlassesArms() {
+  return mergeMeshes(
+    [-1, 1].map((side) => {
+      const path = [0.066, 0.045, 0.02, -0.01].map((forward) => {
+        const from = add(HEAD, [forward, 0.012, 0]);
+        return project(skull, from, [0, 0, side], 0.004);
+      });
+      return createBand(path, path.map((point) => normalize(gradient(skull, point))), 0.008, 0.004);
+    }),
+  );
 }
 export { HEAD };

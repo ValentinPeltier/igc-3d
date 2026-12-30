@@ -6,17 +6,19 @@ import { createStraps, harness, RISERS } from './paraglider/harness.mjs';
 import {
   boots,
   BRAKE_PULLEYS,
-  createGoggleStrap,
+  createChinStrap,
+  createGlassesArms,
   createLaces,
   createSoles,
+  createVents,
   EYES,
   gloves,
-  goggleLens,
   hands,
   HEAD,
   head,
   helmetTrim,
   jacket,
+  sunglassLens,
   trousers,
 } from './paraglider/pilot.mjs';
 import { inflate, union } from './paraglider/shapes.mjs';
@@ -75,7 +77,8 @@ const MATTE_COLORS = {
   skin: '#D9A07C',
   neckWarmer: '#1E3A5F',
   helmetTrim: '#15171B',
-  goggles: '#15171B',
+  glasses: '#15171B',
+  earPads: '#1D2026',
 };
 
 const scene = union(
@@ -87,7 +90,8 @@ const scene = union(
   gloves[1],
   head.face,
   head.neckWarmer,
-  head.goggles,
+  head.glasses,
+  head.earPads,
   head.helmet,
 );
 
@@ -116,21 +120,24 @@ function createBoots() {
 }
 
 function createHead() {
-  const { face, neckWarmer, goggles, helmet } = head;
+  const { face, neckWarmer, glasses, earPads, helmet } = head;
   return [
-    ...build(face, headBounds, 0.01, { cover: union(helmet, goggles, neckWarmer), material: 'skin' }),
-    ...build(neckWarmer, headBounds, 0.01, { cover: union(helmet, jacket), material: 'neckWarmer' }),
-    ...build(goggles, headBounds, 0.0075, {
+    ...build(face, headBounds, 0.01, { cover: union(helmet, glasses, earPads, neckWarmer), material: 'skin' }),
+    ...build(neckWarmer, headBounds, 0.01, { cover: union(helmet, earPads, jacket), material: 'neckWarmer' }),
+    ...build(earPads, headBounds, 0.009, { cover: union(helmet, inflate(face, -0.004)), material: 'earPads' }),
+    ...build(glasses, headBounds, 0.0045, {
       cover: union(helmet, inflate(face, -0.004)),
-      regions: [{ material: 'lens', field: goggleLens }],
-      material: 'goggles',
+      regions: [{ material: 'lens', field: sunglassLens }],
+      material: 'glasses',
     }),
-    { material: 'webbing', mesh: createGoggleStrap() },
+    { material: 'glasses', mesh: createGlassesArms() },
+    { material: 'helmetTrim', mesh: createVents() },
+    { material: 'webbing', mesh: createChinStrap() },
   ];
 }
 
 function createHelmet() {
-  return build(head.helmet, headBounds, 0.0095, {
+  return build(head.helmet, headBounds, 0.0075, {
     cover: inflate(head.face, -0.002),
     regions: [{ material: 'helmetTrim', field: helmetTrim }],
     material: 'helmet',
