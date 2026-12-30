@@ -336,6 +336,7 @@ export const en: Translation = {
     replayIntroduction: 'Show the introduction again',
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
+    data: 'Your data',
     privacyPromise:
       'Your file stays on your device: it is never sent anywhere. The site collects no data.',
     noTracking: 'No account, cookie or audience measurement: your settings stay on your device too.',

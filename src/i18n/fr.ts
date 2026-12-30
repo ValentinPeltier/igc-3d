@@ -337,6 +337,7 @@ export const fr = {
     replayIntroduction: 'Revoir la présentation',
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
+    data: 'Vos données',
     privacyPromise:
       'Votre fichier reste sur votre appareil : il n’est jamais envoyé. Le site ne collecte aucune donnée.',
     noTracking: 'Pas de compte, de cookie ni de mesure d’audience : vos réglages restent aussi sur votre appareil.',

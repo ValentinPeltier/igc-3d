@@ -36,10 +36,10 @@ function describeApp(showIntroduction: () => void): HTMLElement[] {
   introduction.append(
     createElement('p', 'about-text', t('about.purpose')),
     createButton('outline-button about-replay', t('about.replayIntroduction'), showIntroduction),
-    ...describePrivacy(),
   );
   return [
     introduction,
+    createSection(t('about.data'), describePrivacy()),
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
   ];
@@ -53,7 +53,9 @@ function describePrivacy(): HTMLElement[] {
     ` ${t('about.noTracking')}`,
   );
   const requests = t(SHOWS_CLOUDS ? 'about.privacyWithWeather' : 'about.privacy');
-  return [promise, createElement('p', 'about-text', `${requests} ${t('about.servicesSee')}`)];
+  const paragraphs = createElement('div', 'about-introduction');
+  paragraphs.append(promise, createElement('p', 'about-text', `${requests} ${t('about.servicesSee')}`));
+  return [paragraphs];
 }
 
 function describeCountries(): HTMLElement[] {
