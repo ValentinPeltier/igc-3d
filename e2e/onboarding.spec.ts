@@ -43,3 +43,32 @@ test('the About page shows the introduction again', async ({ page, press }) => {
   await press(dialog.getByRole('button', { name: 'Passer' }));
   await expect(page.getByRole('dialog', { name: 'À propos' })).toBeVisible();
 });
+
+const PHONES = {
+  Android: {
+    userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0',
+    way: 'menu du navigateur',
+  },
+  iOS: {
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ' +
+      'Version/17.5 Mobile/15E148 Safari/604.1',
+    way: 'touchez Partager',
+  },
+};
+
+for (const [system, { userAgent, way }] of Object.entries(PHONES)) {
+  test.describe(`on ${system}`, () => {
+    test.use({ userAgent });
+
+    test('the introduction ends with the installation', async ({ page, press }) => {
+      await openDemo(page);
+      const dialog = page.getByRole('dialog', { name: introduction });
+      for (let step = 1; step < 6; step += 1) {
+        await press(dialog.getByRole('button', { name: 'Suivant' }));
+      }
+      await expect(dialog.getByRole('heading', { name: 'Installez l’application' })).toBeVisible();
+      await expect(dialog).toContainText(way);
+    });
+  });
+}

@@ -74,6 +74,11 @@ export const fr = {
         title: 'Personnalisez et filmez',
         text: 'Chargez un autre vol, choisissez votre voile dans les paramètres, ou filmez le vol. La page « À propos » explique les contrôles.',
       },
+      install: {
+        title: 'Installez l’application',
+        android: 'IGC 3D s’installe comme une application (PWA) : ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».',
+        ios: 'IGC 3D s’installe comme une application (PWA) : touchez Partager, puis « Sur l’écran d’accueil ».',
+      },
     },
   },
   video: {

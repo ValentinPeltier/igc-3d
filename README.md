@@ -45,7 +45,8 @@ browser, on a phone or on a computer, in French and in English.
 
 - Keeps your settings on the device, and copies them to another one with a JSON file.
 - Installs as an app, and opens without a network. The map still needs one.
-- Presents its main features when the first flight opens, which can be skipped, and again from the "About" page.
+- Presents its main features when the first flight opens, which can be skipped, and again from the "About" page. On phones and tablets, it
+  also tells how to install the app.
 - Explains the controls of a computer and of a phone on its "About" page.
 
 A demo flight, which is invented, lets you try it without a file.

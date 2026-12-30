@@ -441,5 +441,7 @@ and the preview of the helmet move by `POD_HEAD_SHIFT`, which a test compares wi
 
 - A welcome and four steps, in a window over the first flight that opens: a file or the demo.
 - The About page opens it again at any time.
+- A last step on phones and tablets tells how to install the site, unless it already runs as an app. It reads the
+  user agent: no feature tells that a browser can install, as Firefox and Safari have no event for it.
 - Skipped, finished or closed with Escape, it does not show again. The browser keeps this apart from the settings,
   so that their file does not carry it to another device.

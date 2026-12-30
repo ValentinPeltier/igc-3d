@@ -73,6 +73,11 @@ export const en: Translation = {
         title: 'Personalize and film',
         text: 'Load another flight, choose your wing in the settings, or film the flight. The “About” page explains the controls.',
       },
+      install: {
+        title: 'Install the app',
+        android: 'IGC 3D installs as an app (PWA): open the menu of the browser, then “Install” or “Add to Home screen”.',
+        ios: 'IGC 3D installs as an app (PWA): tap Share, then “Add to Home Screen”.',
+      },
     },
   },
   video: {
