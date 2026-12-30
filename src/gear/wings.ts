@@ -31,6 +31,12 @@ export const WING_MODELS: readonly WingModel[] = [
         name: 'Lime / Black',
         colors: { wingUpper: '#c6e86b', wingPatches: '#000000', wingLower: '#c6e86b' },
       },
+      {
+        // Sold on the Sola GT, which has the same pattern: the owner wants it here.
+        id: 'dark-blue--black',
+        name: 'Dark blue / Black',
+        colors: { wingUpper: '#0f52ba', wingPatches: '#101820', wingLower: '#0f52ba' },
+      },
     ],
   },
   {
