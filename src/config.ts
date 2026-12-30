@@ -354,8 +354,8 @@ export const PLACE_COLORS = {
   lake: '#bae6fd',
 } as const;
 
-/** Off until the clouds look right. Nothing about the weather is then loaded or shown. */
-export const SHOWS_CLOUDS: boolean = false;
+/** When false, nothing about the weather is loaded or shown: the settings say "coming soon". */
+export const SHOWS_CLOUDS: boolean = true;
 
 /** Weather of the past. Free without a key, below 10,000 requests a day: one is sent for each flight. */
 export const WEATHER_URL = 'https://historical-forecast-api.open-meteo.com/v1/forecast';
@@ -373,6 +373,8 @@ export const CLOUD_BASE_M_PER_DEGREE = 125;
 export const CLOUD_MIN_HEIGHT_M = 150;
 /** Smallest height of the clouds above the highest point of the flight. */
 export const CLOUD_CLEARANCE_M = 150;
+/** Smallest height of the base of the low clouds above the camera. */
+export const CLOUD_MIN_ABOVE_CAMERA_M = 600;
 /** Below this difference between temperature and dew point, in degrees, low clouds are fog. */
 export const FOG_MAX_SPREAD = 2.5;
 

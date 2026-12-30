@@ -19,6 +19,10 @@ const float HIGH_REACH = 3.0 * REACH;
 const float EARTH_DIAMETER = 12742000.0;
 // Nothing is drawn closer, so that a camera inside the layer still sees around it.
 const float NEAREST = 1200.0;
+// The heaps turn into a flat layer between these distances: farther, the steps along the line of sight
+// are so long that they draw walls and stripes above the horizon.
+const float HEAPS_FADE_START = 14000.0;
+const float HEAPS_FADE_END = 30000.0;
 const float PIXEL_ANGLE = 0.0012;
 
 // Blurs the noise where a pixel, or a step, covers this many metres: it would flicker otherwise.
@@ -61,6 +65,27 @@ void addFlatLayer(inout vec4 sum, vec3 view, float height, float cover, vec2 str
     addBehind(sum, color, alpha * (1.0 - smoothstep(0.45, 1.0, far)));
 }
 
+// The same clouds seen from far away: one reading each, so nothing but their shapes can show.
+void addFarHeaps(inout vec4 sum, vec3 view)
+{
+    float height = lowBase + 0.3 * lowDepth - altitude;
+    if (lowCover < 0.02 || height < 0.0) {
+        return;
+    }
+    float distance = findDistance(height, view.z);
+    if (distance < HEAPS_FADE_START || distance > REACH) {
+        return;
+    }
+    float metres = distance * PIXEL_ANGLE / max(view.z, 0.02);
+    float shape = readNoise(origin + view.xy * distance, 1.0, metres).r;
+    float threshold = 1.0 - lowCover - 0.35 * smoothstep(0.7, 1.0, lowCover);
+    float alpha = smoothstep(threshold, threshold + 0.25, shape);
+    float far = distance / REACH;
+    vec3 color = mix(mix(shadeColor, lightColor, 0.5), hazeColor, 1.0 - exp(-2.2 * far));
+    float fade = smoothstep(HEAPS_FADE_START, HEAPS_FADE_END, distance) * (1.0 - smoothstep(0.5, 1.0, far));
+    addBehind(sum, color, alpha * fade);
+}
+
 // How deep a point is inside a cloud: from 1 in the middle of its base to 0 on its surface.
 float findDepth(vec3 view, float distance, float bend, float threshold, float metres)
 {
@@ -89,7 +114,7 @@ void addHeap(inout vec4 sum, vec3 view, float distance, float bend, float thresh
     vec3 color = mix(shadeColor, lightColor, clamp(lit, 0.0, 1.0));
     float far = distance / REACH;
     color = mix(color, hazeColor, 1.0 - exp(-2.2 * far));
-    addBehind(sum, color, alpha * (1.0 - smoothstep(0.5, 1.0, far)));
+    addBehind(sum, color, alpha * (1.0 - smoothstep(HEAPS_FADE_START, HEAPS_FADE_END, distance)));
 }
 
 void addHeaps(inout vec4 sum, vec3 view)
@@ -100,7 +125,7 @@ void addHeaps(inout vec4 sum, vec3 view)
     }
     float start = altitude < lowBase ? findDistance(lowBase - altitude, view.z) : 0.0;
     start = max(start, NEAREST);
-    float end = min(findDistance(top - altitude, view.z), REACH);
+    float end = min(findDistance(top - altitude, view.z), HEAPS_FADE_END);
     if (start >= end) {
         return;
     }
@@ -146,12 +171,15 @@ czm_material czm_getMaterial(czm_materialInput materialInput)
 {
     vec3 direction = czm_inverseViewRotation * normalize(-materialInput.positionToEyeEC);
     vec3 view = vec3(dot(direction, east), dot(direction, north), dot(direction, up));
-    // Below, there is only ground. Under the clouds, the horizon is the limit.
-    if (view.z < (altitude < lowBase ? -0.004 : -0.06)) {
+    // Below, there is only ground. Seen from high above the valleys, it starts a bit under the horizontal.
+    if (view.z < -0.06) {
         discard;
     }
     vec4 sum = vec4(0.0);
     addHeaps(sum, view);
+    if (sum.a < 0.97) {
+        addFarHeaps(sum, view);
+    }
     if (sum.a < 0.97) {
         addFlatLayer(sum, view, middleHeight - altitude, middleCover, vec2(2.0, 3.0), 0.85);
         addFlatLayer(sum, view, ${toGlsl(HIGH_CLOUDS_M)} - altitude, highCover, vec2(1.0, 3.0), 0.55);

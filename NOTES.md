@@ -282,10 +282,17 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - The dev server has no hot reload (`ws: false`): on Android, Vite reloaded the page on each return to
   Firefox.
 
-## Clouds turned off
+## Clouds near the horizon
 
-At the request of the owner, the clouds are off until they look right (`SHOWS_CLOUDS`). The code stays, the
-settings say "coming soon", and no weather is loaded.
+The clouds were turned off (`SHOWS_CLOUDS`) because they looked wrong on the phone of the owner, and are back
+for a new try. Seen from their own height, as by the camera that follows the pilot, or from very far, the
+steps along the line of sight drew walls and stripes above the horizon:
+
+- the base of the low clouds stays at least `CLOUD_MIN_ABOVE_CAMERA_M` above the camera, even if the weather
+  says lower;
+- after 14 to 30 km, the heaps turn into a flat layer, with one reading for each pixel.
+
+This was only checked in Firefox on a computer.
 
 ## Take-offs and landings
 

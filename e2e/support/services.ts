@@ -26,7 +26,26 @@ const answerGround = (route: Route) =>
 const answerPhoto = (route: Route) =>
   route.fulfill({ path: 'e2e/fixtures/photo.webp', contentType: 'image/webp', headers: HEADERS });
 
+/** A cloudy day, the same at each hour of the days that are asked. */
+function answerWeather(route: Route) {
+  const params = new URL(route.request().url()).searchParams;
+  const start = Date.parse(params.get('start_date')!) / 1000;
+  const end = Date.parse(params.get('end_date')!) / 1000 + 86_400;
+  const time = Array.from({ length: (end - start) / 3600 }, (_, hour) => start + hour * 3600);
+  const all = (value: number) => time.map(() => value);
+  const hourly = {
+    time,
+    cloud_cover_low: all(40),
+    cloud_cover_mid: all(10),
+    cloud_cover_high: all(20),
+    temperature_2m: all(20),
+    dew_point_2m: all(8),
+  };
+  return route.fulfill({ json: { elevation: 467, hourly }, headers: HEADERS });
+}
+
 const SERVICES: readonly [start: string, answer: (route: Route) => Promise<void>][] = [
+  ['https://historical-forecast-api.open-meteo.com/', answerWeather],
   ['https://tiles.mapterhorn.com/imagery/', answerPhoto],
   ['https://tiles.mapterhorn.com/', answerGround],
   ['https://data.geopf.fr/', answerPhoto],
@@ -50,7 +69,7 @@ const SERVICES: readonly [start: string, answer: (route: Route) => Promise<void>
 export interface OutsideRequests {
   /** Requests to the known services, answered by the tests. */
   replaced: string[];
-  /** Requests that the site should not make, such as the weather while the clouds are off. */
+  /** Requests that the site should not make, such as Cesium ion. */
   unexpected: string[];
 }
 

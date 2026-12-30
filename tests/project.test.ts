@@ -21,8 +21,8 @@ describe('the project', () => {
     }
   });
 
-  it('keeps the clouds off until they look right', () => {
-    expect(SHOWS_CLOUDS).toBe(false);
+  it('shows the clouds of the day of the flight', () => {
+    expect(SHOWS_CLOUDS).toBe(true);
   });
 
   it('never offers a paraglider under its real size', () => {

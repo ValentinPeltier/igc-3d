@@ -98,7 +98,7 @@ test('the paraglider grows from its real size up to 5000 %', async ({ page }) =>
   await expect(value).toHaveText(/^100\s%$/);
 });
 
-test('one setting holds the roll and the pitch, and the clouds are announced', async ({ page, press }) => {
+test('one setting holds the roll and the pitch, and the clouds can be chosen', async ({ page, press }) => {
   await openDemo(page);
   const settings = await openSettings(page, 'Parapente');
   const natural = settings.locator('.settings-field', { hasText: 'Mouvements naturels' });
@@ -106,9 +106,9 @@ test('one setting holds the roll and the pitch, and the clouds are announced', a
   await expect(natural).toContainText('roulis');
   await expect(natural).toContainText('tangage');
   await press(settings.getByRole('tab', { name: 'Ciel' }));
-  const clouds = settings.locator('.settings-field', { hasText: 'Nuages' });
-  await expect(clouds).toContainText('Bientôt disponible');
-  await expect(clouds.locator('input')).toHaveCount(0);
+  const clouds = settings.locator('.settings-field', { hasText: 'Météo' });
+  await expect(clouds).toContainText('Réelle');
+  await expect(clouds).not.toContainText('Bientôt disponible');
 });
 
 test('the sun can be placed only when it does not follow the time of the flight', async ({ page, press }) => {

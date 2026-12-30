@@ -43,7 +43,7 @@ test('the demo flight opens, paused at its start, with its date and the free map
   await expect(page.locator('.control-date')).toHaveText('12 juil. 2026');
   await expect(page.locator('.flight-info')).toContainText(/1\s268/);
   await waitForMap(page);
-  // No weather while the clouds are off, no Cesium ion, and no place names until they are shown.
+  // No weather for the invented flight, no Cesium ion, and no place names until they are shown.
   const hosts = new Set(requests.replaced.map((url) => new URL(url).host));
   expect([...hosts].sort()).toEqual(['data.geopf.fr', 'tiles.mapterhorn.com']);
 });
@@ -55,6 +55,19 @@ test('a file of the user opens, from the welcome screen then from the control ba
   await press(control(page, 'Autre fichier'));
   await (await picker).setFiles('public/flights/example.igc');
   await expect(page.locator(TIME)).toHaveText(/^13:4/);
+});
+
+test('a dated file of the user gets its weather, from a position rounded to 0.1 degree', async ({
+  page,
+  requests,
+}) => {
+  await openFlight(page);
+  const weather = () => requests.replaced.filter((url) => url.includes('open-meteo'));
+  await expect.poll(() => weather().length).toBe(1);
+  const params = new URL(weather()[0]!).searchParams;
+  expect(params.get('latitude')).toMatch(/^-?\d+\.\d$/);
+  expect(params.get('longitude')).toMatch(/^-?\d+\.\d$/);
+  await expect(page.locator('.notification')).toHaveCount(0);
 });
 
 test('a file can be dropped on the page', async ({ page }) => {

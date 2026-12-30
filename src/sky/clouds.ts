@@ -18,6 +18,7 @@ import {
 import {
   CLOUD_DEPTH_M,
   CLOUD_FADE_ALTITUDES_M,
+  CLOUD_MIN_ABOVE_CAMERA_M,
   CLOUD_NOISE_PERIOD_M,
   MIDDLE_CLOUDS_M,
   MIDDLE_CLOUDS_MIN_GAP_M,
@@ -72,6 +73,7 @@ export class Clouds {
       return;
     }
 
+    const lowBase = Math.max(weather.baseM, altitude + CLOUD_MIN_ABOVE_CAMERA_M);
     this.dome ??= createDome(scene);
     const { primitive, material } = this.dome;
     primitive.show = true;
@@ -94,10 +96,12 @@ export class Clouds {
       ),
       altitude,
       lowCover: weather.low,
-      lowBase: weather.baseM,
+      // The camera that follows the pilot is often higher than the base: seen from the side, at their own
+      // height, the clouds are shapeless walls. They stay above it instead.
+      lowBase,
       lowDepth: CLOUD_DEPTH_M,
       middleCover: weather.middle,
-      middleHeight: Math.max(MIDDLE_CLOUDS_M, weather.baseM + MIDDLE_CLOUDS_MIN_GAP_M),
+      middleHeight: Math.max(MIDDLE_CLOUDS_M, lowBase + MIDDLE_CLOUDS_MIN_GAP_M),
       highCover: weather.high,
       lightColor: toCartesian(lighting.cloudLight),
       shadeColor: toCartesian(lighting.cloudShade),

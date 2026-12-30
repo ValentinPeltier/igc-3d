@@ -45,7 +45,7 @@ Then open the address that the command shows. No account, key or token is needed
 | --- | --- | --- |
 | Terrain, worldwide | [Mapterhorn](https://mapterhorn.com/faq/) | No rate limit today, and no promise for the future |
 | Photos of France | [IGN, Géoplateforme](https://cartes.gouv.fr/cgu/?lang=fr) | Tiles are exempt from the rate limits |
-| Weather of the flight, for the clouds, which are turned off for now | [Open-Meteo](https://open-meteo.com/en/terms) | Non-commercial use, below 10,000 requests a day |
+| Weather of the flight, for the clouds | [Open-Meteo](https://open-meteo.com/en/terms) | Non-commercial use, below 10,000 requests a day |
 | Names of places | [OpenFreeMap](https://openfreemap.org/), from OpenStreetMap | No limit of requests |
 | Take-offs and landings, in France | [FFVL, on data.gouv.fr](https://www.data.gouv.fr/) | Licence Ouverte 2.0 |
 | Images elsewhere | [Mapterhorn](https://mapterhorn.com/attribution): Sentinel-2, 10 m per pixel, and swisstopo photos in Switzerland | Same as the terrain |

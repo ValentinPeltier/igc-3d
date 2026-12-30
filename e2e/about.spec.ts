@@ -18,6 +18,5 @@ test('the About page gives the licence, the project and the credits', async ({ p
   for (const source of ['Mapterhorn', 'IGN, BD ORTHO', '© OpenStreetMap', 'FFVL, terrains de pratique', 'CesiumJS']) {
     await expect(about.getByRole('link', { name: source, exact: true })).toBeVisible();
   }
-  // Nothing about the weather while the clouds are off.
-  await expect(about).not.toContainText('Open-Meteo');
+  await expect(about.getByRole('link', { name: 'Weather data by Open-Meteo.com' })).toBeVisible();
 });
