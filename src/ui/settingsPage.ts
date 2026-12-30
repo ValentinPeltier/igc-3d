@@ -10,7 +10,6 @@ import {
 } from '../config';
 import { formatNumber, getLanguage, type Language, LANGUAGES, onLanguageChange, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
-import { TRACK_MODES } from '../map/track';
 import type { SettingKey, Settings, SettingsStore } from '../settings';
 import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
@@ -37,7 +36,7 @@ const PLACE_KEYS = [
 /** Settings of each tab, which its button resets. */
 const TAB_KEYS = {
   paraglider: [...keysOf(DEFAULT_COLORS), ...keysOf(DEFAULT_MODEL_LOOK)],
-  track: ['trackMode', ...keysOf(DEFAULT_PREPARATION)],
+  track: keysOf(DEFAULT_PREPARATION),
   places: PLACE_KEYS,
   sky: keysOf(DEFAULT_SKY),
 } satisfies Record<string, readonly SettingKey[]>;
@@ -138,7 +137,6 @@ export function createSettingsPage(
     createSunField(store, sunChart),
   ];
   const track = [
-    createTrackModeField(store),
     createSwitchField(
       store,
       'startsAtTakeoff',
@@ -340,16 +338,6 @@ function createSwitchField(
       input.checked = store.get()[key];
     },
   };
-}
-
-function createTrackModeField(store: SettingsStore): Field {
-  const { element, select } = createChoiceField(
-    'track-mode',
-    () => t('settings.trackMode'),
-    TRACK_MODES.map((mode) => [mode, () => t(`settings.trackModes.${mode}`)]),
-    (trackMode) => store.update({ trackMode }),
-  );
-  return { element, refresh: () => select(store.get().trackMode) };
 }
 
 /** The line of a feature that is not ready yet. */

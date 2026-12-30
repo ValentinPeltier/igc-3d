@@ -159,7 +159,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     viewer,
     () => videoRecorder.isRecording() || document.querySelector('dialog.popup[open]') !== null,
   );
-  const controlBar = createControlBar(document.body, player, cameraModes, {
+  const controlBar = createControlBar(document.body, player, cameraModes, settings.get().trackMode, {
+    changeTrackMode: (trackMode) => settings.update({ trackMode }),
     showPlaces: (isShown) => placeLabels.setShown(isShown),
     showInfo: (isShown) => flightInfo.setShown(isShown),
     startFullscreenMode: createFullscreenMode(document.body, map),

@@ -1,7 +1,8 @@
-import { CAMERA_MODES, type CameraMode, type CameraModes } from '../camera/cameraModes';
+import { CAMERA_MODES, type CameraModes } from '../camera/cameraModes';
 import { PLAYBACK_SPEEDS } from '../config';
 import { formatDate, formatTime, onLanguageChange, t } from '../i18n';
 import type { Flight } from '../igc/types';
+import { TRACK_MODES, type TrackMode } from '../map/track';
 import type { Player } from '../playback/player';
 import {
   createButton,
@@ -12,10 +13,11 @@ import {
   setText,
   throttleRefresh,
 } from './dom';
-import { createIcon } from './icons';
+import { createIcon, type IconName } from './icons';
 import { SeekSlider } from './seekSlider';
 
 export interface ControlBarActions {
+  changeTrackMode: (mode: TrackMode) => void;
   showInfo: (isShown: boolean) => void;
   showPlaces: (isShown: boolean) => void;
   startFullscreenMode: () => void;
@@ -37,6 +39,7 @@ export function createControlBar(
   parent: HTMLElement,
   player: Player,
   cameraModes: CameraModes,
+  trackMode: TrackMode,
   actions: ControlBarActions,
 ): ControlBar {
   const bar = createElement('div', 'control-bar');
@@ -48,7 +51,20 @@ export function createControlBar(
   const moment = createElement('div', 'control-moment');
   moment.append(time, date);
   const speedSelect = createSpeedSelect(player);
-  const camera = createCameraSelect(cameraModes);
+  const camera = createIconSelect(
+    'view',
+    () => t('controls.camera'),
+    CAMERA_MODES.map((mode) => [mode, () => t(`controls.cameraModes.${mode}`)]),
+    (mode) => cameraModes.setCameraMode(mode),
+  );
+  const refreshCamera = () => camera.select(cameraModes.getMode());
+  const track = createIconSelect(
+    'track',
+    () => t('controls.track'),
+    TRACK_MODES.map((mode) => [mode, () => t(`controls.trackModes.${mode}`)]),
+    actions.changeTrackMode,
+  );
+  track.select(trackMode);
   const recenter = createIconButton('recenter', () => t('controls.recenter'), actions.recenter);
   const refreshRecenter = () => {
     recenter.hidden = cameraModes.getMode() !== 'free';
@@ -70,6 +86,7 @@ export function createControlBar(
     speedSelect,
     camera.element,
     recenter,
+    track.element,
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
     createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
@@ -91,7 +108,7 @@ export function createControlBar(
   player.onChange(refreshState);
   onLanguageChange(refreshPosition);
   player.onTick(throttleRefresh(refreshPosition));
-  cameraModes.onChange(camera.refresh);
+  cameraModes.onChange(refreshCamera);
   cameraModes.onChange(refreshRecenter);
   document.addEventListener('keydown', (event) => {
     if (!bar.hidden) {
@@ -107,7 +124,7 @@ export function createControlBar(
       );
       seekSlider.setFlight(flight, isSameFlight);
       refreshState();
-      camera.refresh();
+      refreshCamera();
       refreshRecenter();
     },
   };
@@ -151,22 +168,25 @@ function createToggleButton(
   return button;
 }
 
-/** List of camera modes, reduced to an icon. */
-function createCameraSelect(cameraModes: CameraModes) {
-  const element = createElement('label', 'control-camera');
-  const select = createElement('select', 'control-select');
-  setLabel(select, () => t('controls.camera'));
-  for (const mode of CAMERA_MODES) {
-    select.add(createOption(() => t(`controls.cameraModes.${mode}`), mode));
+/** List of choices, reduced to an icon. */
+function createIconSelect<T extends string>(
+  icon: IconName,
+  label: () => string,
+  choices: readonly (readonly [T, () => string])[],
+  onChange: (choice: T) => void,
+) {
+  const element = createElement('label', 'control-choice');
+  const list = createElement('select', 'control-select');
+  setLabel(list, label);
+  for (const [choice, text] of choices) {
+    list.add(createOption(text, choice));
   }
-  select.addEventListener('change', () =>
-    cameraModes.setCameraMode(select.value as CameraMode),
-  );
-  element.append(createIcon('view'), select);
+  list.addEventListener('change', () => onChange(list.value as T));
+  element.append(createIcon(icon), list);
   return {
     element,
-    refresh() {
-      select.value = cameraModes.getMode();
+    select: (choice: T) => {
+      list.value = choice;
     },
   };
 }

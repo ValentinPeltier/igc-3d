@@ -345,7 +345,7 @@ input {
 }
 
 /* The icon stays visible under the list, which opens where the user presses. */
-.control-camera {
+.control-choice {
   position: relative;
   display: grid;
   flex: none;
@@ -354,14 +354,14 @@ input {
   height: var(--touch);
 }
 
-.control-camera .control-select {
+.control-choice .control-select {
   position: absolute;
   inset: 0;
   width: 100%;
   opacity: 0;
 }
 
-.control-camera:has(:focus-visible) {
+.control-choice:has(:focus-visible) {
   border-radius: 6px;
   outline: 3px solid var(--wing);
   outline-offset: 2px;
@@ -396,7 +396,7 @@ input {
 
 @media (hover: hover) {
   .control-button:hover:enabled,
-  .control-camera:hover,
+  .control-choice:hover,
   .control-select:hover {
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.16);
@@ -1147,7 +1147,7 @@ input {
     padding: 0 4px;
   }
 
-  .control-camera {
+  .control-choice {
     width: 36px;
   }
 
@@ -1186,7 +1186,7 @@ input {
     padding: 0 2px;
   }
 
-  .control-camera {
+  .control-choice {
     width: 34px;
   }
 
