@@ -168,8 +168,9 @@ export function createStraps() {
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
     const shoulderStrap = mirrorBand(SHOULDER_STRAP, side);
-    parts.webbing.push(bandAlong(shoulderStrap, 0, 13, 0.034, 0.005));
-    parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.044, 0.014));
+    // Padded on the shoulder, then a thinner strap.
+    parts.webbing.push(bandAlong(shoulderStrap, 0, 7, 0.052, 0.011), bandAlong(shoulderStrap, 6, 13, 0.026, 0.005));
+    parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.036, 0.013));
     addCarabiner(parts, side);
     addMainStrap(parts, side);
     addLegStrap(parts, side);
@@ -192,13 +193,16 @@ export function createStraps() {
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
 }
 
-/** Leg strap: pulled tight from the carabiner to between the legs, over the inside of the thigh. */
+/** Leg strap: from the hip, where its buckle is, over the thigh, then down between the legs. */
 function addLegStrap(parts, side) {
-  const top = placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.012, -0.007);
-  const strap = pullTight([[0.05, 0.32, 0.014], top], union(jacket, trousers), [1, 0.5, 0]);
+  const strap = pullTight(
+    [[-0.045, 0.512, 0.22], [0.0, 0.46, 0.12], [0.05, 0.32, 0.014]],
+    trousers,
+    [1, 0.5, 0],
+  );
   const band = mirrorBand(strap, side);
-  parts.webbing.push(bandAlong(band, 0, 13, 0.03, 0.004));
-  parts.buckle.push(bandAlong(band, 7, 9, 0.042, 0.014));
+  parts.webbing.push(bandAlong(band, 0, 13, 0.036, 0.005));
+  parts.buckle.push(bandAlong(band, 2, 4, 0.046, 0.014));
 }
 
 /** Strap across the belly, pulled tight from one carabiner to the other, with its buckle in the middle. */
