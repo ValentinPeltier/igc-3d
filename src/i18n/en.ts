@@ -199,7 +199,6 @@ export const en: Translation = {
     },
   },
   units: {
-    percent: '%',
     metre: 'm',
     metrePerSecond: 'm/s',
     kilometre: 'km',

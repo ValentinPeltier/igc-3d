@@ -127,7 +127,7 @@ export function createSettingsPage(
       min: 0,
       max: MODEL_SIZES.length - 1,
       values: MODEL_SIZES,
-      format: formatWithUnit(() => t('units.percent')),
+      format: formatTimes,
       isUseful: ({ showsModel }) => showsModel,
     }),
     createSwitchField(
@@ -529,6 +529,11 @@ function createSwitchField(
       input.checked = store.get()[key];
     },
   };
+}
+
+/** A size in percents, written as a number of times the real size. */
+function formatTimes(percent: number): string {
+  return `${formatNumber(percent / 100, percent % 100 === 0 ? 0 : 1)}×`;
 }
 
 /** The line of a feature that is not ready yet. */

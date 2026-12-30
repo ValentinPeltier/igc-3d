@@ -88,10 +88,10 @@ describe('SettingsStore', () => {
     expect(new SettingsStore(storage).get().trackMode).toBe(trackMode);
   });
 
-  it('drops a paraglider smaller than its real size, which was offered before', () => {
+  it('drops the sizes of the paraglider that are no longer offered', () => {
     const readSize = (size: number) =>
       new SettingsStore(createStorage(`{"modelSize":${size}}`)).get().modelSize;
-    expect([readSize(50), readSize(99), readSize(100), readSize(5000)]).toEqual([2000, 2000, 100, 5000]);
+    expect([readSize(50), readSize(100), readSize(500), readSize(5000)]).toEqual([2000, 100, 500, 2000]);
   });
 
   it('works when the browser blocks the storage', () => {

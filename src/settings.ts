@@ -135,9 +135,9 @@ function isValid(key: SettingKey, value: unknown): boolean {
   if (key === 'skinColor') {
     return SKIN_TONES.some((tone) => tone === value);
   }
-  // Smaller sizes were offered before.
+  // Smaller and larger sizes were offered before.
   if (key === 'modelSize') {
-    return typeof value === 'number' && value >= MODEL_SIZES[0]!;
+    return typeof value === 'number' && value >= MODEL_SIZES[0]! && value <= MODEL_SIZES.at(-1)!;
   }
   const expected = DEFAULT_SETTINGS[key];
   if (typeof expected === 'string') {

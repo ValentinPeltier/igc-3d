@@ -200,7 +200,6 @@ export const fr = {
     },
   },
   units: {
-    percent: '%',
     metre: 'm',
     metrePerSecond: 'm/s',
     kilometre: 'km',

@@ -45,7 +45,7 @@ test('the values are kept on the device', async ({ page, press }) => {
   await expect(helmet.locator('.color-code')).toHaveValue('#123456');
   await press(settings.getByRole('tab', { name: 'Général' }));
   await expect(settings.getByRole('switch', { name: /Mouvements naturels/ })).not.toBeChecked();
-  await expect(settings.getByRole('tabpanel').locator('output').first()).toHaveText(/^200\s%$/);
+  await expect(settings.getByRole('tabpanel').locator('output').first()).toHaveText('2×');
   await press(settings.getByRole('tab', { name: 'Lieux' }));
   await expect(settings.getByRole('switch', { name: 'Lacs' })).not.toBeChecked();
   await expect(settings.getByRole('switch', { name: 'Sommets' })).toBeChecked();
@@ -127,15 +127,15 @@ test('a setting without effect because of another one is off', async ({ page, pr
   await expect(settings.getByRole('slider', { name: /Écart maximal avec le GPS/ })).toBeDisabled();
 });
 
-test('the paraglider grows from its real size up to 5000 %', async ({ page }) => {
+test('the paraglider grows from its real size up to 20 times', async ({ page }) => {
   await openDemo(page);
   const settings = await openSettings(page, 'Général');
   const slider = settings.getByRole('slider', { name: /Taille du parapente/ });
   const value = settings.getByRole('tabpanel').locator('output').first();
   await slider.press('End');
-  await expect(value).toHaveText(/^5\s?000\s%$/);
+  await expect(value).toHaveText('20×');
   await slider.press('Home');
-  await expect(value).toHaveText(/^100\s%$/);
+  await expect(value).toHaveText('1×');
 });
 
 test('one setting holds the roll and the pitch, and the clouds can be chosen', async ({ page, press }) => {

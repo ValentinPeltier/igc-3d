@@ -26,7 +26,7 @@ describe('the project', () => {
   });
 
   it('never offers a paraglider under its real size', () => {
-    expect([MODEL_SIZES[0], MODEL_SIZES.at(-1)]).toEqual([100, 5000]);
+    expect([MODEL_SIZES[0], MODEL_SIZES.at(-1)]).toEqual([100, 2000]);
     expect([...MODEL_SIZES].sort((a, b) => a - b)).toEqual(MODEL_SIZES);
   });
 });
