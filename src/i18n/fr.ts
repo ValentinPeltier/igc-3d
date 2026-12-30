@@ -54,9 +54,9 @@ export const fr = {
     start: 'Commencer',
     progress: 'Étape {step} sur {count}',
     steps: {
-      open: {
-        title: 'Rejouez votre vol en 3D',
-        text: 'Choisissez un fichier IGC, ou regardez le vol de démo. Votre fichier reste sur votre appareil.',
+      welcome: {
+        title: 'Bienvenue dans IGC 3D',
+        text: 'Revivez vos vols de parapente en 3D. Voici les principales fonctions, en quelques étapes.',
       },
       replay: {
         title: 'Lecture du vol',
@@ -72,7 +72,7 @@ export const fr = {
       },
       more: {
         title: 'Personnalisez et filmez',
-        text: 'Choisissez votre voile et ses couleurs dans les paramètres, et enregistrez le vol en vidéo. La page « À propos » explique les contrôles.',
+        text: 'Chargez un autre vol, choisissez votre voile dans les paramètres, ou filmez le vol. La page « À propos » explique les contrôles.',
       },
     },
   },
@@ -329,6 +329,7 @@ export const fr = {
     },
     flyingSites: 'Décollages et atterrissages',
     title: 'À propos',
+    replayIntroduction: 'Revoir la présentation',
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     privacyPromise:

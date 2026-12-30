@@ -38,6 +38,7 @@ import { Sky } from './sky/sky';
 import { createAboutPage } from './ui/aboutPage';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
+import { isOnboardingDone, markOnboardingDone, showOnboarding } from './ui/onboarding';
 import { FlightInfo } from './ui/flightInfo';
 import { createWelcomeGlider } from './ui/welcomeGlider';
 import { Notifications } from './ui/notifications';
@@ -112,7 +113,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   let opened: OpenedFlight | null = null;
   let lastRequest = 0;
 
-  const openAbout = createAboutPage(document.body);
+  const presentFeatures = () => showOnboarding(document.body, () => markOnboardingDone(localStorage));
+  const openAbout = createAboutPage(document.body, presentFeatures);
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
     openExample: () => void open(readExample),
@@ -269,7 +271,8 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
 
   function showFlight(newFlight: OpenedFlight): void {
     const { flight, offsetM } = newFlight;
-    if (!opened) {
+    const isFirst = !opened;
+    if (isFirst) {
       // Not earlier, to download little on the welcome screen.
       // The video would show the views from the other directions.
       preloadTilesAround(
@@ -289,6 +292,10 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     settingsPage.setLatitude(flight.points[0]!.latitude);
     flightInfo.setFlight(flight);
     controlBar.setFlight(flight, false);
+    // Once there is something on screen to try the features on.
+    if (isFirst && !isOnboardingDone(localStorage)) {
+      presentFeatures();
+    }
   }
 }
 

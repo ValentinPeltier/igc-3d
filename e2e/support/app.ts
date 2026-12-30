@@ -13,7 +13,7 @@ interface Fixtures {
   /** Presses with a finger on a phone, and with the mouse on a computer. */
   press: (target: Locator) => Promise<void>;
   requests: OutsideRequests;
-  /** True to arrive as for the first time, with the introduction over the page. */
+  /** True to arrive as for the first time: the introduction then opens with the first flight. */
   showsOnboarding: boolean;
 }
 

@@ -53,9 +53,9 @@ export const en: Translation = {
     start: 'Get started',
     progress: 'Step {step} of {count}',
     steps: {
-      open: {
-        title: 'Replay your flight in 3D',
-        text: 'Choose an IGC file, or watch the demo flight. Your file stays on your device.',
+      welcome: {
+        title: 'Welcome to IGC 3D',
+        text: 'Relive your paragliding flights in 3D. Here are the main features, in a few steps.',
       },
       replay: {
         title: 'Playback',
@@ -71,7 +71,7 @@ export const en: Translation = {
       },
       more: {
         title: 'Personalize and film',
-        text: 'Choose your wing and its colors in the settings, and record the flight as a video. The “About” page explains the controls.',
+        text: 'Load another flight, choose your wing in the settings, or film the flight. The “About” page explains the controls.',
       },
     },
   },
@@ -328,6 +328,7 @@ export const en: Translation = {
     },
     flyingSites: 'Take-offs and landings',
     title: 'About',
+    replayIntroduction: 'Show the introduction again',
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     privacyPromise:

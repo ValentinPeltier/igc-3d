@@ -5,7 +5,6 @@ import './styles.css';
 import { setLanguage, t } from './i18n';
 import { findLanguage } from './i18n/language';
 import { createFileDrop } from './ui/fileDrop';
-import { isOnboardingDone, markOnboardingDone, showOnboarding } from './ui/onboarding';
 
 const nothing = () => {};
 
@@ -21,8 +20,4 @@ createFileDrop(placeholder, {
 });
 placeholder.querySelectorAll('button').forEach((button) => (button.disabled = true));
 document.body.append(placeholder);
-// Before the engine: the first visit has something to read while it loads.
-if (!isOnboardingDone(localStorage)) {
-  showOnboarding(document.body, () => markOnboardingDone(localStorage));
-}
 void import('./main').then(() => placeholder.remove());

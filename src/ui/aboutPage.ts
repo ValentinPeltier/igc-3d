@@ -4,23 +4,23 @@ import { describeChangelog } from './aboutChangelog';
 import { describeControls } from './aboutControls';
 import { describeCredits } from './aboutCredits';
 import { createDescriptions } from './aboutList';
-import { createElement } from './dom';
+import { createButton, createElement } from './dom';
 import { createGroundSample } from './groundSample';
 import { createPage, createSection } from './page';
 import { createTabs } from './tabs';
 
-const PARTS = [
-  { name: 'app', label: () => t('about.tabs.app'), describe: describeApp },
+const listParts = (showIntroduction: () => void) => [
+  { name: 'app', label: () => t('about.tabs.app'), describe: () => describeApp(showIntroduction) },
   { name: 'credits', label: () => t('about.tabs.credits'), describe: describeCredits },
   { name: 'controls', label: () => t('about.tabs.controls'), describe: describeControls },
   { name: 'version', label: () => t('about.tabs.version'), describe: describeChangelog },
 ];
 
 /** Creates the page about the site, with a tab for each subject. Returns the function that opens it. */
-export function createAboutPage(parent: HTMLElement): () => void {
+export function createAboutPage(parent: HTMLElement, showIntroduction: () => void): () => void {
   const { dialog, content } = createPage(parent, 'about', () => t('about.title'));
   dialog.classList.add('tabbed-page');
-  const parts = PARTS.map((part) => ({ ...part, element: createElement('div', 'about-part') }));
+  const parts = listParts(showIntroduction).map((part) => ({ ...part, element: createElement('div', 'about-part') }));
   content.append(
     createTabs(parts.map(({ name, label, element }) => ({ name, label, content: [element] })),
     ),
@@ -31,10 +31,11 @@ export function createAboutPage(parent: HTMLElement): () => void {
   return () => dialog.showModal();
 }
 
-function describeApp(): HTMLElement[] {
+function describeApp(showIntroduction: () => void): HTMLElement[] {
   const introduction = createElement('div', 'about-introduction');
   introduction.append(
     createElement('p', 'about-purpose', t('about.purpose')),
+    createButton('outline-button about-replay', t('about.replayIntroduction'), showIntroduction),
     ...describePrivacy(),
   );
   return [

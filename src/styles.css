@@ -1412,6 +1412,10 @@ button[title] {
   gap: 12px;
 }
 
+.about-replay {
+  justify-self: start;
+}
+
 .about-purpose {
   margin: 0;
   max-width: 34ch;
@@ -1962,6 +1966,11 @@ button[title] {
   height: 72px;
   border-radius: 6px;
   background: #000;
+}
+
+.onboarding-logo {
+  width: 56px;
+  height: 56px;
 }
 
 .onboarding-dots {

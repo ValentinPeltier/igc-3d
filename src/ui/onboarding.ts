@@ -6,13 +6,14 @@ import { createIcon, type IconName } from './icons';
 /** Not a setting: the settings file of another device must not bring the tour back, or hide it. */
 const STORAGE_KEY = 'onboarding';
 
-/** The main features, each with the icons of its buttons, to recognize them in the control bar. */
+/** A welcome, then the main features, each with the icons of its buttons, to recognize them in the control bar. */
 const STEPS = [
-  { name: 'open', icons: ['otherFile'] },
+  // The icon of the application instead of buttons.
+  { name: 'welcome', icons: [] },
   { name: 'replay', icons: ['restart', 'play'] },
   { name: 'camera', icons: ['camera', 'angle'] },
   { name: 'map', icons: ['info', 'track', 'places', ...(SHOWS_CLOUDS ? (['clouds'] as const) : [])] },
-  { name: 'more', icons: ['settings', 'record', 'fullscreen', 'about'] },
+  { name: 'more', icons: ['otherFile', 'settings', 'record', 'fullscreen', 'about'] },
 ] as const satisfies readonly { name: string; icons: readonly IconName[] }[];
 
 /** Tells whether the tour was already closed on this device. */
@@ -81,7 +82,7 @@ export function showOnboarding(parent: HTMLElement, onClose: () => void): void {
 
 function createPanel({ name, icons }: (typeof STEPS)[number]): HTMLElement {
   const buttons = createElement('div', 'onboarding-icons');
-  buttons.append(...icons.map(createIcon));
+  buttons.append(...(icons.length > 0 ? icons.map(createIcon) : [createLogo()]));
   const panel = createElement('section', 'onboarding-step');
   panel.append(
     buttons,
@@ -89,6 +90,13 @@ function createPanel({ name, icons }: (typeof STEPS)[number]): HTMLElement {
     createElement('p', 'popup-text', () => t(`onboarding.steps.${name}.text`)),
   );
   return panel;
+}
+
+function createLogo(): HTMLImageElement {
+  const logo = createElement('img', 'onboarding-logo');
+  logo.src = '/favicon.svg';
+  logo.alt = '';
+  return logo;
 }
 
 /** One dot for each step, the current one longer. */
