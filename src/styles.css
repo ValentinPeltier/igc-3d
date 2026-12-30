@@ -694,17 +694,55 @@ button[title] {
   border-bottom: 0;
 }
 
-/* The tabs stay at the top while the page scrolls, over the positioned controls. */
 .tabs-bar {
-  position: sticky;
-  z-index: 2;
-  top: 0;
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
-  padding-top: var(--safe-top);
   border-bottom: 1px solid var(--line);
-  background: var(--sheet);
+}
+
+/*
+ * A page with tabs does not scroll: its title and its tabs never move, only the part under them does.
+ */
+.tabbed-page[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tabbed-page .page-content {
+  --side-left: max(20px, var(--safe-left));
+  --side-right: max(20px, var(--safe-right));
+
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  gap: 8px;
+  padding: calc(8px + var(--safe-top)) var(--side-right) 0 var(--side-left);
+}
+
+.tabbed-page .page-title {
+  font-size: 30px;
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* As wide as the page, for the scrollbar to stay at its edge. */
+.tabs-body {
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--side-right)) 0 calc(-1 * var(--side-left));
+  padding: 0 var(--side-right) calc(40px + var(--safe-bottom)) var(--side-left);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .tabs-list {
@@ -738,10 +776,6 @@ button[title] {
 }
 
 /* Tall enough for the bar to stay in place when a short tab replaces a long one. */
-.tab-panel {
-  min-height: calc(100dvh - 93px);
-}
-
 .page-section-title {
   margin: 0;
   color: var(--wing);
@@ -813,8 +847,7 @@ button[title] {
 .gear-fixed {
   position: sticky;
   z-index: 1;
-  /* Under the tabs. */
-  top: calc(53px + var(--safe-top));
+  top: 0;
   padding-top: 12px;
   background: var(--sheet);
 }
@@ -1514,18 +1547,19 @@ button[title] {
     height: min(720px, 100dvh - 48px);
   }
 
-  .tabbed-page .tab-panel {
-    min-height: calc(min(720px, 100dvh - 48px) - 145px);
+  .tabbed-page .page-content {
+    --side-left: 24px;
+    --side-right: 24px;
+
+    padding-top: 0;
   }
 
-  /* Under the title, which also stays. */
-  .tabs-bar {
-    top: 68px;
+  /* The window does not scroll: its title needs no place of its own on the screen. */
+  .tabbed-page .page-header {
+    position: static;
+    margin-bottom: -8px;
   }
 
-  .gear-fixed {
-    top: 121px;
-  }
 }
 
 /* Wide enough for the preview and the choices side by side, also on a phone held sideways. */
@@ -1538,7 +1572,7 @@ button[title] {
   }
 
   .gear-preview {
-    height: max(200px, min(440px, 100dvh - 300px));
+    height: max(160px, min(440px, 100dvh - 300px));
   }
 }
 

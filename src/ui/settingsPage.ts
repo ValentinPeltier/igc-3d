@@ -232,7 +232,7 @@ export function createSettingsPage(
   };
   dialog.classList.add('settings-page', 'tabbed-page');
   content.append(
-    createTabs(dialog, [
+    createTabs([
       createTab('gear', [createGearStage(preview.element, gear)]),
       createTab('track', [
         createSection('ends', track.slice(0, 2)),

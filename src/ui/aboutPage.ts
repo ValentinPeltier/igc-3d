@@ -20,9 +20,7 @@ export function createAboutPage(parent: HTMLElement): () => void {
   dialog.classList.add('tabbed-page');
   const parts = PARTS.map((part) => ({ ...part, element: createElement('div', 'about-part') }));
   content.append(
-    createTabs(
-      dialog,
-      parts.map(({ name, label, element }) => ({ name, label, content: [element] })),
+    createTabs(parts.map(({ name, label, element }) => ({ name, label, content: [element] })),
     ),
   );
   const write = () => parts.forEach(({ element, describe }) => element.replaceChildren(...describe()));

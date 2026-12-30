@@ -8,10 +8,11 @@ export interface Tab {
   action?: HTMLElement;
 }
 
-/** Creates a row of tabs with the part of the first one under it. `scroller` is what scrolls around them. */
-export function createTabs(scroller: HTMLElement, tabs: readonly Tab[]): HTMLElement {
+/** Creates a row of tabs with the part of the first one under it. Only the parts scroll, under the row. */
+export function createTabs(tabs: readonly Tab[]): HTMLElement {
   const element = createElement('div', 'tabs');
   const bar = createElement('div', 'tabs-bar');
+  const body = createElement('div', 'tabs-body');
   const list = createElement('div', 'tabs-list');
   list.setAttribute('role', 'tablist');
   const parts = tabs.map((tab) => createPart(tab, () => select(tab.name)));
@@ -26,9 +27,8 @@ export function createTabs(scroller: HTMLElement, tabs: readonly Tab[]): HTMLEle
         part.action.hidden = !isSelected;
       }
     }
-    // Shows the start of the part. The bar stays at the top of the page once scrolled past.
-    const hidden = bar.getBoundingClientRect().top - element.getBoundingClientRect().top;
-    scroller.scrollTop -= Math.max(hidden, 0);
+    // Shows the start of the part.
+    body.scrollTop = 0;
   };
   list.addEventListener('keydown', (event) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -43,7 +43,8 @@ export function createTabs(scroller: HTMLElement, tabs: readonly Tab[]): HTMLEle
 
   list.append(...parts.map(({ button }) => button));
   bar.append(list, ...parts.flatMap(({ action }) => action ?? []));
-  element.append(bar, ...parts.map(({ panel }) => panel));
+  body.append(...parts.map(({ panel }) => panel));
+  element.append(bar, body);
   select(parts[0]!.name);
   return element;
 }
