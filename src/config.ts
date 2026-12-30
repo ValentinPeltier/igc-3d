@@ -158,12 +158,12 @@ export const HELMET_ROUGHNESS: Readonly<Record<HelmetFinish, number>> = { glossy
 /** What the pilot flies with and wears until the user changes it in the settings. */
 export const DEFAULT_OUTFIT: Outfit = {
   wingId: 'phi-sola',
-  wingColorway: 'blue--orange',
+  wingColorway: 'orange--black',
   harnessId: 'supair-access-3',
   harnessColorway: 'petrol',
   helmetId: 'jet',
-  helmetColor: '#f8fafc',
-  helmetFinish: 'glossy',
+  helmetColor: '#11606b',
+  helmetFinish: 'matte',
   jacketColor: '#b91c1c',
   trousersColor: '#1f2937',
   hasGloves: true,

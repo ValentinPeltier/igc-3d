@@ -111,6 +111,15 @@ export class ColorPicker {
     this.code.maxLength = 7;
     this.code.spellcheck = false;
     this.code.autocomplete = 'off';
+    // The field is full: without its text selected, nothing could be typed in it. The click that gives the
+    // focus would undo a selection made at once.
+    this.code.addEventListener('focus', () => requestAnimationFrame(() => this.code.select()));
+    this.code.addEventListener('input', () => {
+      const hex = readHex(this.code.value);
+      if (hex) {
+        this.setColor(hex);
+      }
+    });
     this.code.addEventListener('change', () => {
       const hex = readHex(this.code.value);
       if (hex) {
