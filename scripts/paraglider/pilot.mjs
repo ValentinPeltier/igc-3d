@@ -35,10 +35,13 @@ const HEAD = [-0.28, 0.985, 0];
 const UPPER_ARM = 0.29;
 const FOREARM = 0.27;
 
-/** The knees are wide apart, and the feet cross at the shins: the right leg goes in front of the left one. */
+/**
+ * The knees are apart, and the legs cross at the ankles, with the feet side by side. The right leg goes in front
+ * of the left one.
+ */
 const LIMBS = {
-  [-1]: { knee: [0.335, 0.41, 0.23], ankle: [0.175, 0.115, -0.06], hand: [0.05, 0.965, 0.28] },
-  1: { knee: [0.335, 0.425, 0.235], ankle: [0.34, 0.1, -0.06], hand: [0.06, 0.98, 0.28] },
+  [-1]: { knee: [0.31, 0.41, 0.175], ankle: [0.19, 0.06, -0.042], hand: [0.05, 0.965, 0.28] },
+  1: { knee: [0.33, 0.425, 0.18], ankle: [0.34, 0.055, -0.042], hand: [0.06, 0.98, 0.28] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
@@ -121,7 +124,7 @@ function createTrousers() {
     return bentTube([
       [onSide(HIP, side), 0.093],
       [knee, 0.069],
-      [mix(knee, ankle, 0.88), 0.058],
+      [mix(knee, ankle, 0.88), 0.054],
     ]);
   });
   const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.185]);
@@ -131,7 +134,7 @@ function createTrousers() {
 
 /** Axes of a foot: forward, up, and to the side. */
 const feet = [-1, 1].map((side) => {
-  const forward = normalize([1, side > 0 ? -0.1 : -0.22, -0.1 * side]);
+  const forward = normalize([1, side > 0 ? -0.1 : -0.16, -0.03 * side]);
   const ankle = onSide(LIMBS[side].ankle, side);
   const knee = onSide(LIMBS[side].knee, side);
   // The foot hangs, and turns on its edge with the shin.

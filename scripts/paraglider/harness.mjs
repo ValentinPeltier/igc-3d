@@ -96,8 +96,8 @@ export function createStraps() {
       layBand([at(-0.41, 0.8, 0.1), at(-0.34, 0.87, 0.105), at(-0.24, 0.8, 0.11), at(-0.17, 0.68, 0.115), at(-0.1, 0.56, 0.135)], 0.042, jacket, 0.009),
       straightBand([at(-0.1, 0.57, 0.14), mix(at(-0.1, 0.57, 0.14), carabiner, 0.5), carabiner], [0.3, 1, 0], 0.022),
       // From the carabiner to the seat plate, in front and behind.
-      straightBand([add(carabiner, [0, -0.015, 0]), at(0.125, 0.47, 0.254), at(0.13, 0.36, 0.274)], outward, WEBBING),
-      straightBand([add(carabiner, [0, -0.015, 0]), at(0.05, 0.49, 0.232), at(-0.03, 0.38, 0.243)], outward, WEBBING),
+      straightBand([add(carabiner, [0, -0.015, 0]), at(0.125, 0.47, 0.232), at(0.13, 0.36, 0.236)], outward, WEBBING),
+      straightBand([add(carabiner, [0, -0.015, 0]), at(0.05, 0.49, 0.225), at(-0.03, 0.38, 0.232)], outward, WEBBING),
       // Leg strap, over the thigh and toward the middle.
       layBand([at(0.05, 0.43, 0.2), at(0.06, 0.49, 0.13), at(0.05, 0.46, 0.05), at(0.02, 0.41, 0.01)], 0.03, trousers),
     );
@@ -113,7 +113,7 @@ export function createStraps() {
   // Handle of the reserve parachute, on the right side.
   parts.webbing.push(
     createBand(
-      curveThrough([[0.04, 0.27, 0.238], [0.01, 0.242, 0.258], [-0.05, 0.238, 0.258], [-0.09, 0.27, 0.236]], 3),
+      curveThrough([[0.04, 0.27, 0.222], [0.01, 0.242, 0.242], [-0.05, 0.238, 0.244], [-0.09, 0.27, 0.226]], 3),
       Array.from({ length: 10 }, () => [0, 0, 1]),
       0.024,
       0.007,
