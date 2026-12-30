@@ -28,7 +28,7 @@ import {
   subtract,
 } from './vector.mjs';
 
-const HIP = [-0.12, 0.32, 0.095];
+const HIP = [-0.12, 0.32, 0.074];
 const SHOULDER = [-0.32, 0.75, 0.185];
 const NECK = [-0.335, 0.79, 0];
 const HEAD = [-0.28, 0.985, 0];
@@ -104,7 +104,7 @@ const WAIST = [-0.206, 0.497, 0];
 const PIVOT = [-0.1, 0.34];
 const NECK_AXIS = normalize(subtract(HEAD, NECK));
 /** How much the round shape of the trunk is widened sideways, inverted: the higher, the narrower. */
-const FLATNESS = { hips: 0.78, waist: 0.86, chest: 0.66 };
+const FLATNESS = { hips: 0.8, waist: 0.76, chest: 0.66 };
 
 /**
  * The trunk, the arms and the jacket of a pilot whose back leans `recline` degrees further than in a seat. The head
@@ -200,12 +200,12 @@ function createTrousers() {
     const knee = onSide(LIMBS[side].knee, side);
     const ankle = onSide(LIMBS[side].ankle, side);
     return bentTube([
-      [onSide(HIP, side), 0.084],
+      [onSide(HIP, side), 0.078],
       [knee, 0.069],
       [mix(knee, ankle, 0.855), 0.049],
     ]);
   });
-  const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.158]);
+  const hips = ellipsoid([-0.11, 0.33, 0], [0.13, 0.115, 0.135]);
   // Each leg on its own: they would melt into each other where they cross.
   return union(...legs.map((leg) => blend(0.04, hips, leg)));
 }
