@@ -9,8 +9,8 @@ import { createHalfJet } from './paraglider/helmets/halfJet.mjs';
 import { createJet } from './paraglider/helmets/jet.mjs';
 
 const OUTPUT = new URL('../public/models/helmets/', import.meta.url);
-/** Shared by all the files: the origin is at the middle of the back. */
-const TRACK_HEIGHT = 0.451;
+/** Shared by all the files: the origin is at the buttocks. */
+const TRACK_HEIGHT = 0.26;
 /** The user colors the shell. The rest keeps its colors. */
 const MATERIALS = {
   helmet: { color: '#F8FAFC', roughness: 0.25, isSolid: true },

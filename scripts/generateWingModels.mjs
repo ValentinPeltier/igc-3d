@@ -16,8 +16,8 @@ import { createRisers } from './paraglider/wings/risers.mjs';
 import { SPECS } from './paraglider/wings/specs.mjs';
 
 const OUTPUT = new URL('../public/models/wings/', import.meta.url);
-/** The origin shared by all the files: the middle of the back of the pilot. */
-const OFFSET = [0, -0.451, 0];
+/** The origin shared by all the files: the buttocks of the pilot. */
+const OFFSET = [0, -0.26, 0];
 /** How much the surface may move when its triangles are simplified, in metres: seen near, and far away. */
 const MAX_ERROR = 0.004;
 const FAR_MAX_ERROR = 0.038;

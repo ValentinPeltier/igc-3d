@@ -62,7 +62,7 @@ export const MANUAL_OFFSET_MAX_M = 300;
  * What the camera looks at, in metres above the origin of the 3D model at its real size: the lines, halfway
  * between the pilot and the sail.
  */
-export const FOLLOW_TARGET_HEIGHT_M = 3;
+export const FOLLOW_TARGET_HEIGHT_M = 3.2;
 /** Camera position when following starts, in metres relative to that point. */
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
@@ -74,7 +74,7 @@ export const CAMERA_GROUND_MARGIN_M = 4;
 export const CAMERA_CLOSE_GROUND_SHARE = 0.25;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
-export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
+export const PILOT_EYES = { forward: -0.18, up: 0.735 } as const;
 /**
  * How far the head moves in a cocoon, where the pilot leans back: the helmet, the eyes and the preview follow.
  * It is the one of `podBody`, which shapes the harnesses.
@@ -99,10 +99,10 @@ export interface PreviewFrame {
 const PILOT_ANGLE = { headingDeg: 232, pitchDeg: -6 };
 export const PREVIEW_FRAMES: Record<GearPart, PreviewFrame> = {
   // From above and in front, to see the top of the wing, with the pilot at the bottom of the view.
-  wing: { forward: -0.4, up: 5.9, radius: 5, headingDeg: 270, pitchDeg: -40 },
-  harness: { forward: 0, up: 0.05, radius: 1.1, ...PILOT_ANGLE },
+  wing: { forward: -0.4, up: 6.1, radius: 5, headingDeg: 270, pitchDeg: -40 },
+  harness: { forward: 0, up: 0.24, radius: 1.1, ...PILOT_ANGLE },
   helmet: { forward: PILOT_EYES.forward, up: PILOT_EYES.up, radius: 0.36, ...PILOT_ANGLE },
-  outfit: { forward: 0, up: 0.05, radius: 1, ...PILOT_ANGLE },
+  outfit: { forward: 0, up: 0.24, radius: 1, ...PILOT_ANGLE },
 };
 /** Time the camera of the preview takes to go from a part to another. */
 export const PREVIEW_MOVE_MS = 700;

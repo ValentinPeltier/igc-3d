@@ -27,8 +27,8 @@ import { shadeHollows } from './paraglider/surface.mjs';
 import { HARNESSES } from '../src/gear/harnesses.ts';
 
 const OUTPUT = new URL('../public/models/harnesses/', import.meta.url);
-/** Shared by all the files: the origin is at the middle of the back. */
-const TRACK_HEIGHT = 0.451;
+/** Shared by all the files: the origin is at the buttocks. */
+const TRACK_HEIGHT = 0.26;
 /** Clothes that the user colors freely, apart from the colorways of the harness. */
 /** What the user colors besides the harness: the clothes, the neck gaiter and the skin of the face. */
 const CLOTHES = {

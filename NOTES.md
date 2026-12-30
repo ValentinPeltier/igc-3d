@@ -115,7 +115,8 @@ All of these come from the owner and are not in the plan.
   paraglider, the camera goes up around it, at the same distance.
 - The pilot view keeps the horizon level and hides the head. The camera only
   turns, and its zoom changes the angle of view, because the eyes cannot move away from the pilot.
-- The origin of the model is at the middle of the back of the pilot, where the owner wants the track to arrive.
+- The origin of the model is at the buttocks of the pilot, where the owner wants the track to arrive: lower than
+  the middle of the back, so that less of the paraglider goes into the ground at takeoff.
   The feet are therefore a little under the track.
 - The camera looks at the lines, not at the pilot (`Paraglider.findTarget`). CesiumJS enlarges the model from
   far away, so the height of that point follows the size drawn, and moves when the user zooms.
