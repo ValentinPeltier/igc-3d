@@ -9,6 +9,7 @@ import {
 } from 'cesium';
 import { MAX_PIXEL_RATIO, MSAA_SAMPLES, WELCOME_VIEW } from '../config';
 import { PhotoImageryProvider } from './imageryProvider';
+import { fitTileCache } from './tileCache';
 import { setViewDetail } from './viewDetail';
 import { MapterhornTerrainProvider } from './terrainProvider';
 
@@ -69,6 +70,7 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
   // By day, CesiumJS draws its unlit side as a black dot in the sky.
   viewer.scene.moon = undefined;
   setViewDetail(viewer, 'welcome');
+  fitTileCache(viewer);
   followCreditsHeight(viewer.bottomContainer as HTMLElement);
   return viewer;
 }

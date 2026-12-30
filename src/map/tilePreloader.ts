@@ -13,7 +13,6 @@ import {
   PRELOAD_INTERVAL_MS,
   PRELOAD_MOVE_RATIO,
   PRELOAD_PLAYING_INTERVAL_MS,
-  TILE_CACHE_SIZE,
 } from '../config';
 
 const TRACKING_SETTLE_MS = 1000;
@@ -28,7 +27,6 @@ const TRACKING_SETTLE_MS = 1000;
  */
 export function preloadTilesAround(viewer: Viewer, isEnabled: () => boolean): void {
   const { scene, camera, clock } = viewer;
-  scene.globe.tileCacheSize = TILE_CACHE_SIZE;
 
   let direction = 0;
   let completeDirections = 0;

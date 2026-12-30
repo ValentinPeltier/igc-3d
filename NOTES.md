@@ -58,6 +58,8 @@ Deviations from the plan and tuned settings.
 - Tiles are loaded in advance (`src/map/tilePreloader.ts`), at the request of the owner. In one test,
   the view after a turn was complete in 0.6 to 1.2 s, against up to 8 s before. Staying in one place
   loads up to about 75 % more requests.
+- The number of tiles kept in memory follows the size of the map (`src/map/tileCache.ts`). With 500 of them
+  on a full HD screen, CesiumJS dropped tiles that it still needed and loaded them again, endlessly.
 - The camera follows the paraglider as soon as a flight is opened, at the request of the owner. The
   `overview` mode of the plan, which framed the whole track, was removed.
 - The camera modes are a class, `CameraModes`, because they need the viewer and the paraglider.

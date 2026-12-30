@@ -184,8 +184,11 @@ export const PRELOAD_INTERVAL_MS = 150;
 export const PRELOAD_PLAYING_INTERVAL_MS = 500;
 /** Camera move, relative to its distance to the target, after which preloading starts again. */
 export const PRELOAD_MOVE_RATIO = 0.15;
-/** Hidden tiles kept in memory. */
-export const TILE_CACHE_SIZE = 500;
+/**
+ * Tiles kept in memory, for each million CSS pixels of the map. A full HD screen needs up to 1285 of them
+ * with the directions loaded in advance.
+ */
+export const TILE_CACHE = { perMegapixel: 900, min: 500, max: 4000 } as const;
 
 /** Longest side of the photo that a color is taken from, in pixels. */
 export const PHOTO_MAX_SIZE_PX = 640;
