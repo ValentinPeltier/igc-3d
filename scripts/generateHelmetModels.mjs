@@ -1,0 +1,38 @@
+// Generates public/models/helmets/<id>.gltf and <id>-far.gltf: each helmet alone, with its pads, strap and visor.
+// Same axes and origin as paraglider.gltf, so that it lines up with the pilot of any harness.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createGltf } from './paraglider/gltf.mjs';
+import { groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
+import { createCompetition } from './paraglider/helmets/competition.mjs';
+import { createFullFace } from './paraglider/helmets/fullFace.mjs';
+import { createHalfJet } from './paraglider/helmets/halfJet.mjs';
+import { createJet } from './paraglider/helmets/jet.mjs';
+
+const OUTPUT = new URL('../public/models/helmets/', import.meta.url);
+/** Same as paraglider.gltf: the origin is at the middle of the back. */
+const TRACK_HEIGHT = 0.451;
+/** The user colors the shell. The rest keeps its colors. */
+const MATERIALS = {
+  helmet: { color: '#F8FAFC', roughness: 0.25, isSolid: true },
+  matte: { roughness: 0.75 },
+  shield: { color: '#26313F', roughness: 0.08, metallic: 0.5, isSolid: true },
+  visor: { color: '#64748B', roughness: 0.08, metallic: 0.5, opacity: 0.4 },
+};
+const HELMETS = {
+  jet: createJet,
+  'full-face': createFullFace,
+  'half-jet': createHalfJet,
+  competition: createCompetition,
+};
+
+mkdirSync(OUTPUT, { recursive: true });
+for (const [id, create] of Object.entries(HELMETS)) {
+  const parts = create();
+  for (const [name, drawn] of [[`${id}.gltf`, parts], [`${id}-far.gltf`, simplifyForFar(parts)]]) {
+    const grouped = groupByMaterial(drawn);
+    const materials = Object.fromEntries(grouped.map(({ material }) => [material, MATERIALS[material]]));
+    const model = createGltf({ nodes: { helmet: grouped }, materials, offset: [0, -TRACK_HEIGHT, 0] });
+    writeFileSync(new URL(name, OUTPUT), `${JSON.stringify(model)}\n`);
+    console.log(`${name}: ${grouped.reduce((sum, { mesh }) => sum + mesh.indices.length / 3, 0)} triangles`);
+  }
+}

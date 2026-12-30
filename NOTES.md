@@ -368,3 +368,11 @@ late, frames are left out and the others last longer: the video keeps the right 
   color codes are estimated, in particular the Burgundy colorway of the Moustache, read on a photo in flight.
 - The parakites are the Ozone Vapor, the Phi Rowdy and the Flare Moustache 2. They have no EN class.
 
+## Helmet models
+
+- `scripts/generateHelmetModels.mjs` writes one file per helmet, in `public/models/helmets/`: the shell with its
+  ear pads, strap and visor, in a node named `helmet`. The files of the harnesses have the head and the glasses,
+  so that any helmet goes with any harness.
+- Four shapes: the jet helmet of `paraglider.gltf`, a full face, a half jet with a short visor and a competition
+  helmet with a tail. The owner chose them from pictures. The shell takes any color, and there is no logo.
+- The site does not offer them yet.

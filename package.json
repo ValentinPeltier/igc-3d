@@ -14,6 +14,7 @@
     "generate:model": "node scripts/generateParagliderModel.mjs",
     "generate:harnesses": "node --experimental-strip-types scripts/generateHarnessModels.mjs",
     "generate:wings": "node --experimental-strip-types scripts/generateWingModels.mjs",
+    "generate:helmets": "node scripts/generateHelmetModels.mjs",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test"
   },
