@@ -112,6 +112,8 @@ export const fr = {
     helmet: 'Casque',
     helmets: { jet: 'Jet', 'full-face': 'Intégral', 'half-jet': 'Demi-jet à visière', competition: 'Compétition' },
     helmetColor: 'Couleur du casque',
+    helmetFinish: 'Finition du casque',
+    helmetFinishes: { glossy: 'Brillant', matte: 'Mat' },
     jacketColor: 'Couleur de la veste',
     glovesColor: 'Couleur des gants',
     trousersColor: 'Couleur du pantalon',

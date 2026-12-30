@@ -12,7 +12,7 @@ import {
   SHOWS_CLOUDS,
 } from '../config';
 import { HARNESSES } from '../gear/harnesses';
-import { HELMETS, type HelmetId } from '../gear/helmets';
+import { HELMET_FINISHES, HELMETS, type HelmetId } from '../gear/helmets';
 import { findColorway, findHarness, findWing, type Outfit } from '../gear/outfit';
 import { WING_MODELS } from '../gear/wings';
 import { formatNumber, getLanguage, type Language, LANGUAGES, onLanguageChange, t } from '../i18n';
@@ -341,7 +341,7 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
   const fields: Record<GearPart, Field[]> = {
     wing: [createWingField(store)],
     harness: [createHarnessField(store)],
-    helmet: [createHelmetField(store), color('helmetColor')],
+    helmet: [createHelmetField(store), color('helmetColor'), createFinishField(store)],
     outfit: [
       createSkin(store),
       ...createGaiter(store, color('gaiterColor')),
@@ -442,6 +442,16 @@ function createHelmetField(store: SettingsStore): Field {
     (helmetId) => store.update({ helmetId: helmetId as HelmetId }),
   );
   return { element: list.element, refresh: () => list.select(store.get().helmetId) };
+}
+
+function createFinishField(store: SettingsStore): Field {
+  const { element, select } = createChoiceField(
+    'helmet-finish',
+    () => t('settings.helmetFinish'),
+    HELMET_FINISHES.map((finish) => [finish, () => t(`settings.helmetFinishes.${finish}`)]),
+    (helmetFinish) => store.update({ helmetFinish }),
+  );
+  return { element, refresh: () => select(store.get().helmetFinish) };
 }
 
 function createSkin(store: SettingsStore): Field {

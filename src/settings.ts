@@ -8,7 +8,7 @@ import {
   SETTING_RANGES,
   SKIN_TONES,
 } from './config';
-import { isColorwayId, isGearId, type Outfit } from './gear/outfit';
+import { isColorwayId, isGearId, isHelmetFinish, type Outfit } from './gear/outfit';
 import type { Preparation } from './igc/types';
 import type { ModelLook } from './map/paraglider';
 import type { PlaceChoices } from './places/places';
@@ -131,6 +131,9 @@ function isValid(key: SettingKey, value: unknown): boolean {
   // A colorway of another model shows as the first one of the model.
   if (key === 'wingColorway' || key === 'harnessColorway') {
     return isColorwayId(key, value);
+  }
+  if (key === 'helmetFinish') {
+    return isHelmetFinish(value);
   }
   if (key === 'skinColor') {
     return SKIN_TONES.some((tone) => tone === value);

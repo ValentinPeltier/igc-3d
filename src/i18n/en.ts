@@ -111,6 +111,8 @@ export const en: Translation = {
     helmet: 'Helmet',
     helmets: { jet: 'Jet', 'full-face': 'Full face', 'half-jet': 'Half jet with visor', competition: 'Competition' },
     helmetColor: 'Helmet color',
+    helmetFinish: 'Helmet finish',
+    helmetFinishes: { glossy: 'Glossy', matte: 'Matte' },
     jacketColor: 'Jacket color',
     glovesColor: 'Gloves color',
     trousersColor: 'Trousers color',

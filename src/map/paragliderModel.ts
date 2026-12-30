@@ -2,6 +2,7 @@ import { Color } from 'cesium';
 import {
   findHiddenMaterials,
   findMaterialColors,
+  findMaterialRoughness,
   findHeadShift,
   findModelPaths,
   type Outfit,
@@ -11,7 +12,7 @@ import type { ModelUris } from './paraglider';
 
 interface GltfMaterial {
   name: string;
-  pbrMetallicRoughness: { baseColorFactor: number[] };
+  pbrMetallicRoughness: { baseColorFactor: number[]; roughnessFactor?: number };
   emissiveFactor?: number[];
 }
 
@@ -127,7 +128,8 @@ export function createModelLoader(): (outfit: Outfit) => Promise<ModelUris> {
         const [wing, harness, helmet] = await Promise.all(findModelPaths(outfit, isFar).map(load));
         const parts = [wing!, harness!, moveModel(helmet!, findHeadShift(outfit))];
         const worn = hideMaterials(mergeModels(parts), findHiddenMaterials(outfit));
-        const model = paintModel(worn, findMaterialColors(outfit));
+        const painted = paintModel(worn, findMaterialColors(outfit));
+        const model = finishModel(painted, findMaterialRoughness(outfit));
         const content = new Blob([JSON.stringify(model)], { type: 'model/gltf+json' });
         return URL.createObjectURL(content);
       }),
@@ -160,6 +162,19 @@ export function paintModel(model: Gltf, colors: Record<string, string>): Gltf {
     materials: model.materials.map((material) => {
       const hex = colors[material.name];
       return hex ? paintMaterial(material, hex) : material;
+    }),
+  };
+}
+
+/** Returns a copy of the model with the given roughness for each material named. */
+export function finishModel(model: Gltf, roughness: Record<string, number>): Gltf {
+  return {
+    ...model,
+    materials: model.materials.map((material) => {
+      const roughnessFactor = roughness[material.name];
+      return roughnessFactor === undefined
+        ? material
+        : { ...material, pbrMetallicRoughness: { ...material.pbrMetallicRoughness, roughnessFactor } };
     }),
   };
 }

@@ -1,7 +1,7 @@
-import { LIP_TINT, POD_HEAD_SHIFT } from '../config';
+import { HELMET_ROUGHNESS, LIP_TINT, POD_HEAD_SHIFT } from '../config';
 import type { Colorway, GearModel } from './colorways';
 import { HARNESSES, type HarnessModel } from './harnesses';
-import { HELMETS, type HelmetId } from './helmets';
+import { HELMET_FINISHES, HELMETS, type HelmetFinish, type HelmetId } from './helmets';
 import { WING_MODELS, type WingModel } from './wings';
 
 /** What the pilot flies with and wears. The colors are #RRGGBB. */
@@ -12,6 +12,7 @@ export interface Outfit {
   harnessColorway: string;
   helmetId: HelmetId;
   helmetColor: string;
+  helmetFinish: HelmetFinish;
   jacketColor: string;
   trousersColor: string;
   glovesColor: string;
@@ -67,6 +68,11 @@ export function isGearId(key: 'wingId' | 'harnessId' | 'helmetId', value: unknow
   return ids[key].some((id) => id === value);
 }
 
+/** Tells whether a stored value names a finish of the helmets. */
+export function isHelmetFinish(value: unknown): value is HelmetFinish {
+  return HELMET_FINISHES.some((finish) => finish === value);
+}
+
 /** Files that make up the paraglider, with all their details or for far away. */
 export function findModelPaths(outfit: Outfit, isFar: boolean): string[] {
   const suffix = isFar ? '-far.gltf' : '.gltf';
@@ -103,6 +109,11 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
   return Object.fromEntries(
     Object.entries(parts).map(([part, color]) => [`${part}Material`, color]),
   );
+}
+
+/** Roughness of each material of the model whose finish the outfit chooses. */
+export function findMaterialRoughness(outfit: Outfit): Record<string, number> {
+  return { helmetMaterial: HELMET_ROUGHNESS[outfit.helmetFinish] };
 }
 
 /** Materials of the parts that the pilot does not wear. */

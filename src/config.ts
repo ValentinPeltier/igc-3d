@@ -1,4 +1,5 @@
 import type { Preparation, Smoothing } from './igc/types';
+import type { HelmetFinish } from './gear/helmets';
 import type { Outfit } from './gear/outfit';
 
 /** Vertical speed gradient, in m/s. */
@@ -138,6 +139,8 @@ export const SKIN_TONES: readonly string[] = [
 
 /** What the red, green and blue of the skin are multiplied by, for the color of the lips, which stays close to it. */
 export const LIP_TINT: readonly number[] = [0.85, 0.71, 0.69];
+/** How rough the shell of a helmet is for each finish, from 0, a mirror, to 1. */
+export const HELMET_ROUGHNESS: Readonly<Record<HelmetFinish, number>> = { glossy: 0.25, matte: 0.85 };
 /** What the pilot flies with and wears until the user changes it in the settings. */
 export const DEFAULT_OUTFIT: Outfit = {
   wingId: 'phi-sola',
@@ -146,6 +149,7 @@ export const DEFAULT_OUTFIT: Outfit = {
   harnessColorway: 'petrol',
   helmetId: 'jet',
   helmetColor: '#f8fafc',
+  helmetFinish: 'glossy',
   jacketColor: '#b91c1c',
   trousersColor: '#1f2937',
   glovesColor: '#30343c',
