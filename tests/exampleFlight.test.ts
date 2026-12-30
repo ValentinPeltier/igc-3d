@@ -11,7 +11,10 @@ describe('example flight', () => {
     expect(flight.warnings).toEqual([]);
     expect(stats.takeoffAltitude).toBeCloseTo(1268, -1);
     expect(stats.landingAltitude).toBeCloseTo(467, -1);
-    expect(stats.maxClimb).toBeLessThan(5);
-    expect(stats.maxSink).toBeGreaterThan(-4);
+    // Short, with strong thermals and a spiral dive.
+    expect(stats.durationS).toBeLessThan(3600);
+    expect(stats.maxClimb).toBeGreaterThan(5);
+    expect(stats.maxClimb).toBeLessThan(8);
+    expect(stats.maxSink).toBeGreaterThan(-10);
   });
 });

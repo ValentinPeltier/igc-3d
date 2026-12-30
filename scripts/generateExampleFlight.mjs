@@ -9,26 +9,34 @@ const METRES_PER_DEGREE = 111_200;
 const TAKEOFF = { latitude: 45.8143, longitude: 6.2467, altitude: 1268 };
 const LANDING = { latitude: 45.7817, longitude: 6.2222, altitude: 467 };
 
-// The altitudes were chosen by hand and stay well above the relief.
+// A short and lively flight: strong thermals, a ridge run, a tour of the Tournette, a long glide over the
+// lake and some acrobatics before landing. The altitudes were chosen by hand and stay above the relief.
 const STEPS = [
   { kind: 'wait', seconds: 12 },
   { kind: 'run', headingDeg: 285, seconds: 5 },
-  { kind: 'glide', latitude: 45.8165, longitude: 6.2425, altitude: 1205 },
-  { kind: 'circle', until: 2060, climb: 2.1, turn: 1 },
-  { kind: 'glide', latitude: 45.857, longitude: 6.246, altitude: 1730 },
-  { kind: 'circle', until: 2380, climb: 2.6, turn: -1 },
-  { kind: 'glide', latitude: 45.891, longitude: 6.182, altitude: 1640 },
-  { kind: 'circle', until: 2170, climb: 1.7, turn: 1 },
-  { kind: 'glide', latitude: 45.849, longitude: 6.118, altitude: 1420 },
-  { kind: 'circle', until: 2340, climb: 2.3, turn: 1 },
-  { kind: 'glide', latitude: 45.822, longitude: 6.113, altitude: 2080 },
-  { kind: 'glide', latitude: 45.795, longitude: 6.103, altitude: 1890 },
-  { kind: 'circle', until: 2480, climb: 3, turn: -1 },
-  { kind: 'glide', latitude: 45.757, longitude: 6.16, altitude: 1870 },
-  { kind: 'circle', until: 2060, climb: 1.2, turn: 1 },
-  { kind: 'glide', latitude: 45.777, longitude: 6.21, altitude: 1500 },
-  { kind: 'glide', latitude: 45.801, longitude: 6.214, altitude: 1120 },
-  { kind: 'glide', latitude: 45.7845, longitude: 6.2225, altitude: 860 },
+  { kind: 'glide', latitude: 45.8175, longitude: 6.2415, altitude: 1215 },
+  { kind: 'circle', until: 1800, climb: 4.8, turn: 1 },
+  // North to the Dents de Lanfon, then a run along their rocks.
+  { kind: 'glide', latitude: 45.851, longitude: 6.2455, altitude: 1560 },
+  { kind: 'circle', until: 2130, climb: 5.4, turn: -1 },
+  { kind: 'glide', latitude: 45.8585, longitude: 6.2515, altitude: 1960 },
+  { kind: 'glide', latitude: 45.868, longitude: 6.2415, altitude: 1840 },
+  { kind: 'glide', latitude: 45.86, longitude: 6.251, altitude: 1900 },
+  // The strongest thermal leads over the summit of the Tournette.
+  { kind: 'glide', latitude: 45.838, longitude: 6.275, altitude: 1800 },
+  { kind: 'circle', until: 2620, climb: 5.9, turn: 1 },
+  { kind: 'glide', latitude: 45.829, longitude: 6.291, altitude: 2520 },
+  { kind: 'glide', latitude: 45.822, longitude: 6.286, altitude: 2480 },
+  { kind: 'glide', latitude: 45.826, longitude: 6.278, altitude: 2450 },
+  // Across the lake with the speed bar, to the hills of its other shore.
+  { kind: 'glide', latitude: 45.815, longitude: 6.235, altitude: 2000, speed: 14 },
+  { kind: 'glide', latitude: 45.802, longitude: 6.197, altitude: 1450, speed: 14 },
+  { kind: 'circle', until: 1980, climb: 5, turn: -1 },
+  { kind: 'glide', latitude: 45.796, longitude: 6.21, altitude: 1650 },
+  { kind: 'wingovers', seconds: 42 },
+  { kind: 'glide', latitude: 45.787, longitude: 6.219, altitude: 1400 },
+  { kind: 'spiral', until: 800, turn: 1 },
+  { kind: 'glide', latitude: 45.7845, longitude: 6.2225, altitude: 720 },
   { kind: 'circle', until: 610, climb: -1.9, turn: -1 },
   { kind: 'glide', latitude: 45.7795, longitude: 6.226, altitude: 535 },
   { kind: 'glide', latitude: 45.7788, longitude: 6.2222, altitude: 505 },
@@ -36,9 +44,14 @@ const STEPS = [
   { kind: 'wait', seconds: 10 },
 ];
 
-const AIR_SPEED = 10.2;
-const CIRCLE_SPEED = 9.6;
-const CIRCLE_RADIUS_M = 24;
+const AIR_SPEED = 11;
+const CIRCLE_SPEED = 10.4;
+const CIRCLE_RADIUS_M = 28;
+const SPIRAL_SPEED = 17;
+const SPIRAL_TURN_RATE = 0.6; // rad/s
+const SPIRAL_SINK = 9;
+const WINGOVER_PERIOD_S = 14;
+const WINGOVER_TURN_RATE = 0.6; // rad/s
 const WIND = { east: 1.1, north: 1.4 };
 const MAX_TURN_RATE = 0.28; // rad/s, on the way to a point
 const ARRIVAL_M = 40;
@@ -50,7 +63,7 @@ const wander = createWave(random, 3);
 const fixes = [];
 const pilot = { east: 0, north: 0, altitude: TAKEOFF.altitude, heading: 0, turnRate: 0 };
 let time = 0;
-const run = { wait, run: runDown, glide, circle, land };
+const run = { wait, run: runDown, glide, circle, wingovers, spiral, land };
 for (const step of STEPS) {
   run[step.kind](step);
 }
@@ -74,12 +87,13 @@ function runDown({ headingDeg, seconds }) {
 /** Flies to a point and reaches it at the given altitude, through rising and sinking air. */
 function glide(step) {
   const target = toMetres(step);
+  const speed = step.speed ?? AIR_SPEED;
   let remaining = distanceTo(target);
   while (remaining > ARRIVAL_M) {
     steerTo(target, 0.12 * wander(time / 40));
-    const mean = (step.altitude - pilot.altitude) / (remaining / AIR_SPEED);
+    const mean = (step.altitude - pilot.altitude) / (remaining / speed);
     // The air calms down at the end, to arrive at the right altitude.
-    fly(AIR_SPEED, mean + 0.9 * lift(time / 18) * Math.min(remaining / 600, 1));
+    fly(speed, mean + 0.9 * lift(time / 18) * Math.min(remaining / 600, 1));
     remaining = distanceTo(target);
   }
 }
@@ -89,10 +103,30 @@ function circle({ until, climb, turn }) {
   const start = time;
   const strongSide = random() * 2 * Math.PI;
   while ((until - pilot.altitude) * Math.sign(climb) > 0) {
-    const fadeIn = Math.min((time - start) / 20, 1);
+    // A strong thermal is felt at once.
+    const fadeIn = Math.min((time - start) / 8, 1);
     turnAt(((turn * CIRCLE_SPEED) / CIRCLE_RADIUS_M) * (1 + 0.12 * wander(time / 25)));
-    const side = 0.25 * Math.cos(pilot.heading - strongSide);
-    fly(CIRCLE_SPEED, climb * fadeIn * (1 + side + 0.3 * lift(time / 30)));
+    const side = 0.15 * Math.cos(pilot.heading - strongSide);
+    fly(CIRCLE_SPEED, climb * fadeIn * (1 + side + 0.15 * lift(time / 30)));
+  }
+}
+
+/** Swings from one side to the other, diving in each turn and climbing back between two. */
+function wingovers({ seconds }) {
+  for (let i = 0; i < seconds; i += 1) {
+    const swing = (2 * Math.PI * i) / WINGOVER_PERIOD_S;
+    turnAt(WINGOVER_TURN_RATE * Math.sin(swing));
+    fly(AIR_SPEED + 2, -1.8 + 3.2 * Math.cos(2 * swing));
+  }
+}
+
+/** Loses altitude fast in a tight turn. */
+function spiral({ until, turn }) {
+  const start = time;
+  while (pilot.altitude > until) {
+    const fadeIn = Math.min((time - start) / 8, 1);
+    turnAt(turn * SPIRAL_TURN_RATE * fadeIn);
+    fly(SPIRAL_SPEED, -1.5 - (SPIRAL_SINK - 1.5) * fadeIn);
   }
 }
 
