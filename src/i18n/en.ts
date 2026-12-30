@@ -136,7 +136,6 @@ export const en: Translation = {
     photoUnreadable: 'This image cannot be read. Try a JPEG or PNG photo.',
     track: 'Track',
     sky: 'Sky',
-    showsClouds: 'Show the clouds',
     weather: 'Weather',
     clouds: 'Clouds',
     comingSoon: 'Coming soon',

@@ -154,8 +154,8 @@ test('one setting holds the roll and the pitch, and the clouds can be chosen', a
   await press(settings.getByRole('tab', { name: 'Ciel' }));
   const clouds = settings.getByRole('radiogroup', { name: 'Météo' });
   await expect(clouds).toContainText('Réelle');
-  await press(settings.getByRole('switch', { name: 'Afficher les nuages' }));
-  await expect(clouds).toHaveClass(/is-disabled/);
+  // The clouds are shown or hidden from the control bar only.
+  await expect(settings.getByRole('switch', { name: 'Afficher les nuages' })).toHaveCount(0);
 });
 
 test('the sun can be placed only when it does not follow the time of the flight', async ({ page, press }) => {

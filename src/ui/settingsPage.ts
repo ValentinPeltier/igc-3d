@@ -159,7 +159,6 @@ export function createSettingsPage(
   const sky = [
     ...(SHOWS_CLOUDS
       ? [
-          createSwitchField(store, 'showsClouds', () => t('settings.showsClouds')),
           createWeatherField(store),
           createSliderField(store, {
             key: 'cloudCover',
@@ -167,7 +166,7 @@ export function createSettingsPage(
             help: () => t('settings.cloudCoverHelp'),
             ...SETTING_RANGES.cloudCover,
             format: (value) => `${value} %`,
-            isUseful: ({ showsClouds, weather }) => showsClouds && weather === 'manual',
+            isUseful: ({ weather }) => weather === 'manual',
           }),
         ]
       : [createComingWeatherField()]),
@@ -565,7 +564,6 @@ function createSwitchField(
   store: SettingsStore,
   key:
     | (typeof PLACE_KEYS)[number]
-    | 'showsClouds'
     | 'hasGaiter'
     | 'hasGloves'
     | 'showsModel'
@@ -615,12 +613,7 @@ function createWeatherField(store: SettingsStore): Field {
   return {
     element,
     refresh: () => {
-      const { showsClouds, weather } = store.get();
-      element.classList.toggle('is-disabled', !showsClouds);
-      for (const radio of element.querySelectorAll('input')) {
-        radio.disabled = !showsClouds;
-      }
-      select(weather);
+      select(store.get().weather);
     },
   };
 }

@@ -137,7 +137,6 @@ export const fr = {
     photoUnreadable: 'Cette image est illisible. Essayez avec une photo JPEG ou PNG.',
     track: 'Trace',
     sky: 'Ciel',
-    showsClouds: 'Afficher les nuages',
     weather: 'Météo',
     clouds: 'Nuages',
     comingSoon: 'Bientôt disponible',
