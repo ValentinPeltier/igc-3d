@@ -115,6 +115,9 @@ const placeInCarabiner = (side, x, y, z = 0) =>
     z * side,
   ]);
 
+/** Where the leg strap of the right side hooks on the main strap, which runs from the carabiner to the seat. */
+const LEG_ANCHOR = mix(placeInCarabiner(1, 0, CARABINER_BAR_Y - 0.0314), [0.085, 0.45, 0.232], 0.6);
+
 /**
  * Pulls a strap tight from its first point to its last one: straight, unless the body is in its way. The points
  * between them only say on which side of the body it goes. Its wide side lies on the body, then turns little by
@@ -195,7 +198,7 @@ export function createStraps({
     addCarabiner(parts, side);
     addMainStrap(parts, side, hasSeatStraps);
     if (hasLegs) {
-      addLegStrap(parts, side);
+      addLegStrap(parts, side, surface);
     }
     if (hasRisers) {
       addRisers(parts, side, surface);
@@ -226,15 +229,21 @@ export function createStraps({
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
 }
 
-/** Leg strap: from the hip, where its buckle is, over the thigh, then down between the legs. */
-function addLegStrap(parts, side) {
+/**
+ * Leg strap: from the main strap, where its buckle is, over the thigh, down between the legs, then to the front of
+ * the seat.
+ */
+function addLegStrap(parts, side, surface) {
+  const seat = placeOnHarness([0.17, 0.3, 0.04], surface);
   const strap = pullTight(
-    [[-0.045, 0.512, 0.22], [0.0, 0.46, 0.12], [0.05, 0.32, 0.014]],
-    trousers,
+    [LEG_ANCHOR, [0.06, 0.45, 0.12], [0.07, 0.35, 0.025], seat],
+    union(trousers, surface),
     [1, 0.5, 0],
   );
   const band = mirrorBand(strap, side);
   parts.webbing.push(bandAlong(band, 0, 13, 0.036, 0.005));
+  // Sewn on the seat: a wider end.
+  parts.webbing.push(bandAlong(band, 11, 13, 0.05, 0.009));
   parts.buckle.push(bandAlong(band, 2, 4, 0.046, 0.014));
 }
 
