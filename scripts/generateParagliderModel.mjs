@@ -5,7 +5,6 @@ import { createGltf, toLinearColor } from './paraglider/gltf.mjs';
 import { createStraps, harness, RISERS } from './paraglider/harness.mjs';
 import {
   boots,
-  createGloveStrap,
   BRAKE_PULLEYS,
   createGoggleStrap,
   createLaces,
@@ -70,7 +69,6 @@ const MATTE_COLORS = {
   grip: '#454A54',
   cord: '#D5D9E0',
   glove: '#30343C',
-  gloveStrap: '#575C67',
   boot: '#2B2D32',
   laces: '#8B9099',
   sole: '#0B0B0D',
@@ -155,7 +153,6 @@ function createBody() {
         material: 'glove',
         maxError: HAND_MAX_ERROR,
       }),
-      { material: 'gloveStrap', mesh: createGloveStrap(side) },
     ]),
   ];
 }

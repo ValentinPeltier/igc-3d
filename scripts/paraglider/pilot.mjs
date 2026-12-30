@@ -36,8 +36,8 @@ const FOREARM = 0.27;
 
 /** Small differences between the two sides, for a natural pose. */
 const LIMBS = {
-  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.05, 0.955, 0.292] },
-  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.06, 0.97, 0.292] },
+  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.05, 0.965, 0.28] },
+  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.06, 0.98, 0.28] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
@@ -56,34 +56,37 @@ function findElbow(shoulder, wrist, side) {
 
 /** The pulleys of the brakes, behind the last risers: the brake lines go through them. */
 export const BRAKE_PULLEYS = { [-1]: [0.077, 1.09, -0.258], 1: [0.077, 1.09, 0.258] };
-/** Angle between the fist and the line that it holds, which leaves the wrist lower than the knuckles. */
-const GRIP_ANGLE = (28 * Math.PI) / 180;
-
 /** Direction of the brake line in each hand, up to the pulley. */
 export const brakeDirections = Object.fromEntries(
   [-1, 1].map((side) => [side, normalize(subtract(BRAKE_PULLEYS[side], hands[side]))]),
 );
 
+/** Wrist from the point where the fingers hold the line: along the thumb, the forearm and the palm. */
+const WRIST = [0.028, -0.132, -0.034];
+
 /**
- * Each hand has its own axes, centered on the brake line that it holds: from the thumb to the little finger,
- * which is down, to the knuckles, which is ahead, and to the closed fingers, on the side of the pilot.
+ * Each hand has its own axes, centered on the point of the brake line that it pinches: from the thumb to the
+ * little finger, from the wrist to the fingers, and from the back of the hand to the palm, which looks ahead.
+ * The hand is in line with the forearm, whose direction depends on the place of the wrist: a few passes find it.
  */
-const arms = Object.fromEntries(
-  [-1, 1].map((side) => {
-    const shoulder = onSide(SHOULDER, side);
-    const hand = hands[side];
-    const line = brakeDirections[side];
-    const ahead = perpendicular([1, 0, -0.2 * side], line);
-    const up = add(scale(ahead, Math.cos(GRIP_ANGLE)), scale(line, Math.sin(GRIP_ANGLE)));
-    const across = subtract(scale(ahead, Math.sin(GRIP_ANGLE)), scale(line, Math.cos(GRIP_ANGLE)));
+function placeArm(side) {
+  const shoulder = onSide(SHOULDER, side);
+  const hand = hands[side];
+  let forearm = [0, 1, 0];
+  let arm;
+  for (let pass = 0; pass < 30; pass += 1) {
+    const up = forearm;
+    const across = perpendicular([0.3, 0, side], up);
     const front = scale(cross(up, across), side);
     const at = (a, b, c) => add(hand, add(scale(across, a), add(scale(up, b), scale(front, c))));
-    const wrist = at(0, -0.088, -0.028);
+    const wrist = at(...WRIST);
     const elbow = findElbow(shoulder, wrist, side);
-    const forearm = normalize(subtract(wrist, elbow));
-    return [side, { shoulder, elbow, wrist, forearm, at, toLocal: createAxes(hand, [across, up, front]) }];
-  }),
-);
+    arm = { shoulder, elbow, wrist, forearm, at, toLocal: createAxes(hand, [across, up, front]) };
+    forearm = normalize(add(forearm, normalize(subtract(wrist, elbow))));
+  }
+  return arm;
+}
+const arms = { [-1]: placeArm(-1), 1: placeArm(1) };
 
 // Flattened from front to back: a chest is wider than it is deep.
 const HIP_CENTER = [-0.1, 0.34, 0];
@@ -249,51 +252,38 @@ export function createLaces() {
   );
 }
 
-/** Lateral position, size and reach of the fingers, from the index to the little finger. */
+/**
+ * Joints of the fingers in the axes of the hand, from the knuckle to the tip, with their radius. The index
+ * finger pinches the line with the thumb, and the others are half closed, more and more.
+ */
 const FINGERS = [
-  [-0.0315, 0.0112, 0.98],
-  [-0.0105, 0.0118, 1.05],
-  [0.0105, 0.0114, 1],
-  [0.0305, 0.0102, 0.88],
+  [[0, -0.036, -0.036, 0.0118], [0.002, 0.008, -0.04, 0.0114], [0.002, 0.022, -0.022, 0.0106], [0.001, 0.001, -0.0098, 0.0094]],
+  [[0.021, -0.032, -0.037, 0.012], [0.023, 0.012, -0.036, 0.0118], [0.023, 0.018, -0.01, 0.011], [0.022, -0.006, 0.002, 0.0098]],
+  [[0.042, -0.036, -0.036, 0.0116], [0.044, 0.004, -0.034, 0.0114], [0.044, 0.007, -0.008, 0.0106], [0.043, -0.018, 0.001, 0.0095]],
+  [[0.061, -0.045, -0.035, 0.0106], [0.063, -0.012, -0.032, 0.0102], [0.063, -0.01, -0.01, 0.0095], [0.061, -0.032, -0.003, 0.0086]],
+];
+const THUMB = [
+  [0.006, -0.104, -0.026, 0.0165],
+  [-0.017, -0.066, -0.004, 0.0142],
+  [-0.014, -0.028, 0.013, 0.012],
+  [-0.002, 0.002, 0.0108, 0.0098],
 ];
 
-/** Gloved hand, closed around the brake line. */
+/** Gloved hand, which pinches the brake line. */
 function createHand(side) {
   const { at, toLocal, wrist, forearm } = arms[side];
-  const fingers = FINGERS.map(([a, radius, reach]) =>
-    bentTube(
-      [
-        [at(a * 0.94, 0.012 * reach, -0.026), radius * 1.08],
-        [at(a, 0.03 * reach, 0.012), radius * 1.04],
-        [at(a, -0.001, 0.029 * reach), radius],
-        [at(a * 0.97, -0.02, 0.012), radius * 0.92],
-      ],
-      0.016,
-      4,
-    ),
-  );
+  const digit = (joints) => bentTube(joints.map(([a, b, c, radius]) => [at(a, b, c), radius]), 0.014, 4);
   const palm = box((p) => {
     const [a, b, c] = toLocal(p);
+    const x = a - 0.031;
     // Narrower at the wrist, and slightly domed.
-    return [a / (1 - 0.22 * smoothStep(-0.01, -0.075, b)), b + 0.03, c + 0.027 + 3.2 * a * a];
-  }, [0.041, 0.045, 0.0165], 0.015);
-  const thumb = bentTube(
-    [
-      [at(-0.024, -0.06, -0.02), 0.017],
-      [at(-0.046, -0.034, 0.002), 0.0145],
-      [at(-0.037, -0.014, 0.034), 0.0122],
-      [at(-0.01, -0.008, 0.044), 0.0108],
-    ],
-    0.016,
-    4,
-  );
+    return [x / (1 - 0.24 * smoothStep(-0.065, -0.125, b)), b + 0.078, c + 0.036 + 3.2 * x * x];
+  }, [0.041, 0.046, 0.0165], 0.015);
   // The skin between the thumb and the index finger.
-  const thumbWeb = limb(at(-0.03, -0.028, -0.014), at(-0.036, -0.012, 0.004), 0.013, 0.009);
-  // The line is thin: the fist has no hole around it.
-  const hollow = limb(at(-0.03, 0.002, 0.004), at(0.03, 0.002, 0.004), 0.017, 0.017);
+  const thumbWeb = limb(at(0.004, -0.07, -0.026), at(-0.008, -0.062, -0.012), 0.013, 0.009);
   const cuff = bentTube(
     [
-      [at(0, -0.055, -0.027), 0.026],
+      [add(wrist, scale(forearm, 0.03)), 0.027],
       [wrist, 0.0295],
       [subtract(wrist, scale(forearm, 0.03)), 0.036],
       [subtract(wrist, scale(forearm, 0.07)), 0.0445],
@@ -301,27 +291,12 @@ function createHand(side) {
     0.02,
     3,
   );
-  return blend(0.007, blend(0.014, palm, cuff), blend(0.0035, ...fingers, hollow), blend(0.022, thumb, thumbWeb));
-}
-
-/** Strap that closes the glove around the wrist. */
-export function createGloveStrap(side) {
-  const { wrist, forearm } = arms[side];
-  const center = add(wrist, scale(forearm, 0.004));
-  const start = perpendicular([-1, 0, 0], forearm);
-  const other = cross(forearm, start);
-  const outward = Array.from({ length: 19 }, (_, step) => {
-    const angle = (2 * Math.PI * step) / 18;
-    return add(scale(start, Math.cos(angle)), scale(other, Math.sin(angle)));
-  });
-  const path = outward.map((direction) => {
-    let reach = 0.05;
-    for (let pass = 0; pass < 8; pass += 1) {
-      reach -= gloves[side](add(center, scale(direction, reach)));
-    }
-    return add(center, scale(direction, reach + 0.0005));
-  });
-  return createBand(path, outward, 0.022, 0.005);
+  return blend(
+    0.007,
+    blend(0.014, palm, cuff),
+    union(...FINGERS.map(digit)),
+    blend(0.018, digit(THUMB), thumbWeb),
+  );
 }
 
 /**
