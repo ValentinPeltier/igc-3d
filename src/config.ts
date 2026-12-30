@@ -134,8 +134,8 @@ export const MIN_DIRECTION_SPEED = 1.5;
 /** How the paraglider leans. The real angle in the turns, up to a limit. */
 export const MAX_BANK_DEG = 35;
 /** Nose up or down, in degrees, for each m/s of vertical speed gained in one second. */
-export const PITCH_PER_ACCELERATION = 40;
-export const MAX_PITCH_DEG = 20;
+export const PITCH_PER_ACCELERATION = 25;
+export const MAX_PITCH_DEG = 12;
 /** The nose follows the change of vertical speed this much later, like the weight of the pilot, in seconds. */
 export const PITCH_DELAY_S = 1.5;
 /** Width of the average that hides the jolts of the GPS, in seconds. */
