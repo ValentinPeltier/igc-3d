@@ -72,14 +72,17 @@ export const CAMERA_CLOSE_GROUND_SHARE = 0.25;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
 export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
-/** Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom. */
-export const PILOT_FIELD_OF_VIEW_DEG = { start: 80, min: 15, max: 120 } as const;
+/**
+ * Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom.
+ * A flat image cannot reach 180, and what is straight ahead becomes a dot just before.
+ */
+export const PILOT_FIELD_OF_VIEW_DEG = { start: 80, min: 15, max: 170 } as const;
 /** Movement of the wheel, in pixels, that makes this angle 2.7 times wider. */
 export const PILOT_WHEEL_ZOOM_PX = 700;
 /** In the pilot view, the track stops this long behind the pilot, in seconds. */
 export const PILOT_TRACK_GAP_S = 1;
 /** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
-export const PILOT_NEAR_M = 0.1;
+export const PILOT_NEAR_M = 0.03;
 
 export const PARAGLIDER_MODEL_PATH = 'models/paraglider.gltf';
 /** Invented flight that the welcome screen offers. */
