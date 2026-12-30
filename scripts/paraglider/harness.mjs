@@ -177,8 +177,8 @@ const createShoulderStrap = ({ jacket: worn, lean }) =>
  * The pod of a cocoon hides the leg straps and the bar. The seams and pockets fit the classic harness only.
  * Without `hasRisers`, the risers and their speed system come from the file of the wing. `body` is the pilot's.
  * Without `hasSpeedBar`, the harness takes no cord from the risers and has no bar.
- * A string harness, with `isString`, only has thin shoulder straps and the belly strap: it draws its own tapes,
- * and its thigh loops need no strap.
+ * A string harness, with `isString`, only takes the belly strap: it draws its shoulder straps and its tapes, and
+ * its thigh loops need no strap.
  */
 export function createStraps({
   surface = harness,
@@ -193,7 +193,10 @@ export function createStraps({
   const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], cord: [] };
   for (const side of [-1, 1]) {
     const shoulderStrap = mirrorBand(strap, side);
-    addShoulderStrap(parts, shoulderStrap, isString);
+    // A string harness draws its own, down to the top of its sling.
+    if (!isString) {
+      addShoulderStrap(parts, shoulderStrap);
+    }
     addCarabiner(parts, side);
     addMainStrap(parts, side, { hasLegs, hasSeatStraps: !isString });
     if (hasLegs && !isString) {
@@ -230,12 +233,8 @@ export function createStraps({
   return Object.entries(parts).map(([material, meshes]) => ({ material, mesh: mergeMeshes(meshes) }));
 }
 
-/** Padded on the shoulder then thinner, or the bare thin webbing of a string harness. */
-function addShoulderStrap(parts, strap, isString) {
-  if (isString) {
-    parts.webbing.push(bandAlong(strap, 0, 13, 0.012, 0.003));
-    return;
-  }
+/** Padded on the shoulder, then a thinner strap. */
+function addShoulderStrap(parts, strap) {
   parts.webbing.push(bandAlong(strap, 0, 7, 0.052, 0.011), bandAlong(strap, 6, 13, 0.026, 0.005));
   parts.buckle.push(bandAlong(strap, 9, 11, 0.036, 0.013));
 }
