@@ -100,8 +100,8 @@ const trunk = blend(
   limb(WAIST, CHEST, 0.099, 0.112),
 );
 const chestAndBelly = (p) => trunk([p[0], p[1], p[2] * 0.68]);
-/** One on each side, barely raised above the chest. */
-const pecs = [-1, 1].map((side) => ellipsoid([-0.18, 0.66, 0.065 * side], [0.042, 0.055, 0.065]));
+/** One on each side: wide and flat, barely raised above the chest. */
+const pecs = [-1, 1].map((side) => ellipsoid([-0.197, 0.66, 0.07 * side], [0.032, 0.06, 0.085]));
 const torso = blend(0.03, chestAndBelly, ...pecs);
 
 function createJacket() {
@@ -178,7 +178,7 @@ const FOOTPRINT = curveThrough(
 ).slice(0, -1);
 /** The sole rises under the toes, as on boots made to walk. */
 const toeSpring = (a) => 0.016 * smoothStep(0.05, 0.22, a) + 0.004 * smoothStep(-0.04, -0.08, a);
-const SOLE_TOP = -0.079;
+const SOLE_TOP = -0.068;
 
 const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
   const inFoot = (shape) => (p) => {
@@ -189,10 +189,14 @@ const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
     0.03,
     limb([-0.034, -0.05, 0], [0.09, -0.056, 0.002], 0.033, 0.031),
     ellipsoid([0.125, -0.056, 0.001], [0.06, 0.031, 0.041]),
+    // Fills the upper down to the sole, from the heel to the toes, which are round.
+    limb([-0.045, -0.06, 0], [0.152, -0.06, -0.002], 0.027, 0.03),
     // The instep comes down from the shaft to the toes.
     limb([-0.004, 0.004, 0], [0.085, -0.04, 0], 0.039, 0.029),
   );
-  return blend(0.03, limb(shaftTop, ankle, 0.049, 0.043), inFoot(upper));
+  // Cut flat inside the sole, so that the upper meets it all around.
+  const flat = intersect(0.004, inFoot(upper), inFoot((p) => SOLE_TOP - 0.006 - p[1]));
+  return blend(0.03, limb(shaftTop, ankle, 0.049, 0.043), flat);
 };
 
 /** Point of the axes of a foot: forward, up and outward. */
