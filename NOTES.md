@@ -118,9 +118,11 @@ All of these come from the owner and are not in the plan.
 - The model uses the glTF extension `KHR_mesh_quantization`, which CesiumJS supports, for a smaller file.
 - The model was simplified at the request of the owner: the folds of the fabrics looked like bumps. The
   bodies are now smooth, each arm and leg is one bent tube, and `scripts/paraglider/simplify.mjs` removes
-  the vertices that change neither the shape nor the light. Materials were merged to save draw calls: the
-  trousers use that of the jacket, and the stripes of the harness that of the sail, with darker vertices.
-  From 97,900 triangles and 13 draw calls to about 23,000 and 9.
+  the vertices that change neither the shape nor the light. Materials were merged to save draw calls.
+  From 97,900 triangles and 13 draw calls to about 28,000 and 9.
+- The harness and the clothes have no pattern, at the request of the owner: each of them has the one color
+  chosen in the settings. The hands, the handles of the brakes and the risers are finer than the rest, because
+  the pilot view shows them from close.
 - All the lines have one color, at the request of the owner. This light grey shows against the sky and the
   ground, but little against snow. Orange shows everywhere, but looked like the track from afar.
 - Touch gestures of the free camera are those of a map: one finger moves, two fingers zoom, turn and

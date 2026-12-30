@@ -229,7 +229,7 @@ export function createWing() {
 }
 
 /** Creates the lines: main lines from the risers, which split twice before the sail. */
-export function createLines(risers, hands) {
+export function createLines(risers, pulleys) {
   const lines = [];
   for (const side of [-1, 1]) {
     ROWS.forEach((x, row) => {
@@ -243,7 +243,7 @@ export function createLines(risers, hands) {
     });
     // The stabilizer line holds the tip.
     lines.push([onSide(risers[1], side), wingPoint(side * 0.97, 0.35, -1)]);
-    lines.push(...createBrakeLines(onSide(risers[2], side), hands[side], side));
+    lines.push(...createBrakeLines(pulleys[side], side));
   }
   return lines;
 }
@@ -260,16 +260,14 @@ function createCascade(riser, attachments) {
   ];
 }
 
-/** The brake line goes from the hand to a pulley on the last riser, then to the trailing edge. */
-function createBrakeLines(riser, hand, side) {
-  const pulley = subtract(riser, [0.02, 0.06, 0]);
+/** The brake line goes from its pulley, on the last riser, to the trailing edge. */
+function createBrakeLines(pulley, side) {
   const attachments = Array.from({ length: BRAKE_FANS * 3 }, (_, index) =>
     wingPoint(side * (0.09 + index * 0.068), 1, 1),
   );
   const split = mix(pulley, average(attachments), 0.55);
   const fans = Array.from({ length: BRAKE_FANS }, (_, fan) => attachments.slice(fan * 3, fan * 3 + 3));
   return [
-    [hand, pulley],
     [pulley, split],
     ...fans.flatMap((fan) => {
       const middle = mix(split, average(fan), 0.6);

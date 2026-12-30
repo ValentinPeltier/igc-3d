@@ -12,16 +12,18 @@ import {
   limb,
   union,
 } from './shapes.mjs';
-import { createBand } from './surface.mjs';
+import { addVertex, createBand, createMesh, createWire, mergeMeshes } from './surface.mjs';
 import {
   add,
   cross,
+  curveThrough,
   distance,
   mix,
   normalize,
   onSide,
   perpendicular,
   scale,
+  smoothStep,
   subtract,
 } from './vector.mjs';
 
@@ -34,13 +36,13 @@ const FOREARM = 0.27;
 
 /** Small differences between the two sides, for a natural pose. */
 const LIMBS = {
-  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.09, 0.985, 0.315] },
-  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.1, 1.02, 0.31] },
+  [-1]: { knee: [0.32, 0.41, 0.14], ankle: [0.47, 0.01, 0.13], hand: [0.05, 0.885, 0.312] },
+  1: { knee: [0.32, 0.43, 0.15], ankle: [0.53, 0.05, 0.14], hand: [0.055, 0.905, 0.312] },
 };
 
 /** Position between the eyes, for the camera of the pilot view. */
 export const EYES = add(HEAD, [0.1, 0.01, 0]);
-export const hands = { [-1]: onSide(LIMBS[-1].hand, -1), 1: onSide(LIMBS[1].hand, 1) };
+const hands = { [-1]: onSide(LIMBS[-1].hand, -1), 1: onSide(LIMBS[1].hand, 1) };
 
 /** Finds the elbow from the lengths of the arm. It points down and outward. */
 function findElbow(shoulder, wrist, side) {
@@ -52,14 +54,22 @@ function findElbow(shoulder, wrist, side) {
   return add(shoulder, add(scale(axis, along), scale(pole, away)));
 }
 
+/**
+ * Each hand has its own axes, centered on the handle of the brake that it holds: outward along the
+ * handle, up to the knuckles, and forward, to the fingers. The pilot sees the back of the hands.
+ */
 const arms = Object.fromEntries(
   [-1, 1].map((side) => {
     const shoulder = onSide(SHOULDER, side);
     const hand = hands[side];
-    const towardHand = perpendicular([0.25, 1, -0.05 * side], [0, 0, 1]);
-    const wrist = subtract(hand, scale(towardHand, 0.075));
+    const up = normalize([0.2, 1, 0]);
+    const across = perpendicular([0.2, 0, side], up);
+    const front = scale(cross(up, across), side);
+    const at = (a, b, c) => add(hand, add(scale(across, a), add(scale(up, b), scale(front, c))));
+    const wrist = at(0, -0.088, -0.028);
     const elbow = findElbow(shoulder, wrist, side);
-    return [side, { shoulder, elbow, wrist, hand, forearm: normalize(subtract(wrist, elbow)) }];
+    const forearm = normalize(subtract(wrist, elbow));
+    return [side, { shoulder, elbow, wrist, forearm, at, toLocal: createAxes(hand, [across, up, front]) }];
   }),
 );
 
@@ -80,7 +90,7 @@ function createJacket() {
       [add(NECK, [0.01, -0.035, 0.04 * side]), 0.075],
       [shoulder, 0.07],
       [elbow, 0.054],
-      [mix(elbow, wrist, 0.9), 0.037],
+      [mix(elbow, wrist, 0.8), 0.038],
     ]);
   });
   return blend(
@@ -112,59 +122,197 @@ const feet = [-1, 1].map((side) => {
   const up = perpendicular([0, 1, 0], forward);
   const ankle = onSide(LIMBS[side].ankle, side);
   const shaftTop = mix(ankle, onSide(LIMBS[side].knee, side), 0.24);
-  return { side, ankle, shaftTop, toLocal: createAxes(ankle, [forward, up, cross(forward, up)]) };
+  const axes = [forward, up, cross(forward, up)];
+  return { side, ankle, shaftTop, axes, toLocal: createAxes(ankle, axes) };
 });
 
-const inFoot = (toLocal, shape) => (p) => shape(toLocal(p));
+/** Print of a boot, forward and outward: round heel, narrow arch, and toes that turn to the inside. */
+const FOOTPRINT = curveThrough(
+  [
+    [-0.078, 0],
+    [-0.062, 0.028],
+    [-0.02, 0.034],
+    [0.045, 0.036],
+    [0.11, 0.047],
+    [0.16, 0.036],
+    [0.192, 0.004],
+    [0.19, -0.026],
+    [0.155, -0.044],
+    [0.1, -0.044],
+    [0.045, -0.03],
+    [-0.02, -0.031],
+    [-0.062, -0.027],
+    [-0.078, 0],
+  ].map(([a, c]) => [a * 0.97, c * 0.93, 0]),
+  3,
+).slice(0, -1);
+/** The sole rises under the toes, as on boots made to walk. */
+const toeSpring = (a) => 0.016 * smoothStep(0.05, 0.22, a) + 0.004 * smoothStep(-0.04, -0.08, a);
+const SOLE_TOP = -0.072;
 
-const createBoot = ({ ankle, shaftTop, toLocal }) =>
-  blend(
+const createBoot = ({ side, ankle, shaftTop, toLocal }) => {
+  const inFoot = (shape) => (p) => {
+    const [a, b, c] = toLocal(p);
+    return shape([a, b - toeSpring(a), c * side]);
+  };
+  const upper = blend(
     0.03,
-    limb(shaftTop, ankle, 0.05, 0.047),
-    inFoot(toLocal, limb([-0.03, -0.045, 0], [0.12, -0.056, 0], 0.041, 0.034)),
-    inFoot(toLocal, ellipsoid([0.135, -0.055, 0], [0.075, 0.034, 0.047])),
-    inFoot(toLocal, limb([0, 0, 0], [0.09, -0.035, 0], 0.044, 0.034)),
-    box(([x, y, z]) => {
-      const [a, b, c] = toLocal([x, y, z]);
-      return [a - 0.066, b + 0.088, c / (1 - 1.6 * Math.max(0, Math.abs(a - 0.066) - 0.07))];
-    }, [0.148, 0.014, 0.047], 0.012),
+    limb([-0.034, -0.05, 0], [0.09, -0.056, 0.002], 0.033, 0.031),
+    ellipsoid([0.125, -0.056, 0.001], [0.06, 0.031, 0.041]),
+    // The instep comes down from the shaft to the toes.
+    limb([-0.004, 0.004, 0], [0.085, -0.04, 0], 0.039, 0.029),
   );
+  return blend(0.03, limb(shaftTop, ankle, 0.049, 0.043), inFoot(upper));
+};
 
-/** Height above the ankle in the axes of the nearest foot, to cut the sole. */
-export function footHeight(p) {
-  const foot = feet[p[2] < 0 ? 0 : 1];
-  return foot.toLocal(p);
+/** Point of the axes of a foot: forward, up and outward. */
+const placeInFoot = ({ side, axes: [forward, up, across], ankle }, [a, b, c]) =>
+  add(ankle, add(scale(forward, a), add(scale(up, b), scale(across, c * side))));
+
+/** Outline of the soles from top to bottom: height, margin inside the print, and slope of the edge. */
+const SOLE_LAYERS = [
+  [0, 0.012, 1],
+  [0, 0.002, 1],
+  [-0.003, 0, 0],
+  [-0.019, 0, 0],
+  [-0.023, 0.003, -1],
+  [-0.023, 0.02, -1],
+];
+
+/** Soles that follow the print of the feet. */
+export function createSoles() {
+  return mergeMeshes(feet.map(createSole));
 }
 
-/** Closed hand in a glove, around the handle of the brake. */
+function createSole(foot) {
+  const mesh = createMesh();
+  const count = FOOTPRINT.length;
+  const outward = FOOTPRINT.map((_, index) => {
+    const [before, after] = [FOOTPRINT.at(index - 1), FOOTPRINT[(index + 1) % count]];
+    return normalize([before[1] - after[1], after[0] - before[0], 0]);
+  });
+  const origin = placeInFoot(foot, [0, 0, 0]);
+  const direct = (vector) => normalize(subtract(placeInFoot(foot, vector), origin));
+  const addPoint = (a, c, height, normal) =>
+    addVertex(mesh, placeInFoot(foot, [a, SOLE_TOP + height + toeSpring(a), c]), normal);
+  SOLE_LAYERS.forEach(([height, margin, slope], layer) => {
+    FOOTPRINT.forEach(([a, c], index) => {
+      const [x, z] = outward[index];
+      const normal = direct([x * (1 - Math.abs(slope)), slope, z * (1 - Math.abs(slope))]);
+      const vertex = addPoint(a - x * margin, c - z * margin, height, normal);
+      const next = vertex - index + ((index + 1) % count);
+      if (layer > 0) {
+        mesh.indices.push(...turn(foot, [vertex - count, next - count, next]));
+        mesh.indices.push(...turn(foot, [vertex - count, next, vertex]));
+      }
+    });
+  });
+  const first = (SOLE_LAYERS.length - 1) * count;
+  const middle = addPoint(0.05, 0, SOLE_LAYERS.at(-1)[0], direct([0, -1, 0]));
+  for (let index = 0; index < count; index += 1) {
+    mesh.indices.push(...turn(foot, [first + index, first + ((index + 1) % count), middle]));
+  }
+  return mesh;
+}
+
+/** The left foot is the mirror of the right one, which reverses the triangles. */
+const turn = ({ side }, [a, b, c]) => (side > 0 ? [a, b, c] : [a, c, b]);
+
+/** Laces across the instep of the boots. */
+export function createLaces() {
+  return mergeMeshes(
+    feet.flatMap((foot) => {
+      const shape = createBoot(foot);
+      return [0.03, 0.047, 0.064, 0.081].map((a) => {
+        const path = [-0.024, -0.012, 0, 0.012, 0.024].map((c) => {
+          let height = 0.08;
+          for (let pass = 0; pass < 12; pass += 1) {
+            height -= shape(placeInFoot(foot, [a, height, c]));
+          }
+          return placeInFoot(foot, [a, height, c]);
+        });
+        return createWire(path, 0.0028, 5);
+      });
+    }),
+  );
+}
+
+/** Lateral position, size and reach of the fingers, from the index to the little finger. */
+const FINGERS = [
+  [-0.0315, 0.0112, 0.98],
+  [-0.0105, 0.0118, 1.05],
+  [0.0105, 0.0114, 1],
+  [0.0305, 0.0102, 0.88],
+];
+
+/** Gloved hand, closed around the handle of the brake. */
 function createHand(side) {
-  const { hand, wrist, forearm } = arms[side];
-  const up = normalize(subtract(hand, wrist));
-  const across = perpendicular([0.35, 0, side], up);
-  const front = scale(cross(up, across), -side);
-  const at = (a, b, c) =>
-    add(hand, add(scale(across, a), add(scale(up, b), scale(front, c))));
-  const axes = createAxes(hand, [across, up, front]);
-  return blend(
-    0.016,
-    box((p) => {
-      const [a, b, c] = axes(p);
-      return [a, b - 0.006, c - 0.008];
-    }, [0.044, 0.044, 0.033], 0.026),
-    // Thumb, closed over the fingers.
-    bentTube([
-      [at(-0.03, -0.03, 0.004), 0.017],
-      [at(-0.036, 0, 0.034), 0.014],
-      [at(-0.008, 0.01, 0.043), 0.012],
-    ], 0.02, 3),
-    // Cuff, over the end of the sleeve.
-    bentTube([
-      [at(0, -0.03, 0), 0.031],
-      [wrist, 0.039],
-      [subtract(wrist, scale(forearm, 0.055)), 0.05],
-    ], 0.03, 3),
+  const { at, toLocal, wrist, forearm } = arms[side];
+  const fingers = FINGERS.map(([a, radius, reach]) =>
+    bentTube(
+      [
+        [at(a * 0.94, 0.012 * reach, -0.026), radius * 1.08],
+        [at(a, 0.03 * reach, 0.012), radius * 1.04],
+        [at(a, -0.001, 0.029 * reach), radius],
+        [at(a * 0.97, -0.02, 0.012), radius * 0.92],
+      ],
+      0.016,
+      4,
+    ),
   );
+  const palm = box((p) => {
+    const [a, b, c] = toLocal(p);
+    // Narrower at the wrist, and slightly domed.
+    return [a / (1 - 0.22 * smoothStep(-0.01, -0.075, b)), b + 0.03, c + 0.027 + 3.2 * a * a];
+  }, [0.041, 0.045, 0.0165], 0.015);
+  const thumb = bentTube(
+    [
+      [at(-0.024, -0.06, -0.02), 0.017],
+      [at(-0.046, -0.034, 0.002), 0.0145],
+      [at(-0.037, -0.014, 0.034), 0.0122],
+      [at(-0.01, -0.008, 0.044), 0.0108],
+    ],
+    0.016,
+    4,
+  );
+  // The skin between the thumb and the index finger.
+  const thumbWeb = limb(at(-0.03, -0.028, -0.014), at(-0.036, -0.012, 0.004), 0.013, 0.009);
+  const cuff = bentTube(
+    [
+      [at(0, -0.055, -0.027), 0.026],
+      [wrist, 0.0295],
+      [subtract(wrist, scale(forearm, 0.03)), 0.036],
+      [subtract(wrist, scale(forearm, 0.07)), 0.0445],
+    ],
+    0.02,
+    3,
+  );
+  return blend(0.007, blend(0.014, palm, cuff), blend(0.0035, ...fingers), blend(0.022, thumb, thumbWeb));
 }
+
+/** Strap that closes the glove around the wrist. */
+export function createGloveStrap(side) {
+  const { wrist, forearm } = arms[side];
+  const center = add(wrist, scale(forearm, 0.004));
+  const start = perpendicular([-1, 0, 0], forearm);
+  const other = cross(forearm, start);
+  const outward = Array.from({ length: 19 }, (_, step) => {
+    const angle = (2 * Math.PI * step) / 18;
+    return add(scale(start, Math.cos(angle)), scale(other, Math.sin(angle)));
+  });
+  const path = outward.map((direction) => {
+    let reach = 0.05;
+    for (let pass = 0; pass < 8; pass += 1) {
+      reach -= gloves[side](add(center, scale(direction, reach)));
+    }
+    return add(center, scale(direction, reach + 0.0005));
+  });
+  return createBand(path, outward, 0.022, 0.005);
+}
+
+/** Gives the points around each hand from its axes, to place the handle that it holds. */
+export const aroundHand = { [-1]: arms[-1].at, 1: arms[1].at };
+export { hands };
 
 const skull = blend(
   0.04,
@@ -205,9 +353,6 @@ const helmet = carve(
   faceOpening,
 );
 
-/** Negative on the darker shoulders. */
-export const jacketYoke = (p) =>
-  Math.max(0.735 + 0.12 * Math.abs(p[2]) - p[1], p[0] - NECK[0] - 0.17);
 export { torso };
 
 export const jacket = createJacket();

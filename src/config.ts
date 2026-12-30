@@ -59,7 +59,7 @@ export const MANUAL_OFFSET_MAX_M = 300;
 export const FOLLOW_VIEW_OFFSET = { east: 0, north: -400, up: 150 } as const;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
-export const PILOT_EYES = { forward: -0.18, up: 1.117 } as const;
+export const PILOT_EYES = { forward: -0.18, up: 1.094 } as const;
 /** Angle seen by the pilot along the longest side of the screen. */
 export const PILOT_FIELD_OF_VIEW_DEG = 80;
 /** In the pilot view, the track stops this long behind the pilot, in seconds. */

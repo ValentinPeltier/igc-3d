@@ -306,3 +306,22 @@ export function createWire(path, radius, steps = 8) {
   });
   return mesh;
 }
+
+/** Closed round bar along a path. */
+export function createRod(path, radius, steps = 10) {
+  const mesh = createWire(path, radius, steps);
+  for (const [point, next, first] of [
+    [path[0], path[1], 0],
+    [path.at(-1), path.at(-2), (path.length - 1) * steps],
+  ]) {
+    const normal = normalize(subtract(point, next));
+    const ring = Array.from({ length: steps }, (_, step) =>
+      addVertex(mesh, mesh.positions[first + step], normal),
+    );
+    for (let step = 2; step < steps; step += 1) {
+      const [b, c] = first === 0 ? [ring[step], ring[step - 1]] : [ring[step - 1], ring[step]];
+      mesh.indices.push(ring[0], b, c);
+    }
+  }
+  return mesh;
+}

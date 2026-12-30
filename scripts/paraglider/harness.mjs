@@ -1,8 +1,8 @@
 // A classic seated harness with a back protector, in the style of school and progression models.
-import { hands, jacket, torso, trousers } from './pilot.mjs';
+import { aroundHand, jacket, torso, trousers } from './pilot.mjs';
 import { blend, carve, extrude, gradient, inflate, intersect, union } from './shapes.mjs';
-import { createBand, createWire, mergeMeshes } from './surface.mjs';
-import { add, curveThrough, mix, normalize, onSide, scale, smoothStep } from './vector.mjs';
+import { createBand, createRod, createWire, mergeMeshes } from './surface.mjs';
+import { add, curveThrough, mix, normalize, onSide, scale, smoothStep, subtract } from './vector.mjs';
 
 /** Outline seen from the side: back, protector, front of the seat, then the edge of the sides. */
 const SIDE_OUTLINE = [
@@ -38,11 +38,15 @@ const OPENING_OUTLINE = [
 const CARABINER = [0.115, 0.6, 0.215];
 /** Tops of the risers, from front to back. The lines start there. */
 export const RISERS = [
-  [0.185, 1.12, 0.245],
-  [0.15, 1.125, 0.25],
-  [0.112, 1.115, 0.252],
+  [0.195, 1.15, 0.245],
+  [0.15, 1.155, 0.25],
+  [0.105, 1.145, 0.252],
 ];
 const WEBBING = 0.026;
+/** The pulleys of the brakes, behind the last risers: the brake lines go through them. */
+export const BRAKE_PULLEYS = Object.fromEntries(
+  [-1, 1].map((side) => [side, onSide(add(RISERS[2], [-0.028, -0.055, 0.006]), side)]),
+);
 
 /** Half width of the harness: wide around the hips, narrow behind the arms. */
 const halfWidth = ([, y]) => 0.222 - 0.052 * smoothStep(0.42, 0.68, y) - 0.03 * smoothStep(0.2, 0.02, y);
@@ -50,11 +54,6 @@ const halfWidth = ([, y]) => 0.222 - 0.052 * smoothStep(0.42, 0.68, y) - 0.03 * 
 const SMOOTH_OUTLINE = curveThrough([...SIDE_OUTLINE, SIDE_OUTLINE[0]].map(([x, y]) => [x, y, 0]), 4).slice(0, -1);
 const PADDING = 0.024;
 const pilotBody = blend(0.03, torso, trousers);
-/** Height above the seam between the protector and the harness. */
-function protectorEdge([x, y]) {
-  return y - (0.255 + 0.1 * smoothStep(-0.05, -0.42, x) - 0.05 * smoothStep(0, 0.28, x));
-}
-
 export const harness = carve(
   0.014,
   // The padded sides follow the body, so that they keep the same thickness everywhere.
@@ -65,19 +64,6 @@ export const harness = carve(
   ),
   union(inflate(pilotBody, -0.012), extrude(OPENING_OUTLINE, () => 0.17, 0.03)),
 );
-
-const isBehind = (p) => p[0] + 0.3 - 0.35 * (p[1] - 0.4);
-/** Middle of the colored stripe on each side of the back. */
-const stripeAt = (y) => 0.105 + 0.05 * smoothStep(0.62, 0.36, y);
-
-/** Fabrics of the harness, as fields that are negative inside. */
-export const harnessRegions = [
-  { material: 'protector', field: protectorEdge },
-  {
-    material: 'harnessStripe',
-    field: (p) => Math.max(Math.abs(Math.abs(p[2]) - stripeAt(p[1])) - 0.027, isBehind(p)),
-  },
-];
 
 const clothes = union(jacket, trousers, harness);
 
@@ -97,7 +83,7 @@ const straightBand = (points, outward, width, thickness = 0.004) =>
 
 /** Straps, buckles, carabiners, risers and handles. */
 export function createStraps() {
-  const parts = { webbing: [], redWebbing: [], metal: [], buckle: [] };
+  const parts = { webbing: [], redWebbing: [], stitching: [], metal: [], buckle: [], grip: [], cord: [] };
   for (const side of [-1, 1]) {
     const at = (x, y, z) => onSide([x, y, z], side);
     const carabiner = onSide(CARABINER, side);
@@ -118,14 +104,14 @@ export function createStraps() {
     );
     parts.metal.push(createCarabiner(carabiner));
     addRisers(parts, side, carabiner);
-    parts.webbing.push(createBrakeHandle(side));
+    addBrakeHandle(parts, side);
   }
   parts.webbing.push(
     straightBand([[0.1, 0.59, -0.205], [0.02, 0.575, -0.1], [0.0, 0.572, 0], [0.02, 0.575, 0.1], [0.1, 0.59, 0.205]], [0.2, 1, 0], 0.025),
   );
   parts.buckle.push(straightBand([[0.004, 0.574, -0.03], [0.0, 0.574, 0.03]], [0.2, 1, 0], 0.045, 0.016));
   // Handle of the reserve parachute, on the right side.
-  parts.redWebbing.push(
+  parts.webbing.push(
     createBand(
       curveThrough([[0.06, 0.29, 0.226], [0.03, 0.262, 0.243], [-0.03, 0.258, 0.246], [-0.07, 0.29, 0.23]], 3),
       Array.from({ length: 10 }, () => [0, 0, 1]),
@@ -150,37 +136,92 @@ function createCarabiner(center) {
   return createWire(curveThrough(loop, 3), 0.0055, 6);
 }
 
+/** Three flat straps sewn together at the carabiner, each with its link to the lines at the top. */
 function addRisers(parts, side, carabiner) {
-  const bottom = add(carabiner, [0, 0.038, 0]);
+  const outward = [0, 0, side];
+  const bottom = add(carabiner, [0, 0.036, 0]);
+  const joint = add(bottom, [0.004, 0.075, 0.002 * side]);
+  parts.webbing.push(straightBand([bottom, joint], outward, 0.024, 0.013));
+  addStitching(parts, bottom, joint, outward, 0.0145);
   RISERS.forEach((riser, row) => {
     const top = onSide(riser, side);
-    const start = add(bottom, [0.008 - 0.008 * row, 0, 0.003 * (row - 1)]);
-    const split = add(mix(start, top, 0.22), [-0.01 + 0.004 * row, 0, 0]);
-    const material = row === 0 ? 'redWebbing' : 'webbing';
-    parts.webbing.push(straightBand([start, split, mix(split, top, 0.7)], [0, 0, side], 0.019));
-    parts[material].push(straightBand([mix(split, top, 0.7), mix(split, top, 0.98)], [0, 0, side], 0.02));
-    const ring = [
-      [0, -0.012],
-      [0.006, 0],
-      [0, 0.012],
-      [-0.006, 0],
-      [0, -0.012],
-    ].map(([x, y]) => add(top, [x, y, 0]));
-    parts.metal.push(createWire(ring, 0.002, 4));
+    const start = add(joint, [0.009 - 0.009 * row, -0.012, 0.0035 * (1 - row) * side]);
+    const end = subtract(top, [0, 0.026, 0]);
+    // The front riser is the one that the pilot must find first: it is often of another color.
+    parts[row === 0 ? 'redWebbing' : 'webbing'].push(straightBand([start, end], outward, 0.02, 0.0032));
+    // The strap goes around the link and is sewn back on itself.
+    const sewn = mix(end, start, 0.13);
+    parts[row === 0 ? 'redWebbing' : 'webbing'].push(straightBand([sewn, end], outward, 0.02, 0.0075));
+    addStitching(parts, sewn, end, outward, 0.009);
+    parts.metal.push(...createLink(top));
   });
+  addPulley(parts, side);
+  addSpeedSystem(parts, side, joint);
 }
 
-/** Loop of webbing that goes through the closed hand, up to the brake line. */
-function createBrakeHandle(side) {
-  const hand = hands[side];
-  const top = add(hand, [-0.012, 0.085, 0]);
-  const at = (x, y, z) => add(hand, onSide([x, y, z], side));
-  const loop = [top, at(0.012, 0.05, 0.05), at(0.022, 0.012, 0.052), at(0.026, 0.01, 0), at(0.018, 0.012, -0.05), at(0.006, 0.05, -0.048), top];
-  const path = curveThrough(loop, 3);
-  return createBand(path, path.map((point) => normalize([point[0] - hand[0], point[1] - hand[1] - 0.035, point[2] - hand[2]])), 0.018, 0.005);
+/** Two short seams across a strap, on both of its sides. */
+function addStitching(parts, from, to, outward, thickness) {
+  for (const ratio of [0.2, 0.75]) {
+    const seam = [mix(from, to, ratio), mix(from, to, ratio + 0.09)];
+    parts.stitching.push(straightBand(seam, outward, 0.0155, thickness));
+  }
 }
 
-/** End of the brake lines, on top of the handles. */
-export const brakeStarts = Object.fromEntries(
-  [-1, 1].map((side) => [side, add(hands[side], [-0.012, 0.085, 0])]),
-);
+/** Small oval link of steel, closed by a nut on one side. */
+function createLink(top) {
+  const oval = Array.from({ length: 13 }, (_, step) => {
+    const angle = (2 * Math.PI * step) / 12;
+    return add(top, [0.0085 * Math.sin(angle), -0.014 + 0.018 * Math.cos(angle), 0]);
+  });
+  const nut = [add(top, [-0.0085, -0.02, 0]), add(top, [-0.0085, -0.008, 0])];
+  return [createWire(oval, 0.002, 6), createRod(nut, 0.0037, 6)];
+}
+
+/** Pulley of the brake, held by a short strap behind the last riser. */
+function addPulley(parts, side) {
+  const center = BRAKE_PULLEYS[side];
+  const riser = add(onSide(RISERS[2], side), [-0.009, -0.05, 0]);
+  parts.webbing.push(straightBand([riser, center], [0, 0, side], 0.009, 0.003));
+  parts.metal.push(createWheel(center, 0.0105, 0.0045));
+  parts.buckle.push(createWheel(center, 0.007, 0.0065));
+}
+
+/** Pulleys and cord of the speed bar, along the front riser. */
+function addSpeedSystem(parts, side, joint) {
+  const front = onSide(RISERS[0], side);
+  const high = add(mix(joint, front, 0.55), [0.019, 0, 0]);
+  const low = add(joint, [0.028, 0.035, 0]);
+  const hook = add(joint, [0.03, -0.075, 0.004 * side]);
+  parts.metal.push(createWheel(high, 0.0085, 0.004), createWheel(low, 0.0085, 0.004));
+  parts.cord.push(
+    createWire([add(high, [0.007, 0, 0]), add(low, [0.007, 0, 0])], 0.0014, 5),
+    createWire([add(high, [-0.007, 0, 0]), add(low, [-0.006, 0, 0])], 0.0014, 5),
+    createWire([add(high, [0.007, 0, 0.002]), hook], 0.0014, 5),
+  );
+  parts.buckle.push(createRod([hook, add(hook, [0, -0.022, 0])], 0.0048, 6));
+}
+
+const createWheel = (center, radius, halfWidth) =>
+  createRod([subtract(center, [0, 0, halfWidth]), add(center, [0, 0, halfWidth])], radius, 10);
+
+/** Handle of a brake: a padded bar in the closed hand, and two straps up to the brake line. */
+function addBrakeHandle(parts, side) {
+  const at = aroundHand[side];
+  const [top, start] = [at(0, 0.118, 0.004), brakeStarts[side]];
+  parts.grip.push(createRod([at(-0.058, 0, 0), at(0.058, 0, 0)], 0.0125, 10));
+  for (const end of [-1, 1]) {
+    const path = curveThrough(
+      [at(0.051 * end, -0.006, 0), at(0.053 * end, 0.03, 0.002), at(0.036 * end, 0.075, 0.004), top],
+      4,
+    );
+    const outward = subtract(at(end, 0.45, 0), at(0, 0, 0));
+    parts.webbing.push(createBand(path, path.map(() => normalize(outward)), 0.017, 0.0035));
+  }
+  // The straps are sewn together under the knot of the line.
+  const facing = normalize(subtract(at(0, 0, 1), at(0, 0, 0)));
+  parts.webbing.push(createBand([at(0, 0.106, 0.004), at(0, 0.13, 0.004)], [facing, facing], 0.013, 0.017));
+  parts.cord.push(createRod([at(0, 0.13, 0.004), start], 0.004, 6), createWire([start, BRAKE_PULLEYS[side]], 0.0016, 5));
+}
+
+/** Knots of the brake lines, above the handles. */
+const brakeStarts = Object.fromEntries([-1, 1].map((side) => [side, aroundHand[side](0, 0.142, 0.004)]));

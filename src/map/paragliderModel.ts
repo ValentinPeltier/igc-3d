@@ -36,10 +36,7 @@ export async function loadParagliderModel(
   };
 }
 
-/**
- * Returns a copy of the model in the given colors. The trousers share the material of the jacket, and
- * the stripes of the harness that of the sail: their vertices hold a darker shade.
- */
+/** Returns a copy of the model in the given colors. */
 export function paintModel(model: Gltf, colors: ParagliderColors): Gltf {
   const colorOf: Record<string, string> = {
     sailMaterial: colors.sailColor,
