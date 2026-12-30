@@ -1,3 +1,4 @@
+import { LOADER_FADE_MS } from '../config';
 import { formatPercent, t } from '../i18n';
 import { createLoadingProgress, type LoadingStep } from '../loadingProgress';
 import { createElement } from './dom';
@@ -5,6 +6,7 @@ import { createElement } from './dom';
 export interface Loader {
   /** Moves the bar: the step is done up to this share, from 0 to 1. */
   report: (step: LoadingStep, share: number) => void;
+  /** Fades into the site, then takes the loader away. */
   remove: () => void;
 }
 
@@ -30,6 +32,11 @@ export function createLoader(parent: HTMLElement): Loader {
   parent.append(element);
   return {
     report: (step, share) => show(progress(step, share)),
-    remove: () => element.remove(),
+    remove() {
+      // The site answers from the start of the fade.
+      element.style.pointerEvents = 'none';
+      const fade = element.animate({ opacity: [1, 0] }, { duration: LOADER_FADE_MS, easing: 'ease-in-out', fill: 'forwards' });
+      fade.onfinish = () => element.remove();
+    },
   };
 }
