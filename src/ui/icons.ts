@@ -9,9 +9,7 @@ const ICON_PATHS = {
   recording:
     'M4 4h6v2H6v4H4z M14 4h6v6h-2V6h-4z M4 14h2v4h4v2H4z M18 14h2v6h-6v-2h4z',
   settings: `${gearOutline()} M12 8.8a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4z`,
-  otherFile:
-    'M5 2.5h9l5 5v14H5z M7 4.5v15h10V9.5h-5v-5z M14 5.3v2.2h2.2z ' +
-    'M8.5 12h7v1.7h-7z M8.5 15.3h7V17h-7z',
+  otherFile: 'M2.5 5h7l2 2.5h10V19h-19z M4.5 9.5V17h15V9.5z',
   chevron: 'M5 8.5l1.5-1.5L12 12.5 17.5 7 19 8.5l-7 7z',
   info: 'M3 4h18v16H3z M5 11v7h14v-7z',
   places: 'M2.5 20L9 7l4 8 2-3.5L21.5 20z M16.5 2.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',

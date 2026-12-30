@@ -10,6 +10,7 @@
   --alert: #b91c1c;
   --caution: #c2410c;
   --touch: 44px;
+  --profile-height: 56px;
   --credits-height: 34px;
   --safe-bottom: env(safe-area-inset-bottom);
   --safe-left: env(safe-area-inset-left);
@@ -379,7 +380,7 @@ input {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: var(--touch);
+  height: var(--profile-height);
   margin: 0 8px;
 }
 
@@ -413,7 +414,7 @@ input {
 
 .seek-slider::-webkit-slider-thumb {
   width: var(--thumb);
-  height: var(--touch);
+  height: var(--profile-height);
   appearance: none;
   border-radius: 2px;
   background: var(--wing);
@@ -422,7 +423,7 @@ input {
 
 .seek-slider::-moz-range-thumb {
   width: var(--thumb);
-  height: var(--touch);
+  height: var(--profile-height);
   border: 0;
   border-radius: 2px;
   background: var(--wing);
@@ -816,6 +817,10 @@ input {
   font-size: 14px;
 }
 
+.settings-soon {
+  color: var(--text-quiet);
+}
+
 .about-link {
   color: inherit;
   white-space: nowrap;
@@ -962,7 +967,7 @@ input {
     width: 34px;
   }
 
-  /* The pages have their own line, to leave the first one to the flight. */
+  /* The file and the pages have their own line, to leave the first one to the flight. */
   .control-pages {
     flex-basis: 100%;
     justify-content: flex-end;

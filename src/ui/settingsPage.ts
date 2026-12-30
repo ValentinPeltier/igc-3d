@@ -1,4 +1,4 @@
-import { MANUAL_OFFSET_MAX_M, MANUAL_OFFSET_MIN_M } from '../config';
+import { MANUAL_OFFSET_MAX_M, MANUAL_OFFSET_MIN_M, SHOWS_CLOUDS } from '../config';
 import { formatNumber, getLanguage, type Language, LANGUAGES, t } from '../i18n';
 import type { ParagliderColors } from '../map/paragliderModel';
 import { TRACK_MODES } from '../map/track';
@@ -60,7 +60,7 @@ export function createSettingsPage(
     createColorField(store, 'clothesColor', t('settings.clothesColor')),
   ];
   const sky = [
-    createWeatherField(store),
+    SHOWS_CLOUDS ? createWeatherField(store) : createComingWeatherField(),
     createSwitchField(
       store,
       'usesFlightTime',
@@ -224,6 +224,16 @@ function createTrackModeField(store: SettingsStore): Field {
     (trackMode) => store.update({ trackMode }),
   );
   return { element, refresh: () => select(store.get().trackMode) };
+}
+
+/** The line of a feature that is not ready yet. */
+function createComingWeatherField(): Field {
+  const element = createElement('div', 'settings-field');
+  element.append(
+    createElement('span', 'settings-field-text', t('settings.clouds')),
+    createElement('span', 'settings-soon', t('settings.comingSoon')),
+  );
+  return { element, refresh: () => undefined };
 }
 
 function createWeatherField(store: SettingsStore): Field {

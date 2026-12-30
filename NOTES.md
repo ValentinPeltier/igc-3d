@@ -249,3 +249,8 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - The invented flight is called "démo" / "demo" everywhere, offered as a link under the file button.
 - The dev server has no hot reload (`ws: false`): on Android, Vite reloaded the page on each return to
   Firefox.
+
+## Clouds turned off
+
+At the request of the owner, the clouds are off until they look right (`SHOWS_CLOUDS`). The code stays, the
+settings say "coming soon", and no weather is loaded.

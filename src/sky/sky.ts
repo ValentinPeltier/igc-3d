@@ -16,6 +16,7 @@ import {
   EXAMPLE_WEATHER,
   IMPOSED_WEATHERS,
   NIGHT_LIGHT_INTENSITY,
+  SHOWS_CLOUDS,
   SUN_LIGHT_INTENSITY,
   WEATHER_CREDIT,
   WELCOME_LIGHT_TIME,
@@ -39,7 +40,7 @@ interface SkyFlight {
 
 /** Sun, light and clouds of the place, day and hour of the flight. */
 export class Sky {
-  private readonly clouds: Clouds;
+  private readonly clouds: Clouds | null;
   private readonly credit = new Credit(WEATHER_CREDIT, true);
   private readonly light = new DirectionalLight({ direction: Cartesian3.UNIT_X });
   private readonly lightTime = JulianDate.fromDate(new Date(WELCOME_LIGHT_TIME));
@@ -51,7 +52,7 @@ export class Sky {
     private readonly settings: SettingsStore,
     private readonly onLoadError: () => void,
   ) {
-    this.clouds = new Clouds(viewer);
+    this.clouds = SHOWS_CLOUDS ? new Clouds(viewer) : null;
     const { scene } = viewer;
     scene.light = this.light;
     // The glare of the sun costs a pass over the whole screen, and the sun keeps its halo without it.
@@ -74,7 +75,7 @@ export class Sky {
   setFlight(flight: Flight, offsetM: number, isExample: boolean): void {
     this.current = { flight, offsetM, isExample, samples: null, isRequested: false };
     const { latitude } = flight.points[0]!;
-    this.clouds.setDay(Math.floor(flight.startMs / 86_400_000), latitude);
+    this.clouds?.setDay(Math.floor(flight.startMs / 86_400_000), latitude);
     this.refreshWeather();
   }
 
@@ -82,7 +83,7 @@ export class Sky {
   private refreshWeather(): void {
     const { current } = this;
     const { creditDisplay } = this.viewer;
-    const showsReal = this.settings.get().weather === 'real';
+    const showsReal = SHOWS_CLOUDS && this.settings.get().weather === 'real';
     if (showsReal && current?.samples) {
       creditDisplay.addStaticCredit(this.credit);
     } else {
@@ -127,11 +128,11 @@ export class Sky {
     const sunHeight = CesiumMath.toDegrees(Math.asin(Cartesian3.dot(this.sunDirection, up)));
     const lighting = computeLighting(sunHeight, weather);
     this.applyLight(lighting, up);
-    this.clouds.update(weather, lighting, this.sunDirection);
+    this.clouds?.update(weather, lighting, this.sunDirection);
   }
 
   private findWeather(settings: Readonly<Settings>, timeMs: number): Weather | null {
-    if (!this.current) {
+    if (!SHOWS_CLOUDS || !this.current) {
       return null;
     }
     if (settings.weather !== 'real') {

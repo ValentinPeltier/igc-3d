@@ -47,6 +47,7 @@ export function createControlBar(
 
   const pages = createElement('div', 'control-pages');
   pages.append(
+    createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
     createIconButton('settings', t('controls.settings'), actions.openSettings),
     createIconButton('about', t('controls.about'), actions.openAbout),
   );
@@ -61,7 +62,6 @@ export function createControlBar(
     createToggleButton('places', false, actions.showPlaces),
     createToggleButton('info', true, actions.showInfo),
     createIconButton('recording', t('controls.recordingMode'), actions.startRecordingMode),
-    createWideButton('otherFile', t('controls.otherFile'), actions.openFilePicker),
     pages,
   );
   parent.append(bar);

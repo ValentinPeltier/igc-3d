@@ -257,6 +257,9 @@ export const PLACE_COLORS = {
   lake: '#bae6fd',
 } as const;
 
+/** Off until the clouds look right. Nothing about the weather is then loaded or shown. */
+export const SHOWS_CLOUDS: boolean = false;
+
 /** Weather of the past. Free without a key, below 10,000 requests a day: one is sent for each flight. */
 export const WEATHER_URL = 'https://historical-forecast-api.open-meteo.com/v1/forecast';
 /** Less detailed, for the flights before the first year of the other one. */
@@ -304,3 +307,6 @@ export const WELCOME_LIGHT_TIME = Date.UTC(2026, 5, 21, 15);
 /** Light on the paraglider, by day and by night. */
 export const SUN_LIGHT_INTENSITY = 2;
 export const NIGHT_LIGHT_INTENSITY = 1;
+
+/** Where the code is, for those who want to take part. */
+export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';

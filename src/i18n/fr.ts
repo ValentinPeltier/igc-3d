@@ -62,6 +62,8 @@ export const fr = {
     },
     sky: 'Ciel',
     weather: 'Météo',
+    clouds: 'Nuages',
+    comingSoon: 'Bientôt disponible',
     weatherChoices: {
       real: 'Réelle',
       clear: 'Dégagé',
@@ -126,6 +128,9 @@ export const fr = {
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     privacy:
       'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
+      'des endroits que vous regardez.',
+    privacyWithWeather:
+      'Votre fichier reste sur votre appareil. Le site demande seulement les images et les noms ' +
       'des endroits que vous regardez, et la météo du jour du vol, à 10 km près.',
     countries: 'La carte selon le pays',
     scale: 'Le même carré de 30 m au sol, avec une voile de 10 m.',
@@ -185,6 +190,11 @@ export const fr = {
     imageDecoding: 'Lecture du relief',
     ownWork: 'Parapente et vol de démo',
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
+    contribute: 'Participer',
+    contributeText:
+      'Le code du site est public. Proposez une idée ou signalez un défaut avec une issue, ou ' +
+      'envoyez une pull request.',
+    repository: 'Voir le projet sur GitHub',
     licence: 'Licence :',
     openData: 'données publiques ouvertes',
   },

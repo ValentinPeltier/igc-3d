@@ -1,3 +1,4 @@
+import { REPOSITORY_URL, SHOWS_CLOUDS } from '../config';
 import { type MessageKey, t } from '../i18n';
 import { createElement } from './dom';
 import { createGroundSample } from './groundSample';
@@ -26,15 +27,22 @@ export function createAboutPage(parent: HTMLElement): () => void {
   const introduction = createElement('div', 'about-introduction');
   introduction.append(
     createElement('p', 'about-purpose', t('about.purpose')),
-    createElement('p', 'about-text', t('about.privacy')),
+    createElement('p', 'about-text', t(SHOWS_CLOUDS ? 'about.privacyWithWeather' : 'about.privacy')),
   );
   content.append(
     introduction,
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
     createSection(t('about.credits'), [listCredits()]),
+    createSection(t('about.contribute'), [describeContribution()]),
   );
   return () => dialog.showModal();
+}
+
+function describeContribution(): HTMLElement {
+  const text = createElement('p', 'about-text', `${t('about.contributeText')} `);
+  text.append(createLink({ text: t('about.repository'), url: REPOSITORY_URL }));
+  return text;
 }
 
 function describeCountries(): HTMLElement[] {
@@ -74,7 +82,7 @@ function describeLimits(): HTMLElement {
     ['about.time', 'about.timeLimit'],
     ['about.landscape', 'about.landscapeLimit'],
     ['about.light', 'about.lightLimit'],
-    ['about.weather', 'about.weatherLimit'],
+    ...(SHOWS_CLOUDS ? [['about.weather', 'about.weatherLimit'] as [MessageKey, MessageKey]] : []),
     ['about.places', 'about.placesLimit'],
     ['about.availability', 'about.availabilityLimit'],
   ];
@@ -136,7 +144,7 @@ function listCredits(): HTMLElement {
       ],
       licences: [{ text: 'ODbL', url: 'https://opendatacommons.org/licenses/odbl/' }],
     },
-    WEATHER_CREDIT,
+    ...(SHOWS_CLOUDS ? [WEATHER_CREDIT] : []),
     {
       subject: 'about.globe',
       sources: [{ text: 'CesiumJS', url: 'https://cesium.com/platform/cesiumjs/' }],

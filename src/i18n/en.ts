@@ -61,6 +61,8 @@ export const en: Translation = {
     },
     sky: 'Sky',
     weather: 'Weather',
+    clouds: 'Clouds',
+    comingSoon: 'Coming soon',
     weatherChoices: {
       real: 'Real',
       clear: 'Clear',
@@ -124,6 +126,9 @@ export const en: Translation = {
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     privacy:
+      'Your file stays on your device. The site only asks for the images and the names of the ' +
+      'places you look at.',
+    privacyWithWeather:
       'Your file stays on your device. The site only asks for the images and names of the places ' +
       'you look at, and for the weather on the day of the flight, within 10 km.',
     countries: 'The map in each country',
@@ -184,6 +189,11 @@ export const en: Translation = {
     imageDecoding: 'Terrain decoding',
     ownWork: 'Paraglider and demo flight',
     ownWorkNote: 'Made for this site. The demo flight is invented.',
+    contribute: 'Take part',
+    contributeText:
+      'The code of the site is public. Suggest an idea or report a problem with an issue, or send a ' +
+      'pull request.',
+    repository: 'See the project on GitHub',
     licence: 'Licence:',
     openData: 'open government data',
   },
