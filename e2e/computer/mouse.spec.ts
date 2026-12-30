@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { boxOf, choose, control, expect, openFlight, repeatUntil, seek, test, waitForRest } from '../support/app';
-import { distanceBetween, readCamera, waitForMap } from '../support/viewer';
+import { distanceBetween, gapBetween, readCamera, waitForMap } from '../support/viewer';
 
 /** Height of the ground in the tests. */
 const GROUND_M = 467;
@@ -18,7 +18,7 @@ test('a drag turns the camera around the paraglider, and never tilts the horizon
   const distance = await waitForRest(async () => (await readCamera(page)).distanceM);
   const { headingDeg } = await readCamera(page);
   await drag(page, 200, 0);
-  await expect.poll(async () => Math.abs((await readCamera(page)).headingDeg - headingDeg)).toBeGreaterThan(10);
+  await expect.poll(async () => gapBetween((await readCamera(page)).headingDeg, headingDeg)).toBeGreaterThan(10);
   await page.keyboard.down('Shift');
   await drag(page, 200, 60);
   await page.keyboard.up('Shift');
@@ -54,7 +54,7 @@ test('Ctrl, Cmd, Shift and the button of the wheel move the free camera, without
     await expect.poll(async () => distanceBetween(before, await readCamera(page))).toBeGreaterThan(10);
     await waitForRest(async () => (await readCamera(page)).x);
     // Moving over the globe changes the heading by a hair; turning changes it by tens of degrees.
-    expect(Math.abs((await readCamera(page)).headingDeg - before.headingDeg)).toBeLessThan(2);
+    expect(gapBetween((await readCamera(page)).headingDeg, before.headingDeg)).toBeLessThan(2);
   }
 });
 

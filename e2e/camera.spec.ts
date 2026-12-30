@@ -11,7 +11,7 @@ import {
   turnWheel,
   waitForRest,
 } from './support/app';
-import { readCamera } from './support/viewer';
+import { gapBetween, readCamera } from './support/viewer';
 
 const FOLLOW = 'Suivre le parapente';
 const PILOT = 'Vue du pilote';
@@ -23,9 +23,6 @@ const RECENTER = 'Recentrer sur le parapente';
 const readDistance = async (page: Page) => (await readCamera(page)).distanceM;
 const readFieldOfView = async (page: Page) => (await readCamera(page)).fieldOfViewDeg;
 const readOffCenter = async (page: Page) => (await readCamera(page)).offCenterDeg;
-
-/** Difference between two angles, from 0 to 180. */
-const gapBetween = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 
 /** Expects the camera to be as far from the paraglider as before, within a few percents. */
 const expectDistance = (page: Page, distance: number) =>

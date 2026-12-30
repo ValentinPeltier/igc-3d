@@ -94,6 +94,9 @@ export function readCamera(page: Page): Promise<CameraState> {
   });
 }
 
+/** Difference between two angles in degrees, from 0 to 180: a heading of 0 may read 359.999. */
+export const gapBetween = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
 /** Metres between two places of the camera. */
 export const distanceBetween = (a: CameraState, b: CameraState) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
