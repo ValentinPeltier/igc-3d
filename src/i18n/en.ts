@@ -109,6 +109,8 @@ export const en: Translation = {
     stopAtLandingHelp: 'Removes the walking and waiting on the ground after the flight.',
     off: 'None',
     reset: 'Default values',
+    resetQuestion: 'Go back to the default values? Your current settings will be lost.',
+    resetConfirm: 'Reset',
   },
   flightInfo: {
     altitude: 'Altitude',

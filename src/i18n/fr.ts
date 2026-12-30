@@ -110,6 +110,8 @@ export const fr = {
     stopAtLandingHelp: 'Retire la marche et l’attente au sol après le vol.',
     off: 'Aucun',
     reset: 'Valeurs par défaut',
+    resetQuestion: 'Revenir aux valeurs par défaut ? Vos réglages actuels seront perdus.',
+    resetConfirm: 'Réinitialiser',
   },
   flightInfo: {
     altitude: 'Altitude',

@@ -1071,7 +1071,7 @@ input {
   width: 7em;
 }
 
-.photo-popup {
+.popup {
   box-sizing: border-box;
   width: min(560px, 100vw - 24px);
   max-height: calc(100dvh - 24px);
@@ -1083,15 +1083,15 @@ input {
   text-align: center;
 }
 
-.photo-popup::backdrop {
+.popup::backdrop {
   background: rgba(0, 0, 0, 0.7);
 }
 
-.photo-popup > * + * {
+.popup > * + * {
   margin-top: 12px;
 }
 
-.photo-hint {
+.popup-text {
   margin: 0;
 }
 
@@ -1111,7 +1111,7 @@ input {
   justify-content: center;
 }
 
-.photo-actions {
+.popup-actions {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1126,7 +1126,7 @@ input {
   border-radius: 50%;
 }
 
-.photo-action {
+.popup-action {
   min-height: var(--touch);
   padding: 0 20px;
   border: 1px solid var(--text-quiet);
@@ -1137,7 +1137,7 @@ input {
   cursor: pointer;
 }
 
-.photo-select {
+.popup-confirm {
   border-color: var(--wing);
   background: var(--wing);
   color: #000;

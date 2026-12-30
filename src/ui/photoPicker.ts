@@ -2,6 +2,7 @@ import { PHOTO_MAX_SIZE_PX, PHOTO_SAMPLE_RADIUS_PX } from '../config';
 import { t } from '../i18n';
 import { createButton, createElement, setLabel } from './dom';
 import { averageColor, findDominantColors } from './dominantColors';
+import { addConfirmation, createPopup, showPopup } from './popup';
 
 /**
  * Creates a button that takes a color from a photo. A popup shows the photo and its main colors: the
@@ -30,32 +31,21 @@ export function createPhotoPicker(onPick: (hex: string) => void): HTMLElement {
 
 /** `canvas` is null when the photo cannot be read. */
 function openPopup(canvas: HTMLCanvasElement | null, onPick: (hex: string) => void): void {
-  const dialog = createElement('dialog', 'photo-popup');
-  dialog.setAttribute('aria-label', t('settings.photo'));
-  const cancel = createButton('photo-action', t('common.cancel'), () => dialog.close());
-  const actions = createElement('div', 'photo-actions');
-  actions.append(cancel);
+  const popup = createPopup(t('settings.photo'));
   if (canvas) {
     const preview = createElement('div', 'photo-preview');
-    const select = createButton('photo-action photo-select', t('common.select'), () => {
-      onPick(preview.dataset.color!);
-      dialog.close();
-    });
     const show = (hex: string): void => {
       preview.dataset.color = hex;
       preview.style.background = hex;
       setLabel(preview, t('settings.photoPreview', { color: hex }));
     };
-    actions.prepend(preview);
-    actions.append(select);
-    dialog.append(...showPhoto(canvas, show));
+    popup.dialog.append(...showPhoto(canvas, show));
+    popup.actions.prepend(preview);
+    addConfirmation(popup, t('common.select'), () => onPick(preview.dataset.color!));
   } else {
-    dialog.append(createElement('p', 'photo-hint', t('settings.photoUnreadable')));
+    popup.dialog.append(createElement('p', 'popup-text', t('settings.photoUnreadable')));
   }
-  dialog.append(actions);
-  dialog.addEventListener('close', () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
+  showPopup(popup);
 }
 
 /** Draws the photo at a reduced size, which is enough to choose a color. */
@@ -81,7 +71,7 @@ function showPhoto(canvas: HTMLCanvasElement, onPick: (hex: string) => void): HT
   }
   setLabel(canvas, t('settings.photoHint'));
   canvas.addEventListener('click', (event) => onPick(readColorAt(canvas, event)));
-  return [createElement('p', 'photo-hint', t('settings.photoHint')), canvas, swatches];
+  return [createElement('p', 'popup-text', t('settings.photoHint')), canvas, swatches];
 }
 
 function createSwatch(hex: string, onPick: (hex: string) => void): HTMLElement {

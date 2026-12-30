@@ -11,6 +11,7 @@ import type { Settings, SettingsStore } from '../settings';
 import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
 import { createButton, createElement, withUnit } from './dom';
+import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage, createSection } from './page';
 
 const OFFSET_STEP_M = 5;
@@ -160,7 +161,7 @@ export function createSettingsPage(
 
   const buttons = createElement('div', 'settings-buttons');
   buttons.append(
-    createButton('settings-button', t('settings.reset'), () => store.reset()),
+    createButton('settings-button', t('settings.reset'), () => confirmReset(store)),
   );
   content.append(
     language,
@@ -190,6 +191,14 @@ export function createSettingsPage(
 }
 
 /** Creates a line with its label on the left and its control on the right. */
+/** Asks before the choices of the user are lost. */
+function confirmReset(store: SettingsStore): void {
+  const popup = createPopup(t('settings.reset'));
+  popup.dialog.append(createElement('p', 'popup-text', t('settings.resetQuestion')));
+  addConfirmation(popup, t('settings.resetConfirm'), () => store.reset());
+  showPopup(popup);
+}
+
 function createField(label: string, control: HTMLElement, help = ''): HTMLElement {
   const field = createElement('label', 'settings-field');
   const text = createElement('span', 'settings-field-text', label);
