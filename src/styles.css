@@ -1090,10 +1090,6 @@ input {
   margin-top: 12px;
 }
 
-.photo-close {
-  margin-left: auto;
-}
-
 .photo-hint {
   margin: 0;
 }
@@ -1112,6 +1108,38 @@ input {
   display: flex;
   gap: 12px;
   justify-content: center;
+}
+
+.photo-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.photo-preview {
+  width: var(--touch);
+  height: var(--touch);
+  margin-right: auto;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.photo-action {
+  min-height: var(--touch);
+  padding: 0 20px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 22px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-select {
+  border-color: var(--wing);
+  background: var(--wing);
+  color: #000;
 }
 
 .photo-color {

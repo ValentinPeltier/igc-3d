@@ -68,6 +68,7 @@ export const en: Translation = {
     hue: 'Hue',
     colorCode: 'Color code',
     photo: 'Take the color from a photo',
+    photoPreview: 'Chosen color: {color}',
     photoHint: 'Touch the photo where you want, or choose one of the suggested colors.',
     photoUnreadable: 'This image cannot be read. Try a JPEG or PNG photo.',
     track: 'Track',
@@ -218,6 +219,8 @@ export const en: Translation = {
     openData: 'open government data',
   },
   common: {
+    cancel: 'Cancel',
+    select: 'Select',
     close: 'Close',
   },
   errors: {

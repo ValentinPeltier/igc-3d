@@ -2,11 +2,11 @@ import { PHOTO_MAX_SIZE_PX, PHOTO_SAMPLE_RADIUS_PX } from '../config';
 import { t } from '../i18n';
 import { createButton, createElement, setLabel } from './dom';
 import { averageColor, findDominantColors } from './dominantColors';
-import { createIcon } from './icons';
 
 /**
  * Creates a button that takes a color from a photo. A popup shows the photo and its main colors: the
- * user chooses one of them, or touches the photo, and the popup closes. The photo stays in the browser.
+ * user chooses one of them, or touches the photo, checks the preview and selects it or cancels. The
+ * photo stays in the browser.
  */
 export function createPhotoPicker(onPick: (hex: string) => void): HTMLElement {
   const element = createElement('div', 'photo');
@@ -32,16 +32,27 @@ export function createPhotoPicker(onPick: (hex: string) => void): HTMLElement {
 function openPopup(canvas: HTMLCanvasElement | null, onPick: (hex: string) => void): void {
   const dialog = createElement('dialog', 'photo-popup');
   dialog.setAttribute('aria-label', t('settings.photo'));
-  const close = createButton('control-button photo-close', '', () => dialog.close());
-  close.append(createIcon('close'));
-  setLabel(close, t('common.close'));
-  const content = canvas
-    ? showPhoto(canvas, (hex) => {
-        onPick(hex);
-        dialog.close();
-      })
-    : [createElement('p', 'photo-hint', t('settings.photoUnreadable'))];
-  dialog.append(close, ...content);
+  const cancel = createButton('photo-action', t('common.cancel'), () => dialog.close());
+  const actions = createElement('div', 'photo-actions');
+  actions.append(cancel);
+  if (canvas) {
+    const preview = createElement('div', 'photo-preview');
+    const select = createButton('photo-action photo-select', t('common.select'), () => {
+      onPick(preview.dataset.color!);
+      dialog.close();
+    });
+    const show = (hex: string): void => {
+      preview.dataset.color = hex;
+      preview.style.background = hex;
+      setLabel(preview, t('settings.photoPreview', { color: hex }));
+    };
+    actions.prepend(preview);
+    actions.append(select);
+    dialog.append(...showPhoto(canvas, show));
+  } else {
+    dialog.append(createElement('p', 'photo-hint', t('settings.photoUnreadable')));
+  }
+  dialog.append(actions);
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
   dialog.showModal();
@@ -61,8 +72,13 @@ async function drawPhoto(file: File): Promise<HTMLCanvasElement> {
 
 function showPhoto(canvas: HTMLCanvasElement, onPick: (hex: string) => void): HTMLElement[] {
   const image = getContext(canvas).getImageData(0, 0, canvas.width, canvas.height);
+  const colors = findDominantColors(image);
   const swatches = createElement('div', 'photo-colors');
-  swatches.append(...findDominantColors(image).map((hex) => createSwatch(hex, onPick)));
+  swatches.append(...colors.map((hex) => createSwatch(hex, onPick)));
+  // The main color is proposed: it only has to be confirmed.
+  if (colors[0]) {
+    onPick(colors[0]);
+  }
   setLabel(canvas, t('settings.photoHint'));
   canvas.addEventListener('click', (event) => onPick(readColorAt(canvas, event)));
   return [createElement('p', 'photo-hint', t('settings.photoHint')), canvas, swatches];

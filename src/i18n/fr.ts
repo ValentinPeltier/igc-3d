@@ -69,6 +69,7 @@ export const fr = {
     hue: 'Teinte',
     colorCode: 'Code couleur',
     photo: 'Prendre la couleur d’une photo',
+    photoPreview: 'Couleur choisie : {color}',
     photoHint: 'Touchez la photo à l’endroit voulu, ou choisissez une des couleurs proposées.',
     photoUnreadable: 'Cette image est illisible. Essayez avec une photo JPEG ou PNG.',
     track: 'Trace',
@@ -219,6 +220,8 @@ export const fr = {
     openData: 'données publiques ouvertes',
   },
   common: {
+    cancel: 'Annuler',
+    select: 'Sélectionner',
     close: 'Fermer',
   },
   errors: {
