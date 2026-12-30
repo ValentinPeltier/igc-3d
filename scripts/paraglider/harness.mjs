@@ -75,6 +75,20 @@ export const harness = carve(
 
 const clothes = union(jacket, trousers, harness);
 
+/** Height of the top of the reinforced fabric, which covers the bottom and rises at the back. */
+const reinforcedHeight = (x) => 0.165 + 0.12 * smoothStep(-0.2, -0.5, x);
+/** Negative on the reinforced fabric, which goes a little under its seam. */
+export const reinforcement = ([x, y]) => y - reinforcedHeight(x) - 0.007;
+
+/** Moves a point close to the harness onto its surface. */
+function placeOnHarness(near) {
+  let point = near;
+  for (let step = 0; step < 4; step += 1) {
+    point = add(point, scale(normalize(gradient(harness, point, 0.012)), -harness(point)));
+  }
+  return point;
+}
+
 /** Lays a band on a surface along a curve through a few points. */
 function layBand(points, width, surface = clothes, thickness = 0.004) {
   const path = curveThrough(points, 4);
@@ -111,6 +125,7 @@ export function createStraps() {
     addBrakeHandle(parts, side);
   }
   addSpeedBar(parts);
+  addHarnessDetails(parts);
   addChestStrap(parts);
   addSternumStrap(parts);
   // Handle of the reserve parachute, on the right side: red, to find it at once.
@@ -304,10 +319,84 @@ function addSpeedSystem(parts, side, joint) {
   );
 }
 
+/** Band sewn on the harness through a few points, each moved onto its surface. */
+function sewOnHarness(points, width, thickness) {
+  const path = curveThrough(points.map(placeOnHarness), 3).map(placeOnHarness);
+  const outward = path.map((point) => normalize(gradient(harness, point, 0.012)));
+  return createBand(path, outward, width, thickness);
+}
+
+/** Seams, pockets and small straps of the harness, all black to go with any color. */
+function addHarnessDetails(parts) {
+  const { webbing, buckle } = parts;
+  // Edge of the reinforced fabric, all around.
+  const half = [[0.13, 0.21], [0.03, 0.22], [-0.1, 0.222], [-0.24, 0.222], [-0.38, 0.215], [-0.465, 0.17], [-0.49, 0.08]];
+  const edge = [
+    ...half.map(([x, z]) => [x, reinforcedHeight(x), z]),
+    ...half.toReversed().map(([x, z]) => [x, reinforcedHeight(x), -z]),
+  ];
+  webbing.push(sewOnHarness(edge, 0.009, 0.006));
+  for (const side of [-1, 1]) {
+    const at = (x, y, z) => onSide([x, y, z], side);
+    // Seam between the back and the side, up to the shoulder.
+    webbing.push(
+      sewOnHarness(
+        [
+          at(-0.47, 0.28, 0.17),
+          at(-0.48, 0.42, 0.17),
+          at(-0.47, 0.58, 0.15),
+          at(-0.42, 0.74, 0.13),
+        ],
+        0.007,
+        0.005,
+      ),
+    );
+    // Pocket on the side, closed by a zip.
+    webbing.push(
+      sewOnHarness(
+        [
+          at(-0.38, 0.5, 0.21),
+          at(-0.3, 0.47, 0.21),
+          at(-0.2, 0.43, 0.215),
+          at(-0.12, 0.39, 0.22),
+        ],
+        0.012,
+        0.005,
+      ),
+    );
+    buckle.push(sewOnHarness([at(-0.38, 0.5, 0.21), at(-0.395, 0.465, 0.21)], 0.009, 0.008));
+    // Strap that tightens the side.
+    webbing.push(
+      sewOnHarness(
+        [
+          at(-0.46, 0.37, 0.18),
+          at(-0.435, 0.364, 0.198),
+          at(-0.4, 0.355, 0.21),
+          at(-0.35, 0.343, 0.217),
+          at(-0.24, 0.32, 0.222),
+          at(-0.14, 0.3, 0.222),
+        ],
+        0.018,
+        0.006,
+      ),
+    );
+    buckle.push(sewOnHarness([at(-0.3, 0.333, 0.22), at(-0.265, 0.325, 0.22)], 0.028, 0.012));
+  }
+  // Large pocket on the back, closed by a zip in an arch.
+  webbing.push(
+    sewOnHarness(
+      [[-0.5, 0.4, -0.115], [-0.5, 0.54, -0.11], [-0.48, 0.65, -0.065], [-0.48, 0.675, 0], [-0.48, 0.65, 0.065], [-0.5, 0.54, 0.11], [-0.5, 0.4, 0.115]],
+      0.012,
+      0.005,
+    ),
+  );
+  buckle.push(sewOnHarness([[-0.5, 0.4, 0.115], [-0.5, 0.365, 0.115]], 0.009, 0.008));
+}
+
 /** Metal ring on the fabric of the harness, where a cord goes through. Returns its center. */
 function addEyelet(parts, near) {
-  const outward = normalize(gradient(harness, near, 0.012));
-  const center = add(near, scale(outward, -harness(near)));
+  const center = placeOnHarness(near);
+  const outward = normalize(gradient(harness, center, 0.012));
   parts.metal.push(createRod([add(center, scale(outward, -0.004)), add(center, scale(outward, 0.003))], 0.009, 10));
   parts.buckle.push(createRod([center, add(center, scale(outward, 0.0036))], 0.005, 8));
   return center;

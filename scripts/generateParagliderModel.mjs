@@ -2,7 +2,7 @@
 // Everything is drawn by code, from general proportions. Model axes: +X forward, +Y up, +Z right.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createGltf, toLinearColor } from './paraglider/gltf.mjs';
-import { createStraps, harness, RISERS } from './paraglider/harness.mjs';
+import { createStraps, harness, reinforcement, RISERS } from './paraglider/harness.mjs';
 import {
   boots,
   BRAKE_PULLEYS,
@@ -69,6 +69,7 @@ const MATERIALS = {
 };
 const MATTE_COLORS = {
   intake: '#111827',
+  reinforcement: '#14161A',
   webbing: '#17191E',
   redWebbing: '#C81E1E',
   buckle: '#23262B',
@@ -179,6 +180,7 @@ function createBody() {
 function createHarness() {
   const fabrics = build(harness, [[-0.56, -0.03, -0.35], [0.36, 0.9, 0.35]], 0.0115, {
     cover: union(jacket, trousers),
+    regions: [{ material: 'reinforcement', field: reinforcement }],
     material: 'harness',
   });
   const straps = createStraps().map((part) => ({ ...part, mesh: shadeHollows(part.mesh, scene) }));
