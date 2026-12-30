@@ -127,13 +127,13 @@ test('a setting without effect because of another one is off', async ({ page, pr
   await expect(settings.getByRole('slider', { name: /Écart maximal avec le GPS/ })).toBeDisabled();
 });
 
-test('the paraglider grows from its real size up to 20 times', async ({ page }) => {
+test('the paraglider grows from its real size up to 200 times', async ({ page }) => {
   await openDemo(page);
   const settings = await openSettings(page, 'Général');
   const slider = settings.getByRole('slider', { name: /Taille du parapente/ });
   const value = settings.getByRole('tabpanel').locator('output').first();
   await slider.press('End');
-  await expect(value).toHaveText('20×');
+  await expect(value).toHaveText('200×');
   await slider.press('Home');
   await expect(value).toHaveText('1×');
 });

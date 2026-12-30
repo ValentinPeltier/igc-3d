@@ -91,7 +91,7 @@ describe('SettingsStore', () => {
   it('drops the sizes of the paraglider that are no longer offered', () => {
     const readSize = (size: number) =>
       new SettingsStore(createStorage(`{"modelSize":${size}}`)).get().modelSize;
-    expect([readSize(50), readSize(100), readSize(500), readSize(5000)]).toEqual([2000, 100, 500, 2000]);
+    expect([readSize(50), readSize(100), readSize(20000), readSize(30000)]).toEqual([2000, 100, 20000, 2000]);
   });
 
   it('works when the browser blocks the storage', () => {
