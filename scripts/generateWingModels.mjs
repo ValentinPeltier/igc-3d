@@ -103,7 +103,7 @@ function createMaterials(colorway, parts) {
     wingIntake: { color: '#111827', roughness: 0.75 },
     matte: { roughness: 0.75 },
     speed: { roughness: 0.75 },
-    line: { color: '#6B7280', opacity: 0.8 },
+    line: { color: '#6B7280', opacity: 0.55 },
   };
 }
 
