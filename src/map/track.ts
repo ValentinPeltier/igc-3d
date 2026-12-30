@@ -1,5 +1,6 @@
 import {
   ArcType,
+  type BoundingSphere,
   Cartesian3,
   Color,
   GeometryInstance,
@@ -14,6 +15,8 @@ import { addElapsedSeconds, createTrackAppearance, createTrackMaterial } from '.
 import { varioColor } from './varioColors';
 
 const MIN_POINT_DISTANCE_M = 0.05;
+/** Cuts a position in two parts like Cesium does, for the graphics card. */
+const SPLIT_M = 65536;
 /** Longer than any flight. */
 const WHOLE_TRACK_S = 1e9;
 
@@ -58,6 +61,18 @@ export class Track {
   setPilotDirection(direction: Cartesian3 | null): void {
     this.pilotDirection = direction;
     this.refresh();
+  }
+
+  /** Hides the track in a sphere around the pilot, for it to end behind them. Null shows it all. */
+  setClearance(sphere: BoundingSphere | null): void {
+    const { uniforms } = this.material;
+    uniforms.clearance = sphere?.radius ?? 0;
+    if (sphere) {
+      const { x, y, z } = sphere.center;
+      const high = [x, y, z].map((value) => Math.trunc(value / SPLIT_M) * SPLIT_M);
+      uniforms.pilotHigh = Cartesian3.fromArray(high);
+      uniforms.pilotLow = Cartesian3.subtract(sphere.center, uniforms.pilotHigh, new Cartesian3());
+    }
   }
 
   /** Tells the track how far the paraglider has flown. */

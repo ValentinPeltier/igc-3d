@@ -67,6 +67,9 @@ export const en: Translation = {
     scaleModelHelp: 'The paraglider stays visible when the view moves away.',
     modelSize: 'Paraglider size',
     modelSizeHelp: 'It keeps its real size in the pilot view.',
+    lean: 'Natural movements',
+    leanHelp:
+      'The paraglider leans into the turns, and its nose goes up or down when the vertical speed changes a lot.',
     title: 'Settings',
     language: 'Language',
     appearance: 'Appearance',

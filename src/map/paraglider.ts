@@ -1,4 +1,5 @@
 import {
+  BoundingSphere,
   Cartesian2,
   Cartesian3,
   Color,
@@ -28,9 +29,11 @@ import {
   PARAGLIDER_FAR_MAX_SIZE,
   PARAGLIDER_MIN_PIXEL_SIZE,
   PARAGLIDER_RADIUS_M,
+  TRACK_CLEARANCE_M,
 } from '../config';
 import type { Flight } from '../igc/types';
-import { findDirections } from './flightDirection';
+import { findDirections, measureHeading } from './flightDirection';
+import { findTilts, type Tilt } from './tilt';
 
 /** Parts of the model that would block the view from the eyes of the pilot. */
 const HEAD_NODES = ['helmet', 'head'];
@@ -43,6 +46,8 @@ export interface ModelLook {
   /** Keeps it visible from far away, larger than it is. */
   scalesModel: boolean;
   modelSize: number; // percentage of the real size
+  /** Into the turns, and nose up or down when the vertical speed changes a lot. */
+  leans: boolean;
 }
 
 /** Addresses of the 3D model, and of its copy for far away. */
@@ -57,6 +62,7 @@ export class Paraglider {
   /** The same paraglider with few triangles. The camera and the direction only use the first one. */
   private farEntity: Entity | undefined;
   private modelUris: ModelUris | null = null;
+  private flown: { flight: Flight; offsetM: number } | undefined;
   private showsHead = true;
   private look: ModelLook = DEFAULT_MODEL_LOOK;
 
@@ -70,7 +76,11 @@ export class Paraglider {
         entities.remove(entity);
       }
     }
-    const motion = { availability: createAvailability(flight), ...createMotion(flight, offsetM) };
+    this.flown = { flight, offsetM };
+    const motion = {
+      availability: createAvailability(flight),
+      ...createMotion(flight, offsetM, this.look.leans),
+    };
     this.entity = entities.add(motion);
     this.farEntity = entities.add(motion);
     this.refreshLook();
@@ -79,7 +89,8 @@ export class Paraglider {
 
   /** Changes the path or its altitude. The camera keeps its angle and its zoom. */
   move(flight: Flight, offsetM: number): void {
-    const { position, orientation } = createMotion(flight, offsetM);
+    this.flown = { flight, offsetM };
+    const { position, orientation } = createMotion(flight, offsetM, this.look.leans);
     for (const entity of [this.entity, this.farEntity]) {
       if (entity) {
         entity.availability = createAvailability(flight);
@@ -122,6 +133,16 @@ export class Paraglider {
     return Cartesian3.add(position, Cartesian3.multiplyByScalar(up, height, up), up);
   }
 
+  /** Sphere around the pilot that the track must not enter, or null without the 3D model. */
+  findClearance(time: JulianDate): BoundingSphere | null {
+    const position = this.entity?.position?.getValue(time);
+    if (!position || !this.look.showsModel) {
+      return null;
+    }
+    const distanceM = Cartesian3.distance(this.viewer.camera.positionWC, position);
+    return new BoundingSphere(position, TRACK_CLEARANCE_M * this.findDrawnScale(distanceM));
+  }
+
   /** From far away, CesiumJS enlarges the model to its minimum size in pixels. */
   private findDrawnScale(distanceM: number): number {
     const { camera, scene } = this.viewer;
@@ -140,8 +161,12 @@ export class Paraglider {
   }
 
   /** Without the model, the paraglider is a point. */
-  setLook({ showsModel, scalesModel, modelSize }: ModelLook): void {
-    this.look = { showsModel, scalesModel, modelSize };
+  setLook({ showsModel, scalesModel, modelSize, leans }: ModelLook): void {
+    const changesMotion = leans !== this.look.leans;
+    this.look = { showsModel, scalesModel, modelSize, leans };
+    if (changesMotion && this.flown) {
+      this.move(this.flown.flight, this.flown.offsetM);
+    }
     this.refreshLook();
   }
 
@@ -209,7 +234,7 @@ interface Motion {
   orientation: SampledProperty;
 }
 
-function createMotion(flight: Flight, offsetM: number): Motion {
+function createMotion(flight: Flight, offsetM: number, leans: boolean): Motion {
   const position = new SampledPositionProperty();
   const orientation = new SampledProperty(Quaternion);
   for (const property of [position, orientation]) {
@@ -225,15 +250,26 @@ function createMotion(flight: Flight, offsetM: number): Motion {
     positions,
     flight.points.map((point) => point.timeMs),
   );
+  const headings = directions.map((direction, index) => measureHeading(positions[index]!, direction));
+  const tilts = leans
+    ? findTilts(flight.points, headings)
+    : headings.map(() => ({ bank: 0, pitch: 0 }));
   flight.points.forEach((point, index) => {
     const time = JulianDate.fromDate(new Date(point.timeMs));
     position.addSample(time, positions[index]!);
-    orientation.addSample(time, createOrientation(positions[index]!, directions[index]!));
+    orientation.addSample(time, createOrientation(positions[index]!, directions[index]!, tilts[index]!));
   });
   return { position, orientation };
 }
 
-function createOrientation(position: Cartesian3, direction: Cartesian3): Quaternion {
+/** The model looks along +X, with +Y on its left and +Z up. */
+function createOrientation(
+  position: Cartesian3,
+  direction: Cartesian3,
+  { bank, pitch }: Tilt,
+): Quaternion {
   const rotation = Transforms.rotationMatrixFromPositionVelocity(position, direction);
+  Matrix3.multiply(rotation, Matrix3.fromRotationY(-pitch), rotation);
+  Matrix3.multiply(rotation, Matrix3.fromRotationX(bank), rotation);
   return Quaternion.fromRotationMatrix(rotation);
 }

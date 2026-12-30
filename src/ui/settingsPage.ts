@@ -113,6 +113,12 @@ export function createSettingsPage(
       format: formatWithUnit(() => t('units.percent')),
       isUseful: ({ showsModel }) => showsModel,
     }),
+    createSwitchField(
+      store,
+      'leans',
+      () => t('settings.lean'),
+      () => t('settings.leanHelp'),
+    ),
   ];
   const places = PLACE_KEYS.map((key) =>
     createSwitchField(store, key, () => t(`settings.placeKinds.${key}`)),
@@ -309,6 +315,7 @@ function createSwitchField(
     | (typeof PLACE_KEYS)[number]
     | 'showsModel'
     | 'scalesModel'
+    | 'leans'
     | 'fixesSpikes'
     | 'startsAtTakeoff'
     | 'stopsAtLanding'

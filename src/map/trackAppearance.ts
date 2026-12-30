@@ -51,7 +51,10 @@ const MATERIAL_SOURCE = `
 czm_material czm_getMaterial(czm_materialInput materialInput)
 {
     float ahead = dot(-materialInput.positionToEyeEC, czm_viewRotation * hiddenSide);
-    if (materialInput.s > visibleSeconds || ahead > 0.0) {
+    vec3 pilotEC = czm_viewRotation *
+        ((pilotHigh - czm_encodedCameraPositionMCHigh) + (pilotLow - czm_encodedCameraPositionMCLow));
+    bool isClose = distance(-materialInput.positionToEyeEC, pilotEC) < clearance;
+    if (materialInput.s > visibleSeconds || ahead > 0.0 || isClose) {
         discard;
     }
     return czm_getDefaultMaterial(materialInput);
@@ -61,10 +64,21 @@ czm_material czm_getMaterial(czm_materialInput materialInput)
 /**
  * Creates a material that hides the track after `uniforms.visibleSeconds`, and the part that is on
  * one side of the camera: the one that `uniforms.hiddenSide` points to, none when it is zero.
+ * Also hides what is closer to the pilot than `uniforms.clearance`, in metres.
  */
 export function createTrackMaterial(visibleSeconds: number): Material {
   return new Material({
-    fabric: { uniforms: { visibleSeconds, hiddenSide: new Cartesian3() }, source: MATERIAL_SOURCE },
+    fabric: {
+      uniforms: {
+        visibleSeconds,
+        hiddenSide: new Cartesian3(),
+        // In two parts: the numbers of the graphics card are too short for a position on the Earth.
+        pilotHigh: new Cartesian3(),
+        pilotLow: new Cartesian3(),
+        clearance: 0,
+      },
+      source: MATERIAL_SOURCE,
+    },
   });
 }
 

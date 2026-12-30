@@ -68,6 +68,9 @@ export const fr = {
     scaleModelHelp: 'Le parapente reste visible quand la vue s’éloigne.',
     modelSize: 'Taille du parapente',
     modelSizeHelp: 'En vue du pilote, il reste à sa taille réelle.',
+    lean: 'Mouvements naturels',
+    leanHelp:
+      'Le parapente penche dans les virages, et cabre ou plonge quand la vitesse verticale change beaucoup.',
     title: 'Paramètres',
     language: 'Langue',
     appearance: 'Apparence',

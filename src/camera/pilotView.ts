@@ -3,10 +3,8 @@ import {
   type Entity,
   Math as CesiumMath,
   Matrix3,
-  Matrix4,
   type PerspectiveFrustum,
   Quaternion,
-  Transforms,
   type Viewer,
 } from 'cesium';
 import {
@@ -15,6 +13,7 @@ import {
   PILOT_NEAR_M,
   PILOT_WHEEL_ZOOM_PX,
 } from '../config';
+import { measureHeading } from '../map/flightDirection';
 
 const MAX_PITCH = CesiumMath.toRadians(85);
 const START_PITCH = CesiumMath.toRadians(-18);
@@ -102,18 +101,10 @@ export class PilotView {
     const heading = measureHeading(position, Matrix3.getColumn(rotation, 0, new Cartesian3()));
     this.viewer.camera.setView({
       destination: Cartesian3.add(position, eyes, eyes),
-      // The horizon stays level: following the pitch of the wing would shake the view.
+      // The horizon stays level: following the wing would shake the view.
       orientation: { heading: heading + this.yaw, pitch: this.pitch, roll: 0 },
     });
   }
-}
-
-/** Angle of a direction from the north, turning to the east. */
-function measureHeading(position: Cartesian3, direction: Cartesian3): number {
-  const toLocal = Transforms.eastNorthUpToFixedFrame(position);
-  Matrix4.inverseTransformation(toLocal, toLocal);
-  const local = Matrix4.multiplyByPointAsVector(toLocal, direction, new Cartesian3());
-  return Math.atan2(local.x, local.y);
 }
 
 /**

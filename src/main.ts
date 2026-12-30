@@ -6,6 +6,7 @@ import { createGestures } from './camera/gestures';
 import { keepAboveGround } from './camera/groundGuard';
 import { smoothMouseInput } from './camera/inputSmoothing';
 import {
+  DEFAULT_MODEL_LOOK,
   DEFAULT_PLACE_CHOICES,
   EXAMPLE_FLIGHT_PATH,
   MAX_FILE_SIZE_MB,
@@ -93,7 +94,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const track = new Track(viewer, settings.get().trackMode);
   paraglider.setLook(settings.get());
   settings.onChange((changed) => {
-    if (changed.has('showsModel') || changed.has('scalesModel') || changed.has('modelSize')) {
+    if ([...changed].some((key) => key in DEFAULT_MODEL_LOOK)) {
       paraglider.setLook(settings.get());
     }
   });
@@ -101,6 +102,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
     const isPilotView = cameraModes.getMode() === 'pilot';
     track.setElapsedSeconds(player.elapsedSeconds());
     track.setPilotDirection(isPilotView ? paraglider.findDirection(viewer.clock.currentTime) : null);
+    track.setClearance(isPilotView ? null : paraglider.findClearance(viewer.clock.currentTime));
   });
   let opened: OpenedFlight | null = null;
   let lastRequest = 0;
