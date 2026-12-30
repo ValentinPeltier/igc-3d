@@ -2,7 +2,7 @@
 import { around, build } from '../build.mjs';
 import { createChinStraps, HEAD, head } from '../pilot.mjs';
 import { blend, ellipsoid, inflate, intersect, union } from '../shapes.mjs';
-import { addVertex, createMesh } from '../surface.mjs';
+import { addVertex, createMesh, turnInside } from '../surface.mjs';
 import { normalize } from '../vector.mjs';
 import { atHead, fromHead, slots, smoothStep, worn } from './common.mjs';
 
@@ -66,15 +66,18 @@ function createVisor(columns = 32, rows = 10) {
 export function createHalfJet() {
   const scene = union(worn, earPads, helmet, pivots);
   const bounds = around(HEAD, 0.24);
+  const outside = build(scene, helmet, bounds, 0.0075, {
+    cover: inflate(head.face, -0.002),
+    regions: [
+      { material: 'helmetTrim', field: (p) => aboveEdge(p) - 0.009 },
+      { material: 'helmetTrim', field: VENTS },
+    ],
+    material: 'helmet',
+  });
   return [
-    ...build(scene, helmet, bounds, 0.0075, {
-      cover: inflate(head.face, -0.002),
-      regions: [
-        { material: 'helmetTrim', field: (p) => aboveEdge(p) - 0.009 },
-        { material: 'helmetTrim', field: VENTS },
-      ],
-      material: 'helmet',
-    }),
+    ...outside,
+    // Seen from under the helmet.
+    ...outside.map(({ mesh }) => ({ material: 'lining', mesh: turnInside(mesh) })),
     ...build(scene, earPads, bounds, 0.009, { cover: union(helmet, inflate(head.face, -0.004)), material: 'earPads' }),
     ...build(scene, pivots, bounds, 0.004, { cover: helmet, material: 'helmetTrim' }),
     ...createChinStraps(),

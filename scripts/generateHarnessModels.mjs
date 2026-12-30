@@ -24,8 +24,8 @@ import {
   head,
   jacket,
   pastCuffs,
+  createSunglasses,
   seatedBody,
-  sunglassLens,
   trousers,
 } from './paraglider/pilot.mjs';
 import {
@@ -82,11 +82,7 @@ function createHead(scene, bare) {
       maxError: 0.00025,
     }),
     ...build(scene, neckWarmer, headBounds, 0.01, { cover: jacket, material: 'gaiter' }),
-    ...build(scene, glasses, headBounds, 0.0045, {
-      cover: inflate(face, -0.004),
-      regions: [{ material: 'lens', field: sunglassLens }],
-      material: 'glasses',
-    }),
+    ...createSunglasses(),
     { material: 'glasses', mesh: createGlassesArms() },
   ];
 }
@@ -173,6 +169,8 @@ function createMaterials(colors, parts) {
     ...Object.fromEntries(recolorable),
     lens: { color: '#F59E0B', roughness: 0.08, metallic: 0.85 },
     matte: { roughness: 0.75 },
+    // The inside of the sunglasses, drawn from one side only: it lies where the outside does.
+    lining: { color: '#15171B', roughness: 0.75, isSolid: true },
   };
 }
 

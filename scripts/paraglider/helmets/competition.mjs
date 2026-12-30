@@ -6,6 +6,8 @@ import { atHead, fromHead, smoothStep } from './common.mjs';
 import { cutMesh, meshSurface } from './loft.mjs';
 
 const RIM = 0.007;
+/** The inside lies against the shell: further in, the sky showed through the gap along the edges. */
+const LINING_SIZE = 0.99;
 
 /** Sections from the tip of the tail to the tip of the chin: forward, top, bottom, half width. */
 const SECTIONS = [
@@ -49,7 +51,7 @@ const pivots = union(...[-1, 1].map((side) => ellipsoid(atHead(0.048, 0.012, 0.1
 
 export function createCompetition() {
   const shell = meshSurface(SECTIONS, { around: 56 });
-  const lining = meshSurface(SECTIONS, { sections: 2, around: 24, size: 0.93, inward: true });
+  const lining = meshSurface(SECTIONS, { sections: 2, around: 24, size: LINING_SIZE, inward: true });
   const trim = (p) => Math.min(aboveEdge(p) - RIM, visor(p) - RIM);
   return [
     ...cutMesh(shell, aboveEdge, [{ material: 'shield', field: visor }, { material: 'helmetTrim', field: trim }], 'helmet'),

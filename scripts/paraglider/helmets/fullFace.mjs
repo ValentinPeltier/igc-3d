@@ -6,6 +6,8 @@ import { cutMesh, meshSurface } from './loft.mjs';
 
 /** Width of the dark rim along the lower edge and around the window, in metres. */
 const RIM = 0.007;
+/** The inside lies against the shell: further in, the sky showed through the gap along the edges. */
+const LINING_SIZE = 0.99;
 
 /** Sections from the back to the front: forward, top, bottom, half width. */
 const SECTIONS = [
@@ -73,7 +75,7 @@ const holes = (p) => Math.min(window(p), aboveEdge(p));
 export function createFullFace() {
   const rim = (p) => Math.min(aboveEdge(p), window(p)) - RIM;
   const shell = meshSurface(SECTIONS, { around: 56 });
-  const lining = meshSurface(SECTIONS, { sections: 3, around: 32, size: 0.93, inward: true });
+  const lining = meshSurface(SECTIONS, { sections: 3, around: 32, size: LINING_SIZE, inward: true });
   return [
     ...cutMesh(shell, holes, [{ material: 'helmetTrim', field: rim }, { material: 'helmetTrim', field: vents }], 'helmet'),
     ...cutMesh(lining, holes, [], 'earPads'),

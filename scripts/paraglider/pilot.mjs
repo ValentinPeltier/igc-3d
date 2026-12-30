@@ -12,7 +12,7 @@ import {
   limb,
   union,
 } from './shapes.mjs';
-import { addVertex, createBand, createFinger, createMesh, createWire, keepTriangles, mergeMeshes } from './surface.mjs';
+import { addVertex, createBand, createFinger, createMesh, createWire, keepTriangles, mergeMeshes, splitMaterials, turnInside } from './surface.mjs';
 import {
   add,
   cross,
@@ -531,7 +531,8 @@ const createShield = (top, bottom, end) => (p) => {
   const [high, low] = [shieldTop(across) - top, shieldBottom(across) + bottom];
   return box((q) => q, [0.06 - end, (high - low) / 2, 0.1], 0.008)([forward - 0.1, up - (high + low) / 2, across]);
 };
-const glasses = intersect(0.002, inflate(skull, 0.013), createShield(0, 0, 0));
+const SHIELD_GAP = 0.013;
+const glasses = intersect(0.002, inflate(skull, SHIELD_GAP), createShield(0, 0, 0));
 
 const HELMET_CENTER = add(HEAD, [-0.014, 0.034, 0]);
 /** Sides of the ridge on the top of the helmet, wider at the back. */
@@ -569,8 +570,6 @@ export const boots = union(...feet.map(createBoot));
 export const gloves = { [-1]: createHand(-1), 1: createHand(1) };
 export const head = { face, neck, neckWarmer, glasses, earPads, helmet };
 
-/** Negative on the glass of the sunglasses, under a thicker upper frame. */
-export const sunglassLens = createShield(0.0065, 0.002, 0.007);
 
 /** Point of a surface seen from inside, in a direction, pushed away by `gap`. */
 function project(shape, from, direction, gap) {
@@ -712,6 +711,66 @@ export function createChinStraps() {
     { material: 'bareStrap', mesh: layStrap(face) },
     { material: 'gaiterStrap', mesh: layStrap(union(neckWarmer, face)) },
   ];
+}
+
+/** How far the screen goes around the head from the front, in radians, and where its ends start to round off. */
+const SHIELD_ANGLE = 1.12;
+const SHIELD_CORNER = 0.14;
+/** Widths of the frame: thicker above the lens than under it, and its ends in radians. */
+const FRAME = { top: 0.0065, bottom: 0.002, end: 0.07 };
+const SHIELD_COLUMNS = 32;
+const LENS_ROWS = 5;
+
+/** Point of the screen and its normal, at an angle around the head and a share of the way up the screen. */
+function reachShield(angle, heightAt) {
+  const surface = inflate(skull, SHIELD_GAP);
+  const corner = Math.max(Math.abs(angle) - (SHIELD_ANGLE - SHIELD_CORNER), 0) / SHIELD_CORNER;
+  let across = 0.09 * Math.sin(angle);
+  let point;
+  // The height of the edges follows the distance from the middle of the face, which depends on the height.
+  for (let pass = 0; pass < 4; pass += 1) {
+    const [top, bottom] = [shieldTop(across), shieldBottom(across)];
+    const middle = (top + bottom) / 2;
+    const up = middle + (heightAt(bottom, top) - middle) * (1 - 0.35 * corner ** 2);
+    point = project(surface, add(HEAD, [0, up, 0]), [Math.cos(angle), 0, Math.sin(angle)], 0);
+    across = point[2] - HEAD[2];
+  }
+  return [point, normalize(gradient(surface, point, 0.006))];
+}
+
+/**
+ * Sunglasses as an even grid, whose glossy lens reflects without bumps: cut from a solid and simplified, it
+ * showed its triangles.
+ */
+export function createSunglasses() {
+  const inner = SHIELD_ANGLE - FRAME.end;
+  const angles = [
+    -SHIELD_ANGLE,
+    ...Array.from({ length: SHIELD_COLUMNS + 1 }, (_, column) => inner * ((2 * column) / SHIELD_COLUMNS - 1)),
+    SHIELD_ANGLE,
+  ];
+  const heights = [
+    (bottom) => bottom,
+    ...Array.from({ length: LENS_ROWS + 1 }, (_, row) => (bottom, top) => {
+      const [low, high] = [bottom + FRAME.bottom, top - FRAME.top];
+      return low + ((high - low) * row) / LENS_ROWS;
+    }),
+    (bottom, top) => top,
+  ];
+  const mesh = { ...createMesh(), materials: [] };
+  angles.forEach((angle, column) =>
+    heights.forEach((heightAt, row) => {
+      const vertex = addVertex(mesh, ...reachShield(angle, heightAt));
+      if (column === 0 || row === 0) {
+        return;
+      }
+      const left = vertex - heights.length;
+      mesh.indices.push(left - 1, left, vertex - 1, vertex - 1, left, vertex);
+      const isFrame = row === 1 || row === heights.length - 1 || column === 1 || column === angles.length - 1;
+      mesh.materials.push(...Array(2).fill(isFrame ? 'glasses' : 'lens'));
+    }),
+  );
+  return [...splitMaterials(mesh), { material: 'lining', mesh: turnInside(mesh) }];
 }
 
 /** Arms of the sunglasses, which go under the helmet. */

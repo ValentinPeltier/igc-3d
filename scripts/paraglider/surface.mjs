@@ -38,6 +38,18 @@ export function mergeMeshes(meshes) {
 }
 
 /**
+ * The other side of a thin surface, at the same place. Cesium draws only the front of a shell: without this, one
+ * sees the sky through it from inside.
+ */
+export function turnInside(mesh) {
+  return {
+    ...mesh,
+    normals: mesh.normals.map((normal) => normal.map((value) => -value)),
+    indices: mesh.indices.flatMap((_, index, all) => (index % 3 ? [] : [all[index], all[index + 2], all[index + 1]])),
+  };
+}
+
+/**
  * Covers a shape with triangles of about `cell` metres, between two corners (surface nets).
  * The vertices are then moved exactly onto the surface.
  */

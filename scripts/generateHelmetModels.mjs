@@ -16,6 +16,8 @@ const TRACK_HEIGHT = 0.26;
 const MATERIALS = {
   helmet: { color: '#F8FAFC', roughness: 0.25, isSolid: true },
   matte: { roughness: 0.75 },
+  // The inside of the shells, drawn from one side only: it lies where the outside does.
+  lining: { color: '#1D2026', roughness: 0.75, isSolid: true },
   bareStrap: { color: '#17191E', roughness: 0.75 },
   gaiterStrap: { color: '#17191E', roughness: 0.75 },
   shield: { color: '#26313F', roughness: 0.08, metallic: 0.5, isSolid: true },
