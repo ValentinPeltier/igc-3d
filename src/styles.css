@@ -2149,6 +2149,43 @@ button[title] {
   }
 }
 
+/* The other buttons rise a little and their border lights up. */
+.popup-action:not(.popup-confirm),
+.photo-button,
+.outline-button,
+.control-button.about-view-button {
+  transition:
+    translate 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.popup-action:not(.popup-confirm):focus-visible,
+.photo-button:focus-visible,
+.outline-button:focus-visible,
+.control-button.about-view-button:focus-visible {
+  border-color: #fff;
+  translate: 0 -2px;
+}
+
+@media (hover: hover) {
+  .popup-action:not(.popup-confirm):hover:enabled,
+  .photo-button:hover:enabled,
+  .outline-button:hover:enabled,
+  .control-button.about-view-button:hover:enabled {
+    border-color: #fff;
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-action,
+  .photo-button,
+  .outline-button,
+  .control-button.about-view-button {
+    transition: none;
+  }
+}
+
 .photo-color {
   width: var(--touch);
   height: var(--touch);
