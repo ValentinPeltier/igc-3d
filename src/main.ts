@@ -16,6 +16,7 @@ import { createViewer } from './map/createViewer';
 import { measureHeightAboveGround } from './map/heightAboveGround';
 import { Paraglider } from './map/paraglider';
 import { loadParagliderModel } from './map/paragliderModel';
+import { pauseBehindPages } from './map/pauseBehindPages';
 import { preloadTilesAround } from './map/tilePreloader';
 import { Track } from './map/track';
 import { setViewDetail } from './map/viewDetail';
@@ -76,6 +77,7 @@ function start(): void {
 
 function startApp(map: HTMLElement, notifications: Notifications): void {
   const viewer = createMap(map, notifications);
+  pauseBehindPages(viewer);
   const cameraModes = new CameraModes(viewer, createGestures(viewer));
   const player = new Player(viewer);
   const settings = new SettingsStore(localStorage);
