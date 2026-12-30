@@ -13,20 +13,26 @@ interface Fixtures {
   /** Presses with a finger on a phone, and with the mouse on a computer. */
   press: (target: Locator) => Promise<void>;
   requests: OutsideRequests;
+  /** True to arrive as for the first time, with the introduction over the page. */
+  showsOnboarding: boolean;
 }
 
 /** A page without any outside service. The test fails if the site calls an unknown one, or throws an error. */
 export const test = base.extend<Fixtures>({
+  showsOnboarding: [false, { option: true }],
   requests: async ({ context, baseURL }, use) => {
     const requests = await replaceServices(context, baseURL!);
     await use(requests);
     expect(requests.unexpected).toEqual([]);
   },
   // `requests` first: nothing may load before the services are replaced.
-  page: async ({ page, requests: _requests }, use) => {
+  page: async ({ page, showsOnboarding, requests: _requests }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(keepViewer);
+    if (!showsOnboarding) {
+      await page.addInitScript(() => localStorage.setItem('onboarding', 'done'));
+    }
     await use(page);
     expect(errors).toEqual([]);
   },

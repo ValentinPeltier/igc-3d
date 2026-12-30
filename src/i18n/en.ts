@@ -45,6 +45,36 @@ export const en: Translation = {
     about: 'About',
     otherFile: 'Load a file',
   },
+  onboarding: {
+    label: 'Introduction to the app',
+    skip: 'Skip',
+    previous: 'Back',
+    next: 'Next',
+    start: 'Get started',
+    progress: 'Step {step} of {count}',
+    steps: {
+      open: {
+        title: 'Replay your flight in 3D',
+        text: 'Choose an IGC file, or watch the demo flight. Your file stays on your device.',
+      },
+      replay: {
+        title: 'Playback',
+        text: 'Play the flight from 1× to 120×. The altitude profile, colored by the climb rate, moves you in time.',
+      },
+      camera: {
+        title: 'Three views',
+        text: 'Follow the paraglider, see through the eyes of the pilot or place the camera freely. Turn and zoom with your fingers or the mouse.',
+      },
+      map: {
+        title: 'Information and map',
+        text: 'Show the figures of the flight, the track, the names of summits and take-offs, and the clouds.',
+      },
+      more: {
+        title: 'Personalize and film',
+        text: 'Choose your wing and its colors in the settings, and record the flight as a video. The “About” page explains the controls.',
+      },
+    },
+  },
   video: {
     question: 'What should the video show?',
     preview: 'Preview of the video',

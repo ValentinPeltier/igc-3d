@@ -46,6 +46,36 @@ export const fr = {
     about: 'À propos',
     otherFile: 'Charger un fichier',
   },
+  onboarding: {
+    label: 'Présentation de l’application',
+    skip: 'Passer',
+    previous: 'Précédent',
+    next: 'Suivant',
+    start: 'Commencer',
+    progress: 'Étape {step} sur {count}',
+    steps: {
+      open: {
+        title: 'Rejouez votre vol en 3D',
+        text: 'Choisissez un fichier IGC, ou regardez le vol de démo. Votre fichier reste sur votre appareil.',
+      },
+      replay: {
+        title: 'Lecture du vol',
+        text: 'Lisez le vol de 1× à 120×. Le profil d’altitude, coloré selon la montée, permet de changer de moment.',
+      },
+      camera: {
+        title: 'Trois vues',
+        text: 'Suivez le parapente, voyez par les yeux du pilote ou placez la caméra librement. Tournez et zoomez avec les doigts ou la souris.',
+      },
+      map: {
+        title: 'Informations et carte',
+        text: 'Affichez les valeurs du vol, la trace, les noms des sommets et des décollages, et les nuages.',
+      },
+      more: {
+        title: 'Personnalisez et filmez',
+        text: 'Choisissez votre voile et ses couleurs dans les paramètres, et enregistrez le vol en vidéo. La page « À propos » explique les contrôles.',
+      },
+    },
+  },
   video: {
     question: 'Que montrer dans la vidéo ?',
     preview: 'Aperçu de la vidéo',

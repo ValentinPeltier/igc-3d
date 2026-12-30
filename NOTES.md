@@ -436,3 +436,9 @@ and the preview of the helmet move by `POD_HEAD_SHIFT`, which a test compares wi
   or the demo flight is only there if it was used before.
 - A new version of the worker waits for every tab to close, so that an open page keeps its own scripts. The page
   itself is asked from the network first.
+
+## Introduction at the first visit
+
+- A window of five steps over the welcome screen, shown by `src/boot.ts` before the 3D engine loads.
+- Skipped, finished or closed with Escape, it does not show again. The browser keeps this apart from the settings,
+  so that their file does not carry it to another device.

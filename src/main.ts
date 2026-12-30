@@ -174,7 +174,7 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   // The popup of the video shows a preview, whose size is that of the video.
   adaptSharpness(
     viewer,
-    () => videoRecorder.isRecording() || document.querySelector('dialog.popup[open]') !== null,
+    () => videoRecorder.isRecording() || document.querySelector('dialog.popup:not(.onboarding)[open]') !== null,
   );
   const controlBar = createControlBar(document.body, player, cameraModes, settings.get().trackMode, settings.get().showsClouds, {
     changeTrackMode: (trackMode) => settings.update({ trackMode }),

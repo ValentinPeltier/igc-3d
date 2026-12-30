@@ -1915,6 +1915,70 @@ button[title] {
   border-bottom: 0;
 }
 
+/* First visit: the steps are in one cell, so that the buttons stay in place from one to the next. */
+.onboarding-steps {
+  display: grid;
+}
+
+.onboarding-step {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.onboarding-step.is-current {
+  visibility: visible;
+}
+
+.onboarding-step .popup-title {
+  margin-top: 16px;
+}
+
+.onboarding-step .popup-text {
+  margin-top: 8px;
+}
+
+/* A piece of the control bar. */
+.onboarding-icons {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  border-radius: 6px;
+  background: #000;
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.onboarding-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--outline);
+}
+
+.onboarding-dot.is-current {
+  width: 24px;
+  background: var(--wing);
+}
+
+/* The three buttons fit the width of a narrow phone. */
+.onboarding .popup-action {
+  padding: 0 16px;
+}
+
+.onboarding .onboarding-skip {
+  margin-right: auto;
+  padding: 0 4px;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .photo-image {
   display: block;
   max-width: 100%;
