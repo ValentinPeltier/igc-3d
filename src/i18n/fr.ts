@@ -91,7 +91,14 @@ export const fr = {
     profile: 'La barre de relief',
     time: 'L’heure',
     format: 'Format',
-    formats: { screen: 'Écran', story: 'Story', square: 'Carré', classic: '4:3', wide: '16:9' },
+    formats: {
+      screen: 'Défaut',
+      square: 'Carré',
+      classic: '4:3',
+      portrait: '3:4',
+      wide: '16:9',
+      tall: '9:16',
+    },
     stopHint: 'Pour terminer l’enregistrement, cliquez sur le carré rouge.',
     start: 'Démarrer',
     tutorial: {

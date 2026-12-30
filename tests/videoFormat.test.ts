@@ -14,7 +14,8 @@ describe('video format', () => {
   });
 
   it('gives the standard sizes of the other formats', () => {
-    expect(findFormatSize('story', 1080)).toEqual({ width: 1080, height: 1920 });
+    expect(findFormatSize('tall', 1080)).toEqual({ width: 1080, height: 1920 });
+    expect(findFormatSize('portrait', 1080)).toEqual({ width: 1080, height: 1440 });
     expect(findFormatSize('square', 720)).toEqual({ width: 720, height: 720 });
     expect(findFormatSize('classic', 1080)).toEqual({ width: 1440, height: 1080 });
     expect(findFormatSize('wide', 720)).toEqual({ width: 1280, height: 720 });
@@ -22,7 +23,7 @@ describe('video format', () => {
 
   it('centres the largest frame of the format in the room', () => {
     expect(findFrame('wide', { width: 390, height: 660 })).toEqual({ left: 0, top: 221, width: 390, height: 219 });
-    expect(findFrame('story', { width: 1280, height: 640 })).toEqual({ left: 460, top: 0, width: 360, height: 640 });
+    expect(findFrame('tall', { width: 1280, height: 640 })).toEqual({ left: 460, top: 0, width: 360, height: 640 });
   });
 
   it('draws the panels smaller over a small frame only', () => {

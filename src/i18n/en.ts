@@ -90,7 +90,14 @@ export const en: Translation = {
     profile: 'Altitude profile',
     time: 'Time',
     format: 'Format',
-    formats: { screen: 'Screen', story: 'Story', square: 'Square', classic: '4:3', wide: '16:9' },
+    formats: {
+      screen: 'Default',
+      square: 'Square',
+      classic: '4:3',
+      portrait: '3:4',
+      wide: '16:9',
+      tall: '9:16',
+    },
     stopHint: 'To stop recording, click the red square.',
     start: 'Start',
     tutorial: {

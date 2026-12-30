@@ -12,7 +12,7 @@ describe('video choices', () => {
 
   it('keeps the previous choices', () => {
     let stored = '';
-    const choices = { statistics: false, profile: true, time: false, format: 'story' } as const;
+    const choices = { statistics: false, profile: true, time: false, format: 'tall' } as const;
     storeVideoChoices({ setItem: (_key, value) => (stored = value) }, choices);
     expect(readVideoChoices(storing(stored))).toEqual(choices);
   });

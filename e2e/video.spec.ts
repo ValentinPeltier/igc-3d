@@ -55,7 +55,7 @@ test('the map takes the format of the video, until the video is cancelled', asyn
     return box.width / box.height;
   };
   await press(control(page, RECORD));
-  await press(question(page).getByText('Story', { exact: true }));
+  await press(question(page).getByText('9:16', { exact: true }));
   await expect.poll(ratio).toBeCloseTo(9 / 16, 1);
   await press(question(page).getByText('16:9', { exact: true }));
   await expect.poll(ratio).toBeCloseTo(16 / 9, 1);

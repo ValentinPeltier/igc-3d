@@ -1,6 +1,13 @@
 import { VIDEO_PANELS_ROOM_PX, VIDEO_RATIOS } from '../config';
 
-export const VIDEO_FORMATS = ['screen', 'story', 'square', 'classic', 'wide'] as const;
+export const VIDEO_FORMATS = [
+  'screen',
+  'square',
+  'classic',
+  'portrait',
+  'wide',
+  'tall',
+] as const;
 export type VideoFormat = (typeof VIDEO_FORMATS)[number];
 
 export interface Size {

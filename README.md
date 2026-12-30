@@ -25,7 +25,7 @@ browser, on a phone or on a computer, in French and in English.
 - Shows the altitude, the vertical speed and the ground speed at each moment. The statistics add the height above
   the ground, the figures of the flight and what the file says about the pilot, the wing and the instrument.
 - Goes full screen, and records the replay as an MP4 video, with the statistics, the altitude profile and the time
-  if you want them, in the shape of the screen or as a story, a square, 4:3 or 16:9.
+  if you want them, in the shape of the screen or as a square, 4:3, 3:4, 16:9 or 9:16.
 
 ### Track
 

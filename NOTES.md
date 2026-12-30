@@ -329,7 +329,7 @@ second does not copy half of them for nothing.
 The first time, the record button explains that what is done on the screen shows in the video. The
 explanation comes back until the user presses "Don't show again", which is kept in the browser.
 
-The video can also have the format of a story, a square, 4:3 or 16:9. The map then takes that shape on the screen,
+The video can also be square, 4:3, 3:4, 16:9 or 9:16. The map then takes that shape on the screen,
 above the control bar, with black around: what is seen is what is recorded, and nothing is cut off. It is drawn
 with enough pixels for the standard size of the format, even in a small frame. Over a small frame, the panels are
 drawn smaller.
