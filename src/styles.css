@@ -771,6 +771,23 @@ button[title] {
   cursor: default;
 }
 
+.settings-section + .settings-section,
+.settings-section + * {
+  margin-top: 24px;
+}
+
+.settings-section-title {
+  margin: 0;
+  padding-top: 12px;
+  color: var(--wing);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-section > :last-child {
+  border-bottom: 0;
+}
+
 .settings-field-help {
   display: block;
   max-width: 44ch;

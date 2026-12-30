@@ -55,6 +55,18 @@ const TAB_KEYS = {
   general: keysOf(DEFAULT_MODEL_LOOK),
 } satisfies Record<string, readonly SettingKey[]>;
 
+type SectionName =
+  | 'ends'
+  | 'smoothing'
+  | 'spikes'
+  | 'altitude'
+  | 'flyingSites'
+  | 'landmarks'
+  | 'clouds'
+  | 'sun'
+  | 'paraglider'
+  | 'app';
+
 type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'cloudCover';
 
 interface Slider {
@@ -222,10 +234,25 @@ export function createSettingsPage(
   content.append(
     createTabs(dialog, [
       createTab('gear', [createGearStage(preview.element, gear)]),
-      createTab('track', [...track.map((field) => field.element), offset.element]),
-      createTab('places', places.map((field) => field.element)),
-      createTab('sky', sky.map((field) => field.element)),
-      createTab('general', [...model.map((field) => field.element), language.element]),
+      createTab('track', [
+        createSection('ends', track.slice(0, 2)),
+        createSection('smoothing', track.slice(2, 4)),
+        createSection('spikes', track.slice(4)),
+        createSection('altitude', [offset]),
+      ]),
+      createTab('places', [
+        // In the order of `PLACE_KEYS`: the flying sites first.
+        createSection('flyingSites', places.slice(0, 2)),
+        createSection('landmarks', places.slice(2)),
+      ]),
+      createTab('sky', [
+        createSection('clouds', sky.slice(0, -2)),
+        createSection('sun', sky.slice(-2)),
+      ]),
+      createTab('general', [
+        createSection('paraglider', model),
+        createSection('app', [language]),
+      ]),
       // Nothing of its own to reset.
       { name: 'transfer', label: () => t('settings.transferTab'), content: [transfer] },
     ]),
@@ -500,6 +527,14 @@ function createSliderField(store: SettingsStore, slider: Slider): Field {
       showValue();
     },
   };
+}
+
+/** Settings that go together, under their title. */
+function createSection(name: SectionName, fields: readonly { element: HTMLElement }[]): HTMLElement {
+  const element = createElement('section', 'settings-section');
+  const title = createElement('h3', 'settings-section-title', () => t(`settings.sections.${name}`));
+  element.append(title, ...fields.map((field) => field.element));
+  return element;
 }
 
 function createSwitchField(
