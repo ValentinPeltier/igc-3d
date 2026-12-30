@@ -158,6 +158,11 @@ function createTrousers() {
   return union(...legs.map((leg) => blend(0.04, hips, leg)));
 }
 
+/** The legs above the knees only, for what a harness puts around the thighs. */
+export const thighs = union(
+  ...[-1, 1].map((side) => limb(onSide(HIP, side), onSide(LIMBS[side].knee, side), 0.093, 0.069)),
+);
+
 /** Axes of a foot: forward, up, and to the side. */
 const feet = [-1, 1].map((side) => {
   const forward = normalize([1, side > 0 ? -0.1 : -0.16, -0.03 * side]);

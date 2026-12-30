@@ -361,7 +361,8 @@ late, frames are left out and the others last longer: the video keeps the right 
   2026-12-30, and the color codes are estimated from the photos. No photo of the Black and Sand versions of the
   Access 3 was found: those two are guesses.
 - The Neo String 3.0, a string harness, is listed with the seated ones: a sling of thin fabric and a cradle
-  under each thigh, without protector nor reserve handle. It is sold in one color, white.
+  under each thigh, without protector nor reserve handle. It is sold in one color, white. The owner asked for
+  no accelerator on it: its file draws none, and the site hides the one of the risers (`speedMaterial`).
 - A cocoon draws no legs nor boots: its pod hides them.
 - The risers are in the files of the wings. The harness files stop at the carabiners, and take the speed cord
   from the point where the one of the wing ends.

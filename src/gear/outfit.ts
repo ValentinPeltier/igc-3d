@@ -107,5 +107,6 @@ export function findMaterialColors(outfit: Outfit): Record<string, string> {
 
 /** Materials of the parts that the pilot does not wear. */
 export function findHiddenMaterials(outfit: Outfit): string[] {
-  return outfit.hasGaiter ? [] : ['gaiterMaterial'];
+  const { hasSpeedBar = true } = findHarness(outfit.harnessId);
+  return [...(outfit.hasGaiter ? [] : ['gaiterMaterial']), ...(hasSpeedBar ? [] : ['speedMaterial'])];
 }

@@ -74,5 +74,5 @@ export const reserveHandle = (surface, x, y, z) => ({
 });
 
 /** Straps, carabiners and handles, fitted to a shell. The risers are in the files of the wings. */
-export const rig = (shell, hasLegs, body) =>
-  createStraps({ surface: shell, hasLegs, hasDetails: false, hasRisers: false, body });
+export const rig = (shell, hasLegs, body, options) =>
+  createStraps({ ...options, surface: shell, hasLegs, hasDetails: false, hasRisers: false, body });

@@ -3,6 +3,8 @@ import type { GearModel } from './colorways';
 /** A harness, seated or with a pod that hides the legs. */
 export interface HarnessModel extends GearModel {
   kind: 'pod' | 'seated';
+  /** False for a harness flown without accelerator: neither its file nor the risers draw one. */
+  hasSpeedBar?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export const HARNESSES: readonly HarnessModel[] = [
     id: 'neo-string-3',
     kind: 'seated',
     name: 'Neo String 3.0',
+    hasSpeedBar: false,
     colorways: [{ id: 'standard', name: 'Standard', colors: { harnessShell: '#e6e8ec', harnessTrim: '#a7abb2' } }],
   },
   {

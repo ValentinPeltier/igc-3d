@@ -99,12 +99,27 @@ function addParakitePulleys(parts, side, joint) {
   );
 }
 
+/** The pulleys and cords of the speed bar on both risers, apart for a harness without it to hide them. */
+export function createSpeedSystem(kind) {
+  const parts = [];
+  // A parakite has no speed bar.
+  if (kind !== 'parakite') {
+    for (const side of [-1, 1]) {
+      addSpeedSystem(parts, side, placeJoint(side));
+    }
+  }
+  return parts;
+}
+
+/** Where the straps of a riser are sewn together, above the carabiner. */
+const placeJoint = (side) => add(placeInCarabiner(side, 0.002, 0.037), [0.003, 0.075, 0.002 * side]);
+
 /** The parts of both risers of a kind of wing, each with the name of its material. */
 export function createRisers(kind) {
   const parts = [];
   for (const side of [-1, 1]) {
     const bottom = placeInCarabiner(side, 0.002, 0.037);
-    const joint = add(bottom, [0.003, 0.075, 0.002 * side]);
+    const joint = placeJoint(side);
     parts.push({ material: 'webbing', mesh: straightBand([bottom, joint], [0, 0, side], 0.024, 0.013) });
     for (const row of RISER_ROWS[kind]) {
       addStrap(parts, side, joint, row);
@@ -112,8 +127,6 @@ export function createRisers(kind) {
     addBrakePulley(parts, side);
     if (kind === 'parakite') {
       addParakitePulleys(parts, side, joint);
-    } else {
-      addSpeedSystem(parts, side, joint);
     }
     if (kind === '2-line') {
       addRearHandle(parts, side);

@@ -173,12 +173,16 @@ const createShoulderStrap = ({ jacket: worn, lean }) =>
  * Straps, buckles, carabiners, risers and handles. `surface` is the harness that the speed cords go through.
  * The pod of a cocoon hides the leg straps and the bar. The seams and pockets fit the classic harness only.
  * Without `hasRisers`, the risers and their speed system come from the file of the wing. `body` is the pilot's.
+ * Without `hasSpeedBar`, the harness takes no cord from the risers and has no bar.
+ * Without `hasSeatStraps`, the main straps stop below the carabiners, for the harness to draw its own.
  */
 export function createStraps({
   surface = harness,
   hasLegs = true,
   hasDetails = true,
   hasRisers = true,
+  hasSpeedBar = true,
+  hasSeatStraps = true,
   body = SEATED_BODY,
 } = {}) {
   const strap = createShoulderStrap(body);
@@ -189,18 +193,18 @@ export function createStraps({
     parts.webbing.push(bandAlong(shoulderStrap, 0, 7, 0.052, 0.011), bandAlong(shoulderStrap, 6, 13, 0.026, 0.005));
     parts.buckle.push(bandAlong(shoulderStrap, 9, 11, 0.036, 0.013));
     addCarabiner(parts, side);
-    addMainStrap(parts, side);
+    addMainStrap(parts, side, hasSeatStraps);
     if (hasLegs) {
       addLegStrap(parts, side);
     }
     if (hasRisers) {
       addRisers(parts, side, surface);
-    } else {
+    } else if (hasSpeedBar) {
       addSpeedEntry(parts, side, surface, hasLegs);
     }
     addBrakeHandle(parts, side);
   }
-  if (hasLegs) {
+  if (hasLegs && hasSpeedBar) {
     addSpeedBar(parts);
   }
   if (hasDetails) {
@@ -292,7 +296,7 @@ function addCarabiner(parts, side) {
 }
 
 /** Main strap of the harness: a loop around the bottom of the carabiner, sewn flat, that holds two straps. */
-function addMainStrap(parts, side) {
+function addMainStrap(parts, side, hasSeatStraps) {
   const at = (x, y, z) => onSide([x, y, z], side);
   const outward = [0, 0, side];
   const loop = [-90, -60, -30, 0, 30, 60, 90].map((degrees) => {
@@ -314,6 +318,9 @@ function addMainStrap(parts, side) {
       straightBand([mix(top, bottom, ratio), mix(top, bottom, ratio + 0.1)], outward, 0.018, 0.0135),
     ),
   );
+  if (!hasSeatStraps) {
+    return;
+  }
   // Down to the seat plate, in front and behind.
   const start = mix(top, bottom, 0.8);
   for (const [edge, seat] of [[[0.085, 0.45, 0.232], [0.11, 0.36, 0.236]], [[-0.05, 0.52, 0.222], [-0.075, 0.41, 0.23]]]) {

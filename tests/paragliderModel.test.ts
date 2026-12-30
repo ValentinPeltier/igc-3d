@@ -2,9 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_OUTFIT } from '../src/config';
 import { HARNESSES } from '../src/gear/harnesses';
 import { HELMETS } from '../src/gear/helmets';
-import { findColorway, findMaterialColors, findModelPaths, findWing, type Outfit } from '../src/gear/outfit';
+import {
+  findColorway,
+  findHiddenMaterials,
+  findMaterialColors,
+  findModelPaths,
+  findWing,
+  type Outfit,
+} from '../src/gear/outfit';
 import { WING_MODELS } from '../src/gear/wings';
-import { type Gltf, mergeModels, paintModel } from '../src/map/paragliderModel';
+import { type Gltf, hideMaterials, mergeModels, paintModel } from '../src/map/paragliderModel';
 
 const files = import.meta.glob<string>('../public/models/**/*.gltf', {
   query: '?raw',
@@ -72,5 +79,16 @@ describe('paintModel', () => {
 
   it('keeps the other colors', () => {
     expect(find(painted, 'matteMaterial')).toEqual(find(merged, 'matteMaterial'));
+  });
+});
+
+describe('a harness without speed bar', () => {
+  const outfit = { ...DEFAULT_OUTFIT, harnessId: 'neo-string-3' };
+  const materialsShown = (worn: Outfit) =>
+    drawn(hideMaterials(mergeModels(read(worn)), findHiddenMaterials(worn))).flatMap(([, materials]) => materials);
+
+  it('hides the speed system of the risers', () => {
+    expect(materialsShown(DEFAULT_OUTFIT)).toContain('speedMaterial');
+    expect(materialsShown(outfit)).not.toContain('speedMaterial');
   });
 });

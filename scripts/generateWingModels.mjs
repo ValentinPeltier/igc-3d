@@ -12,7 +12,7 @@ import { compact, mergeMeshes, paint, splitMaterials } from './paraglider/surfac
 import { add, normalize, scale } from './paraglider/vector.mjs';
 import { DESIGNS } from './paraglider/wings/designs.mjs';
 import { createCell, createFin, createLines, createShape, createTip } from './paraglider/wings/geometry.mjs';
-import { createRisers } from './paraglider/wings/risers.mjs';
+import { createRisers, createSpeedSystem } from './paraglider/wings/risers.mjs';
 import { SPECS } from './paraglider/wings/specs.mjs';
 
 const OUTPUT = new URL('../public/models/wings/', import.meta.url);
@@ -101,6 +101,7 @@ function createMaterials(colorway, parts) {
     ...materials,
     wingIntake: { color: '#111827', roughness: 0.75 },
     matte: { roughness: 0.75 },
+    speed: { roughness: 0.75 },
     line: { color: '#6B7280', opacity: 0.8 },
   };
 }
@@ -112,7 +113,9 @@ for (const { id, risers, colorways } of WING_MODELS) {
   const lines = { material: 'line', segments: createLines(shape, design.rows, RISERS, BRAKE_PULLEYS).flat() };
   const materials = createMaterials(colorways[0], createSail(shape, design, MAX_ERROR));
   // Too small to show from far away.
-  const riserNode = { risers: groupMatte(createRisers(risers)) };
+  // The speed system has its own material, to be hidden with a harness that has no speed bar.
+  const speed = groupMatte(createSpeedSystem(risers)).map((part) => ({ ...part, material: 'speed' }));
+  const riserNode = { risers: [...groupMatte(createRisers(risers)), ...speed] };
   const sizes = [
     [`${id}.gltf`, MAX_ERROR, riserNode],
     [`${id}-far.gltf`, FAR_MAX_ERROR, {}],
