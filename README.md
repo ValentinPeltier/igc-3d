@@ -84,8 +84,8 @@ These are free public services, without any guarantee of availability. Their cre
 
 ## Hosting
 
-`dist/` is a static site, with no server code. For Cloudflare Pages: build command `npm run build`,
-output folder `dist`. `.node-version` chooses Node.js, and `public/_headers` sets the caching. The build is
+`dist/` is a static site, with no server code. Cloudflare Pages puts the `production` branch online: build
+command `npm run build`, output folder `dist`. The work happens on `develop`. `.node-version` chooses Node.js, and `public/_headers` sets the caching. The build is
 far from the limits of the free plan (25 MiB a file, 20,000 files). The site must be at the root of its domain.
 
 ## Contributing

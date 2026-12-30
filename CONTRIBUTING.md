@@ -41,8 +41,8 @@ For a large change, open an issue first, to agree on it before you spend time on
 - Discuss a new library first, and any service that needs a key or has a paid quota.
 
 [AGENTS.md](AGENTS.md) has the other conventions, in its parts "Code" and "Interface". Its rules on worktrees,
-on merging into `main` and on ports are for the agents of the owner: they do not apply to you. Work on a branch
-of your fork and open a pull request.
+on merging into `develop` and on ports are for the agents of the owner: they do not apply to you. Work on a
+branch of your fork, started from `develop`, and open a pull request to `develop`.
 
 ## License
 

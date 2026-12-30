@@ -5,7 +5,9 @@ overwriting each other. What the owner asks in a conversation takes precedence.
 
 ## Git
 
-- `main` is the only long-lived branch. It always builds and passes the tests.
+- `develop` is the branch of the work, and the one to start from. It always builds and passes the tests.
+- `production` is the branch that Cloudflare puts online. It only moves forward to a commit of `develop`, and
+  only when the owner asks for it: never commit on it.
 - Commit messages: a gitmoji, an optional scope, a colon and a message in English, such as
   `✨(places): show the names of the summits`. The gitmoji replaces the type.
 - Push only when the owner asks for it.
@@ -18,30 +20,30 @@ folder or of the worktree of another agent.
 
 ```bash
 # From the main folder
-git worktree add .claude/worktrees/<subject> -b <subject> main
+git worktree add .claude/worktrees/<subject> -b <subject> develop
 cd .claude/worktrees/<subject> && npm ci
 ```
 
-The main folder keeps port 5173, where the owner tests `main`. Use another port in a worktree:
+The main folder keeps port 5173, where the owner tests `develop`. Use another port in a worktree:
 `npm run dev -- --port <port>`.
 
 ## Finishing a subject
 
 Each agent merges its own work, as a single commit, then removes its branch and its worktree. One merge at a
-time: if `main` moves in the meantime, start again from step 1.
+time: if `develop` moves in the meantime, start again from step 1.
 
-1. In the worktree, commit everything, then `git rebase main`. When resolving conflicts, keep the work of the
+1. In the worktree, commit everything, then `git rebase develop`. When resolving conflicts, keep the work of the
    others.
 2. Run `npm run build` and `npm test`, and try the change in the browser.
-3. In the main folder, check that `main` is checked out and that `git status --short` shows nothing. Uncommitted
+3. In the main folder, check that `develop` is checked out and that `git status --short` shows nothing. Uncommitted
    changes there belong to someone else: never commit, stash or discard them. Wait, or ask their author.
-4. Still in the main folder, check that `main` has not moved, then merge:
+4. Still in the main folder, check that `develop` has not moved, then merge:
 
    ```bash
-   git merge-base --is-ancestor main <subject> && git merge --ff --squash <subject> && git commit
+   git merge-base --is-ancestor develop <subject> && git merge --ff --squash <subject> && git commit
    ```
 
-5. Check that `git diff main <subject>` shows nothing: all the work is in `main`. If it shows something, delete
+5. Check that `git diff develop <subject>` shows nothing: all the work is in `develop`. If it shows something, delete
    nothing and find out why.
 6. Stop the servers started from the worktree, move out of it, then clean up:
 
