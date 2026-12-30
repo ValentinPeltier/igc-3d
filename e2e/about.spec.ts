@@ -27,9 +27,12 @@ test('the About page gives the licence, the project and the credits', async ({ p
     'https://github.com/ValentinPeltier',
   );
   await press(about.getByRole('tab', { name: 'Contrôles' }));
-  for (const view of ['Suivre le parapente', 'Vue du pilote', 'Caméra libre']) {
-    await expect(about.getByRole('heading', { name: view })).toBeVisible();
-  }
+  // The view is chosen in a list, which starts on the first one.
+  const view = about.getByRole('button', { name: /^Caméra,/ });
+  await expect(view).toHaveText('Suivre le parapente');
+  await press(view);
+  await press(about.getByRole('option', { name: 'Caméra libre' }));
+  await expect(view).toHaveText('Caméra libre');
   // The device in use is chosen first.
   await expect(about.getByRole('radio', { name: 'Mobile' })).toBeChecked({ checked: hasTouch });
   await press(about.getByText('Ordinateur', { exact: true }));
