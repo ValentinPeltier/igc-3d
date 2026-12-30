@@ -15,6 +15,7 @@ import {
 } from './dom';
 import { createIcon, type IconName } from './icons';
 import { SeekSlider } from './seekSlider';
+import { createSelect, type Select, type SelectChoice } from './select';
 
 export interface ControlBarActions {
   changeTrackMode: (mode: TrackMode) => void;
@@ -88,11 +89,11 @@ export function createControlBar(
     playButton,
     seekSlider.element,
     moment,
-    speedSelect,
-    camera.element,
+    ...speedSelect.elements,
+    ...camera.elements,
     recenter,
     angle,
-    track.element,
+    ...track.elements,
     createToggleButton('places', false, actions.showPlaces),
     pages,
   );
@@ -105,7 +106,7 @@ export function createControlBar(
   const refreshState = () => {
     playButton.replaceChildren(createIcon(player.isPlaying() ? 'pause' : 'play'));
     setLabel(playButton, () => t(player.isPlaying() ? 'controls.pause' : 'controls.play'));
-    speedSelect.value = String(player.speed());
+    speedSelect.select(player.speed());
     refreshPosition();
   };
 
@@ -174,49 +175,40 @@ function createToggleButton(
 }
 
 /** List of choices, reduced to an icon. */
-function createIconSelect<T extends string>(
+function createIconSelect<T>(
   icon: IconName,
   label: () => string,
-  choices: readonly (readonly [T, () => string])[],
+  choices: readonly SelectChoice<T>[],
   onChange: (choice: T) => void,
-) {
-  const element = createElement('label', 'control-choice');
-  const list = createElement('select', 'control-select');
-  setLabel(list, label);
-  for (const [choice, text] of choices) {
-    list.add(createOption(text, choice));
-  }
-  list.addEventListener('change', () => onChange(list.value as T));
-  element.append(createIcon(icon), list);
+): Select<T> {
+  const select = createSelect('control-button', label, choices, onChange);
+  select.elements[0].append(createIcon(icon));
+  return select;
+}
+
+/** List of the playback speeds, whose button shows the current one. */
+function createSpeedSelect(player: Player): Select<number> {
+  const describe = (speed: number) => t('controls.speedOption', { speed });
+  const { elements, select } = createSelect<number>(
+    'control-button control-speed',
+    () => t('controls.speed'),
+    PLAYBACK_SPEEDS.map((speed) => [speed, () => describe(speed)]),
+    (speed) => player.setSpeed(speed),
+  );
+  const value = createElement('span', '');
+  elements[0].append(value, createIcon('chevron'));
   return {
-    element,
-    select: (choice: T) => {
-      list.value = choice;
+    elements,
+    select: (speed) => {
+      select(speed);
+      keepTranslated(value, () => setText(value, describe(speed)));
     },
   };
 }
 
-function createOption(text: () => string, value: string): HTMLOptionElement {
-  const option = new Option('', value);
-  keepTranslated(option, () => (option.text = text()));
-  return option;
-}
-
-function createSpeedSelect(player: Player): HTMLSelectElement {
-  const select = createElement('select', 'control-select control-speed');
-  setLabel(select, () => t('controls.speed'));
-  for (const speed of PLAYBACK_SPEEDS) {
-    select.add(createOption(() => t('controls.speedOption', { speed }), String(speed)));
-  }
-  select.addEventListener('change', () => player.setSpeed(Number(select.value)));
-  return select;
-}
-
 function handleSpaceBar(event: KeyboardEvent, player: Player): void {
   const target = event.target;
-  const isTyping =
-    target instanceof HTMLSelectElement ||
-    (target instanceof HTMLInputElement && target.type === 'number');
+  const isTyping = target instanceof HTMLInputElement && target.type === 'number';
   // A button reached with the keyboard keeps the usual behavior of the space bar.
   const isOnButton = target instanceof HTMLButtonElement && target.matches(':focus-visible');
   const isInDialog = document.querySelector('dialog[open]') !== null;

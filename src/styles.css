@@ -41,7 +41,6 @@ body {
 }
 
 button,
-select,
 input {
   color: inherit;
   font: inherit;
@@ -316,9 +315,10 @@ input {
   background: var(--glass);
 }
 
-.control-button,
-.control-select {
+.control-button {
+  display: grid;
   flex: none;
+  place-items: center;
   min-width: var(--touch);
   height: var(--touch);
   padding: 0 10px;
@@ -326,11 +326,6 @@ input {
   border-radius: 6px;
   background: transparent;
   cursor: pointer;
-}
-
-.control-button {
-  display: grid;
-  place-items: center;
 }
 
 .icon {
@@ -344,31 +339,61 @@ input {
   gap: 4px;
 }
 
-/* The icon stays visible under the list, which opens where the user presses. */
-.control-choice {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
+/* As wide for each speed: the other buttons must not move. */
+.control-button.control-speed {
+  grid-auto-flow: column;
+  gap: 4px;
+  min-width: 66px;
+  font-variant-numeric: tabular-nums;
 }
 
-.control-choice .control-select {
-  position: absolute;
-  inset: 0;
+.control-speed .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* A list of choices over its button. */
+.select-list {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  min-width: 96px;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  overflow-y: auto;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+.select-option {
+  display: block;
   width: 100%;
-  opacity: 0;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.control-choice:has(:focus-visible) {
-  border-radius: 6px;
-  outline: 3px solid var(--wing);
-  outline-offset: 2px;
+.select-option:focus-visible {
+  outline-offset: -3px;
 }
 
-.control-select option {
+.select-option[aria-selected='true'] {
+  background: var(--wing);
   color: #000;
+}
+
+.select-option[aria-selected='true']:focus-visible {
+  outline-color: #000;
 }
 
 .control-moment {
@@ -396,8 +421,7 @@ input {
 
 @media (hover: hover) {
   .control-button:hover:enabled,
-  .control-choice:hover,
-  .control-select:hover {
+  .select-option:not([aria-selected='true']):hover {
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.16);
   }
@@ -1141,14 +1165,9 @@ input {
     gap: 0;
   }
 
-  .control-button,
-  .control-select {
+  .control-button {
     min-width: 36px;
     padding: 0 4px;
-  }
-
-  .control-choice {
-    width: 36px;
   }
 
   .control-pages {
@@ -1180,14 +1199,9 @@ input {
   }
 
   /* Narrower than usual, to keep the eight controls on one line. */
-  .control-button,
-  .control-select {
+  .control-button {
     min-width: 34px;
     padding: 0 2px;
-  }
-
-  .control-choice {
-    width: 34px;
   }
 
   /* What is not about the flight on the map has its own line, to leave the first one to it. */
