@@ -73,9 +73,9 @@ test('the arrows change the tab of the settings', async ({ page }) => {
   await control(page, 'Paramètres').focus();
   await page.keyboard.press('Enter');
   const settings = page.getByRole('dialog', { name: 'Paramètres' });
-  await settings.getByRole('tab', { name: 'Parapente' }).focus();
+  await settings.getByRole('tab', { name: 'Équipement' }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(settings.getByRole('tab', { selected: true })).toHaveText('Général');
   await page.keyboard.press('ArrowRight');
-  await expect(settings.getByRole('tab', { selected: true })).toHaveText('Parapente');
+  await expect(settings.getByRole('tab', { selected: true })).toHaveText('Équipement');
 });

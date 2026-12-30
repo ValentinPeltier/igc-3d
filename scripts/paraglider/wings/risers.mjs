@@ -1,6 +1,6 @@
 // The risers of each kind of wing, from the carabiners to the lines: two straps on a two-liner, three on a
 // three-liner, and on a parakite two straps linked to the brakes by pulleys. The shapes are those of the
-// risers drawn in harness.mjs for paraglider.gltf, so that both line up.
+// risers drawn in harness.mjs, so that both line up.
 import { RISERS } from '../harness.mjs';
 import { BRAKE_PULLEYS } from '../pilot.mjs';
 import { createBand, createRod, createWire } from '../surface.mjs';

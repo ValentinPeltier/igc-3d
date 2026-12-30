@@ -1,5 +1,5 @@
 // Generates public/models/wings/<id>.gltf and <id>-far.gltf: the sail and the lines of each model of wing,
-// with its risers, without the pilot nor the harness. Same axes and same origin as paraglider.gltf, to be drawn with them.
+// with its risers, without the pilot nor the harness. Same axes and same origin as theirs, to be drawn with them.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { WING_MODELS } from '../src/gear/wings.ts';
 import { createGltf } from './paraglider/gltf.mjs';
@@ -16,7 +16,7 @@ import { createRisers } from './paraglider/wings/risers.mjs';
 import { SPECS } from './paraglider/wings/specs.mjs';
 
 const OUTPUT = new URL('../public/models/wings/', import.meta.url);
-/** The same origin as paraglider.gltf: the middle of the back of the pilot. */
+/** The origin shared by all the files: the middle of the back of the pilot. */
 const OFFSET = [0, -0.451, 0];
 /** How much the surface may move when its triangles are simplified, in metres: seen near, and far away. */
 const MAX_ERROR = 0.004;
@@ -85,7 +85,7 @@ function createMaterials(colorway, parts) {
     ...materials,
     wingIntake: { color: '#111827', roughness: 0.75 },
     matte: { roughness: 0.75 },
-    line: { color: '#E5E7EB', opacity: 0.55 },
+    line: { color: '#6B7280', opacity: 0.8 },
   };
 }
 

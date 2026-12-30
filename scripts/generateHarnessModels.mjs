@@ -1,5 +1,5 @@
 // Generates public/models/harnesses/<id>.gltf and <id>-far.gltf: the pilot in each harness, without wing, lines
-// nor helmet. Same axes and origin as paraglider.gltf, so that the wing and the helmet files line up with them.
+// nor helmet. Same axes and origin as the other files, so that the wing and the helmet files line up with them.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createGltf } from './paraglider/gltf.mjs';
 import { around, build, createGlove, groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
@@ -24,7 +24,7 @@ import { shadeHollows } from './paraglider/surface.mjs';
 import { HARNESSES } from '../src/gear/harnesses.ts';
 
 const OUTPUT = new URL('../public/models/harnesses/', import.meta.url);
-/** Same as paraglider.gltf: the origin is at the middle of the back. */
+/** Shared by all the files: the origin is at the middle of the back. */
 const TRACK_HEIGHT = 0.451;
 /** Clothes that the user colors freely, apart from the colorways of the harness. */
 const CLOTHES = { jacket: '#B91C1C', trousers: '#B91C1C', gloves: '#30343C', boots: '#2B2D32' };

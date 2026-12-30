@@ -1,15 +1,15 @@
 import {
-  DEFAULT_COLORS,
   DEFAULT_MODEL_LOOK,
   DEFAULT_PLACE_CHOICES,
-  MODEL_SIZES,
+  DEFAULT_OUTFIT,
   DEFAULT_PREPARATION,
+  MODEL_SIZES,
   DEFAULT_SKY,
   DEFAULT_TRACK_MODE,
 } from './config';
+import { isGearId, type Outfit } from './gear/outfit';
 import type { Preparation } from './igc/types';
 import type { ModelLook } from './map/paraglider';
-import type { ParagliderColors } from './map/paragliderModel';
 import type { PlaceChoices } from './places/places';
 import { TRACK_MODES, type TrackMode } from './map/track';
 import { WEATHER_CHOICES, type WeatherChoice } from './sky/weather';
@@ -18,7 +18,7 @@ const STORAGE_KEY = 'settings';
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
 /** Choices of the user, kept on the device. */
-export interface Settings extends Preparation, ParagliderColors, ModelLook, PlaceChoices {
+export interface Settings extends Preparation, Outfit, ModelLook, PlaceChoices {
   trackMode: TrackMode;
   showsClouds: boolean;
   weather: WeatherChoice;
@@ -32,7 +32,7 @@ export interface Settings extends Preparation, ParagliderColors, ModelLook, Plac
 export type SettingKey = keyof Settings;
 
 const DEFAULT_SETTINGS: Settings = {
-  ...DEFAULT_COLORS,
+  ...DEFAULT_OUTFIT,
   ...DEFAULT_PREPARATION,
   ...DEFAULT_SKY,
   ...DEFAULT_MODEL_LOOK,
@@ -118,6 +118,13 @@ function isValid(key: SettingKey, value: unknown): boolean {
   }
   if (key === 'weather') {
     return WEATHER_CHOICES.some((choice) => choice === value);
+  }
+  if (key === 'wingId' || key === 'harnessId' || key === 'helmetId') {
+    return isGearId(key, value);
+  }
+  // An unknown colorway shows as the first one of the model.
+  if (key === 'wingColorway' || key === 'harnessColorway') {
+    return typeof value === 'string';
   }
   // Smaller sizes were offered before.
   if (key === 'modelSize') {

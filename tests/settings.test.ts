@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  DEFAULT_COLORS,
+  DEFAULT_OUTFIT,
   DEFAULT_MODEL_LOOK,
   DEFAULT_PLACE_CHOICES,
   DEFAULT_PREPARATION,
@@ -21,18 +21,18 @@ function createStorage(content: string | null = null) {
 describe('SettingsStore', () => {
   it('keeps the changes on the device', () => {
     const storage = createStorage();
-    new SettingsStore(storage).update({ sailColor: '#123456', pathSeconds: 0 });
+    new SettingsStore(storage).update({ jacketColor: '#123456', pathSeconds: 0 });
     const restored = new SettingsStore(storage).get();
-    expect(restored.sailColor).toBe('#123456');
+    expect(restored.jacketColor).toBe('#123456');
     expect(restored.pathSeconds).toBe(0);
   });
 
-  it.each(['{', 'null', '{"sailColor":"red","pathSeconds":"2","trackMode":"other","extra":1}'])(
+  it.each(['{', 'null', '{"jacketColor":"red","pathSeconds":"2","trackMode":"other","wingId":"gone","helmetId":3,"extra":1}'])(
     'ignores a damaged content: %s',
     (content) => {
       const settings = new SettingsStore(createStorage(content)).get();
       expect(settings).toEqual({
-        ...DEFAULT_COLORS,
+        ...DEFAULT_OUTFIT,
         ...DEFAULT_PREPARATION,
         ...DEFAULT_MODEL_LOOK,
         ...DEFAULT_PLACE_CHOICES,
@@ -53,13 +53,20 @@ describe('SettingsStore', () => {
     ]);
   });
 
+  it('keeps the chosen gear', () => {
+    const storage = createStorage();
+    new SettingsStore(storage).update({ wingId: 'ozone-zeno-2', harnessId: 'supair-delight-5' });
+    const restored = new SettingsStore(storage).get();
+    expect([restored.wingId, restored.harnessId]).toEqual(['ozone-zeno-2', 'supair-delight-5']);
+  });
+
   it('resets a part of the settings only', () => {
     const store = new SettingsStore(createStorage());
-    store.update({ sailColor: '#123456', pathSeconds: 0 });
-    store.reset(['sailColor', 'helmetColor']);
-    expect(store.get().sailColor).toBe(DEFAULT_COLORS.sailColor);
+    store.update({ jacketColor: '#123456', pathSeconds: 0 });
+    store.reset(['jacketColor', 'helmetColor']);
+    expect(store.get().jacketColor).toBe(DEFAULT_OUTFIT.jacketColor);
     expect(store.get().pathSeconds).toBe(0);
-    expect([store.isChanged(['sailColor']), store.isChanged(['pathSeconds'])]).toEqual([false, true]);
+    expect([store.isChanged(['jacketColor']), store.isChanged(['pathSeconds'])]).toEqual([false, true]);
   });
 
   it('starts with the choices of the owner', () => {
@@ -99,9 +106,9 @@ describe('SettingsStore', () => {
     const store = new SettingsStore(createStorage());
     const listener = vi.fn();
     store.onChange(listener);
-    store.update({ sailColor: '#123456', trackMode: 'flown' });
-    store.reset(['sailColor']);
-    store.reset(['sailColor']);
-    expect(listener.mock.calls).toEqual([[new Set(['sailColor'])], [new Set(['sailColor'])]]);
+    store.update({ jacketColor: '#123456', trackMode: 'flown' });
+    store.reset(['jacketColor']);
+    store.reset(['jacketColor']);
+    expect(listener.mock.calls).toEqual([[new Set(['jacketColor'])], [new Set(['jacketColor'])]]);
   });
 });

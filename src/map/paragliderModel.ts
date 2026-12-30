@@ -1,12 +1,6 @@
 import { Color } from 'cesium';
-
-/** Colors of the paraglider that the user can change, as #RRGGBB. */
-export interface ParagliderColors {
-  sailColor: string;
-  harnessColor: string;
-  helmetColor: string;
-  clothesColor: string;
-}
+import { findMaterialColors, findModelPaths, type Outfit } from '../gear/outfit';
+import type { ModelUris } from './paraglider';
 
 interface GltfMaterial {
   name: string;
@@ -14,40 +8,132 @@ interface GltfMaterial {
   emissiveFactor?: number[];
 }
 
-interface Gltf {
+interface GltfPrimitive {
+  attributes: Record<string, number>;
+  indices?: number;
+  material: number;
+}
+
+/** What the files of the gear hold: no texture, skin nor animation. */
+export interface Gltf {
+  asset: object;
+  extensionsUsed?: string[];
+  extensionsRequired?: string[];
+  scene?: number;
+  scenes: { nodes: number[] }[];
+  nodes: { name: string; mesh?: number; children?: number[]; translation?: number[] }[];
+  meshes: { primitives: GltfPrimitive[] }[];
   materials: GltfMaterial[];
+  accessors: { bufferView: number }[];
+  bufferViews: { buffer: number }[];
+  buffers: object[];
 }
 
 /** Share of its color that the sail emits: light shines through the fabric. */
 const SAIL_GLOW = 0.25;
 
-/** Loads the 3D model, and gives a function that returns the address of a copy in given colors. */
-export async function loadParagliderModel(
-  path: string,
-): Promise<(colors: ParagliderColors) => string> {
+/** Puts in one model files that share their root node, which has to be the first one. */
+export function mergeModels(parts: readonly Gltf[]): Gltf {
+  return parts.slice(1).reduce(addModel, parts[0]!);
+}
+
+function addModel(model: Gltf, part: Gltf): Gltf {
+  const [root, ...others] = part.nodes;
+  // The root of the part is left out: its index 1 becomes the first one after the nodes of the model.
+  const moveNode = (index: number) => index + model.nodes.length - 1;
+  const [mergedRoot, ...nodes] = model.nodes;
+  return {
+    ...model,
+    extensionsUsed: unite(model.extensionsUsed, part.extensionsUsed),
+    extensionsRequired: unite(model.extensionsRequired, part.extensionsRequired),
+    nodes: [
+      { ...mergedRoot!, children: [...mergedRoot!.children!, ...root!.children!.map(moveNode)] },
+      ...nodes,
+      ...others.map((node) => ({
+        ...node,
+        ...(node.mesh !== undefined && { mesh: node.mesh + model.meshes.length }),
+        ...(node.children && { children: node.children.map(moveNode) }),
+      })),
+    ],
+    meshes: [...model.meshes, ...part.meshes.map((mesh) => moveMesh(mesh, model))],
+    materials: [...model.materials, ...part.materials],
+    accessors: [
+      ...model.accessors,
+      ...part.accessors.map((accessor) => ({
+        ...accessor,
+        bufferView: accessor.bufferView + model.bufferViews.length,
+      })),
+    ],
+    bufferViews: [
+      ...model.bufferViews,
+      ...part.bufferViews.map((view) => ({ ...view, buffer: view.buffer + model.buffers.length })),
+    ],
+    buffers: [...model.buffers, ...part.buffers],
+  };
+}
+
+/** A mesh of a part, with its indices moved after those of the model. */
+function moveMesh(mesh: Gltf['meshes'][number], model: Gltf): Gltf['meshes'][number] {
+  const moveAccessor = (index: number) => index + model.accessors.length;
+  return {
+    ...mesh,
+    primitives: mesh.primitives.map((primitive) => ({
+      ...primitive,
+      attributes: Object.fromEntries(
+        Object.entries(primitive.attributes).map(([name, index]) => [name, moveAccessor(index)]),
+      ),
+      ...(primitive.indices !== undefined && { indices: moveAccessor(primitive.indices) }),
+      material: primitive.material + model.materials.length,
+    })),
+  };
+}
+
+function unite(first: string[] = [], second: string[] = []): string[] | undefined {
+  const all = [...new Set([...first, ...second])];
+  // glTF forbids an empty list.
+  return all.length > 0 ? all : undefined;
+}
+
+/** Gives a function that loads the files of an outfit, and returns the addresses of the 3D model. */
+export function createModelLoader(): (outfit: Outfit) => Promise<ModelUris> {
+  const files = new Map<string, Promise<Gltf>>();
+  const load = (path: string) => {
+    let file = files.get(path);
+    if (!file) {
+      file = fetchModel(path);
+      files.set(path, file);
+      // To try again when the network is back.
+      file.catch(() => files.delete(path));
+    }
+    return file;
+  };
+  return async (outfit) => {
+    const [near, far] = await Promise.all(
+      [false, true].map(async (isFar) => {
+        const parts = await Promise.all(findModelPaths(outfit, isFar).map(load));
+        const model = paintModel(mergeModels(parts), findMaterialColors(outfit));
+        const content = new Blob([JSON.stringify(model)], { type: 'model/gltf+json' });
+        return URL.createObjectURL(content);
+      }),
+    );
+    return { near: near!, far: far! };
+  };
+}
+
+async function fetchModel(path: string): Promise<Gltf> {
   const response = await fetch(path);
   if (!response.ok) {
     throw new Error(`3D model not available: ${response.status}`);
   }
-  const model = (await response.json()) as Gltf;
-  return (colors) => {
-    const content = JSON.stringify(paintModel(model, colors));
-    return URL.createObjectURL(new Blob([content], { type: 'model/gltf+json' }));
-  };
+  return (await response.json()) as Gltf;
 }
 
-/** Returns a copy of the model in the given colors. */
-export function paintModel(model: Gltf, colors: ParagliderColors): Gltf {
-  const colorOf: Record<string, string> = {
-    sailMaterial: colors.sailColor,
-    harnessMaterial: colors.harnessColor,
-    helmetMaterial: colors.helmetColor,
-    jacketMaterial: colors.clothesColor,
-  };
+/** Returns a copy of the model with the given color for each material named. */
+export function paintModel(model: Gltf, colors: Record<string, string>): Gltf {
   return {
     ...model,
     materials: model.materials.map((material) => {
-      const hex = colorOf[material.name];
+      const hex = colors[material.name];
       return hex ? paintMaterial(material, hex) : material;
     }),
   };

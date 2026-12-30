@@ -1,19 +1,28 @@
 import {
-  DEFAULT_COLORS,
   DEFAULT_MODEL_LOOK,
+  DEFAULT_OUTFIT,
   DEFAULT_PREPARATION,
   DEFAULT_SKY,
+  GEAR_PARTS,
+  type GearPart,
   MANUAL_OFFSET_MAX_M,
   MANUAL_OFFSET_MIN_M,
   MODEL_SIZES,
   SHOWS_CLOUDS,
 } from '../config';
+import { HARNESSES } from '../gear/harnesses';
+import { HELMETS, type HelmetId } from '../gear/helmets';
+import { findColorway, findHarness, findWing, type Outfit } from '../gear/outfit';
+import { WING_MODELS } from '../gear/wings';
 import { formatNumber, getLanguage, type Language, LANGUAGES, onLanguageChange, t } from '../i18n';
-import type { ParagliderColors } from '../map/paragliderModel';
+import type { ModelUris } from '../map/paraglider';
 import type { SettingKey, Settings, SettingsStore } from '../settings';
 import { WEATHER_CHOICES } from '../sky/weather';
 import { ColorPicker } from './colorPicker';
+import { createColorwayField } from './colorwayField';
 import { createElement, createIconButton, keepTranslated, type Text, withUnit } from './dom';
+import { createGearList, type GearChoice } from './gearList';
+import { createGearPreview } from './gearPreview';
 import { addConfirmation, createPopup, showPopup } from './popup';
 import { createPage } from './page';
 import { SunChart } from './sunChart';
@@ -23,7 +32,7 @@ const OFFSET_STEP_M = 5;
 /** In their own language, for those who cannot read the current one. */
 const LANGUAGE_NAMES: Record<Language, string> = { fr: 'Français', en: 'English' };
 
-type ColorKey = keyof ParagliderColors;
+type ColorKey = `${'helmet' | 'jacket' | 'trousers' | 'gloves' | 'boots'}Color`;
 const PLACE_KEYS = [
   'showsTakeoffs',
   'showsLandings',
@@ -35,10 +44,12 @@ const PLACE_KEYS = [
 
 /** Settings of each tab, which its button resets. */
 const TAB_KEYS = {
-  paraglider: [...keysOf(DEFAULT_COLORS), ...keysOf(DEFAULT_MODEL_LOOK)],
+  gear: keysOf(DEFAULT_OUTFIT),
   track: keysOf(DEFAULT_PREPARATION),
   places: PLACE_KEYS,
   sky: keysOf(DEFAULT_SKY),
+  // The language is not one of the settings that a reset changes.
+  general: keysOf(DEFAULT_MODEL_LOOK),
 } satisfies Record<string, readonly SettingKey[]>;
 
 type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'cloudCover';
@@ -65,6 +76,8 @@ interface Field {
 export interface SettingsActions {
   changeOffset: (offsetM: number) => void;
   changeLanguage: (language: Language) => void;
+  /** The 3D model of an outfit, for the preview. */
+  loadModel: (outfit: Outfit) => Promise<ModelUris>;
 }
 
 export interface SettingsPage {
@@ -84,12 +97,13 @@ export function createSettingsPage(
   const { dialog, content } = createPage(parent, 'settings', () => t('settings.title'));
   const offset = createOffsetField(actions.changeOffset);
   const language = createLanguageField(actions.changeLanguage);
-  const appearance = [
-    createColorField(store, 'sailColor', () => t('settings.sailColor')),
-    createColorField(store, 'harnessColor', () => t('settings.harnessColor')),
-    createColorField(store, 'helmetColor', () => t('settings.helmetColor')),
-    createColorField(store, 'clothesColor', () => t('settings.clothesColor')),
-  ];
+  const preview = createGearPreview(actions.loadModel, () => store.get());
+  const gear = createGearFields(store, preview.focus);
+  store.onChange((changed) => {
+    if (keysOf(DEFAULT_OUTFIT).some((key) => changed.has(key))) {
+      preview.show(store.get());
+    }
+  });
   const model = [
     createSwitchField(
       store,
@@ -207,16 +221,16 @@ export function createSettingsPage(
   dialog.classList.add('settings-page');
   content.append(
     createTabs(dialog, [
-      createTab('paraglider', [...appearance, ...model].map((field) => field.element)),
+      createTab('gear', [createGearStage(preview.element, gear)]),
       createTab('track', [...track.map((field) => field.element), offset.element]),
       createTab('places', places.map((field) => field.element)),
       createTab('sky', sky.map((field) => field.element)),
-      { name: 'general', label: () => t('settings.general'), content: [language] },
+      createTab('general', [...model.map((field) => field.element), language]),
     ]),
   );
 
   const refresh = () => {
-    for (const field of [...appearance, ...model, ...places, ...sky, ...track, ...resets]) {
+    for (const field of [...gear.fields, ...model, ...places, ...sky, ...track, ...resets]) {
       field.refresh();
     }
   };
@@ -281,6 +295,138 @@ function createField(label: Text, control: HTMLElement, help: Text = ''): HTMLEl
 function createColorField(store: SettingsStore, key: ColorKey, label: () => string): Field {
   const picker = new ColorPicker(label, (hex) => store.update({ [key]: hex }));
   return { element: picker.element, refresh: () => picker.setColor(store.get()[key]) };
+}
+
+interface GearFields {
+  /** Chooses which part of the gear to change. */
+  parts: HTMLElement;
+  panels: HTMLElement[];
+  fields: Field[];
+}
+
+/** The wing, the harness and what the pilot wears, one part at a time under the preview. */
+function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void): GearFields {
+  const color = (key: ColorKey) => createColorField(store, key, () => t(`settings.${key}`));
+  const trousers = color('trousersColor');
+  const boots = color('bootsColor');
+  const fields: Record<GearPart, Field[]> = {
+    wing: [createWingField(store)],
+    harness: [createHarnessField(store)],
+    helmet: [createHelmetField(store), color('helmetColor')],
+    outfit: [color('jacketColor'), color('glovesColor'), trousers, boots, createPodNote(store, [trousers, boots])],
+  };
+  const panels = GEAR_PARTS.map((part) => {
+    const panel = createElement('div', 'gear-panel');
+    panel.append(...fields[part].map((field) => field.element));
+    return panel;
+  });
+  const show = (shown: GearPart) => {
+    GEAR_PARTS.forEach((part, index) => (panels[index]!.hidden = part !== shown));
+    onPart(shown);
+  };
+  const { element, select } = createChoiceField(
+    'gear-part',
+    () => t('settings.part'),
+    GEAR_PARTS.map((part) => [part, () => t(`settings.parts.${part}`)]),
+    show,
+  );
+  element.classList.add('gear-parts');
+  select('wing');
+  show('wing');
+  return { parts: element, panels, fields: Object.values(fields).flat() };
+}
+
+/** The preview and the parts stay on the screen while the choices scroll, under them or beside them. */
+function createGearStage(preview: HTMLElement, { parts, panels }: GearFields): HTMLElement {
+  const element = createElement('div', 'gear-stage');
+  const fixed = createElement('div', 'gear-fixed');
+  fixed.append(preview, parts);
+  const choices = createElement('div', 'gear-choices');
+  choices.append(...panels);
+  element.append(fixed, choices);
+  return element;
+}
+
+function createWingField(store: SettingsStore): Field {
+  const list = createGearList(
+    'wing',
+    () => t('settings.wing'),
+    WING_MODELS.map(({ id, name, category }) => ({
+      value: id,
+      name,
+      group: () => (category === 'parakite' ? t('settings.parakites') : `EN ${category}`),
+    })),
+    (wingId) => store.update({ wingId, wingColorway: findWing(wingId).colorways[0]!.id }),
+  );
+  const colorways = createColorwayField(
+    'wing',
+    () => t('settings.wingColorway'),
+    (wingColorway) => store.update({ wingColorway }),
+  );
+  return createGroup([colorways.element, list.element], () => {
+    const { wingId, wingColorway } = store.get();
+    const wing = findWing(wingId);
+    list.select(wing.id);
+    colorways.show(wing, findColorway(wing, wingColorway));
+  });
+}
+
+function createHarnessField(store: SettingsStore): Field {
+  const choices: GearChoice[] = HARNESSES.map(({ id, name, kind }) => ({
+    value: id,
+    name,
+    group: () => t(`settings.harnessKinds.${kind}`),
+  }));
+  const list = createGearList(
+    'harness',
+    () => t('settings.harness'),
+    choices,
+    (harnessId) =>
+      store.update({ harnessId, harnessColorway: findHarness(harnessId).colorways[0]!.id }),
+  );
+  const colorways = createColorwayField(
+    'harness',
+    () => t('settings.harnessColorway'),
+    (harnessColorway) => store.update({ harnessColorway }),
+  );
+  return createGroup([colorways.element, list.element], () => {
+    const { harnessId, harnessColorway } = store.get();
+    const harness = findHarness(harnessId);
+    list.select(harness.id);
+    colorways.show(harness, findColorway(harness, harnessColorway));
+  });
+}
+
+function createHelmetField(store: SettingsStore): Field {
+  const list = createGearList(
+    'helmet',
+    () => t('settings.helmet'),
+    HELMETS.map((id) => ({ value: id, name: () => t(`settings.helmets.${id}`) })),
+    (helmetId) => store.update({ helmetId: helmetId as HelmetId }),
+  );
+  return { element: list.element, refresh: () => list.select(store.get().helmetId) };
+}
+
+/** A model and its colorways, which stay together. */
+function createGroup(content: HTMLElement[], refresh: () => void): Field {
+  const element = createElement('div', 'gear-set');
+  element.append(...content);
+  return { element, refresh };
+}
+
+/** A pod hides the legs: their two colors give way to a line that says so. */
+function createPodNote(store: SettingsStore, hidden: readonly Field[]): Field {
+  const element = createElement('p', 'gear-note', () => t('settings.podHidesLegs'));
+  return {
+    element,
+    refresh: () => {
+      const isPod = findHarness(store.get().harnessId).kind === 'pod';
+      element.hidden = !isPod;
+      for (const field of hidden) {
+        field.element.hidden = isPod;
+      }
+    },
+  };
 }
 
 function createSunField(store: SettingsStore, chart: SunChart): Field {

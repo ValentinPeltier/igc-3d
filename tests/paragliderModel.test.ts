@@ -1,40 +1,76 @@
 import { describe, expect, it } from 'vitest';
-import { paintModel } from '../src/map/paragliderModel';
-import modelText from '../public/models/paraglider.gltf?raw';
+import { DEFAULT_OUTFIT } from '../src/config';
+import { HARNESSES } from '../src/gear/harnesses';
+import { HELMETS } from '../src/gear/helmets';
+import { findColorway, findMaterialColors, findModelPaths, findWing, type Outfit } from '../src/gear/outfit';
+import { WING_MODELS } from '../src/gear/wings';
+import { type Gltf, mergeModels, paintModel } from '../src/map/paragliderModel';
 
-const COLORS = {
-  sailColor: '#ffffff',
-  harnessColor: '#000000',
-  helmetColor: '#808080',
-  clothesColor: '#ffffff',
-};
+const files = import.meta.glob<string>('../public/models/**/*.gltf', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
-describe('paintModel', () => {
-  const painted = paintModel(JSON.parse(modelText), COLORS);
-  const find = (name: string) => painted.materials.find((material) => material.name === name)!;
+const read = (outfit: Outfit, isFar = false) =>
+  findModelPaths(outfit, isFar).map((path) => JSON.parse(files[`../public/${path}`]!) as Gltf);
 
-  it('changes the colors chosen by the user', () => {
-    expect(find('sailMaterial').pbrMetallicRoughness.baseColorFactor).toEqual([1, 1, 1, 1]);
-    expect(find('sailMaterial').emissiveFactor).toEqual([0.25, 0.25, 0.25]);
-    expect(find('harnessMaterial').pbrMetallicRoughness.baseColorFactor).toEqual([0, 0, 0, 1]);
-    expect(find('helmetMaterial').pbrMetallicRoughness.baseColorFactor[0]).toBeCloseTo(0.216, 2);
+/** Every wing, harness and helmet, each one at least once. */
+const OUTFITS: Outfit[] = WING_MODELS.map((wing, index) => ({
+  ...DEFAULT_OUTFIT,
+  wingId: wing.id,
+  harnessId: HARNESSES[index % HARNESSES.length]!.id,
+  helmetId: HELMETS[index % HELMETS.length]!,
+}));
+
+/** Names of the materials of each part of each mesh drawn. */
+const drawn = (model: Gltf) =>
+  model.nodes[0]!.children!.map((index) => {
+    const { name, mesh } = model.nodes[index]!;
+    return [name, model.meshes[mesh!]!.primitives.map(({ material }) => model.materials[material]!.name)];
   });
 
-  it('keeps the model light', () => {
-    const { meshes, accessors } = JSON.parse(modelText);
-    const primitives = meshes.flatMap((mesh: { primitives: { indices: number }[] }) => mesh.primitives);
-    const indices = primitives.reduce(
-      (sum: number, { indices }: { indices: number }) => sum + accessors[indices].count,
-      0,
-    );
-    expect(primitives.length).toBeLessThanOrEqual(9);
-    expect(indices / 3).toBeLessThan(30_000);
+describe('mergeModels', () => {
+  it.each(OUTFITS)('draws all the parts of $wingId with $harnessId', (outfit) => {
+    for (const isFar of [false, true]) {
+      const parts = read(outfit, isFar);
+      const model = mergeModels(parts);
+      expect(drawn(model)).toEqual(parts.flatMap(drawn));
+      // Each index still leads to something.
+      for (const { primitives } of model.meshes) {
+        for (const { attributes, indices } of primitives) {
+          for (const index of [...Object.values(attributes), indices!]) {
+            const view = model.bufferViews[model.accessors[index]!.bufferView]!;
+            expect(model.buffers[view.buffer]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('has the head and the helmet apart, for the pilot view to hide them', () => {
+    const names = drawn(mergeModels(read(DEFAULT_OUTFIT))).map(([name]) => name);
+    expect(names).toEqual(expect.arrayContaining(['head', 'helmet']));
+  });
+});
+
+describe('paintModel', () => {
+  const merged = mergeModels(read(DEFAULT_OUTFIT));
+  const painted = paintModel(merged, findMaterialColors({ ...DEFAULT_OUTFIT, jacketColor: '#ffffff' }));
+  const find = (model: Gltf, name: string) => model.materials.find((material) => material.name === name)!;
+
+  it('changes the colors chosen by the user', () => {
+    expect(find(painted, 'jacketMaterial').pbrMetallicRoughness.baseColorFactor).toEqual([1, 1, 1, 1]);
+  });
+
+  it('paints each part of the colorway of the wing', () => {
+    const wing = findWing(DEFAULT_OUTFIT.wingId);
+    for (const part of Object.keys(findColorway(wing, DEFAULT_OUTFIT.wingColorway).colors)) {
+      expect(find(merged, `${part}Material`)).toBeDefined();
+    }
   });
 
   it('keeps the other colors', () => {
-    const original = JSON.parse(modelText).materials;
-    expect(find('matteMaterial')).toEqual(
-      original.find((material: { name: string }) => material.name === 'matteMaterial'),
-    );
+    expect(find(painted, 'matteMaterial')).toEqual(find(merged, 'matteMaterial'));
   });
 });

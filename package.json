@@ -11,7 +11,6 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "generate:model": "node scripts/generateParagliderModel.mjs",
     "generate:harnesses": "node --experimental-strip-types scripts/generateHarnessModels.mjs",
     "generate:wings": "node --experimental-strip-types scripts/generateWingModels.mjs",
     "generate:helmets": "node scripts/generateHelmetModels.mjs",

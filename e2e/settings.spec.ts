@@ -1,16 +1,16 @@
 import type { Locator } from '@playwright/test';
 import { control, expect, openDemo, openSettings, seek, test } from './support/app';
 
-const RESET_PARAGLIDER = 'Réinitialiser « Parapente »';
+const RESET_GENERAL = 'Réinitialiser « Général »';
 
 const colorLine = (settings: Locator, label: string) => settings.locator('details.color', { hasText: label });
 
 test('the settings are sorted into tabs, one shown at a time', async ({ page, press }) => {
   await openDemo(page);
   const settings = await openSettings(page);
-  await expect(settings.getByRole('tab')).toHaveText(['Parapente', 'Trace', 'Lieux', 'Ciel', 'Général']);
+  await expect(settings.getByRole('tab')).toHaveText(['Équipement', 'Trace', 'Lieux', 'Ciel', 'Général']);
   const contents = {
-    Parapente: 'Couleur de la voile',
+    'Équipement': 'Coloris de la voile',
     Trace: 'Lissage de la trace',
     Lieux: 'Sommets',
     Ciel: 'Position du soleil',
@@ -27,11 +27,13 @@ test('the settings are sorted into tabs, one shown at a time', async ({ page, pr
 
 test('the values are kept on the device', async ({ page, press }) => {
   await openDemo(page);
-  const settings = await openSettings(page, 'Parapente');
-  const sail = colorLine(settings, 'Couleur de la voile');
-  await press(sail.locator('summary'));
-  await sail.getByLabel('Code couleur').fill('#123456');
-  await sail.getByLabel('Code couleur').blur();
+  const settings = await openSettings(page, 'Équipement');
+  const helmet = colorLine(settings, 'Couleur du casque');
+  await press(settings.getByRole('radiogroup', { name: 'Partie à modifier' }).getByText('Casque'));
+  await press(helmet.locator('summary'));
+  await helmet.getByLabel('Code couleur').fill('#123456');
+  await helmet.getByLabel('Code couleur').blur();
+  await press(settings.getByRole('tab', { name: 'Général' }));
   await press(settings.getByRole('switch', { name: /Mouvements naturels/ }));
   await settings.getByRole('slider', { name: /Taille du parapente/ }).fill('2');
   await press(settings.getByRole('tab', { name: 'Lieux' }));
@@ -40,26 +42,59 @@ test('the values are kept on the device', async ({ page, press }) => {
   await page.reload();
   await expect(page.locator('.welcome-example')).toBeEnabled();
   await press(page.locator('.welcome').getByRole('button', { name: 'Paramètres' }));
-  await expect(sail.locator('.color-code')).toHaveValue('#123456');
+  await expect(helmet.locator('.color-code')).toHaveValue('#123456');
+  await press(settings.getByRole('tab', { name: 'Général' }));
   await expect(settings.getByRole('switch', { name: /Mouvements naturels/ })).not.toBeChecked();
-  await expect(settings.locator('output').first()).toHaveText(/^200\s%$/);
+  await expect(settings.getByRole('tabpanel').locator('output').first()).toHaveText(/^200\s%$/);
   await press(settings.getByRole('tab', { name: 'Lieux' }));
   await expect(settings.getByRole('switch', { name: 'Lacs' })).not.toBeChecked();
   await expect(settings.getByRole('switch', { name: 'Sommets' })).toBeChecked();
+});
+
+test('the gear is chosen under a 3D preview, with the colorways of its maker', async ({ page, press }) => {
+  await openDemo(page);
+  const settings = await openSettings(page, 'Équipement');
+  await expect(settings.locator('.gear-preview canvas')).toBeVisible();
+  const parts = settings.getByRole('radiogroup', { name: 'Partie à modifier' });
+  const trousers = colorLine(settings, 'Couleur du pantalon');
+  const wing = settings.getByRole('radio', { name: 'Ozone Zeno 2' });
+  await press(settings.getByText('Ozone Zeno 2'));
+  await expect(wing).toBeChecked();
+  const second = settings.getByRole('radiogroup', { name: 'Coloris de la voile' }).locator('.colorway').nth(1);
+  await press(second);
+  await expect(second.getByRole('radio')).toBeChecked();
+  await press(parts.getByText('Tenue'));
+  await expect(trousers).toBeVisible();
+  await press(parts.getByText('Sellette'));
+  await press(settings.getByText('Supair Delight 5'));
+  await press(parts.getByText('Tenue'));
+  await expect(trousers).toBeHidden();
+  await expect(settings).toContainText('Le cocon cache le pantalon');
+  // The preview gives its 3D context back once out of the screen.
+  await press(settings.getByRole('tab', { name: 'Trace' }));
+  await expect(settings.locator('.gear-preview canvas')).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator('.welcome-example')).toBeEnabled();
+  await press(page.locator('.welcome').getByRole('button', { name: 'Paramètres' }));
+  await expect(wing).toBeChecked();
+  await expect(second.getByRole('radio')).toBeChecked();
+  await press(parts.getByText('Sellette'));
+  await expect(settings.getByRole('radio', { name: 'Supair Delight 5' })).toBeChecked();
 });
 
 test('the default values come back for one tab only, after a confirmation', async ({ page, press }) => {
   await openDemo(page);
   const settings = await openSettings(page, 'Trace');
   await press(settings.getByRole('switch', { name: /Corriger les sauts d’altitude/ }));
-  await press(settings.getByRole('tab', { name: 'Parapente' }));
-  const reset = settings.getByRole('button', { name: RESET_PARAGLIDER });
+  await press(settings.getByRole('tab', { name: 'Général' }));
+  const reset = settings.getByRole('button', { name: RESET_GENERAL });
   await expect(reset).toBeDisabled();
   const natural = settings.getByRole('switch', { name: /Mouvements naturels/ });
   await press(natural);
 
   await press(reset);
-  const question = page.getByRole('dialog', { name: RESET_PARAGLIDER });
+  const question = page.getByRole('dialog', { name: RESET_GENERAL });
   await expect(question).toContainText('Vos réglages de cet onglet seront perdus.');
   await press(question.getByRole('button', { name: 'Annuler' }));
   await expect(question).toHaveCount(0);
@@ -72,8 +107,8 @@ test('the default values come back for one tab only, after a confirmation', asyn
   // The other tabs keep their values.
   await press(settings.getByRole('tab', { name: 'Trace' }));
   await expect(settings.getByRole('switch', { name: /Corriger les sauts/ })).not.toBeChecked();
-  await press(settings.getByRole('tab', { name: 'Général' }));
-  await expect(settings.getByRole('button', { name: /Réinitialiser/ })).toHaveCount(0);
+  await press(settings.getByRole('tab', { name: 'Équipement' }));
+  await expect(settings.getByRole('button', { name: 'Réinitialiser « Équipement »' })).toBeDisabled();
 });
 
 test('a setting without effect because of another one is off', async ({ page, press }) => {
@@ -89,9 +124,9 @@ test('a setting without effect because of another one is off', async ({ page, pr
 
 test('the paraglider grows from its real size up to 5000 %', async ({ page }) => {
   await openDemo(page);
-  const settings = await openSettings(page, 'Parapente');
+  const settings = await openSettings(page, 'Général');
   const slider = settings.getByRole('slider', { name: /Taille du parapente/ });
-  const value = settings.locator('output').first();
+  const value = settings.getByRole('tabpanel').locator('output').first();
   await slider.press('End');
   await expect(value).toHaveText(/^5\s?000\s%$/);
   await slider.press('Home');
@@ -100,7 +135,7 @@ test('the paraglider grows from its real size up to 5000 %', async ({ page }) =>
 
 test('one setting holds the roll and the pitch, and the clouds can be chosen', async ({ page, press }) => {
   await openDemo(page);
-  const settings = await openSettings(page, 'Parapente');
+  const settings = await openSettings(page, 'Général');
   const natural = settings.locator('.settings-field', { hasText: 'Mouvements naturels' });
   await expect(natural).toHaveCount(1);
   await expect(natural).toContainText('roulis');

@@ -1,5 +1,5 @@
 // Generates public/models/helmets/<id>.gltf and <id>-far.gltf: each helmet alone, with its pads, strap and visor.
-// Same axes and origin as paraglider.gltf, so that it lines up with the pilot of any harness.
+// Same axes and origin as the other files, so that it lines up with the pilot of any harness.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createGltf } from './paraglider/gltf.mjs';
 import { groupByMaterial, simplifyForFar } from './paraglider/build.mjs';
@@ -9,7 +9,7 @@ import { createHalfJet } from './paraglider/helmets/halfJet.mjs';
 import { createJet } from './paraglider/helmets/jet.mjs';
 
 const OUTPUT = new URL('../public/models/helmets/', import.meta.url);
-/** Same as paraglider.gltf: the origin is at the middle of the back. */
+/** Shared by all the files: the origin is at the middle of the back. */
 const TRACK_HEIGHT = 0.451;
 /** The user colors the shell. The rest keeps its colors. */
 const MATERIALS = {

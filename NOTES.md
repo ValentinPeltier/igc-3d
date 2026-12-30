@@ -345,9 +345,9 @@ late, frames are left out and the others last longer: the video keeps the right 
 ## Harness models
 
 - `scripts/generateHarnessModels.mjs` writes one file per harness, in `public/models/harnesses/`: the pilot and
-  the harness, without wing, lines nor helmet. They use the axes, origin, carabiners and riser positions of
-  `paraglider.gltf`, so that the other files line up with them. The head does not move either.
-- The harnesses and their colorways are listed in `src/gear/harnesses.ts`. The site does not offer them yet.
+  the harness, without wing, lines nor helmet. They share their axes, origin, carabiners and riser positions
+  with the other files, so that they line up. The head does not move either.
+- The harnesses and their colorways are listed in `src/gear/harnesses.ts`. The settings offer them.
 - The shapes and colors follow the photos of the makers, without their logos. The colorways are those sold on
   2026-12-30, and the color codes are estimated from the photos. No photo of the Black and Sand versions of the
   Access 3 was found: those two are guesses.
@@ -360,7 +360,7 @@ late, frames are left out and the others last longer: the video keeps the right 
 
 - `scripts/generateWingModels.mjs` writes one file per wing in `public/models/wings/`, and a lighter one for far
   away: the sail, the lines and, seen from close, the risers. They are drawn with the files of the harnesses, on
-  the same axes, origin and carabiners. The wings and their colorways are listed in `src/gear/wings.ts`. The site does not offer them yet.
+  the same axes, origin and carabiners. The wings and their colorways are listed in `src/gear/wings.ts`.
 - The risers follow the wing, the user does not choose them: two-line, three-line or parakite, in
   `scripts/paraglider/wings/risers.mjs`.
 - Each part that a colorway paints has its own material. The parts differ from one wing to another.
@@ -375,6 +375,19 @@ late, frames are left out and the others last longer: the video keeps the right 
 - `scripts/generateHelmetModels.mjs` writes one file per helmet, in `public/models/helmets/`: the shell with its
   ear pads, strap and visor, in a node named `helmet`. The files of the harnesses have the head and the glasses,
   so that any helmet goes with any harness.
-- Four shapes: the jet helmet of `paraglider.gltf`, a full face, a half jet with a short visor and a competition
+- Four shapes: a jet helmet, a full face, a half jet with a short visor and a competition
   helmet with a tail. The owner chose them from pictures. The shell takes any color, and there is no logo.
-- The site does not offer them yet.
+
+## Gear menu
+
+- The site puts the files of the wing, the harness and the helmet in one glTF model, so that the paraglider stays
+  one entity. It then paints it: the colorway of the maker for the wing and the harness, free colors for the
+  helmet, the jacket, the gloves, the trousers and the boots.
+- The single model of before (`paraglider.gltf`) is gone, with its four colors. The colors chosen for it are
+  forgotten, except the one of the helmet.
+- The pods hide the legs: the settings then hide the colors of the trousers and of the boots.
+- The gear and the colors have their own tab. How the 3D paraglider is drawn moved to the general tab, which only held
+  the language.
+- The gear tab has a 3D preview, a second CesiumJS widget without globe nor sky. It exists only while it is on
+  the screen, since phones allow few 3D contexts. Its gestures are the ones of the map, in `previewGestures.ts`.
+  Each part of the gear frames its own part of the pilot (`PREVIEW_FRAMES`).

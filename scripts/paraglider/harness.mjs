@@ -80,8 +80,6 @@ const clothes = union(jacket, trousers, harness);
 
 /** Height of the top of the reinforced fabric, which covers the bottom and rises at the back. */
 const reinforcedHeight = (x) => 0.165 + 0.12 * smoothStep(-0.2, -0.5, x);
-/** Negative on the reinforced fabric, which goes a little under its seam. */
-export const reinforcement = ([x, y]) => y - reinforcedHeight(x) - 0.007;
 
 /** Moves a point close to a harness onto its surface. */
 export function placeOnHarness(near, surface = harness) {

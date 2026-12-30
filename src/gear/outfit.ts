@@ -1,0 +1,69 @@
+import type { Colorway, GearModel } from './colorways';
+import { HARNESSES, type HarnessModel } from './harnesses';
+import { HELMETS, type HelmetId } from './helmets';
+import { WING_MODELS, type WingModel } from './wings';
+
+/** What the pilot flies with and wears. The colors are #RRGGBB. */
+export interface Outfit {
+  wingId: string;
+  wingColorway: string;
+  harnessId: string;
+  harnessColorway: string;
+  helmetId: HelmetId;
+  helmetColor: string;
+  jacketColor: string;
+  trousersColor: string;
+  glovesColor: string;
+  bootsColor: string;
+}
+
+/** The wing of that id, or the first one. */
+export function findWing(id: string): WingModel {
+  return WING_MODELS.find((wing) => wing.id === id) ?? WING_MODELS[0]!;
+}
+
+/** The harness of that id, or the first one. */
+export function findHarness(id: string): HarnessModel {
+  return HARNESSES.find((harness) => harness.id === id) ?? HARNESSES[0]!;
+}
+
+/** The colorway of that id of a wing or harness, or its first one. */
+export function findColorway(model: GearModel, id: string): Colorway {
+  return model.colorways.find((colorway) => colorway.id === id) ?? model.colorways[0]!;
+}
+
+/** Tells whether a stored value names a piece of gear that the site has. */
+export function isGearId(key: 'wingId' | 'harnessId' | 'helmetId', value: unknown): boolean {
+  const ids = {
+    wingId: WING_MODELS.map(({ id }) => id),
+    harnessId: HARNESSES.map(({ id }) => id),
+    helmetId: HELMETS as readonly string[],
+  };
+  return ids[key].some((id) => id === value);
+}
+
+/** Files that make up the paraglider, with all their details or for far away. */
+export function findModelPaths(outfit: Outfit, isFar: boolean): string[] {
+  const suffix = isFar ? '-far.gltf' : '.gltf';
+  return [
+    `models/wings/${findWing(outfit.wingId).id}`,
+    `models/harnesses/${findHarness(outfit.harnessId).id}`,
+    `models/helmets/${outfit.helmetId}`,
+  ].map((path) => `${path}${suffix}`);
+}
+
+/** Color of each material of the model that the outfit paints. */
+export function findMaterialColors(outfit: Outfit): Record<string, string> {
+  const parts = {
+    ...findColorway(findWing(outfit.wingId), outfit.wingColorway).colors,
+    ...findColorway(findHarness(outfit.harnessId), outfit.harnessColorway).colors,
+    helmet: outfit.helmetColor,
+    jacket: outfit.jacketColor,
+    trousers: outfit.trousersColor,
+    gloves: outfit.glovesColor,
+    boots: outfit.bootsColor,
+  };
+  return Object.fromEntries(
+    Object.entries(parts).map(([part, color]) => [`${part}Material`, color]),
+  );
+}

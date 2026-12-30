@@ -7,11 +7,10 @@ import { keepAboveGround } from './camera/groundGuard';
 import { smoothMouseInput } from './camera/inputSmoothing';
 import {
   DEFAULT_MODEL_LOOK,
+  DEFAULT_OUTFIT,
   DEFAULT_PLACE_CHOICES,
   EXAMPLE_FLIGHT_PATH,
   MAX_FILE_SIZE_MB,
-  PARAGLIDER_FAR_MODEL_PATH,
-  PARAGLIDER_MODEL_PATH,
 } from './config';
 import { AppError } from './errors';
 import { getLanguage, type Language, type Message, setLanguage, t } from './i18n';
@@ -24,7 +23,7 @@ import { computeAltitudeOffset } from './map/altitudeCalibration';
 import { createViewer } from './map/createViewer';
 import { measureHeightAboveGround } from './map/heightAboveGround';
 import { Paraglider } from './map/paraglider';
-import { loadParagliderModel } from './map/paragliderModel';
+import { createModelLoader } from './map/paragliderModel';
 import { pauseBehindPages } from './map/pauseBehindPages';
 import { renderOnDemand } from './map/renderOnDemand';
 import { preloadTilesAround } from './map/tilePreloader';
@@ -46,7 +45,7 @@ import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
 import { showNamesOnLongPress } from './ui/touchTooltip';
 
-const COLOR_KEYS: readonly SettingKey[] = ['sailColor', 'harnessColor', 'helmetColor', 'clothesColor'];
+const OUTFIT_KEYS = Object.keys(DEFAULT_OUTFIT) as SettingKey[];
 const PREPARATION_KEYS: readonly SettingKey[] = [
   'pathSeconds',
   'pathMaxShiftM',
@@ -137,7 +136,9 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
   const sky = new Sky(viewer, settings, () =>
     notifications.showWarnings([{ key: 'warnings.weatherNotLoaded' }]),
   );
+  const loadModel = createModelLoader();
   const settingsPage = createSettingsPage(document.body, settings, {
+    loadModel,
     changeOffset: (offsetM) => {
       if (opened) {
         redrawFlight({ ...opened, offsetM });
@@ -185,23 +186,27 @@ function startApp(map: HTMLElement, notifications: Notifications): void {
 
   void showModel();
 
-  /** Without the 3D model, the site still works with a point. */
+  /** Without the 3D model, the site still works with a point, or keeps the previous gear. */
   async function showModel(): Promise<void> {
-    try {
-      const [paint, paintFar] = await Promise.all(
-        [PARAGLIDER_MODEL_PATH, PARAGLIDER_FAR_MODEL_PATH].map(loadParagliderModel),
-      );
-      const showColors = () =>
-        paraglider.setModel({ near: paint!(settings.get()), far: paintFar!(settings.get()) });
-      showColors();
-      settings.onChange((changed) => {
-        if (COLOR_KEYS.some((key) => changed.has(key))) {
-          showColors();
+    let latest = 0;
+    const show = async () => {
+      const request = ++latest;
+      try {
+        const uris = await loadModel(settings.get());
+        // Another choice may have been made in the meantime.
+        if (request === latest) {
+          paraglider.setModel(uris);
         }
-      });
-    } catch (error) {
-      console.warn(error);
-    }
+      } catch (error) {
+        console.warn(error);
+      }
+    };
+    settings.onChange((changed) => {
+      if (OUTFIT_KEYS.some((key) => changed.has(key))) {
+        void show();
+      }
+    });
+    await show();
   }
 
   settings.onChange((changed) => {

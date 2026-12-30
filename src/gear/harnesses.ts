@@ -1,12 +1,18 @@
 import type { GearModel } from './colorways';
 
+/** A harness, seated or with a pod that hides the legs. */
+export interface HarnessModel extends GearModel {
+  kind: 'pod' | 'seated';
+}
+
 /**
  * Harnesses with a 3D model, in `models/harnesses/<id>.gltf` and `<id>-far.gltf`. The first colorway is the one
  * of the file.
  */
-export const HARNESSES: readonly GearModel[] = [
+export const HARNESSES: readonly HarnessModel[] = [
   {
     id: 'supair-delight-5',
+    kind: 'pod',
     name: 'Supair Delight 5',
     colorways: [
       {
@@ -18,11 +24,13 @@ export const HARNESSES: readonly GearModel[] = [
   },
   {
     id: 'advance-lightness-4',
+    kind: 'pod',
     name: 'Advance Lightness 4',
     colorways: [{ id: 'standard', name: 'Standard', colors: { harnessShell: '#1a1c1f', harnessAccent: '#86b8a6' } }],
   },
   {
     id: 'gin-genie-lite-3',
+    kind: 'pod',
     name: 'Gin Genie Lite 3',
     colorways: [
       {
@@ -34,6 +42,7 @@ export const HARNESSES: readonly GearModel[] = [
   },
   {
     id: 'supair-access-3',
+    kind: 'seated',
     name: 'Supair Access 3',
     colorways: [
       { id: 'petrol', name: 'Petrol', colors: { harnessShell: '#11606b', harnessStripe: '#c2a26c', harnessProtector: '#17191c' } },
@@ -43,6 +52,7 @@ export const HARNESSES: readonly GearModel[] = [
   },
   {
     id: 'advance-success-5',
+    kind: 'seated',
     name: 'Advance Success 5',
     colorways: [
       { id: 'coral-blue', name: 'Coral Blue', colors: { harnessShell: '#5898aa', harnessSeat: '#1b1d20', harnessProtector: '#55585d' } },
@@ -51,11 +61,13 @@ export const HARNESSES: readonly GearModel[] = [
   },
   {
     id: 'gin-verso-4',
+    kind: 'seated',
     name: 'Gin Verso 4',
     colorways: [{ id: 'standard', name: 'Standard', colors: { harnessShell: '#3c3f43', harnessLining: '#a9351f' } }],
   },
   {
     id: 'supair-altirando-lite-2',
+    kind: 'seated',
     name: 'Supair Altirando Lite 2',
     colorways: [
       { id: 'petrol', name: 'Petrol', colors: { harnessShell: '#0d484d', harnessAccent: '#2a9d8c', harnessFlap: '#13595d' } },

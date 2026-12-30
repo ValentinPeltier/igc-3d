@@ -1,5 +1,5 @@
 import type { Preparation, Smoothing } from './igc/types';
-import type { ParagliderColors } from './map/paragliderModel';
+import type { Outfit } from './gear/outfit';
 
 /** Vertical speed gradient, in m/s. */
 export const VARIO_COLOR_STOPS = [
@@ -75,6 +75,25 @@ export const CAMERA_CLOSE_GROUND_SHARE = 0.25;
 
 /** Eyes of the pilot, in metres from the origin of the 3D model. */
 export const PILOT_EYES = { forward: -0.18, up: 0.544 } as const;
+/** The parts of the gear, which the preview of the settings frames. */
+export const GEAR_PARTS = ['wing', 'harness', 'helmet', 'outfit'] as const;
+export type GearPart = (typeof GEAR_PARTS)[number];
+/**
+ * What the preview shows for each part: a point of the 3D model, forward and up from its origin, and the radius
+ * around it that fills the view. The one of the wing holds the whole paraglider.
+ */
+export const PREVIEW_FRAMES: Record<GearPart, { forward: number; up: number; radius: number }> = {
+  wing: { forward: -0.3, up: 3.3, radius: 5.6 },
+  harness: { forward: 0.25, up: -0.1, radius: 1.1 },
+  helmet: { forward: PILOT_EYES.forward, up: PILOT_EYES.up, radius: 0.36 },
+  outfit: { forward: 0.25, up: -0.05, radius: 1 },
+};
+/** Where the camera of the preview is at first: its heading (0 to the north) and its pitch, in degrees. */
+export const PREVIEW_ANGLE = { headingDeg: 232, pitchDeg: -6 } as const;
+export const PREVIEW_FIELD_OF_VIEW_DEG = 40;
+/** How far the preview zooms: the closest and the farthest, in metres from what the camera looks at. */
+export const PREVIEW_RANGE_M = { min: 0.6, max: 60 } as const;
+
 /**
  * Angle seen by the pilot along the longest side of the screen: at first, and the limits of the zoom.
  * Much wider, the edges stretch and what is straight ahead becomes tiny.
@@ -85,20 +104,24 @@ export const PILOT_TRACK_GAP_S = 1;
 /** Nothing is drawn closer than this to the eyes of the pilot, in metres. */
 export const PILOT_NEAR_M = 0.03;
 
-export const PARAGLIDER_MODEL_PATH = 'models/paraglider.gltf';
-/** The same with few triangles, drawn from this distance, in metres. */
-export const PARAGLIDER_FAR_MODEL_PATH = 'models/paraglider-far.gltf';
+/** The files with few triangles are drawn from this distance, in metres. */
 export const PARAGLIDER_FAR_DISTANCE_M = 150;
 /** An enlarged paraglider stays large on the screen from far away: over this size, it keeps its details. */
 export const PARAGLIDER_FAR_MAX_SIZE = 150;
 /** Invented flight that the welcome screen offers. */
 export const EXAMPLE_FLIGHT_PATH = 'flights/example.igc';
-/** Colors used until the user changes them in the settings. */
-export const DEFAULT_COLORS: ParagliderColors = {
-  sailColor: '#facc15',
-  harnessColor: '#1f2937',
+/** What the pilot flies with and wears until the user changes it in the settings. */
+export const DEFAULT_OUTFIT: Outfit = {
+  wingId: 'phi-sola',
+  wingColorway: 'blue--orange',
+  harnessId: 'supair-access-3',
+  harnessColorway: 'petrol',
+  helmetId: 'jet',
   helmetColor: '#f8fafc',
-  clothesColor: '#b91c1c',
+  jacketColor: '#b91c1c',
+  trousersColor: '#1f2937',
+  glovesColor: '#30343c',
+  bootsColor: '#2b2d32',
 };
 export const PARAGLIDER_MIN_PIXEL_SIZE = 64;
 /** Radius of the sphere around the 3D model, in metres. */

@@ -691,7 +691,7 @@ button[title] {
 /* The tabs stay at the top while the page scrolls, over the positioned controls. */
 .tabs-bar {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   top: 0;
   display: flex;
   align-items: center;
@@ -779,6 +779,176 @@ button[title] {
 
 .color summary::-webkit-details-marker {
   display: none;
+}
+
+/* The character screen of a game: the pilot on a stage, the choices under it or beside it. */
+.gear-fixed {
+  position: sticky;
+  z-index: 1;
+  /* Under the tabs. */
+  top: calc(53px + var(--safe-top));
+  padding-top: 12px;
+  background: var(--sheet);
+}
+
+/* The sky, seen through the canvas of the preview. */
+.gear-preview {
+  position: relative;
+  overflow: hidden;
+  height: clamp(200px, 40dvh, 380px);
+  border-radius: 12px;
+  background: linear-gradient(#35689c, #8fb8da 72%, #cfe0e8);
+}
+
+.gear-preview-view {
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gear-preview-view:active {
+  cursor: grabbing;
+}
+
+.gear-preview-view:focus-visible {
+  outline: 3px solid var(--wing);
+  outline-offset: -3px;
+}
+
+.gear-recenter {
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 50%;
+  background: var(--glass);
+}
+
+.gear-parts {
+  min-height: 0;
+  padding: 8px 0;
+}
+
+.gear-parts .settings-field-text {
+  display: none;
+}
+
+.gear-parts .settings-choices {
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.gear-parts .settings-choice {
+  justify-content: center;
+}
+
+.gear-panel > :last-child,
+.gear-set > :last-child {
+  border-bottom: 0;
+}
+
+.gear-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.gear-group {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  color: var(--text-quiet);
+}
+
+.gear-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.gear-choice:has(:checked) {
+  border-color: var(--wing);
+  background: var(--wing);
+  color: #000;
+}
+
+.gear-choice:has(:focus-visible) {
+  outline: 3px solid var(--wing);
+  outline-offset: 2px;
+}
+
+.colorway-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.colorway {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.colorway:has(:checked) {
+  border-color: var(--wing);
+}
+
+.colorway:has(:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+
+/* The canopy of a wing seen from the front, in the colors of its colorway. */
+.colorway-drawing.is-wing {
+  width: 56px;
+  height: 30px;
+  background: linear-gradient(
+    90deg,
+    var(--third) 0 16%,
+    var(--second) 16% 32%,
+    var(--main) 32% 68%,
+    var(--second) 68% 84%,
+    var(--third) 84%
+  );
+  clip-path: path('M1 29 C5 -7 51 -7 55 29 C40 14 16 14 1 29 Z');
+  /* A black wing still shows on the dark page. */
+  filter: brightness(1.05);
+}
+
+.colorway:has(.is-wing) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.colorway-drawing.is-harness {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--main) 0 60%, var(--second) 60% 80%, var(--third) 80%);
+}
+
+.gear-note {
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-quiet);
+  font-size: 14px;
 }
 
 .color-swatch {
@@ -1183,6 +1353,41 @@ button[title] {
   /* Under the title, which also stays. */
   .tabs-bar {
     top: 68px;
+  }
+
+  .gear-fixed {
+    top: 121px;
+  }
+}
+
+/* Wide enough for the preview and the choices side by side, also on a phone held sideways. */
+@media (min-width: 700px) {
+  .gear-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .gear-preview {
+    height: max(200px, min(440px, 100dvh - 300px));
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 500px) {
+  /* The map stays visible around the window. */
+  .settings-page {
+    width: min(880px, 68vw);
+  }
+
+  /* The other tabs keep the width of their lines. */
+  .settings-page .tab-panel:not(#tab-panel-gear) {
+    max-width: 592px;
+    margin: 0 auto;
+  }
+
+  .settings-page .page-content {
+    max-width: none;
   }
 }
 
