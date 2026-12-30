@@ -76,8 +76,8 @@ function drag(
     if (event.ctrlKey || event.metaKey || (event.buttons & 6) !== 0) {
       moves.pan([dx / height, dy / height]);
     } else {
-      // The pilot turns with the finger, as if it were held.
-      moves.turn(-dx * TURN_PER_PIXEL, -dy * TURN_PER_PIXEL);
+      // The pilot turns with the finger, as if it were held: the camera goes the other way round.
+      moves.turn(dx * TURN_PER_PIXEL, -dy * TURN_PER_PIXEL);
     }
     return;
   }
