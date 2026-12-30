@@ -1667,6 +1667,22 @@ button[title] {
   outline-color: #fff;
 }
 
+.toast {
+  position: fixed;
+  z-index: 4;
+  bottom: calc(24px + var(--safe-bottom));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--floating);
+  box-shadow: var(--sheet-shadow);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 /* Video recording */
 
 .control-button.is-recording {

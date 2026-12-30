@@ -5,6 +5,7 @@ import { readSettingsFile, type SharedSettings, writeSettingsFile } from '../set
 import { createButton, createElement } from './dom';
 import { download } from './download';
 import { addConfirmation, createPopup, showPopup } from './popup';
+import { showToast } from './toast';
 
 /** The line that saves the settings in a file, or takes those of a file made on another device. */
 export function createSettingsTransfer(
@@ -34,6 +35,7 @@ export function createSettingsTransfer(
     if (language) {
       changeLanguage(language);
     }
+    showToast(element.closest('dialog') ?? document.body, () => t('settings.importDone'));
   };
   const save = () => {
     const content = writeSettingsFile(store.get(), getLanguage());

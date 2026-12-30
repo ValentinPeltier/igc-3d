@@ -217,6 +217,7 @@ export const en: Translation = {
     import: 'Import',
     importTitle: 'Import settings',
     importQuestion: 'Your current settings will be replaced by those of the file.',
+    importDone: 'Settings imported.',
     importError: 'This file has no settings in it. Choose a file exported from IGC 3D.',
   },
   flightInfo: {

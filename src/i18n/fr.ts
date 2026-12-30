@@ -218,6 +218,7 @@ export const fr = {
     import: 'Importer',
     importTitle: 'Importer des réglages',
     importQuestion: 'Vos réglages actuels seront remplacés par ceux du fichier.',
+    importDone: 'Réglages importés.',
     importError: 'Ce fichier ne contient pas de réglages. Choisissez un fichier exporté depuis IGC 3D.',
   },
   flightInfo: {

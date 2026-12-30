@@ -229,6 +229,8 @@ export const TILT_SMOOTHING_S = 1.5;
 export const MAX_FILE_SIZE_MB = 20;
 
 export const WARNING_DURATION_S = 8;
+/** Time a message stays that only says an action succeeded. */
+export const TOAST_DURATION_S = 4;
 /** Time a finger holds a button to see its name, and the travel that cancels it. */
 export const LONG_PRESS_MS = 450;
 export const LONG_PRESS_MAX_MOVE_PX = 10;
