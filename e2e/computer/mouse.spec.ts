@@ -28,13 +28,14 @@ test('a drag turns the camera around the paraglider, and never tilts the horizon
   expect(Math.abs(after.distanceM / distance - 1)).toBeLessThan(0.02);
 });
 
-test('Ctrl, Shift and the button of the wheel move the free camera, without turning it', async ({ page }) => {
+test('Ctrl, Cmd, Shift and the button of the wheel move the free camera, without turning it', async ({ page }) => {
   await openFlight(page);
   await choose(page, 'camera', 'Caméra libre');
   await waitForMap(page);
   for (const [button, key] of [
     ['left', 'Control'],
     ['left', 'Shift'],
+    ['left', 'Meta'],
     ['middle', null],
     ['middle', 'Control'],
   ] as const) {

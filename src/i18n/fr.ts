@@ -231,7 +231,7 @@ export const fr = {
       pilotZoomMouse: 'La molette.',
       freeText: 'La caméra reste où vous la mettez, pendant que le parapente continue son vol.',
       moveTouch: 'Glissez un doigt : le sol suit votre doigt.',
-      moveMouse: 'Glissez avec Ctrl ou Maj enfoncée, ou avec le bouton de la molette.',
+      moveMouse: 'Glissez avec Ctrl, Cmd ou Maj enfoncée, ou avec le bouton de la molette.',
       freeTurnTouch: 'Faites tourner deux doigts l’un autour de l’autre.',
       freeTurnMouse: 'Glissez de côté avec le bouton gauche pour tourner autour du point du sol saisi.',
       tiltTouch: 'Glissez deux doigts ensemble vers le haut ou le bas.',

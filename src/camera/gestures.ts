@@ -41,6 +41,7 @@ export function createGestures(viewer: Viewer): Gestures {
   controller.maximumZoomDistance = ZOOM_MAX_DISTANCE_M;
   // Ctrl + click opens the context menu on a Mac.
   viewer.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  readCommandAsCtrl(viewer.canvas);
 
   const freeZoom = new FreeZoom(viewer);
   const zooms: Zooms = {
@@ -91,6 +92,21 @@ export function createGestures(viewer: Viewer): Gestures {
       setMode('pilot');
     },
   };
+}
+
+/** The Command key of a Mac acts as Ctrl, which is the only one of the two that CesiumJS knows. */
+function readCommandAsCtrl(canvas: HTMLCanvasElement): void {
+  for (const type of ['pointerdown', 'pointermove', 'pointerup'] as const) {
+    canvas.addEventListener(
+      type,
+      (event) => {
+        if (event.metaKey) {
+          Object.defineProperty(event, 'ctrlKey', { value: true });
+        }
+      },
+      { capture: true },
+    );
+  }
 }
 
 /** Point of the ground under the mouse, or in the middle of the map when the mouse is on the sky. */

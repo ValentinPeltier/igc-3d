@@ -230,7 +230,7 @@ export const en: Translation = {
       pilotZoomMouse: 'The wheel.',
       freeText: 'The camera stays where you put it, while the paraglider flies on.',
       moveTouch: 'Slide one finger: the ground follows your finger.',
-      moveMouse: 'Drag with Ctrl or Shift held, or with the button of the wheel.',
+      moveMouse: 'Drag with Ctrl, Cmd or Shift held, or with the button of the wheel.',
       freeTurnTouch: 'Turn two fingers around each other.',
       freeTurnMouse: 'Drag sideways with the left button to turn around the point of the ground you grab.',
       tiltTouch: 'Slide two fingers together up or down.',
