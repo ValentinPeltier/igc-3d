@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { createButton, createElement, setLabel, type Text } from './dom';
+import { closeOnOutsideClick, createButton, createElement, setLabel, type Text } from './dom';
 import { createIcon } from './icons';
 
 /**
@@ -22,6 +22,7 @@ export function createPage(parent: HTMLElement, name: string, title: Text): Page
   const heading = createElement('h1', 'page-title', title);
   heading.id = `${name}-title`;
   dialog.setAttribute('aria-labelledby', heading.id);
+  closeOnOutsideClick(dialog);
   const close = createButton('control-button', '', () => dialog.close());
   close.append(createIcon('close'));
   setLabel(close, () => t('common.close'));

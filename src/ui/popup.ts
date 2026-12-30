@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { createButton, createElement } from './dom';
+import { closeOnOutsideClick, createButton, createElement } from './dom';
 
 /** A window over the page, with its title at the top and its buttons at the bottom. */
 export interface Popup {
@@ -8,9 +8,16 @@ export interface Popup {
 }
 
 /** Creates a popup that already has a button to cancel. It is removed from the page once closed. */
-export function createPopup(title: string, dismissLabel = t('common.cancel')): Popup {
+export function createPopup(
+  title: string,
+  dismissLabel = t('common.cancel'),
+  closesOnOutsideClick = true,
+): Popup {
   const dialog = createElement('dialog', 'popup');
   dialog.setAttribute('aria-label', title);
+  if (closesOnOutsideClick) {
+    closeOnOutsideClick(dialog);
+  }
   dialog.append(createElement('h2', 'popup-title', title));
   const actions = createElement('div', 'popup-actions');
   actions.append(createButton('popup-action', dismissLabel, () => dialog.close()));

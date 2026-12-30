@@ -100,3 +100,23 @@ export function createIconButton(
   setLabel(button, label);
   return button;
 }
+
+/**
+ * Closes a modal dialog on a click beside it, like the Escape key. Not every browser of the phones does it by
+ * itself.
+ */
+export function closeOnOutsideClick(dialog: HTMLDialogElement): void {
+  // Both ends of the click: a drag that starts inside, on a slider for instance, must not close it.
+  const isOutside = ({ target, clientX, clientY }: MouseEvent) => {
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return target === dialog && (clientX < left || clientX > right || clientY < top || clientY > bottom);
+  };
+  let startedOutside = false;
+  dialog.addEventListener('pointerdown', (event) => (startedOutside = isOutside(event)));
+  dialog.addEventListener('click', (event) => {
+    if (startedOutside && isOutside(event)) {
+      dialog.close();
+    }
+    startedOutside = false;
+  });
+}

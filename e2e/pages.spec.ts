@@ -43,3 +43,13 @@ test('the escape key closes a page', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(settings).toBeHidden();
 });
+
+test('a click beside a window closes it', async ({ page }) => {
+  await openDemo(page);
+  const settings = await openSettings(page);
+  // A phone has nothing beside its pages, which take the whole screen.
+  test.skip(page.viewportSize()!.width < 600);
+  await page.mouse.click(5, 5);
+  await expect(settings).toBeHidden();
+});
+

@@ -31,7 +31,8 @@ export function createPhotoPicker(onPick: (hex: string) => void): HTMLElement {
 
 /** `canvas` is null when the photo cannot be read. */
 function openPopup(canvas: HTMLCanvasElement | null, onPick: (hex: string) => void): void {
-  const popup = createPopup(t('settings.photo'));
+  // A stray touch beside the photo must not lose it.
+  const popup = createPopup(t('settings.photo'), undefined, false);
   if (canvas) {
     const preview = createElement('div', 'photo-preview');
     const show = (hex: string): void => {
