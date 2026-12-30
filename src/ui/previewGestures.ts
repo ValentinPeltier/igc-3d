@@ -19,7 +19,7 @@ interface Point {
 }
 
 /**
- * Like on the map: a finger or a drag turns, two fingers or Ctrl and a drag move, a pinch or the wheel zoom.
+ * Like on the map: a finger or a drag turns, two fingers, or Ctrl or Shift and a drag, move, a pinch or the wheel zoom.
  * The arrows and the keys + and - do the same. Returns a function that stops listening.
  */
 export function listenToOrbit(element: HTMLElement, moves: OrbitMoves): () => void {
@@ -73,7 +73,7 @@ function drag(
   const dx = current.x - previous.x;
   const dy = current.y - previous.y;
   if (pointers.size === 1) {
-    if (event.ctrlKey || event.metaKey || (event.buttons & 6) !== 0) {
+    if (event.ctrlKey || event.shiftKey || event.metaKey || (event.buttons & 6) !== 0) {
       moves.pan([dx / height, dy / height]);
     } else {
       // The pilot turns with the finger, as if it were held: the camera goes the other way round.
