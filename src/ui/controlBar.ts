@@ -60,7 +60,7 @@ export function createControlBar(
   moment.append(time, date);
   const speedSelect = createSpeedSelect(player);
   const camera = createIconSelect(
-    'view',
+    'camera',
     () => t('controls.camera'),
     CAMERA_MODES.map((mode) => [mode, () => t(`controls.cameraModes.${mode}`)]),
     (mode) => cameraModes.setCameraMode(mode),

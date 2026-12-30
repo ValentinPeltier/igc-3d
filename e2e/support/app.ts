@@ -85,7 +85,7 @@ export const PAGE_BUTTONS = [
   'Masquer les nuages',
   'Plein écran',
   'Enregistrer une vidéo',
-  'Autre fichier',
+  'Charger un fichier',
   'Paramètres',
   'À propos',
 ];

@@ -43,7 +43,7 @@ export const en: Translation = {
     stopVideo: 'Stop the video',
     settings: 'Settings',
     about: 'About',
-    otherFile: 'Other file',
+    otherFile: 'Load a file',
   },
   video: {
     question: 'What should the video show?',

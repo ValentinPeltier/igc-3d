@@ -44,7 +44,7 @@ export const fr = {
     stopVideo: 'Arrêter la vidéo',
     settings: 'Paramètres',
     about: 'À propos',
-    otherFile: 'Autre fichier',
+    otherFile: 'Charger un fichier',
   },
   video: {
     question: 'Que montrer dans la vidéo ?',

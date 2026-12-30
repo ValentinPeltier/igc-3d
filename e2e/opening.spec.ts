@@ -55,7 +55,7 @@ test('a file of the user opens, from the welcome screen then from the control ba
   await openFlight(page);
   await expect(page.locator(TIME)).toHaveText(/^12:0[01]:/);
   const picker = page.waitForEvent('filechooser');
-  await press(control(page, 'Autre fichier'));
+  await press(control(page, 'Charger un fichier'));
   await (await picker).setFiles('public/flights/example.igc');
   await expect(page.locator(TIME)).toHaveText(/^13:4/);
 });
