@@ -3,7 +3,7 @@
 A website that turns an IGC file (GPS track of a paragliding flight) into an interactive 3D map,
 with terrain and aerial imagery. The file is processed in the browser and never uploaded.
 
-The user interface is in French and English. Non-commercial use only.
+The user interface is in French and English.
 
 ## Setup
 
@@ -64,3 +64,9 @@ These are free public services, without any guarantee of availability. Their cre
 `dist/` is a static site, with no server code. For Cloudflare Pages: build command `npm run build`,
 output folder `dist`. `.node-version` chooses Node.js, and `public/_headers` sets the caching. The build is
 far from the limits of the free plan (25 MiB a file, 20,000 files). The site must be at the root of its domain.
+
+## License
+
+[MIT](LICENSE): anyone may use, change and share this project, also for commercial purposes, as long as the
+copyright notice stays. The libraries, the maps and the data keep their own licenses and terms, listed on the
+"About" page of the site. The free weather service, Open-Meteo, is only for non-commercial use.

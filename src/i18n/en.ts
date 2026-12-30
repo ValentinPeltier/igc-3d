@@ -255,6 +255,7 @@ export const en: Translation = {
       'The code of the site is public. Suggest an idea or report a problem with an issue, or send a ' +
       'pull request.',
     repository: 'See the project on GitHub',
+    projectLicence: 'The code is open source, for commercial use too.',
     licence: 'Licence:',
     openData: 'open government data',
   },

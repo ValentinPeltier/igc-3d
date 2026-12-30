@@ -256,6 +256,7 @@ export const fr = {
       'Le code du site est public. Proposez une idée ou signalez un défaut avec une issue, ou ' +
       'envoyez une pull request.',
     repository: 'Voir le projet sur GitHub',
+    projectLicence: 'Le code est libre, y compris pour un usage commercial.',
     licence: 'Licence :',
     openData: 'données publiques ouvertes',
   },

@@ -1,4 +1,4 @@
-import { REPOSITORY_URL, SHOWS_CLOUDS } from '../config';
+import { LICENCE, REPOSITORY_URL, SHOWS_CLOUDS } from '../config';
 import { type MessageKey, onLanguageChange, t } from '../i18n';
 import { createElement } from './dom';
 import { createGroundSample } from './groundSample';
@@ -46,14 +46,16 @@ function describeApp(): HTMLElement[] {
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
     createSection(t('about.credits'), [listCredits()]),
-    createSection(t('about.contribute'), [describeContribution()]),
+    createSection(t('about.contribute'), describeContribution()),
   ];
 }
 
-function describeContribution(): HTMLElement {
+function describeContribution(): HTMLElement[] {
   const text = createElement('p', 'about-text', `${t('about.contributeText')} `);
   text.append(createLink({ text: t('about.repository'), url: REPOSITORY_URL }));
-  return text;
+  const licence = createElement('p', 'about-text', `${t('about.projectLicence')} ${t('about.licence')} `);
+  licence.append(createLink(LICENCE));
+  return [text, licence];
 }
 
 function describeCountries(): HTMLElement[] {

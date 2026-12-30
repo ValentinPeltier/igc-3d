@@ -433,6 +433,10 @@ export const NIGHT_LIGHT_INTENSITY = 1;
 
 /** Where the code is, for those who want to take part. */
 export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';
+export const LICENCE = {
+  text: 'MIT',
+  url: 'https://opensource.org/license/mit',
+} as const;
 
 /** Video of the map: more frames or pixels would slow phones down. */
 export const VIDEO_FRAMES_PER_SECOND = 30;
