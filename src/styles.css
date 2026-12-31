@@ -2571,6 +2571,35 @@ button[title] {
   color: var(--text-quiet);
 }
 
+.share-heading {
+  margin: 0 0 4px;
+  font-size: 1em;
+}
+
+/* The number of shares left, set apart from the conditions. */
+.share-quota {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+}
+
+.share-quota-count {
+  font-size: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-quota-next {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-quiet);
+}
+
 .share-link {
   box-sizing: border-box;
   width: 100%;

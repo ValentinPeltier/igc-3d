@@ -14,40 +14,52 @@ type CreateLink = (showQuota: ShowQuota) => Promise<string>;
 export function openSharePopup(createLink: CreateLink, readQuota: () => Promise<ShareQuota | null>): void {
   const popup = createPopup(t('share.title'), t('common.close'));
   popup.dialog.append(
-    createElement('p', 'popup-text', t('share.public')),
-    createElement('p', 'popup-text', t('share.storage', { days: SHARE_DAYS })),
-    createElement('p', 'popup-text', t('share.details')),
+    createParagraph(t('share.publicTitle'), t('share.public')),
+    createParagraph(t('share.storageTitle', { days: SHARE_DAYS }), t('share.storage')),
+    createParagraph(t('share.detailsTitle'), t('share.details')),
   );
-  const quota = createElement('p', 'popup-text');
-  quota.setAttribute('role', 'status');
-  popup.dialog.append(quota);
+  const quota = createQuotaBox();
+  popup.dialog.append(quota.element);
   let isUpToDate = false;
   addCreation(popup, () =>
     createLink((counted) => {
       isUpToDate = true;
-      quota.textContent = describeQuota(counted);
+      quota.show(counted);
     }),
   );
   showPopup(popup);
   void readQuota().then((read) => {
     // A link created in the meantime already gave newer counts.
     if (read && !isUpToDate) {
-      quota.textContent = describeQuota(read);
+      quota.show(read);
     }
   });
 }
 
-/** How many shares are used and left, and when one is freed. */
-function describeQuota({ used, max, siteLeft, nextAt }: ShareQuota): string {
-  const left = max - used;
-  const sentences = [t('share.quota', { used, max, left })];
-  if (nextAt !== null) {
-    sentences.push(t('share.quotaNext', formatMoment(nextAt)));
-  }
-  if (siteLeft < left) {
-    sentences.push(t('share.quotaSite', { left: siteLeft }));
-  }
-  return sentences.join(' ');
+/** One condition of sharing, under its few words. */
+function createParagraph(title: string, text: string): HTMLElement {
+  const paragraph = createElement('section', '');
+  paragraph.append(createElement('h3', 'share-heading', title), createElement('p', 'popup-text', text));
+  return paragraph;
+}
+
+/** The shares that are left, hidden until the hosting tells them. */
+function createQuotaBox(): { element: HTMLElement; show: (quota: ShareQuota) => void } {
+  const element = createElement('div', 'share-quota');
+  element.setAttribute('role', 'status');
+  element.hidden = true;
+  const count = createElement('strong', 'share-quota-count');
+  const next = createElement('p', 'share-quota-next');
+  element.append(createElement('span', '', t('share.quota')), count, next);
+  const show = ({ used, max, siteLeft, nextAt }: ShareQuota) => {
+    const left = max - used;
+    count.textContent = String(Math.min(left, siteLeft));
+    // Once none is left, when to come back. A share of the sender does not free one of the site.
+    next.hidden = left > 0 || nextAt === null;
+    next.textContent = next.hidden ? '' : t('share.quotaNext', formatMoment(nextAt!));
+    element.hidden = false;
+  };
+  return { element, show };
 }
 
 function addCreation(popup: Popup, createLink: () => Promise<string>): void {

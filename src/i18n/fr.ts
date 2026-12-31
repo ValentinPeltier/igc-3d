@@ -39,15 +39,14 @@ export const fr = {
   },
   share: {
     title: 'Partager ce vol',
-    public:
-      'Le lien est public : toute personne qui l’a, même transmis par quelqu’un d’autre, peut revoir ' +
-      'ce vol.',
+    publicTitle: 'Lien public',
+    public: 'Toute personne qui a le lien peut revoir ce vol, même si quelqu’un d’autre le lui a transmis.',
+    storageTitle: 'Gardé {days} jours',
     storage:
-      'Le vol est chiffré, puis gardé {days} jours par l’hébergeur du site, qui ne peut pas le lire. ' +
-      'Le lien ne peut pas être annulé avant.',
-    details:
-      'Le pilote, la voile, le site et l’instrument sont retirés avant l’envoi. La date, les heures et la ' +
-      'trace restent visibles.',
+      'Le vol est chiffré avant l’envoi : l’hébergeur du site ne peut pas le lire. Le lien ne peut pas être ' +
+      'annulé avant la fin de ce délai.',
+    detailsTitle: 'Informations retirées',
+    details: 'Pilote, voile, site et instrument ne sont pas envoyés. La date, les heures et la trace restent visibles.',
     create: 'Créer le lien',
     creating: 'Création…',
     link: 'Lien du vol',
@@ -56,9 +55,8 @@ export const fr = {
     send: 'Envoyer',
     failed: 'Le lien n’a pas été créé',
     retry: 'Réessayer',
-    quota: 'Partages des dernières 24 heures : {used} sur {max}. Il vous en reste {left}.',
+    quota: 'Partages restants',
     quotaNext: 'Un partage se libère le {date} à {time}.',
-    quotaSite: 'Pour tout le site, il n’en reste que {left}.',
   },
   controls: {
     share: 'Partager ce vol',

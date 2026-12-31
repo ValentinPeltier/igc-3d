@@ -38,11 +38,14 @@ export const en: Translation = {
   },
   share: {
     title: 'Share this flight',
-    public: 'The link is public: anyone who has it, even passed on by someone else, can replay this flight.',
+    publicTitle: 'Public link',
+    public: 'Anyone who has the link can replay this flight, even if someone else passed it on to them.',
+    storageTitle: 'Kept {days} days',
     storage:
-      'The flight is encrypted, then kept {days} days by the host of the site, which cannot read it. ' +
-      'The link cannot be cancelled before that.',
-    details: 'The pilot, wing, site and instrument are removed before sending. The date, the times and the track stay visible.',
+      'The flight is encrypted before sending: the host of the site cannot read it. The link cannot be ' +
+      'cancelled before that time is over.',
+    detailsTitle: 'Details removed',
+    details: 'The pilot, wing, site and instrument are not sent. The date, the times and the track stay visible.',
     create: 'Create the link',
     creating: 'Creating…',
     link: 'Link of the flight',
@@ -51,9 +54,8 @@ export const en: Translation = {
     send: 'Send',
     failed: 'The link was not created',
     retry: 'Try again',
-    quota: 'Shares in the last 24 hours: {used} of {max}. You have {left} left.',
+    quota: 'Shares left',
     quotaNext: 'One is freed on {date} at {time}.',
-    quotaSite: 'Only {left} are left for the whole site.',
   },
   controls: {
     share: 'Share this flight',
