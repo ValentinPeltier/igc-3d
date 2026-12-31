@@ -152,9 +152,23 @@ input {
 .cesium-viewer-bottom {
   z-index: 3;
   bottom: var(--safe-bottom);
+  right: var(--safe-right);
   left: var(--safe-left);
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
   /* On phones, the credits of the place names need a second line. */
   line-height: 1.2;
+}
+
+/* The signature of the site, alone in the right corner and in the color of the wing. */
+.site-signature {
+  flex: none;
+  margin: 0 8px 4px auto;
+  color: var(--wing);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 /* Welcome screen */
@@ -2143,6 +2157,7 @@ body.is-framed #map {
 
 body.is-framed .cesium-viewer-bottom {
   bottom: 0;
+  right: 0;
   left: 0;
 }
 
@@ -2462,6 +2477,7 @@ body.is-framed .control-bar {
 .welcome-example,
 .about-link,
 .onboarding .onboarding-skip,
+.site-signature,
 .cesium-widget-credits a {
   --line-y: 100%;
   background-image: linear-gradient(currentcolor, currentcolor);
@@ -2480,6 +2496,7 @@ body.is-framed .control-bar {
 .welcome-example:focus-visible,
 .about-link:focus-visible,
 .onboarding .onboarding-skip:focus-visible,
+.site-signature,
 .cesium-widget-credits a:focus-visible {
   animation: underline-sweep 400ms ease-in-out;
 }
@@ -2488,6 +2505,7 @@ body.is-framed .control-bar {
   .welcome-example:hover:enabled,
   .about-link:hover,
   .onboarding .onboarding-skip:hover:enabled,
+  .site-signature,
   .cesium-widget-credits a:hover {
     animation: underline-sweep 400ms ease-in-out;
   }
@@ -2517,6 +2535,7 @@ body.is-framed .control-bar {
   .welcome-example,
   .about-link,
   .onboarding .onboarding-skip,
+  .site-signature,
   .cesium-widget-credits a {
     animation: none !important;
   }

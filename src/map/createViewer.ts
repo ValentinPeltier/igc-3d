@@ -7,7 +7,7 @@ import {
   Math as CesiumMath,
   Viewer,
 } from 'cesium';
-import { MAX_PIXEL_RATIO, MSAA_SAMPLES, WELCOME_VIEW } from '../config';
+import { MAX_PIXEL_RATIO, MSAA_SAMPLES, SITE_ADDRESS, WELCOME_VIEW } from '../config';
 import { PhotoImageryProvider } from './imageryProvider';
 import { fitTileCache } from './tileCache';
 import { setViewDetail } from './viewDetail';
@@ -71,8 +71,20 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
   viewer.scene.moon = undefined;
   setViewDetail(viewer, 'welcome');
   fitTileCache(viewer);
+  signSite(viewer.bottomContainer as HTMLElement);
   followCreditsHeight(viewer.bottomContainer as HTMLElement);
   return viewer;
+}
+
+/** In the strip of the credits, so that it is in the videos too, but apart from them. */
+function signSite(strip: HTMLElement): void {
+  const link = document.createElement('a');
+  link.className = 'site-signature';
+  link.href = `https://${SITE_ADDRESS}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = SITE_ADDRESS;
+  strip.append(link);
 }
 
 /** The interface leaves under it exactly the room the credits take: one line, or two with more sources. */
