@@ -3,7 +3,7 @@ import type { WingModel } from './wings';
 export type WingCategory = WingModel['category'];
 
 /** From the first wings of a pilot to those of competition, then the ones that have no EN class. */
-export const WING_CATEGORIES: readonly WingCategory[] = ['A', 'B', 'C', 'D', 'CCC', 'parakite'];
+export const WING_CATEGORIES: readonly WingCategory[] = ['A', 'B', 'C', 'D', 'CCC', 'parakite', 'none'];
 
 /** The makers whose name holds a space: the brand of the others is the first word of their wings. */
 const LONG_BRANDS = ['Air Design', 'Little Cloud', 'Mac Para', 'Sky Paragliders', 'Triple Seven'];

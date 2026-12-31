@@ -263,6 +263,8 @@ export const fr = {
     preview: 'Aperçu 3D du pilote et de sa voile',
     recenterPreview: 'Recentrer l’aperçu',
     parakites: 'Parakites',
+    noClass: 'Sans classe',
+    noClassDetail: 'Sans classe EN',
     harness: 'Sellette',
     scrollLeft: 'Voir les choix précédents',
     scrollRight: 'Voir les choix suivants',

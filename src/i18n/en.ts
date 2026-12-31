@@ -260,6 +260,8 @@ export const en: Translation = {
     preview: '3D preview of the pilot and the wing',
     recenterPreview: 'Recenter the preview',
     parakites: 'Parakites',
+    noClass: 'Unrated',
+    noClassDetail: 'No EN class',
     harness: 'Harness',
     scrollLeft: 'Show the previous choices',
     scrollRight: 'Show the next choices',

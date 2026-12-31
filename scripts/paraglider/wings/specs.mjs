@@ -1,6 +1,7 @@
 // Figures published by the makers, for a middle size of each wing: flat span, projected span and largest
 // chord in metres, and number of cells. Read on their websites on 2026-12-30 and 31. `lines` is the published line
 // length; without it, the lines are as long for their span as those of the makers who publish it.
+import { SPECS as UNCLASSED_SPECS } from './brands/unclassed.mjs';
 import { SPECS as SKYWALK_BGD_FLARE_SPECS } from './brands/skywalk-bgd-flare.mjs';
 import { SPECS as CLOUD_MAC_777_SPECS } from './brands/cloud-mac-777.mjs';
 import { SPECS as SKY_ALL_SPECS } from './brands/sky-all.mjs';
@@ -55,4 +56,5 @@ export const SPECS = {
   ...SKY_ALL_SPECS,
   ...CLOUD_MAC_777_SPECS,
   ...SKYWALK_BGD_FLARE_SPECS,
+  ...UNCLASSED_SPECS,
 };

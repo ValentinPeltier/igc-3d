@@ -4,8 +4,11 @@ import type { GearModel } from './colorways';
 export interface WingModel extends GearModel {
   /** Kind of risers, according to the maker. */
   risers: '2-line' | '3-line' | 'parakite';
-  /** EN certification class, CCC for competition, or parakite for the wings flown with the brakes, that have none. */
-  category: 'A' | 'B' | 'C' | 'D' | 'CCC' | 'parakite';
+  /**
+   * EN certification class, CCC for competition, parakite for the wings flown with the brakes, or none for the
+   * other wings without a class, such as the speed wings.
+   */
+  category: 'A' | 'B' | 'C' | 'D' | 'CCC' | 'parakite' | 'none';
 }
 
 /** Wings to choose from, with the standard colorways on the websites of their makers on 2026-12-30 and 31. */
@@ -7613,6 +7616,502 @@ export const WING_MODELS: readonly WingModel[] = [
         id: 'lit-orange',
         name: 'Lit Orange',
         colors: { wingBase: '#ea4a10', wingWhite: '#eef0ee', wingBand: '#14b4b0' },
+      },
+    ],
+  },
+  {
+    id: 'nova-bantam-x',
+    name: 'Nova Bantam X',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'red-retro',
+        name: 'Red Retro',
+        colors: { wingCenter: '#f4f4f2', wingStripe: '#1f6668', wingEdges: '#c01830' },
+      },
+    ],
+  },
+  {
+    id: 'dudek-marlin-mono',
+    name: 'Dudek Marlin Mono',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'samba',
+        name: 'Samba',
+        colors: { wingRear: '#afae06', wingCenter: '#141412', wingNoseTip: '#d1d3ca' },
+      },
+      {
+        id: 'fusion',
+        name: 'Fusion',
+        colors: { wingRear: '#0a09a8', wingCenter: '#d1d3ca', wingNoseTip: '#f8f8f5' },
+      },
+      {
+        id: 'salsa',
+        name: 'Salsa',
+        colors: { wingRear: '#af5505', wingCenter: '#d2d3ca', wingNoseTip: '#f8f8f5' },
+      },
+    ],
+  },
+  {
+    id: 'dudek-marlin-2',
+    name: 'Dudek Marlin 2',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'tango',
+        name: 'Tango',
+        colors: {
+          wingRear: '#d51615',
+          wingLower: '#e2e2da',
+          wingNoseTip: '#f2f2f0',
+          wingFront: '#e2e2da',
+          wingLowerTip: '#d51615',
+        },
+      },
+      {
+        id: 'samba',
+        name: 'Samba',
+        colors: {
+          wingRear: '#d4d515',
+          wingLower: '#e2e2da',
+          wingNoseTip: '#d6d6cf',
+          wingFront: '#222321',
+          wingLowerTip: '#d4d515',
+        },
+      },
+      {
+        id: 'salsa',
+        name: 'Salsa',
+        colors: {
+          wingRear: '#d47515',
+          wingLower: '#e2e2da',
+          wingNoseTip: '#d6d6cf',
+          wingFront: '#222321',
+          wingLowerTip: '#d47515',
+        },
+      },
+    ],
+  },
+  {
+    id: 'dudek-run-fly-2',
+    name: 'Dudek Run&Fly 2',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'tribal',
+        name: 'Tribal',
+        colors: { wingUpper: '#181817', wingSide: '#8cb511', wingNoseTip: '#cccdcb' },
+      },
+      {
+        id: 'modern',
+        name: 'Modern',
+        colors: { wingUpper: '#cccdcb', wingSide: '#1366b8', wingNoseTip: '#181817' },
+      },
+      {
+        id: 'salsa',
+        name: 'Salsa',
+        colors: { wingUpper: '#cccdcb', wingSide: '#c56b16', wingNoseTip: '#181817' },
+      },
+    ],
+  },
+  {
+    id: 'dudek-accuracy',
+    name: 'Dudek Accuracy',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'rubine-red',
+        name: 'Rubine Red',
+        colors: {
+          wingUpper: '#962e4e',
+          wingLower: '#c5c2b9',
+          wingRearLens: '#b6b6af',
+          wingNose: '#2a70c8',
+          wingLowerRear: '#155896',
+          wingLowerNose: '#2a70c8',
+        },
+      },
+      {
+        id: 'sea-green',
+        name: 'Sea Green',
+        colors: {
+          wingUpper: '#1a6f66',
+          wingLower: '#c5c2b9',
+          wingRearLens: '#bab6aa',
+          wingNose: '#e0781a',
+          wingLowerRear: '#b86518',
+          wingLowerNose: '#e0781a',
+        },
+      },
+      {
+        id: 'black',
+        name: 'Black',
+        colors: {
+          wingUpper: '#131311',
+          wingLower: '#c5c2b9',
+          wingRearLens: '#86837c',
+          wingNose: '#c81c1c',
+          wingLowerRear: '#a91817',
+          wingLowerNose: '#c81c1c',
+        },
+      },
+    ],
+  },
+  {
+    id: 'sky-pixel',
+    name: 'Sky Paragliders Pixel',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'black-rose',
+        name: 'Black Rose',
+        colors: {
+          wingUpper: '#1c1c1c',
+          wingPixelC: '#909090',
+          wingPixelB: '#ee2020',
+          wingPixelA: '#ff8c14',
+          wingBlock: '#ffffff',
+        },
+      },
+      {
+        id: 'critical',
+        name: 'Critical',
+        colors: {
+          wingUpper: '#dc1414',
+          wingPixelC: '#8c20f0',
+          wingPixelB: '#18c8ec',
+          wingPixelA: '#ff8c14',
+          wingBlock: '#1c1c1c',
+        },
+      },
+      {
+        id: 'amnesia',
+        name: 'Amnesia',
+        colors: {
+          wingUpper: '#80e818',
+          wingPixelC: '#909090',
+          wingPixelB: '#8c20f0',
+          wingPixelA: '#58a0ec',
+          wingBlock: '#1c1c1c',
+        },
+      },
+      {
+        id: 'kush',
+        name: 'Kush',
+        colors: {
+          wingUpper: '#ee8414',
+          wingPixelC: '#8c20f0',
+          wingPixelB: '#58a0ec',
+          wingPixelA: '#54e818',
+          wingBlock: '#1c1c1c',
+        },
+      },
+      {
+        id: 'blue-cheese',
+        name: 'Blue Cheese',
+        colors: {
+          wingUpper: '#14b4ec',
+          wingPixelC: '#909090',
+          wingPixelB: '#ee2020',
+          wingPixelA: '#ff8c14',
+          wingBlock: '#1c1c1c',
+        },
+      },
+      {
+        id: 'purple-haze',
+        name: 'Purple Haze',
+        colors: {
+          wingUpper: '#8c14b4',
+          wingPixelC: '#b4986c',
+          wingPixelB: '#18bcb4',
+          wingPixelA: '#ff8c14',
+          wingBlock: '#2c2620',
+        },
+      },
+    ],
+  },
+  {
+    id: 'sky-puzzle',
+    name: 'Sky Paragliders Puzzle',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'black-box',
+        name: 'Black Box',
+        colors: { wingUpper: '#141414', wingPieceA: '#ffffff', wingPieceB: '#6c6c6c' },
+      },
+      {
+        id: 'ametrine',
+        name: 'Ametrine',
+        colors: { wingUpper: '#8418f0', wingPieceA: '#ffffff', wingPieceB: '#141414' },
+      },
+      {
+        id: 'chantilly',
+        name: 'Chantilly',
+        colors: { wingUpper: '#808080', wingPieceA: '#1884f0', wingPieceB: '#f88c14' },
+      },
+      {
+        id: 'neon-jungle',
+        name: 'Neon Jungle',
+        colors: { wingUpper: '#b4ec14', wingPieceA: '#f88c14', wingPieceB: '#141414' },
+      },
+      {
+        id: 'orange-carbon',
+        name: 'Orange Carbon',
+        colors: { wingUpper: '#ffffff', wingPieceA: '#f88c14', wingPieceB: '#141414' },
+      },
+      {
+        id: 'red-edge',
+        name: 'Red Edge',
+        colors: { wingUpper: '#ffffff', wingPieceA: '#f01414', wingPieceB: '#141414' },
+      },
+      {
+        id: 'acid-wave',
+        name: 'Acid Wave',
+        colors: { wingUpper: '#ffffff', wingPieceA: '#b4ec14', wingPieceB: '#8418f0' },
+      },
+      {
+        id: 'ice-patch',
+        name: 'Ice Patch',
+        colors: { wingUpper: '#ffffff', wingPieceA: '#1884f0', wingPieceB: '#8418f0' },
+      },
+    ],
+  },
+  {
+    id: 'swing-spitfire-3',
+    name: 'Swing Spitfire 3',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'petrol',
+        name: 'Petrol',
+        colors: { wingUpper: '#3485ba', wingLower: '#ecebe8', wingLeadingEdge: '#ca2722', wingWedge: '#ca2722' },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingUpper: '#84ab50', wingLower: '#ecebe8', wingLeadingEdge: '#294859', wingWedge: '#294859' },
+      },
+      {
+        id: 'tangerine',
+        name: 'Tangerine',
+        colors: { wingUpper: '#d7671d', wingLower: '#ecebe8', wingLeadingEdge: '#3080b4', wingWedge: '#3080b4' },
+      },
+    ],
+  },
+  {
+    id: 'swing-pura-rs',
+    name: 'Swing Pura RS',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'sangria',
+        name: 'Sangria',
+        colors: {
+          wingUpper: '#b03aa4',
+          wingLower: '#d8dce6',
+          wingLeadingEdge: '#415979',
+          wingLine: '#415979',
+          wingUnderLine: '#a8b0c8',
+        },
+      },
+      {
+        id: 'slate',
+        name: 'Slate',
+        colors: {
+          wingUpper: '#6484a8',
+          wingLower: '#d8dce6',
+          wingLeadingEdge: '#791a6e',
+          wingLine: '#791a6e',
+          wingUnderLine: '#a8b0c8',
+        },
+      },
+      {
+        id: 'olive',
+        name: 'Olive',
+        colors: {
+          wingUpper: '#cfcf37',
+          wingLower: '#ecebcb',
+          wingLeadingEdge: '#3a5672',
+          wingLine: '#3a5672',
+          wingUnderLine: '#b8bcb8',
+        },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-gracchio-mk3',
+    name: 'Little Cloud Gracchio Mk3',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'magenta',
+        name: 'Magenta',
+        colors: { wingUpper: '#ef00fd', wingLower: '#ef00fd' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingUpper: '#ff5000', wingLower: '#ff5000' },
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingUpper: '#71f700', wingLower: '#71f700' },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-urubu-mk2',
+    name: 'Little Cloud Urubu Mk2',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'magenta',
+        name: 'Magenta',
+        colors: { wingUpper: '#ef00fd', wingLower: '#ef00fd' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingUpper: '#ff5000', wingLower: '#ff5000' },
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingUpper: '#71f700', wingLower: '#71f700' },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-superfly',
+    name: 'Little Cloud SuperFly',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'magenta',
+        name: 'Magenta',
+        colors: { wingUpper: '#ef00fd', wingLower: '#ef00fd' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingUpper: '#ff5000', wingLower: '#ff5000' },
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingUpper: '#71f700', wingLower: '#71f700' },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingUpper: '#ff0000', wingLower: '#ff0000' },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-spiruline-pro',
+    name: 'Little Cloud Spiruline Pro',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingUpper: '#ff0000', wingLower: '#ff0000' },
+      },
+      {
+        id: 'magenta',
+        name: 'Magenta',
+        colors: { wingUpper: '#ff00fd', wingLower: '#ff00fd' },
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingUpper: '#7cff00', wingLower: '#7cff00' },
+      },
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: { wingUpper: '#0045ff', wingLower: '#0045ff' },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-urubu-king',
+    name: 'Little Cloud Urubu King',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingUpper: '#ff0000', wingLower: '#ff0000' },
+      },
+      {
+        id: 'yellow',
+        name: 'Yellow',
+        colors: { wingUpper: '#ffdc00', wingLower: '#ffdc00' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingUpper: '#ff5d00', wingLower: '#ff5d00' },
+      },
+      {
+        id: 'white',
+        name: 'White',
+        colors: { wingUpper: '#ffffff', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-superfly-mk2',
+    name: 'Little Cloud SuperFly Mk2',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'magenta',
+        name: 'Magenta',
+        colors: { wingUpper: '#ef00fd', wingLower: '#ef00fd' },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingUpper: '#ff0000', wingLower: '#ff0000' },
+      },
+    ],
+  },
+  {
+    id: 'little-cloud-puffin-v2',
+    name: 'Little Cloud Puffin V2',
+    category: 'none',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingUpper: '#ff5000', wingLower: '#ff5000' },
+      },
+      {
+        id: 'yellow',
+        name: 'Yellow',
+        colors: { wingUpper: '#ffdc00', wingLower: '#ffdc00' },
       },
     ],
   },

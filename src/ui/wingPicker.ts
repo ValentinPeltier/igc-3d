@@ -87,6 +87,7 @@ export function createWingPicker(store: SettingsStore): WingPicker {
 /** CCC is a class of the FAI, not of the EN standard. */
 function nameCategory(category: WingCategory): string {
   if (category === 'parakite') return t('settings.parakites');
+  if (category === 'none') return t('settings.noClassDetail');
   return category === 'CCC' ? category : `EN ${category}`;
 }
 
@@ -173,6 +174,7 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
       // The letter alone, for all of them to fit on one line.
       () => {
         if (value === ALL) return t('settings.allCategories');
+        if (value === 'none') return t('settings.noClass');
         return value === 'parakite' ? t('settings.parakites') : value;
       },
     ]),
