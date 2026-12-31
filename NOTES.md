@@ -436,7 +436,8 @@ late, frames are left out and the others last longer: the video keeps the right 
 
 The back leans 22° further than in a seat. The hands stay on the brakes, so the wing files do not change: only the
 upper arms take another length. The head moves back and down with the neck: the helmet, the eyes of the pilot view
-and the preview of the helmet move by `POD_HEAD_SHIFT`, which a test compares with the drawing.
+and the preview of the helmet move by `POD_HEAD_SHIFT`, which a test compares with the drawing. The cockpit stops
+a little under the top of the tail, so that the pilot view sees further down.
 
 ## Installable app
 
