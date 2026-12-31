@@ -7,9 +7,9 @@ test('the About page gives the licence, the project and the credits', async ({ p
   await expect(about.getByRole('heading', { name: 'La carte selon le pays' })).toBeVisible();
   await expect(about.locator('strong')).toHaveText('Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager.');
   const notice = about.locator('section', { has: page.getByRole('heading', { name: 'Données personnelles' }) });
-  await expect(notice.getByRole('link', { name: 'valentin.peltier@proton.me' })).toHaveAttribute(
+  await expect(notice.getByRole('link', { name: 'igc-3d@proton.me' })).toHaveAttribute(
     'href',
-    'mailto:valentin.peltier@proton.me',
+    'mailto:igc-3d@proton.me',
   );
   await expect(notice.getByRole('link', { name: 'Déposer une plainte à la CNIL' })).toBeVisible();
   await press(about.getByRole('tab', { name: 'Crédits' }));

@@ -537,7 +537,7 @@ export const MODEL_SKY_LIGHT_INTENSITY = 3;
 /** Where the code is, for those who want to take part. */
 export const AUTHOR = { text: 'Valentin Peltier', url: 'https://github.com/ValentinPeltier' };
 /** Where the visitors write about their personal data. */
-export const CONTACT_EMAIL = 'valentin.peltier@proton.me';
+export const CONTACT_EMAIL = 'igc-3d@proton.me';
 export const CLOUDFLARE_PRIVACY_URL = 'https://www.cloudflare.com/privacypolicy/';
 export const CNIL_COMPLAINT_URL = 'https://www.cnil.fr/fr/plaintes';
 export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';
