@@ -304,7 +304,8 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - Against abuse, at the request of the owner: 20 shares per IP address and 60 for the site in 24 hours, and
   1 MB a flight. The counters are in Workers KV, which is not instant, so a burst can go slightly over; an
   exact count would need D1.
-- A link carries the flight only: the friend sees it with their own settings.
+- A link carries the flight and the gear of the pilot, at the request of the owner, in a comment line of the
+  file. The friend sees that gear without their settings changing, until they choose gear themselves.
 
 ## Commits
 

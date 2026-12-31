@@ -44,8 +44,10 @@ export const en: Translation = {
     storage:
       'The flight is encrypted before sending: the host of the site cannot read it. The link cannot be ' +
       'cancelled before that time is over.',
-    detailsTitle: 'Details removed',
-    details: 'The pilot, wing, site and instrument are not sent. The date, the times and the track stay visible.',
+    detailsTitle: 'What is sent',
+    details:
+      'The track, its date and times, and the gear you see, with its colors. The names written in the file ' +
+      '(pilot, wing, site, instrument) are not.',
     create: 'Create the link',
     creating: 'Creating…',
     link: 'Link of the flight',
@@ -59,6 +61,8 @@ export const en: Translation = {
   },
   controls: {
     share: 'Share this flight',
+    exampleFlight: 'Demo flight',
+    sharedFlight: 'Shared flight',
     shareExample: 'The demo flight cannot be shared',
     recenter: 'Recenter on the paraglider',
     restart: 'Back to the start',
@@ -570,7 +574,7 @@ export const en: Translation = {
     ownWorkNote: 'Made for this site. The demo flight is invented.',
     changes: {
       share:
-        'Share a flight with a public link, valid for 30 days, without the details about the pilot, the wing or the site.',
+        'Share a flight with a link.',
       replay:
         'A paragliding flight replayed over 3D terrain and aerial photos, from an IGC file, with a demo flight.',
       cameras:

@@ -3,7 +3,7 @@ import './styles.css';
 import type { Viewer } from 'cesium';
 import { Audience } from './audience';
 import { CameraModes } from './camera/cameraModes';
-import { findHeadShift } from './gear/outfit';
+import { findHeadShift, type Outfit } from './gear/outfit';
 import { createGestures } from './camera/gestures';
 import { keepAboveGround } from './camera/groundGuard';
 import { smoothMouseInput } from './camera/inputSmoothing';
@@ -41,6 +41,7 @@ import { Player } from './playback/player';
 import { type SettingKey, SettingsStore } from './settings';
 import { Sky } from './sky/sky';
 import { anonymizeFlight } from './share/anonymizeFlight';
+import { addOutfit, readOutfit } from './share/sharedOutfit';
 import { createShareLink, findSharedFlight, readSharedFlight, readShareQuota } from './share/sharedFlight';
 import { createAboutPage } from './ui/aboutPage';
 import { showConsentBanner } from './ui/consentBanner';
@@ -73,6 +74,9 @@ const PREPARATION_KEYS: readonly SettingKey[] = [
   'stopsAtLanding',
 ];
 
+/** Where a flight comes from. */
+type FlightOrigin = 'file' | 'example' | 'link';
+
 /** The flight on screen, with what the file says to prepare it again. */
 interface OpenedFlight {
   source: IgcParseResult;
@@ -80,10 +84,9 @@ interface OpenedFlight {
   offsetM: number;
   /** The file as read, which sharing sends. */
   text: string;
-  /** The demo flight is invented: there is nothing to share. */
-  isExample: boolean;
-  /** Set once created, to send the same flight only once. */
-  shareLink?: string;
+  origin: FlightOrigin;
+  /** Set once created, to send the same flight and gear only once. */
+  share?: { sent: string; link: string };
 }
 
 type Report = (step: LoadingStep, share: number) => void;
@@ -134,6 +137,9 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     track.setPilot(paraglider.findPosition(currentTime), paraglider.findDirection(currentTime));
   });
   let opened: OpenedFlight | null = null;
+  /** The gear of the pilot of a shared flight, shown instead of that of the settings, which are kept. */
+  let sharedOutfit: Outfit | null = null;
+  const shownSettings = () => ({ ...settings.get(), ...sharedOutfit });
   let lastRequest = 0;
 
   const presentFeatures = () => showOnboarding(document.body, () => markOnboardingDone(localStorage));
@@ -236,31 +242,31 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     setViewDetail(viewer, isPilotView ? 'pilot' : 'normal');
   });
 
+  let latestModel = 0;
+  settings.onChange((changed) => {
+    if (OUTFIT_KEYS.some((key) => changed.has(key))) {
+      // The user chooses their gear: it shows again.
+      sharedOutfit = null;
+      void showModel();
+    }
+  });
   void showModel();
   const gliderReady = welcomeGlider.ready.then(() => report('glider', 1));
 
   /** Without the 3D model, the site still works with a point, or keeps the previous gear. */
   async function showModel(): Promise<void> {
-    let latest = 0;
-    const show = async () => {
-      const request = ++latest;
-      try {
-        const uris = await loadModel(settings.get());
-        // Another choice may have been made in the meantime.
-        if (request === latest) {
-          paraglider.setModel(uris);
-          cameraModes.setHeadShift(findHeadShift(settings.get()));
-        }
-      } catch (error) {
-        console.warn(error);
+    const request = ++latestModel;
+    const outfit = shownSettings();
+    try {
+      const uris = await loadModel(outfit);
+      // Another choice may have been made in the meantime.
+      if (request === latestModel) {
+        paraglider.setModel(uris);
+        cameraModes.setHeadShift(findHeadShift(outfit));
       }
-    };
-    settings.onChange((changed) => {
-      if (OUTFIT_KEYS.some((key) => changed.has(key))) {
-        void show();
-      }
-    });
-    await show();
+    } catch (error) {
+      console.warn(error);
+    }
   }
 
   settings.onChange((changed) => {
@@ -279,13 +285,13 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
 
   async function shareFlight(showQuota: (quota: ShareQuota) => void): Promise<string> {
     const shared = opened!;
-    // The friend gets the path, never the names that the file holds.
-    shared.shareLink ??= await createShareLink(
-      anonymizeFlight(shared.text),
-      `${location.origin}${location.pathname}`,
-      showQuota,
-    );
-    return shared.shareLink;
+    // The friend gets the path and the gear shown, never the names that the file holds.
+    const sent = addOutfit(anonymizeFlight(shared.text), shownSettings());
+    if (shared.share?.sent !== sent) {
+      const link = await createShareLink(sent, `${location.origin}${location.pathname}`, showQuota);
+      shared.share = { sent, link };
+    }
+    return shared.share.link;
   }
 
   /** Opens the flight of a shared link, when the address of the page is one. */
@@ -296,10 +302,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     }
   }
 
-  async function open(
-    read: () => Promise<string>,
-    origin: 'file' | 'example' | 'link' = 'file',
-  ): Promise<void> {
+  async function open(read: () => Promise<string>, origin: FlightOrigin = 'file'): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
@@ -311,7 +314,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ source, flight, offsetM, text, isExample: origin === 'example' });
+        showFlight({ source, flight, offsetM, text, origin });
         // Reloading the page must not bring back the flight of the link over another one.
         if (origin !== 'link' && findSharedFlight(location.hash)) {
           history.replaceState(null, '', location.pathname + location.search);
@@ -366,6 +369,11 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
       welcomeGlider.remove();
     }
     opened = newFlight;
+    const outfit = newFlight.origin === 'link' ? readOutfit(newFlight.text) : null;
+    if (outfit || sharedOutfit) {
+      sharedOutfit = outfit;
+      void showModel();
+    }
     track.draw(flight, offsetM);
     const entity = paraglider.place(flight, offsetM);
     player.load(flight);
@@ -375,7 +383,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     settingsPage.setLatitude(flight.points[0]!.latitude);
     flightInfo.setFlight(flight);
     controlBar.setFlight(flight, false);
-    controlBar.setShareable(!newFlight.isExample);
+    controlBar.setOrigin(newFlight.origin);
     // Once there is something on screen to try the features on.
     if (isFirst && !isOnboardingDone(localStorage)) {
       presentFeatures();

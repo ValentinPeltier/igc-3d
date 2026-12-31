@@ -45,8 +45,8 @@ browser, on a phone or on a computer, in French and in English.
 
 ### On your device
 
-- Shares a flight with a link, which anyone can open for 30 days, without the names of the pilot, wing, site or
-  instrument.
+- Shares a flight with a link, which anyone can open for 30 days, with the gear shown and without the names that
+  the file holds.
 - Keeps your settings on the device, and copies them to another one with a JSON file.
 - Installs as an app, and opens without a network. The map still needs one.
 - Presents its main features when the first flight opens. You can skip this introduction, and see it again from

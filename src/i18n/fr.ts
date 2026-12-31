@@ -45,8 +45,10 @@ export const fr = {
     storage:
       'Le vol est chiffré avant l’envoi : l’hébergeur du site ne peut pas le lire. Le lien ne peut pas être ' +
       'annulé avant la fin de ce délai.',
-    detailsTitle: 'Informations retirées',
-    details: 'Pilote, voile, site et instrument ne sont pas envoyés. La date, les heures et la trace restent visibles.',
+    detailsTitle: 'Ce qui est envoyé',
+    details:
+      'La trace, sa date et ses heures, et l’équipement que vous voyez, avec ses couleurs. Les noms inscrits ' +
+      'dans le fichier (pilote, voile, site, instrument) ne le sont pas.',
     create: 'Créer le lien',
     creating: 'Création…',
     link: 'Lien du vol',
@@ -60,6 +62,8 @@ export const fr = {
   },
   controls: {
     share: 'Partager ce vol',
+    exampleFlight: 'Vol de démo',
+    sharedFlight: 'Vol partagé',
     shareExample: 'Le vol de démo ne peut pas être partagé',
     recenter: 'Recentrer sur le parapente',
     restart: 'Revenir au début',
@@ -572,7 +576,7 @@ export const fr = {
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
     changes: {
       share:
-        'Partage d’un vol par un lien public, valable 30 jours, sans les informations sur le pilote, la voile ou le site.',
+        'Partage d’un vol par un lien.',
       replay:
         'Un vol de parapente rejoué sur le relief en 3D et les photos aériennes, à partir d’un fichier IGC, avec un vol de démo.',
       cameras:

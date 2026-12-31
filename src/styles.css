@@ -496,6 +496,19 @@ input {
   background: var(--glass);
 }
 
+.flight-origin {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50%;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .control-button {
   display: grid;
   flex: none;

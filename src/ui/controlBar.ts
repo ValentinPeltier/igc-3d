@@ -40,8 +40,11 @@ export interface ControlBar {
   setFlight: (flight: Flight, isSameFlight: boolean) => void;
   /** Lights the button of the clouds, which the settings can also turn on or off. */
   setCloudsShown: (isShown: boolean) => void;
-  /** Disables the button of sharing for a flight that cannot be shared, and says so. */
-  setShareable: (isShareable: boolean) => void;
+  /**
+   * Says in a bubble that the flight is the demo or comes from a link, and disables the sharing of the demo,
+   * which is invented.
+   */
+  setOrigin: (origin: 'file' | 'example' | 'link') => void;
 }
 
 /** Creates the playback, camera and file controls, hidden until a flight is loaded. */
@@ -108,7 +111,10 @@ export function createControlBar(
     ...track.elements,
     createToggleButton('places', false, actions.showPlaces).button,
   );
-  bar.append(seekSlider.element, moment, flightControls, pages);
+  // Above the bar, out of its lines.
+  const badge = createElement('p', 'flight-origin');
+  badge.hidden = true;
+  bar.append(badge, seekSlider.element, moment, flightControls, pages);
   parent.append(bar);
 
   const refreshPosition = () => {
@@ -135,9 +141,12 @@ export function createControlBar(
 
   return {
     setCloudsShown: clouds.set,
-    setShareable(isShareable) {
-      share.disabled = !isShareable;
-      setLabel(share, () => t(isShareable ? 'controls.share' : 'controls.shareExample'));
+    setOrigin(origin) {
+      const isExample = origin === 'example';
+      share.disabled = isExample;
+      setLabel(share, () => t(isExample ? 'controls.shareExample' : 'controls.share'));
+      badge.hidden = origin === 'file';
+      keepTranslated(badge, () => setText(badge, t(isExample ? 'controls.exampleFlight' : 'controls.sharedFlight')));
     },
     setTrackMode: track.select,
     setFlight(flight, isSameFlight) {
