@@ -1,10 +1,12 @@
 // The patterns of the wings, traced on the flat plan of each one from the renders of its maker, without the
 // logos. A point is [u, c]: `u` from the middle (0) to the tip (1) of the flat span, `c` from the leading edge
-// (0) to the trailing edge (1). Each half of a wing mirrors the other.
+// (0) to the trailing edge (1). Each half of a wing mirrors the other,
+// unless it is `asymmetric`: `u` then goes from the left tip (-1) to the right tip (1).
 //
 // `top` and `below` list the zones of each side: the first one that holds a point gives it its color, and
 // `rest` colors what is left. A zone is a part of the wing that a colorway paints.
 
+import { DESIGNS as SKY_ALL_DESIGNS } from './brands/sky-all.mjs';
 import { DESIGNS as AIRDESIGN_DUDEK_DESIGNS } from './brands/airdesign-dudek.mjs';
 import { DESIGNS as SWING_UP_DESIGNS } from './brands/swing-up.mjs';
 import { DESIGNS as OZONE_ADVANCE_DESIGNS } from './brands/ozone-advance.mjs';
@@ -347,4 +349,5 @@ export const DESIGNS = {
   ...OZONE_ADVANCE_DESIGNS,
   ...SWING_UP_DESIGNS,
   ...AIRDESIGN_DUDEK_DESIGNS,
+  ...SKY_ALL_DESIGNS,
 };

@@ -468,3 +468,9 @@ a little under the top of the tail, so that the pilot view sees further down.
   user agent: no feature tells that a browser can install, as Firefox and Safari have no event for it.
 - Skipped, finished or closed with Escape, it does not show again. The browser keeps this apart from the settings,
   so that their file does not carry it to another device.
+
+## Asymmetric wing patterns
+
+Most wings mirror one half of their pattern, so their `designs.mjs` entry only draws the right one. The wings
+of Sky Paragliders carry a large S across both halves: their entries are marked `asymmetric`, and their
+outlines run from the left tip (-1) to the right tip (1).

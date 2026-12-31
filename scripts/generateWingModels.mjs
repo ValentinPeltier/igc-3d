@@ -54,15 +54,16 @@ function weld(mesh) {
 
 /**
  * Cuts a side of the sail into its zones and simplifies it whole, for two zones to keep the same limit. Its
- * vertices have their place on the flat wing as parameters.
+ * vertices have their place on the flat wing as parameters. A symmetric pattern is drawn on the right half only.
  */
-function paintSide(mesh, shape, zones, rest, maxError) {
+function paintSide(mesh, shape, zones, rest, { asymmetric, maxError }) {
   const toMetres = ([u, c]) => [u * shape.halfSpan, c * shape.rootChord];
+  const place = ([u, c]) => toMetres([asymmetric ? u : Math.abs(u), c]);
   const regions = zones.map(({ name, outlines }) => {
     const scaled = outlines.map((outline) => outline.map(toMetres));
     return {
       material: name,
-      field: (_, params) => Math.min(...scaled.map((points) => outlineDistance(points, ...toMetres(params)))),
+      field: (_, params) => Math.min(...scaled.map((points) => outlineDistance(points, ...place(params)))),
     };
   });
   return splitMaterials(simplify(paint(weld(mesh), regions, rest), maxError));
@@ -74,8 +75,8 @@ function createSail(shape, design, maxError) {
   const top = mergeMeshes(cells.map((cell) => cell.top));
   const below = mergeMeshes(cells.flatMap((cell) => [cell.below, cell.lip]));
   const parts = [
-    ...paintSide(top, shape, design.top, design.topRest, maxError),
-    ...paintSide(below, shape, design.below, design.belowRest, maxError),
+    ...paintSide(top, shape, design.top, design.topRest, { asymmetric: design.asymmetric, maxError }),
+    ...paintSide(below, shape, design.below, design.belowRest, { asymmetric: design.asymmetric, maxError }),
   ];
   const others = [-1, 1].map((side) => ({ material: design.topRest, mesh: createTip(shape, side) }));
   if (design.fin) {

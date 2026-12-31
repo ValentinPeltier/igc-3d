@@ -134,14 +134,14 @@ const isOpen = (shape, cell) => {
   return cell >= closed && cell < shape.cells - closed;
 };
 
-/** Grid of one side of a cell. The parameters of each vertex are its position on the flat wing. */
+/** Grid of one side of a cell. The parameters of each vertex are its position on the flat wing, negative on the left. */
 function createPanel(shape, cell, positions, face) {
   const mesh = createMesh();
   const columns = CELL_STEPS.map((across) => {
     const at = spanOfRib(shape, cell + across);
     const seam = Math.exp(-((Math.min(across, 1 - across) / 0.05) ** 2));
     return positions.map((x) =>
-      addVertex(mesh, shape.point(at, x, face, across), [0, 0, 0], 1 - 0.32 * seam, [Math.abs(at), x]),
+      addVertex(mesh, shape.point(at, x, face, across), [0, 0, 0], 1 - 0.32 * seam, [at, x]),
     );
   });
   forEachQuad(columns, (a, b, c, d) => mesh.indices.push(a, b, c, a, c, d));
