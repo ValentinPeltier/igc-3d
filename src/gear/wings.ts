@@ -424,6 +424,263 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'niviuk-hook-7',
+    name: 'Niviuk Hook 7',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'motmot',
+        name: 'Motmot',
+        colors: {
+          wingUpper: '#056e5e',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#ba370b',
+          wingLowerStripe: '#056e5e',
+        },
+      },
+      {
+        id: 'brick',
+        name: 'Brick',
+        colors: {
+          wingUpper: '#d26515',
+          wingLower: '#ffffff',
+          wingStripe: '#ba370b',
+          wingPatch: '#101010',
+          wingLowerStripe: '#d26515',
+        },
+      },
+      {
+        id: 'petal',
+        name: 'Petal',
+        colors: {
+          wingUpper: '#ab0955',
+          wingLower: '#ffffff',
+          wingStripe: '#daab00',
+          wingPatch: '#101010',
+          wingLowerStripe: '#ab0955',
+        },
+      },
+      {
+        id: 'tekno',
+        name: 'Tekno',
+        colors: {
+          wingUpper: '#16445b',
+          wingLower: '#ffffff',
+          wingStripe: '#af9f13',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#16445b',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-hook-7-p',
+    name: 'Niviuk Hook 7 P',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'kaipi',
+        name: 'Kaipi',
+        colors: {
+          wingUpper: '#84bd00',
+          wingLower: '#ffffff',
+          wingStripe: '#825699',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#84bd00',
+        },
+      },
+      {
+        id: 'antias',
+        name: 'Antias',
+        colors: {
+          wingUpper: '#ab0955',
+          wingLower: '#ffffff',
+          wingStripe: '#16445b',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#ab0955',
+        },
+      },
+      {
+        id: 'koral',
+        name: 'Koral',
+        colors: {
+          wingUpper: '#ba370b',
+          wingLower: '#ffffff',
+          wingStripe: '#16445b',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#ba370b',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-kode-2-p',
+    name: 'Niviuk Kode 2 P',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'teal',
+        name: 'Teal',
+        colors: {
+          wingUpper: '#008a78',
+          wingLower: '#ffffff',
+          wingStripe: '#e8005a',
+          wingPatch: '#101010',
+          wingLowerStripe: '#008a78',
+        },
+      },
+      {
+        id: 'halo',
+        name: 'Halo',
+        colors: {
+          wingUpper: '#e85a10',
+          wingLower: '#ffffff',
+          wingStripe: '#101010',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#e85a10',
+        },
+      },
+      {
+        id: 'antias',
+        name: 'Antias',
+        colors: {
+          wingUpper: '#f0106a',
+          wingLower: '#ffffff',
+          wingStripe: '#1a6070',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#f0106a',
+        },
+      },
+      {
+        id: 'ink',
+        name: 'Ink',
+        colors: {
+          wingUpper: '#16506e',
+          wingLower: '#ffffff',
+          wingStripe: '#6cc400',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#16506e',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-koyot-6-p',
+    name: 'Niviuk Koyot 6 P',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'tiger',
+        name: 'Tiger',
+        colors: {
+          wingUpper: '#d26515',
+          wingLower: '#ffffff',
+          wingStripe: '#101010',
+          wingPatch: '#daab00',
+          wingLowerStripe: '#d26515',
+        },
+      },
+      {
+        id: 'gecko',
+        name: 'Gecko',
+        colors: {
+          wingUpper: '#84bd00',
+          wingLower: '#ffffff',
+          wingStripe: '#ab0955',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#84bd00',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-target',
+    name: 'Niviuk Target',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'tropik',
+        name: 'Tropik',
+        colors: { wingUpper: '#ab0955', wingLower: '#ffffff', wingStripe: '#84bd00', wingPatch: '#101010' },
+      },
+      {
+        id: 'skyfire',
+        name: 'Skyfire',
+        colors: { wingUpper: '#126aa8', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#ba370b' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-hook-6-p',
+    name: 'Niviuk Hook 6 P',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'breeze',
+        name: 'Breeze',
+        colors: { wingUpper: '#2a8ee0', wingLower: '#ffffff', wingStripe: '#ffc82a', wingPatch: '#ffffff' },
+      },
+      {
+        id: 'amber',
+        name: 'Amber',
+        colors: { wingUpper: '#f5922a', wingLower: '#ffffff', wingStripe: '#ffd028', wingPatch: '#1f9a8a' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-koyot-5',
+    name: 'Niviuk Koyot 5',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'volcano',
+        name: 'Volcano',
+        colors: { wingUpper: '#e8404a', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#1f8a78' },
+      },
+      {
+        id: 'matrix',
+        name: 'Matrix',
+        colors: { wingUpper: '#b8dc18', wingLower: '#ffffff', wingStripe: '#3a3a3c', wingPatch: '#1f8a78' },
+      },
+      {
+        id: 'boreal',
+        name: 'Boreal',
+        colors: { wingUpper: '#2a8ee0', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#b8dc18' },
+      },
+      {
+        id: 'gum',
+        name: 'Gum',
+        colors: { wingUpper: '#ec2a7a', wingLower: '#ffffff', wingStripe: '#3a3a3c', wingPatch: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-koyot-5-p',
+    name: 'Niviuk Koyot 5 P',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'krater',
+        name: 'Krater',
+        colors: { wingUpper: '#ee4a55', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#3f6f88' },
+      },
+      {
+        id: 'tekno',
+        name: 'Tekno',
+        colors: { wingUpper: '#3f6f8c', wingLower: '#ffffff', wingStripe: '#f0b82a', wingPatch: '#ffffff' },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -835,6 +1092,197 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'niviuk-skin-4-p',
+    name: 'Niviuk Skin 4 P',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'halo',
+        name: 'Halo',
+        colors: { wingUpper: '#e85a10', wingStripe: '#ffffff', wingPatch: '#101010' },
+      },
+      {
+        id: 'swan',
+        name: 'Swan',
+        colors: { wingUpper: '#f4f4f4', wingStripe: '#e8005a', wingPatch: '#0a7a62' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-hiko',
+    name: 'Niviuk Hiko',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'river',
+        name: 'River',
+        colors: {
+          wingUpper: '#126aa8',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#101010',
+          wingLowerStripe: '#126aa8',
+        },
+      },
+      {
+        id: 'clay',
+        name: 'Clay',
+        colors: {
+          wingUpper: '#ba370b',
+          wingLower: '#ffffff',
+          wingStripe: '#84bd00',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#ba370b',
+        },
+      },
+      {
+        id: 'motmot',
+        name: 'Motmot',
+        colors: {
+          wingUpper: '#056e5e',
+          wingLower: '#ffffff',
+          wingStripe: '#ba370b',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#056e5e',
+        },
+      },
+      {
+        id: 'pitaya',
+        name: 'Pitaya',
+        colors: {
+          wingUpper: '#ab0955',
+          wingLower: '#ffffff',
+          wingStripe: '#84bd00',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#ab0955',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-hiko-p',
+    name: 'Niviuk Hiko P',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'tekno',
+        name: 'Tekno',
+        colors: {
+          wingUpper: '#16445b',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#daab00',
+          wingLowerStripe: '#16445b',
+        },
+      },
+      {
+        id: 'citrik',
+        name: 'Citrik',
+        colors: {
+          wingUpper: '#84bd00',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#16445b',
+          wingLowerStripe: '#84bd00',
+        },
+      },
+      {
+        id: 'flamingo',
+        name: 'Flamingo',
+        colors: {
+          wingUpper: '#ab0955',
+          wingLower: '#ffffff',
+          wingStripe: '#daab00',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#ab0955',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-ikuma-3-p',
+    name: 'Niviuk Ikuma 3 P',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'tekno',
+        name: 'Tekno',
+        colors: {
+          wingUpper: '#16445b',
+          wingLower: '#ffffff',
+          wingStripe: '#daab00',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#16445b',
+        },
+      },
+      {
+        id: 'tropical',
+        name: 'Tropical',
+        colors: {
+          wingUpper: '#84bd00',
+          wingLower: '#ffffff',
+          wingStripe: '#d26515',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#84bd00',
+        },
+      },
+      {
+        id: 'neon',
+        name: 'Neon',
+        colors: {
+          wingUpper: '#ab0955',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#056e5e',
+          wingLowerStripe: '#ab0955',
+        },
+      },
+      {
+        id: 'spicy',
+        name: 'Spicy',
+        colors: {
+          wingUpper: '#b9041e',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#056e5e',
+          wingLowerStripe: '#b9041e',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-hook-6',
+    name: 'Niviuk Hook 6',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'neon',
+        name: 'Neon',
+        colors: { wingUpper: '#ff2080', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#14a088' },
+      },
+      {
+        id: 'tekno',
+        name: 'Tekno',
+        colors: { wingUpper: '#2e6a8a', wingLower: '#ffffff', wingStripe: '#e8aa10', wingPatch: '#ffffff' },
+      },
+      {
+        id: 'spicy',
+        name: 'Spicy',
+        colors: { wingUpper: '#f0404a', wingLower: '#ffffff', wingStripe: '#2a8a74', wingPatch: '#ffffff' },
+      },
+      {
+        id: 'matrix',
+        name: 'Matrix',
+        colors: { wingUpper: '#b8e010', wingLower: '#ffffff', wingStripe: '#1a9a6a', wingPatch: '#444444' },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -1151,6 +1599,70 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'niviuk-artik-7-p',
+    name: 'Niviuk Artik 7 P',
+    category: 'C',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'neon',
+        name: 'Neon',
+        colors: {
+          wingUpper: '#ab0955',
+          wingLower: '#ffffff',
+          wingStripe: '#056e5e',
+          wingPatch: '#ffffff',
+          wingLowerStripe: '#ab0955',
+        },
+      },
+      {
+        id: 'earth',
+        name: 'Earth',
+        colors: {
+          wingUpper: '#daab00',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#056e5e',
+          wingLowerStripe: '#daab00',
+        },
+      },
+      {
+        id: 'mint',
+        name: 'Mint',
+        colors: {
+          wingUpper: '#056e5e',
+          wingLower: '#ffffff',
+          wingStripe: '#ffffff',
+          wingPatch: '#84bd00',
+          wingLowerStripe: '#056e5e',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-artik-r',
+    name: 'Niviuk Artik R',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'opak',
+        name: 'Opak',
+        colors: { wingUpper: '#16546e', wingLower: '#ffffff', wingStripe: '#e07a20', wingPatch: '#c8ccd0' },
+      },
+      {
+        id: 'wasp',
+        name: 'Wasp',
+        colors: { wingUpper: '#d8b818', wingLower: '#ffffff', wingStripe: '#222226', wingPatch: '#137a62' },
+      },
+      {
+        id: 'diskus',
+        name: 'Diskus',
+        colors: { wingUpper: '#13806a', wingLower: '#ffffff', wingStripe: '#c81e28', wingPatch: '#c8ccd0' },
+      },
+    ],
+  },
+  {
     id: 'ozone-zeno-2',
     name: 'Ozone Zeno 2',
     category: 'D',
@@ -1325,6 +1837,52 @@ export const WING_MODELS: readonly WingModel[] = [
           wingLower: '#b8c8dc',
           wingLowerPanels: '#c08478',
         },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-klimber-3-p',
+    name: 'Niviuk Klimber 3 P',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'x-alps',
+        name: 'X-Alps',
+        colors: { wingUpper: '#ffffff', wingLower: '#ffffff', wingStripe: '#16445b', wingPatch: '#b9041e' },
+      },
+      {
+        id: 'astral',
+        name: 'Astral',
+        colors: { wingUpper: '#056e5e', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#b9041e' },
+      },
+      {
+        id: 'ink',
+        name: 'Ink',
+        colors: { wingUpper: '#16445b', wingLower: '#ffffff', wingStripe: '#84bd00', wingPatch: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-peak-6',
+    name: 'Niviuk Peak 6',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'lizard',
+        name: 'Lizard',
+        colors: { wingUpper: '#3f9c8a', wingLower: '#ffffff', wingStripe: '#c8ee3a', wingPatch: '#6a6a6a' },
+      },
+      {
+        id: 'zura',
+        name: 'Zura',
+        colors: { wingUpper: '#4f80a0', wingLower: '#ffffff', wingStripe: '#ffffff', wingPatch: '#ff4f9a' },
+      },
+      {
+        id: 'zeester',
+        name: 'Zeester',
+        colors: { wingUpper: '#f5a55c', wingLower: '#ffffff', wingStripe: '#3aa596', wingPatch: '#6a6a6a' },
       },
     ],
   },
