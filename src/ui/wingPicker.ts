@@ -53,7 +53,7 @@ export function createWingPicker(store: SettingsStore): WingPicker {
     list.element.hidden = count === 0;
   };
 
-  const show = createIconButton('list', () => t('settings.showInList'), () => {
+  const show = createIconButton('arrowDown', () => t('settings.showInList'), () => {
     filters.set(NO_FILTER);
     list.reveal(findWing(store.get().wingId).id);
   });
