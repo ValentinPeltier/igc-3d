@@ -10,6 +10,7 @@ import { createButton, createElement } from './dom';
 import { createGroundSample } from './groundSample';
 import { createIcon } from './icons';
 import { createPage, createSection } from './page';
+import { createPrivacyNotice } from './privacyNotice';
 import { createTabs } from './tabs';
 
 const listParts = (showIntroduction: () => void, audienceSection: HTMLElement) => [
@@ -67,6 +68,7 @@ function describeApp(showIntroduction: () => void, audienceSection: HTMLElement)
     introduction,
     createSection(t('about.data'), describePrivacy()),
     audienceSection,
+    createPrivacyNotice(),
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
   ];

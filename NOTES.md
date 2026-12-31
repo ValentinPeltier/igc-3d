@@ -275,6 +275,15 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   the keys of the shared links stay on the device, and sets no cookie nor storage. `spa` is off: the site has a
   single page.
 
+## Personal data notice
+
+- At the request of the owner, the About page gives their name and e-mail address (`src/ui/privacyNotice.ts`).
+- Read on 2026-12-31: the retention of Web Analytics (developers.cloudflare.com/web-analytics/faq) and the
+  transfers (cloudflare.com/privacypolicy, which announces a new version on 2027-01-15: read it again then).
+  Cloudflare states no fixed retention for the hosting logs.
+- The legal bases are those usual for these uses, not checked by a lawyer.
+- A request to erase a shared flight is done by hand: delete the key with its identifier in Workers KV.
+
 ## Shared flights
 
 - The owner wants a link that a friend can open, at no cost and without a payment card. Workers KV has a free

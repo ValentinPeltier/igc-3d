@@ -96,6 +96,44 @@ export const en: Translation = {
     accept: 'Accept',
     more: 'Learn more',
   },
+  privacyNotice: {
+    title: 'Personal data',
+    controller: 'Controller',
+    hosting: 'Hosting',
+    hostingText:
+      'Cloudflare hosts the site. To serve and protect it, it processes your IP address, your browser and ' +
+      'the files asked for, for the time set by its privacy policy. Legal basis: the legitimate interest in ' +
+      'running the site.',
+    sharing: 'Shared links',
+    sharingText:
+      'If you create a link, the encrypted flight is kept {days} days at Cloudflare, to provide the sharing ' +
+      'you ask for. A fingerprint of your IP address and the times of your shares are kept 24 hours after ' +
+      'the last one, to limit abuse (legitimate interest).',
+    audience: 'Audience measurement',
+    audienceText:
+      'To count the visits and measure the speed of the site, only with your consent. Recipient: ' +
+      'Cloudflare. According to Cloudflare, the measurements are kept in detail for 7 days, then reduced to ' +
+      'about 10%, and can be viewed for 6 months.',
+    maps: 'Maps and weather',
+    mapsText:
+      'Mapterhorn, IGN, OpenFreeMap, Open-Meteo and data.gouv.fr receive your IP address when the site asks ' +
+      'them for the images, terrain, names and weather of the places you look at. Legal basis: the ' +
+      'legitimate interest in showing the flight.',
+    transfers: 'Outside the European Union',
+    transfersText:
+      'Cloudflare is an American company. It states that it adheres to the EU-U.S. Data Privacy Framework, ' +
+      'and that it relies on the standard contractual clauses of the European Commission if that ' +
+      'certification were no longer valid.',
+    cloudflarePolicy: 'Cloudflare policy',
+    rights: 'Your rights',
+    rightsText:
+      'Access, rectification, erasure, restriction, objection, portability and withdrawal of consent: write ' +
+      'to the address above. For a shared flight, send the 16 characters that follow “#vol=” in its link, ' +
+      'without the rest.',
+    complaint: 'Complaint',
+    complaintText: 'You can also turn to the French data protection authority.',
+    cnil: 'File a complaint with the CNIL',
+  },
   onboarding: {
     label: 'Introduction to the app',
     skip: 'Skip',

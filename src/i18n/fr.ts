@@ -99,6 +99,44 @@ export const fr = {
     accept: 'Accepter',
     more: 'En savoir plus',
   },
+  privacyNotice: {
+    title: 'Données personnelles',
+    controller: 'Responsable',
+    hosting: 'Hébergement',
+    hostingText:
+      'Cloudflare héberge le site. Pour le servir et le protéger, il traite votre adresse IP, votre ' +
+      'navigateur et les fichiers demandés, pendant la durée que fixe sa politique de confidentialité. Base ' +
+      'légale : l’intérêt légitime à faire fonctionner le site.',
+    sharing: 'Liens de partage',
+    sharingText:
+      'Si vous créez un lien, le vol chiffré est gardé {days} jours chez Cloudflare, pour fournir le ' +
+      'partage que vous demandez. Une empreinte de votre adresse IP et l’heure de vos partages sont gardées ' +
+      '24 heures après le dernier, pour limiter les abus (intérêt légitime).',
+    audience: 'Mesure d’audience',
+    audienceText:
+      'Pour compter les visites et mesurer la rapidité du site, seulement avec votre consentement. ' +
+      'Destinataire : Cloudflare. Selon Cloudflare, les mesures sont gardées en détail 7 jours, puis réduites ' +
+      'à environ 10 %, et consultables 6 mois.',
+    maps: 'Cartes et météo',
+    mapsText:
+      'Mapterhorn, l’IGN, OpenFreeMap, Open-Meteo et data.gouv.fr reçoivent votre adresse IP quand le site ' +
+      'leur demande les images, le relief, les noms et la météo des lieux regardés. Base légale : l’intérêt ' +
+      'légitime à afficher le vol.',
+    transfers: 'Hors de l’Union européenne',
+    transfersText:
+      'Cloudflare est une entreprise américaine. Elle déclare adhérer au cadre de protection des données ' +
+      'UE-États-Unis (Data Privacy Framework), et recourir aux clauses contractuelles types de la Commission ' +
+      'européenne si cette adhésion n’était plus valable.',
+    cloudflarePolicy: 'Politique de Cloudflare',
+    rights: 'Vos droits',
+    rightsText:
+      'Accès, rectification, effacement, limitation, opposition, portabilité et retrait du consentement : ' +
+      'écrivez à l’adresse ci-dessus. Pour un vol partagé, envoyez les 16 caractères qui suivent ' +
+      '«\u00a0#vol=\u00a0» dans son lien, sans la suite.',
+    complaint: 'Réclamation',
+    complaintText: 'Vous pouvez aussi saisir l’autorité française de protection des données.',
+    cnil: 'Déposer une plainte à la CNIL',
+  },
   onboarding: {
     label: 'Présentation de l’application',
     skip: 'Passer',
