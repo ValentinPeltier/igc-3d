@@ -319,6 +319,7 @@ const sonic = {
 
 export const DESIGNS = {
   'phi-sola': { ...sola, rows: THREE_ROWS },
+  'phi-sola-gt': { ...sola, rows: THREE_ROWS },
   'niviuk-koyot-6': { ...koyot, rows: THREE_ROWS },
   'advance-alpha-dls': { ...advance, rows: THREE_ROWS },
   'gin-bolero-8': { ...bolero, rows: THREE_ROWS },

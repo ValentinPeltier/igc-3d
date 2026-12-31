@@ -19,6 +19,8 @@ import { SPECS as NOVA_SPECS } from './brands/nova.mjs';
 
 export const SPECS = {
   'phi-sola': { span: 11.08, projectedSpan: 8.85, chord: 2.93, cells: 36, lines: 6.77 },
+  // The GT is the Sola in a standard fabric weight: same shape.
+  'phi-sola-gt': { span: 11.08, projectedSpan: 8.85, chord: 2.93, cells: 36, lines: 6.77 },
   'niviuk-koyot-6': { span: 11.05, projectedSpan: 9.12, chord: 2.89, cells: 38 },
   'advance-alpha-dls': { span: 11.23, projectedSpan: 8.93, chord: 2.83, cells: 38 },
   'gin-bolero-8': { span: 11.23, projectedSpan: 8.89, chord: 2.89, cells: 36 },
