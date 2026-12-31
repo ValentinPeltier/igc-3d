@@ -1,6 +1,7 @@
 import { SHOWS_CLOUDS } from '../config';
-import { type MessageKey, t } from '../i18n';
+import { type MessageKey, type MessageParams, t } from '../i18n';
 import { findInstallPlatform, readDevice } from '../pwa/installation';
+import { SHARE_DAYS } from '../share/shareLimits';
 import { createButton, createElement, keepTranslated, setText } from './dom';
 import { createIcon, type IconName } from './icons';
 
@@ -10,6 +11,7 @@ const STORAGE_KEY = 'onboarding';
 interface Step {
   title: MessageKey;
   text: MessageKey;
+  params?: MessageParams;
   icons: readonly IconName[];
 }
 
@@ -26,6 +28,12 @@ const FEATURES: readonly Step[] = [
   describeStep('replay', ['restart', 'play']),
   describeStep('camera', ['camera', 'angle']),
   describeStep('map', ['info', 'track', 'places', ...(SHOWS_CLOUDS ? (['clouds'] as const) : [])]),
+  {
+    title: 'onboarding.steps.share.title',
+    text: 'onboarding.steps.share.text',
+    params: { days: SHARE_DAYS },
+    icons: ['share'],
+  },
   describeStep('more', ['otherFile', 'settings', 'record', 'fullscreen', 'about']),
 ];
 
@@ -109,14 +117,14 @@ export function showOnboarding(parent: HTMLElement, onClose: () => void): void {
   dialog.showModal();
 }
 
-function createPanel({ title, text, icons }: Step): HTMLElement {
+function createPanel({ title, text, params, icons }: Step): HTMLElement {
   const buttons = createElement('div', 'onboarding-icons');
   buttons.append(...(icons.length > 0 ? icons.map(createIcon) : [createLogo()]));
   const panel = createElement('section', 'onboarding-step');
   panel.append(
     buttons,
     createElement('h2', 'popup-title', () => t(title)),
-    createElement('p', 'popup-text', () => t(text)),
+    createElement('p', 'popup-text', () => t(text, params)),
   );
   return panel;
 }

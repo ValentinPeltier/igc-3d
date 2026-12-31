@@ -494,7 +494,7 @@ a little under the top of the tail, so that the pilot view sees further down.
 
 ## Introduction with the first flight
 
-- A welcome and four steps, in a window over the first flight that opens: a file or the demo.
+- A welcome and five steps, in a window over the first flight that opens: a file or the demo.
 - The About page opens it again at any time.
 - A last step on phones and tablets tells how to install the site, unless it already runs as an app. It reads the
   user agent: no feature tells that a browser can install, as Firefox and Safari have no event for it.

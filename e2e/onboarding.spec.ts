@@ -13,9 +13,12 @@ test('the first flight comes with a welcome and the features, step by step, once
   await press(dialog.getByRole('button', { name: 'Suivant' }));
   await expect(dialog.getByRole('heading', { name: 'Lecture du vol' })).toBeVisible();
   await press(dialog.getByRole('button', { name: 'Précédent' }));
-  await expect(dialog.getByRole('img', { name: 'Étape 1 sur 5' })).toBeVisible();
-  for (let step = 1; step < 5; step += 1) {
+  await expect(dialog.getByRole('img', { name: 'Étape 1 sur 6' })).toBeVisible();
+  for (let step = 1; step < 6; step += 1) {
     await press(dialog.getByRole('button', { name: 'Suivant' }));
+    if (step === 4) {
+      await expect(dialog.getByRole('heading', { name: 'Partagez un vol' })).toBeVisible();
+    }
   }
   await expect(dialog.getByRole('button', { name: 'Passer' })).toBeHidden();
   await press(dialog.getByRole('button', { name: 'Commencer' }));
@@ -64,7 +67,7 @@ for (const [system, { userAgent, way }] of Object.entries(PHONES)) {
     test('the introduction ends with the installation', async ({ page, press }) => {
       await openDemo(page);
       const dialog = page.getByRole('dialog', { name: introduction });
-      for (let step = 1; step < 6; step += 1) {
+      for (let step = 1; step < 7; step += 1) {
         await press(dialog.getByRole('button', { name: 'Suivant' }));
       }
       await expect(dialog.getByRole('heading', { name: 'Installez l’application' })).toBeVisible();

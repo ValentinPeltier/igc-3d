@@ -123,6 +123,10 @@ export const fr = {
         title: 'Informations et carte',
         text: 'Affichez les infos du vol, la trace, les noms des sommets et des décollages, et les nuages.',
       },
+      share: {
+        title: 'Partagez un vol',
+        text: 'Créez un lien et envoyez-le : toute personne qui l’a peut revoir le vol pendant {days} jours.',
+      },
       more: {
         title: 'Personnalisez et filmez',
         text: 'Chargez un autre vol, choisissez votre voile dans les paramètres, ou filmez le vol. La page « À propos » explique les contrôles.',

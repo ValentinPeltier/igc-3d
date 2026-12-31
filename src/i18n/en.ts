@@ -120,6 +120,10 @@ export const en: Translation = {
         title: 'Information and map',
         text: 'Show the flight info, the track, the names of summits and take-offs, and the clouds.',
       },
+      share: {
+        title: 'Share a flight',
+        text: 'Create a link and send it: anyone who has it can replay the flight for {days} days.',
+      },
       more: {
         title: 'Personalize and film',
         text: 'Load another flight, choose your wing in the settings, or film the flight. The “About” page explains the controls.',
