@@ -5,6 +5,7 @@
 // `top` and `below` list the zones of each side: the first one that holds a point gives it its color, and
 // `rest` colors what is left. A zone is a part of the wing that a colorway paints.
 
+import { DESIGNS as OZONE_ADVANCE_DESIGNS } from './brands/ozone-advance.mjs';
 import { DESIGNS as PHI_ALL_DESIGNS } from './brands/phi-all.mjs';
 import { DESIGNS as NOVA_ALL_DESIGNS } from './brands/nova-all.mjs';
 import { DESIGNS as NIVIUK_ALL_DESIGNS } from './brands/niviuk-all.mjs';
@@ -341,4 +342,5 @@ export const DESIGNS = {
   ...NIVIUK_ALL_DESIGNS,
   ...NOVA_ALL_DESIGNS,
   ...PHI_ALL_DESIGNS,
+  ...OZONE_ADVANCE_DESIGNS,
 };
