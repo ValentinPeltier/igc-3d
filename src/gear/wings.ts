@@ -4,11 +4,11 @@ import type { GearModel } from './colorways';
 export interface WingModel extends GearModel {
   /** Kind of risers, according to the maker. */
   risers: '2-line' | '3-line' | 'parakite';
-  /** EN certification class, or parakite for the wings flown with the brakes, that have none. */
-  category: 'A' | 'B' | 'C' | 'D' | 'parakite';
+  /** EN certification class, CCC for competition, or parakite for the wings flown with the brakes, that have none. */
+  category: 'A' | 'B' | 'C' | 'D' | 'CCC' | 'parakite';
 }
 
-/** Wings to choose from, with the standard colorways on the websites of their makers on 2026-12-30. */
+/** Wings to choose from, with the standard colorways on the websites of their makers on 2026-12-30 and 31. */
 export const WING_MODELS: readonly WingModel[] = [
   {
     id: 'phi-sola',
@@ -401,6 +401,65 @@ export const WING_MODELS: readonly WingModel[] = [
         id: 'white',
         name: 'White',
         colors: { wingLeadingEdge: '#ffffff', wingBand: '#b00a18', wingUpper: '#ffffff', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'ozone-enzo-3',
+    name: 'Ozone Enzo 3',
+    category: 'CCC',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'gold',
+        name: 'Gold edition',
+        colors: { wingLeadingEdge: '#f4ec2c', wingUpper: '#d6a400', wingLower: '#f4ec2c' },
+      },
+      {
+        id: 'white--orange',
+        name: 'White / Orange',
+        colors: { wingLeadingEdge: '#ffffff', wingUpper: '#ff8200', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'gin-boomerang-12',
+    name: 'Gin Boomerang 12',
+    category: 'CCC',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'turquoise',
+        name: 'Turquoise',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#a80f1a', wingUpper: '#45e0ec', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#a80f1a', wingUpper: '#f87a2a', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-icepeak-x-one',
+    name: 'Niviuk Icepeak X-One',
+    category: 'CCC',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'kaira',
+        name: 'Kaira',
+        colors: { wingUpper: '#ff1380', wingStripe: '#1a1a1a', wingTips: '#9cf000', wingLower: '#ffffff' },
+      },
+      {
+        id: 'pyrox',
+        name: 'Pyrox',
+        colors: { wingUpper: '#0f7064', wingStripe: '#161616', wingTips: '#c23a12', wingLower: '#ffffff' },
+      },
+      {
+        id: 'tekno',
+        name: 'Tekno',
+        colors: { wingUpper: '#1b4a66', wingStripe: '#ffffff', wingTips: '#e0ac00', wingLower: '#ffffff' },
       },
     ],
   },

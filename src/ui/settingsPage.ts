@@ -394,7 +394,11 @@ function createWingField(store: SettingsStore): Field {
     WING_MODELS.map(({ id, name, category }) => ({
       value: id,
       name,
-      group: () => (category === 'parakite' ? t('settings.parakites') : `EN ${category}`),
+      // CCC is a class of the FAI, not of the EN standard.
+      group: () => {
+        if (category === 'parakite') return t('settings.parakites');
+        return category === 'CCC' ? category : `EN ${category}`;
+      },
     })),
     (wingId) => store.update({ wingId, wingColorway: findWing(wingId).colorways[0]!.id }),
   );

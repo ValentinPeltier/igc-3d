@@ -263,6 +263,28 @@ function gin(corner) {
 const bonanza = gin([0.46, 0.53]);
 const leopard = gin([0.47, 0.62]);
 
+/** Enzo 3: a light leading edge, and a darker rear with a point in the middle and a hook on each half. */
+const enzoRear = zone('wingUpper', [
+  [-0.1, 0.77], [0, 0.77], [0.09, 0.48], [0.2, 0.39], [0.42, 0.43], [0.53, 0.36], [0.59, 0.2], [0.57, 0.4],
+  [0.63, 0.5], [0.75, 0.53], [0.9, 0.55], [1.1, 0.62], [1.1, 1.1], [-0.1, 1.1],
+]);
+const enzo = { top: [enzoRear], topRest: 'wingLeadingEdge', below: [], belowRest: 'wingLower' };
+
+const boomerang = gin([0.47, 0.6]);
+
+const icepeak = niviuk({
+  patch: {
+    name: 'wingTips',
+    outline: [[0.62, -0.1], [1.1, -0.1], [1.1, 0.5], [0.9, 0.52], [0.72, 0.4], [0.63, 0.18]],
+  },
+  stripe: [
+    [
+      [0.36, 0.1], [0.55, 0.12], [0.56, 0.24], [0.66, 0.42], [0.9, 0.62], [1.1, 0.72], [1.1, 0.78], [0.88, 0.69],
+      [0.62, 0.5], [0.5, 0.34], [0.36, 0.3],
+    ],
+  ],
+});
+
 /** Sonic RS: a dark leading edge that goes round the tips, and on each half a long wedge that points inwards. */
 const sonic = {
   top: [
@@ -299,6 +321,9 @@ export const DESIGNS = {
   'advance-omega-uls': { ...omega, rows: TWO_ROWS },
   'niviuk-peak-7': { ...peak, rows: TWO_ROWS },
   'gin-leopard': { ...leopard, rows: TWO_ROWS },
+  'ozone-enzo-3': { ...enzo, rows: TWO_ROWS },
+  'gin-boomerang-12': { ...boomerang, rows: TWO_ROWS },
+  'niviuk-icepeak-x-one': { ...icepeak, rows: TWO_ROWS },
   'ozone-vapor': { ...vapor, rows: PARAKITE_ROWS },
   'phi-rowdy': { ...rowdy, rows: PARAKITE_ROWS },
   'flare-moustache-2': { ...moustache, rows: PARAKITE_ROWS },

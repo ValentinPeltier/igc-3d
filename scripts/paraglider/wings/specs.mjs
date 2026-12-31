@@ -18,6 +18,10 @@ export const SPECS = {
   'advance-omega-uls': { span: 12.37, projectedSpan: 9.77, chord: 2.27, cells: 63 },
   'niviuk-peak-7': { span: 12.46, projectedSpan: 9.8, chord: 2.29, cells: 80 },
   'gin-leopard': { span: 12.65, projectedSpan: 10.25, chord: 2.21, cells: 86 },
+  'ozone-enzo-3': { span: 13.4, projectedSpan: 10.5, chord: 2.22, cells: 101 },
+  // Gin gives no chord: it is the one of an elliptic wing of this area and span.
+  'gin-boomerang-12': { span: 13.27, projectedSpan: 10.64, chord: 2.2, cells: 105 },
+  'niviuk-icepeak-x-one': { span: 13.56, projectedSpan: 11, chord: 2.12, cells: 115 },
   'ozone-vapor': { span: 9.9, projectedSpan: 7.93, chord: 2.2, cells: 55 },
   'phi-rowdy': { span: 9.43, projectedSpan: 7.4, chord: 2.49, cells: 40, lines: 5.75 },
   'flare-moustache-2': { span: 10, projectedSpan: 7.95, chord: 2.16, cells: 52 },
