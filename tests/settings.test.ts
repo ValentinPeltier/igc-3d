@@ -5,6 +5,7 @@ import {
   DEFAULT_PLACE_CHOICES,
   DEFAULT_PREPARATION,
   DEFAULT_SKY,
+  DEFAULT_TRACK_LOOK,
 } from '../src/config';
 import { SettingsStore } from '../src/settings';
 
@@ -37,6 +38,7 @@ describe('SettingsStore', () => {
         ...DEFAULT_MODEL_LOOK,
         ...DEFAULT_PLACE_CHOICES,
         ...DEFAULT_SKY,
+        ...DEFAULT_TRACK_LOOK,
         trackMode: 'flown',
       });
     },

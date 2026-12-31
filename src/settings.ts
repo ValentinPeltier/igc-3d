@@ -4,6 +4,7 @@ import {
   DEFAULT_OUTFIT,
   DEFAULT_PREPARATION,
   DEFAULT_SKY,
+  DEFAULT_TRACK_LOOK,
   DEFAULT_TRACK_MODE,
   SETTING_RANGES,
   SKIN_TONES,
@@ -21,6 +22,7 @@ const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 /** Choices of the user, kept on the device. */
 export interface Settings extends Preparation, Outfit, ModelLook, PlaceChoices {
   trackMode: TrackMode;
+  trackTransparency: number;
   showsClouds: boolean;
   weather: WeatherChoice;
   cloudCover: number;
@@ -39,6 +41,7 @@ const DEFAULT_SETTINGS: Settings = {
   ...DEFAULT_MODEL_LOOK,
   ...DEFAULT_PLACE_CHOICES,
   trackMode: DEFAULT_TRACK_MODE,
+  ...DEFAULT_TRACK_LOOK,
 };
 
 /** Holds the settings, and tells the rest of the page when they change. */

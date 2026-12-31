@@ -3,6 +3,7 @@ import {
   DEFAULT_OUTFIT,
   DEFAULT_PREPARATION,
   DEFAULT_SKY,
+  DEFAULT_TRACK_LOOK,
   GEAR_PARTS,
   type GearPart,
   MANUAL_OFFSET_MAX_M,
@@ -49,7 +50,7 @@ const PLACE_KEYS = [
 /** Settings of each tab, which its button resets. */
 const TAB_KEYS = {
   gear: keysOf(DEFAULT_OUTFIT),
-  track: keysOf(DEFAULT_PREPARATION),
+  track: [...keysOf(DEFAULT_TRACK_LOOK), ...keysOf(DEFAULT_PREPARATION)],
   places: PLACE_KEYS,
   sky: keysOf(DEFAULT_SKY),
   // The language is not one of the settings that a reset changes.
@@ -57,6 +58,7 @@ const TAB_KEYS = {
 } satisfies Record<string, readonly SettingKey[]>;
 
 type SectionName =
+  | 'look'
   | 'ends'
   | 'smoothing'
   | 'spikes'
@@ -68,7 +70,7 @@ type SectionName =
   | 'paraglider'
   | 'app';
 
-type NumberKey = 'modelSize' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'cloudCover';
+type NumberKey = 'modelSize' | 'trackTransparency' | 'pathSeconds' | 'pathMaxShiftM' | 'spikeMinSpeedChange' | 'cloudCover';
 
 interface Slider {
   /** Values of the positions of the slider, when they are not evenly spaced. */
@@ -224,6 +226,13 @@ export function createSettingsPage(
     }),
   ];
 
+  const trackLook = createSliderField(store, {
+    key: 'trackTransparency',
+    label: () => t('settings.trackTransparency'),
+    ...SETTING_RANGES.trackTransparency,
+    format: (value) => `${value} %`,
+  });
+
   const resets: Field[] = [];
   const createTab = (name: keyof typeof TAB_KEYS, elements: HTMLElement[]) => {
     const label = () => t(`settings.${name}`);
@@ -236,6 +245,7 @@ export function createSettingsPage(
     createTabs([
       createTab('gear', [createGearStage(preview.element, gear)]),
       createTab('track', [
+        createSection('look', [trackLook]),
         createSection('ends', track.slice(0, 2)),
         createSection('smoothing', track.slice(2, 4)),
         createSection('spikes', track.slice(4)),
@@ -260,7 +270,7 @@ export function createSettingsPage(
   );
 
   const refresh = () => {
-    for (const field of [...gear.fields, ...model, language, ...places, ...sky, ...track, ...resets]) {
+    for (const field of [...gear.fields, ...model, language, ...places, ...sky, trackLook, ...track, ...resets]) {
       field.refresh();
     }
   };

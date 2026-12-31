@@ -51,6 +51,8 @@ export const TRACK_WIDTH_PX = 3;
 export const TRACK_TIP_S = 5;
 /** Part of the track shown at first: 'flown', 'full' or 'hidden'. */
 export const DEFAULT_TRACK_MODE = 'flown';
+/** Look of the track until the user changes it. The transparency is a percentage, 0 for an opaque line. */
+export const DEFAULT_TRACK_LOOK = { trackTransparency: 0 } as const;
 
 /** Beyond this offset, the automatic altitude calibration is rejected. */
 export const MAX_AUTO_OFFSET_M = 150;
@@ -211,6 +213,8 @@ export const SETTING_RANGES = {
   pathMaxShiftM: { min: 1, max: 15 },
   spikeMinSpeedChange: { min: 3, max: 20 },
   cloudCover: { min: 0, max: 100 },
+  // Short of 100: hiding the track has its own button.
+  trackTransparency: { min: 0, max: 90 },
   sunPosition: { min: 0, max: 1 },
   sunSeason: { min: 0, max: 1 },
 } as const;

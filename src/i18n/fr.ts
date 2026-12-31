@@ -244,6 +244,7 @@ export const fr = {
     scaleModel: 'Agrandir de loin',
     scaleModelHelp: 'Le parapente reste visible quand la vue s’éloigne.',
     sections: {
+      look: 'Affichage',
       ends: 'Début et fin du vol',
       smoothing: 'Lissage de la trace',
       spikes: 'Sauts du GPS',
@@ -335,6 +336,7 @@ export const fr = {
     directions: { north: 'N', east: 'E', south: 'S', west: 'O' },
     altitudeOffset: 'Décalage d’altitude (m)',
     altitudeOffsetHelp: 'Pour ce vol seulement. Calé sur le terrain à l’ouverture du fichier.',
+    trackTransparency: 'Transparence de la trace',
     pathSmoothing: 'Lissage de la trace',
     pathSmoothingHelp: 'Un lissage fort adoucit la trace, mais arrondit les virages serrés.',
     pathMaxShift: 'Écart maximal avec le GPS',

@@ -239,6 +239,7 @@ export const en: Translation = {
     scaleModel: 'Enlarge from far away',
     scaleModelHelp: 'The paraglider stays visible when the view moves away.',
     sections: {
+      look: 'Display',
       ends: 'Start and end of the flight',
       smoothing: 'Track smoothing',
       spikes: 'GPS jumps',
@@ -330,6 +331,7 @@ export const en: Translation = {
     directions: { north: 'N', east: 'E', south: 'S', west: 'W' },
     altitudeOffset: 'Altitude offset (m)',
     altitudeOffsetHelp: 'For this flight only. Matched to the terrain when the file is opened.',
+    trackTransparency: 'Track transparency',
     pathSmoothing: 'Track smoothing',
     pathSmoothingHelp: 'Strong smoothing softens the track, but rounds off tight turns.',
     pathMaxShift: 'Largest distance from the GPS',

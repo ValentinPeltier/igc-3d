@@ -32,7 +32,7 @@ const DIRECTION = new Cartesian3(1, 0, 0);
 function drawTrack(mode: TrackMode) {
   const primitives: Primitive[] = [];
   const viewer = { scene: { primitives: { add: (primitive: Primitive) => primitives.push(primitive) } } };
-  const track = new Track(viewer as unknown as Viewer, mode);
+  const track = new Track(viewer as unknown as Viewer, mode, 0);
   track.draw(FLIGHT, 0);
   track.setElapsedSeconds(100);
   track.setPilot(PILOT, DIRECTION);
@@ -75,6 +75,13 @@ describe('Track', () => {
     const { uniforms } = drawTrack('flown');
     expect(uniforms.currentSeconds).toBe(100);
     expect(uniforms.tipSeconds).toBe(5);
+  });
+
+  it('lets the landscape show through, as asked', () => {
+    const { track, uniforms } = drawTrack('flown');
+    expect(uniforms.opacity).toBe(1);
+    track.setTransparency(75);
+    expect(uniforms.opacity).toBe(0.25);
   });
 
   it('offers three modes', () => {

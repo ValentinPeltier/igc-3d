@@ -42,8 +42,8 @@ void main()
     czm_materialInput materialInput;
     materialInput.s = v_elapsed;
     materialInput.positionToEyeEC = -v_positionEC;
-    czm_getMaterial(materialInput);
-    out_FragColor = czm_gammaCorrect(v_color);
+    czm_material material = czm_getMaterial(materialInput);
+    out_FragColor = czm_gammaCorrect(vec4(v_color.rgb, v_color.a * material.alpha));
 }
 `;
 
@@ -61,7 +61,9 @@ czm_material czm_getMaterial(czm_materialInput materialInput)
     if (materialInput.s > visibleSeconds || (isCurrent && isPast)) {
         discard;
     }
-    return czm_getDefaultMaterial(materialInput);
+    czm_material material = czm_getDefaultMaterial(materialInput);
+    material.alpha = opacity;
+    return material;
 }
 `;
 
@@ -76,6 +78,7 @@ export function createTrackMaterial(visibleSeconds: number): Material {
         visibleSeconds,
         currentSeconds: 0,
         tipSeconds: TRACK_TIP_S,
+        opacity: 1,
         // In two parts: the numbers of the graphics card are too short for a position on the Earth.
         pilotHigh: new Cartesian3(),
         pilotLow: new Cartesian3(),

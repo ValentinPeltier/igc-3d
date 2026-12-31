@@ -117,7 +117,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
   keepAboveGround(viewer, () => cameraModes.getMode() !== 'pilot');
   const player = new Player(viewer);
   const settings = new SettingsStore(localStorage, warnNotSaved);
-  const track = new Track(viewer, settings.get().trackMode);
+  const track = new Track(viewer, settings.get().trackMode, settings.get().trackTransparency);
   paraglider.setLook(settings.get());
   settings.onChange((changed) => {
     if ([...changed].some((key) => key in DEFAULT_MODEL_LOOK)) {
@@ -262,6 +262,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
 
   settings.onChange((changed) => {
     track.setMode(settings.get().trackMode);
+    track.setTransparency(settings.get().trackTransparency);
     controlBar.setTrackMode(settings.get().trackMode);
     controlBar.setCloudsShown(settings.get().showsClouds);
     if (opened && PREPARATION_KEYS.some((key) => changed.has(key))) {

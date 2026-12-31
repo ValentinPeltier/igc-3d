@@ -33,7 +33,10 @@ export class Track {
   constructor(
     private readonly viewer: Viewer,
     private mode: TrackMode,
-  ) {}
+    transparency: number,
+  ) {
+    this.setTransparency(transparency);
+  }
 
   /** Draws a flight in place of the previous one. */
   draw(flight: Flight, offsetM: number): void {
@@ -51,6 +54,11 @@ export class Track {
   setMode(mode: TrackMode): void {
     this.mode = mode;
     this.refresh();
+  }
+
+  /** Lets the landscape show through the line, from 0 for an opaque one to 100 for an invisible one. */
+  setTransparency(percent: number): void {
+    this.material.uniforms.opacity = 1 - percent / 100;
   }
 
   /** From the eyes of the pilot, the line stops further behind, and what comes next is never shown. */
