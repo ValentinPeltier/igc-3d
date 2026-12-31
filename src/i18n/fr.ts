@@ -134,6 +134,11 @@ export const fr = {
       'Si vous écrivez à cette adresse, votre adresse et votre message servent à vous répondre et à traiter ' +
       'votre demande (intérêt légitime), et sont gardés le temps de le faire. La messagerie est fournie par ' +
       'Proton, en Suisse, pays que la Commission européenne reconnaît comme protégeant bien les données.',
+    donations: 'Dons',
+    donationsText:
+      'Rien n’est chargé depuis Buy Me a Coffee tant que vous ne suivez pas le lien. Si vous faites un don, ' +
+      'ce service traite vos données selon sa propre politique, et je reçois ce qu’il me transmet, pour ' +
+      'suivre le don (intérêt légitime).',
     transfers: 'Hors de l’Union européenne',
     transfersText:
       'Cloudflare est une entreprise américaine. Elle déclare adhérer au cadre de protection des données ' +
@@ -469,6 +474,11 @@ export const fr = {
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     contact: 'Me contacter',
     contactText: 'Un problème à signaler ou une nouveauté à proposer\u00a0? Écrivez-moi\u00a0:',
+    donate: 'Soutenir le projet',
+    donateText:
+      'IGC 3D est gratuit. Si le site vous plaît, vous pouvez m’offrir un café sur Buy Me a Coffee, un site ' +
+      'externe.',
+    donateButton: 'Offrir un café',
     data: 'Vos données',
     privacyPromise:
       'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager. Une empreinte de ' +

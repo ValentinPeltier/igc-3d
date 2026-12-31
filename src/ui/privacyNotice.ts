@@ -15,6 +15,7 @@ export function createPrivacyNotice(): HTMLElement {
     [t('privacyNotice.audience'), [t('privacyNotice.audienceText')]],
     [t('privacyNotice.maps'), [t('privacyNotice.mapsText')]],
     [t('privacyNotice.messages'), [t('privacyNotice.messagesText')]],
+    [t('privacyNotice.donations'), [t('privacyNotice.donationsText')]],
     [t('privacyNotice.transfers'), [`${t('privacyNotice.transfersText')} `, policy]],
     [t('privacyNotice.rights'), [t('privacyNotice.rightsText')]],
     [t('privacyNotice.complaint'), [`${t('privacyNotice.complaintText')} `, cnil]],

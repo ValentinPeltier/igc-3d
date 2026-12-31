@@ -1,10 +1,10 @@
 import type { Audience } from '../audience';
-import { CONTACT_EMAIL, SHOWS_CLOUDS } from '../config';
+import { CONTACT_EMAIL, DONATION_URL, SHOWS_CLOUDS } from '../config';
 import { type MessageKey, onLanguageChange, t } from '../i18n';
 import { describeChangelog } from './aboutChangelog';
 import { describeControls } from './aboutControls';
 import { describeCredits } from './aboutCredits';
-import { createDescriptions, createEmailLink } from './aboutList';
+import { createDescriptions, createEmailLink, createLink } from './aboutList';
 import { createAudienceSection } from './audienceSection';
 import { createButton, createElement } from './dom';
 import { createGroundSample } from './groundSample';
@@ -67,6 +67,7 @@ function describeApp(showIntroduction: () => void, audienceSection: HTMLElement)
   return [
     introduction,
     createSection(t('about.contact'), [describeContact()]),
+    createSection(t('about.donate'), [describeDonation()]),
     createSection(t('about.data'), describePrivacy()),
     audienceSection,
     createPrivacyNotice(),
@@ -79,6 +80,15 @@ function describeContact(): HTMLElement {
   const text = createElement('p', 'about-text', `${t('about.contactText')} `);
   text.append(createEmailLink(CONTACT_EMAIL));
   return text;
+}
+
+function describeDonation(): HTMLElement {
+  const button = createLink({ text: t('about.donateButton'), url: DONATION_URL });
+  button.className = 'donate-button';
+  button.prepend(createIcon('coffee'));
+  const content = createElement('div', 'about-introduction');
+  content.append(createElement('p', 'about-text', t('about.donateText')), button);
+  return content;
 }
 
 /** Says first, and in bold, that the file never leaves the device. */

@@ -11,6 +11,10 @@ test('the About page gives the licence, the project and the credits', async ({ p
     'href',
     'mailto:igc-3d@proton.me',
   );
+  const donation = about.getByRole('link', { name: 'Offrir un café' });
+  await expect(donation).toHaveAttribute('href', 'https://buymeacoffee.com/valentinpeltier');
+  await expect(donation).toHaveAttribute('target', '_blank');
+  await expect(donation).toHaveAttribute('rel', 'noopener');
   const notice = about.locator('section', { has: page.getByRole('heading', { name: 'Données personnelles' }) });
   await expect(notice.getByRole('link', { name: 'igc-3d@proton.me' })).toHaveAttribute(
     'href',

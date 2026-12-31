@@ -1934,6 +1934,27 @@ button[title] {
   height: 20px;
 }
 
+/* The yellow of the main actions, for a link that looks like a button. */
+.donate-button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-self: start;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 26px;
+  background: var(--wing);
+  color: #000;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.donate-button .icon {
+  width: 22px;
+  height: 22px;
+}
+
 .about-text {
   max-width: 62ch;
   margin: 0;
@@ -2749,14 +2770,16 @@ body.is-framed .control-bar {
 
 /* A ring around the main buttons, a few pixels away: an outline takes no room, so nothing moves. */
 .welcome-button:focus-visible,
-.popup-confirm:focus-visible {
+.popup-confirm:focus-visible,
+.donate-button:focus-visible {
   outline: 3px solid var(--wing);
   outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .welcome-button:hover:enabled,
-  .popup-confirm:hover:enabled {
+  .popup-confirm:hover:enabled,
+  .donate-button:hover {
     outline: 3px solid var(--wing);
     outline-offset: 3px;
   }

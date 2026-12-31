@@ -4,6 +4,10 @@ const GEAR_TEETH = 8;
 /** Outlines on a 24 x 24 grid. Drawn here because phones turn some symbols into emojis. */
 const ICON_PATHS = {
   restart: 'M5 5h2.5v14H5z M20 5v14L9 12z',
+  // A cup and its steam, for the donations.
+  coffee:
+    'M4 9h13v1h1a3.5 3.5 0 0 1 0 7h-1.400A6 6 0 0 1 11 21h-1a6 6 0 0 1-6-6z M17 12v3h1a1.500 1.500 0 0 0 0-3z ' +
+    'M7 2h2v5H7z M11.500 2h2v5h-2z',
   play: 'M7 4.5v15l12.5-7.5z',
   record:
     'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14z ' +

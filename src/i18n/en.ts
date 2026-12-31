@@ -129,6 +129,11 @@ export const en: Translation = {
       'If you write to this address, your address and message are used to answer you and handle your ' +
       'request (legitimate interest), and are kept for as long as that takes. The mailbox is provided by ' +
       'Proton, in Switzerland, a country that the European Commission recognizes as protecting data well.',
+    donations: 'Donations',
+    donationsText:
+      'Nothing is loaded from Buy Me a Coffee until you follow the link. If you donate, this service ' +
+      'processes your data under its own policy, and I receive what it passes on to me, to keep track of ' +
+      'the donation (legitimate interest).',
     transfers: 'Outside the European Union',
     transfersText:
       'Cloudflare is an American company. It states that it adheres to the EU-U.S. Data Privacy Framework, ' +
@@ -464,6 +469,9 @@ export const en: Translation = {
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     contact: 'Contact me',
     contactText: 'A problem to report or a feature to suggest? Write to me:',
+    donate: 'Support the project',
+    donateText: 'IGC 3D is free. If you like it, you can buy me a coffee on Buy Me a Coffee, an external site.',
+    donateButton: 'Buy me a coffee',
     data: 'Your data',
     privacyPromise:
       'Your file stays on your device, unless you create a link to share it. A fingerprint of your IP ' +
