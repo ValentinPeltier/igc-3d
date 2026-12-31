@@ -22,6 +22,8 @@ const OFFSET = [0, -0.26, 0];
 /** How much the surface may move when its triangles are simplified, in metres: seen near, and far away. */
 const MAX_ERROR = 0.004;
 const FAR_MAX_ERROR = 0.038;
+/** Share of the cells of the sail drawn far away. */
+const FAR_CELLS = 0.33;
 /** Light shines through the fabric of the sail. */
 const SAIL = { glow: 0.25, roughness: 0.55 };
 
@@ -126,11 +128,13 @@ for (const { id, risers, colorways } of WING_MODELS.filter(({ id }) => mine.incl
   // The speed system has its own material, to be hidden with a harness that has no speed bar.
   const speed = groupMatte(createSpeedSystem(risers)).map((part) => ({ ...part, material: 'speed' }));
   const riserNode = { risers: [...groupMatte(createRisers(risers)), ...speed] };
+  // The colors are cut along the ridges of the cells: half as many of them far away, where they do not show.
+  const farShape = createShape({ ...SPECS[id], cells: Math.ceil(SPECS[id].cells * FAR_CELLS) });
   const sizes = [
-    [`${id}.gltf`, MAX_ERROR, riserNode],
-    [`${id}-far.gltf`, FAR_MAX_ERROR, {}],
-  ].map(([file, maxError, extra]) => {
-    const parts = groupByMaterial(createSail(shape, design, maxError));
+    [`${id}.gltf`, shape, MAX_ERROR, riserNode],
+    [`${id}-far.gltf`, farShape, FAR_MAX_ERROR, {}],
+  ].map(([file, sail, maxError, extra]) => {
+    const parts = groupByMaterial(createSail(sail, design, maxError));
     const nodes = Object.entries({ wing: [...parts, lines], ...extra });
     const shifted = Object.fromEntries(nodes.map(([name, members]) => [name, members.map(shiftPart)]));
     const model = createGltf({ nodes: shifted, materials, offset: OFFSET });
