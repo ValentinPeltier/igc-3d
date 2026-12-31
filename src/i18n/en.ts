@@ -470,7 +470,7 @@ export const en: Translation = {
     contact: 'Contact me',
     contactText: 'A problem to report or a feature to suggest? Write to me:',
     donate: 'Support the project',
-    donateText: 'IGC 3D is free. If you like it, you can buy me a coffee on Buy Me a Coffee, an external site.',
+    donateText: 'IGC 3D is free. If you like it, you can buy me a coffee on Buy Me a Coffee.',
     donateButton: 'Buy me a coffee',
     data: 'Your data',
     privacyPromise:

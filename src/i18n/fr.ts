@@ -476,8 +476,7 @@ export const fr = {
     contactText: 'Un problème à signaler ou une nouveauté à proposer\u00a0? Écrivez-moi\u00a0:',
     donate: 'Soutenir le projet',
     donateText:
-      'IGC 3D est gratuit. Si le site vous plaît, vous pouvez m’offrir un café sur Buy Me a Coffee, un site ' +
-      'externe.',
+      'IGC 3D est gratuit. Si le site vous plaît, vous pouvez m’offrir un café sur Buy Me a Coffee.',
     donateButton: 'Offrir un café',
     data: 'Vos données',
     privacyPromise:
