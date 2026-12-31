@@ -171,7 +171,7 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
     () => t('settings.wingCategory'),
     [ALL, ...WING_CATEGORIES].map((value) => [
       value as WingCategory | typeof ALL,
-      // The letter alone, for all of them to fit on one line.
+      // The letter alone, to take little room.
       () => {
         if (value === ALL) return t('settings.allCategories');
         if (value === 'none') return t('settings.noClass');

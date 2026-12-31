@@ -1090,11 +1090,14 @@ button[title] {
   display: grid;
   flex: 1;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  /* As wide as their names need, then sharing the rest: equal widths overflow the narrowest phones. */
+  grid-auto-columns: auto;
+  min-width: 0;
 }
 
 .gear-parts .settings-choice {
   justify-content: center;
+  padding: 0 6px;
   height: 40px;
   border-radius: 9px;
 }
@@ -1329,7 +1332,7 @@ button[title] {
   flex: none;
 }
 
-/* The classes side by side on one line, which scrolls on the narrowest screens. */
+/* The classes side by side. */
 .wing-categories {
   min-height: 0;
   padding: 0;
@@ -1350,9 +1353,10 @@ button[title] {
   background: var(--field);
 }
 
+/* All the classes stay in sight, on a second line when one is too short: nothing tells that a line scrolls. */
 .wing-categories .settings-choices {
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .wing-categories .settings-choice {
@@ -1364,9 +1368,16 @@ button[title] {
   border-radius: 9px;
 }
 
-/* Inside, for the line not to cut it. */
-.wing-categories .settings-choice:has(:focus-visible) {
-  outline-offset: -3px;
+/* The two long names share the second line, at every width. */
+.wing-categories .settings-choice:nth-child(n + 7) {
+  flex-basis: 40%;
+}
+
+@media (max-width: 319px) {
+  .gear-parts .settings-choice {
+    padding: 0 2px;
+    font-size: 14px;
+  }
 }
 
 .wing-brand-row {
