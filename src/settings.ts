@@ -46,7 +46,12 @@ export class SettingsStore {
   private values: Settings;
   private readonly listeners = new Set<(changed: ReadonlySet<SettingKey>) => void>();
 
-  constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'>) {
+  private hasSaveFailed = false;
+
+  constructor(
+    private readonly storage: Pick<Storage, 'getItem' | 'setItem'>,
+    private readonly onSaveError: () => void = () => undefined,
+  ) {
     this.values = { ...DEFAULT_SETTINGS, ...this.read() };
   }
 
@@ -66,6 +71,11 @@ export class SettingsStore {
     for (const listener of this.listeners) {
       listener(changed);
     }
+  }
+
+  /** False when the last change could not be kept on the device. */
+  get isSaved(): boolean {
+    return !this.hasSaveFailed;
   }
 
   /** Gives back their default values to some of the settings. */
@@ -101,8 +111,11 @@ export class SettingsStore {
   private write(): void {
     try {
       this.storage.setItem(STORAGE_KEY, JSON.stringify(this.values));
+      this.hasSaveFailed = false;
     } catch {
       // The settings still apply until the page is closed.
+      this.hasSaveFailed = true;
+      this.onSaveError();
     }
   }
 }

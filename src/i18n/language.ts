@@ -14,12 +14,14 @@ export function chooseLanguage(stored: string | null, browserLanguage: string): 
   return toLanguage(stored) ?? toLanguage(primary) ?? FALLBACK;
 }
 
-/** Keeps the choice on the device. */
-export function storeLanguage(language: Language): void {
+/** Keeps the choice on the device. Returns false when it cannot. */
+export function storeLanguage(language: Language): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, language);
+    return true;
   } catch {
     // Private browsing can block the storage: the browser then decides.
+    return false;
   }
 }
 

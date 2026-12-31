@@ -503,6 +503,7 @@ export const en: Translation = {
     unexpected: 'An unexpected error occurred.',
   },
   warnings: {
+    settingsNotSaved: 'Your settings cannot be saved in this browser. They will be lost when the page closes.',
     videoFailed: 'The video could not be recorded. Check your connection and try again.',
     sitesNotLoaded: 'Take-offs and landings are unavailable for now.',
     missingDate: 'The file does not give the date of the flight.',

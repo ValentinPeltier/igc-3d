@@ -103,6 +103,22 @@ describe('SettingsStore', () => {
     expect(store.get().leans).toBe(false);
   });
 
+  it('tells when a change cannot be kept on the device', () => {
+    let isFull = true;
+    const onSaveError = vi.fn();
+    const setItem = () => {
+      if (isFull) {
+        throw new Error('full');
+      }
+    };
+    const store = new SettingsStore({ getItem: () => null, setItem }, onSaveError);
+    store.update({ leans: false });
+    expect([onSaveError.mock.calls.length, store.isSaved]).toEqual([1, false]);
+    isFull = false;
+    store.update({ leans: true });
+    expect([onSaveError.mock.calls.length, store.isSaved]).toEqual([1, true]);
+  });
+
   it('only reports what changed', () => {
     const store = new SettingsStore(createStorage());
     const listener = vi.fn();

@@ -52,6 +52,7 @@ import { VideoRecorder } from './video/videoRecorder';
 import { createVideoToggle } from './video/videoToggle';
 import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
+import { findToastParent, showToast } from './ui/toast';
 import { openSharePopup } from './ui/sharePopup';
 import { showNamesOnLongPress } from './ui/touchTooltip';
 
@@ -113,7 +114,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
   );
   keepAboveGround(viewer, () => cameraModes.getMode() !== 'pilot');
   const player = new Player(viewer);
-  const settings = new SettingsStore(localStorage);
+  const settings = new SettingsStore(localStorage, warnNotSaved);
   const track = new Track(viewer, settings.get().trackMode);
   paraglider.setLook(settings.get());
   settings.onChange((changed) => {
@@ -172,8 +173,12 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
       }
     },
     changeLanguage: (language) => {
-      storeLanguage(language);
+      const isSaved = storeLanguage(language);
       showLanguage(language);
+      if (!isSaved) {
+        warnNotSaved();
+      }
+      return isSaved;
     },
   });
   const videoRecorder = new VideoRecorder(viewer, {
@@ -365,6 +370,11 @@ function createMap(container: HTMLElement, notifications: Notifications): Viewer
   });
   smoothMouseInput(viewer);
   return viewer;
+}
+
+/** The choices still apply, until the page is closed. */
+function warnNotSaved(): void {
+  showToast(findToastParent(), () => t('warnings.settingsNotSaved'), 'warning');
 }
 
 async function readFile(file: File): Promise<string> {

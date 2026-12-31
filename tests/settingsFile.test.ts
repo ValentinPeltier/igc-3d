@@ -33,11 +33,11 @@ describe('settings file', () => {
     ['wingColorway', 'gone'],
     ['harnessColorway', 'gone'],
   ])('drops a value out of what the site offers: %s %s', (key, value) => {
-    const content = JSON.stringify({ app: 'igc-3d', settings: { [key]: value } });
-    expect(readSettingsFile(content)!.settings).toEqual({});
+    const content = JSON.stringify({ app: 'igc-3d', settings: { [key]: value, leans: false } });
+    expect(readSettingsFile(content)!.settings).toEqual({ leans: false });
   });
 
-  it.each(['', '{', 'null', '[]', '{"settings":{}}', '{"app":"igc-3d"}', '{"app":"other","settings":{}}'])(
+  it.each(['', '{', 'null', '[]', '{"settings":{}}', '{"app":"igc-3d"}', '{"app":"other","settings":{}}', '{"app":"igc-3d","settings":{}}'])(
     'refuses another file: %s',
     (content) => {
       expect(readSettingsFile(content)).toBeNull();

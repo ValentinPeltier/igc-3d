@@ -507,6 +507,7 @@ export const fr = {
     unexpected: 'Une erreur inattendue est survenue.',
   },
   warnings: {
+    settingsNotSaved: 'Vos réglages ne peuvent pas être enregistrés dans ce navigateur. Ils seront perdus à la fermeture de la page.',
     videoFailed: 'La vidéo n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez.',
     sitesNotLoaded: 'Décollages et atterrissages indisponibles pour le moment.',
     missingDate: 'Date du vol absente du fichier.',

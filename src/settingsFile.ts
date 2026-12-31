@@ -15,14 +15,19 @@ export function writeSettingsFile(settings: Readonly<Settings>, language: Langua
   return JSON.stringify({ app: APP_ID, language, settings }, null, 2);
 }
 
-/** Reads a settings file, without the values that this version does not know. Null for another file. */
+/** Reads a settings file, without the values that this version does not know. Null when it gives none: it is another file. */
 export function readSettingsFile(content: string): SharedSettings | null {
   const file = parseJson(content);
   if (!isObject(file) || file.app !== APP_ID || !isObject(file.settings)) {
     return null;
   }
+  const settings = keepValidSettings(file.settings);
+  // Importing nothing would only give back the default values.
+  if (Object.keys(settings).length === 0) {
+    return null;
+  }
   return {
-    settings: keepValidSettings(file.settings),
+    settings,
     language: LANGUAGES.find((language) => language === file.language),
   };
 }

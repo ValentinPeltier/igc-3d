@@ -91,7 +91,8 @@ interface Field {
 
 export interface SettingsActions {
   changeOffset: (offsetM: number) => void;
-  changeLanguage: (language: Language) => void;
+  /** Returns false when the choice cannot be kept on the device. */
+  changeLanguage: (language: Language) => boolean;
   /** The 3D model of an outfit, for the preview. */
   loadModel: (outfit: Outfit) => Promise<ModelUris>;
 }
@@ -607,7 +608,7 @@ function createWeatherField(store: SettingsStore): Field {
   };
 }
 
-function createLanguageField(onChange: (language: Language) => void): Field {
+function createLanguageField(onChange: (language: Language) => unknown): Field {
   const { element, select } = createChoiceField(
     'language',
     () => t('settings.language'),

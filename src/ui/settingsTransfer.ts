@@ -10,7 +10,7 @@ import { showToast } from './toast';
 /** The line that saves the settings in a file, or takes those of a file made on another device. */
 export function createSettingsTransfer(
   store: SettingsStore,
-  changeLanguage: (language: Language) => void,
+  changeLanguage: (language: Language) => boolean,
 ): HTMLElement {
   const input = createElement('input', 'file-input');
   input.type = 'file';
@@ -32,10 +32,11 @@ export function createSettingsTransfer(
   });
   const apply = ({ settings, language }: SharedSettings) => {
     store.replace(settings);
-    if (language) {
-      changeLanguage(language);
+    const isLanguageSaved = language ? changeLanguage(language) : true;
+    // Otherwise, the warning about it is already on the screen.
+    if (store.isSaved && isLanguageSaved) {
+      showToast(element.closest('dialog') ?? document.body, () => t('settings.importDone'));
     }
-    showToast(element.closest('dialog') ?? document.body, () => t('settings.importDone'));
   };
   const save = () => {
     const content = writeSettingsFile(store.get(), getLanguage());

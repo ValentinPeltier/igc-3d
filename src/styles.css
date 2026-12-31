@@ -2099,6 +2099,10 @@ button[title] {
   color: var(--success);
 }
 
+.toast-warning .icon {
+  color: var(--wing);
+}
+
 /* Video recording */
 
 .control-button.is-recording {
