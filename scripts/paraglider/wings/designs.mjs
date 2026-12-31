@@ -6,6 +6,7 @@
 // `top` and `below` list the zones of each side: the first one that holds a point gives it its color, and
 // `rest` colors what is left. A zone is a part of the wing that a colorway paints.
 
+import { DESIGNS as CLOUD_MAC_777_DESIGNS } from './brands/cloud-mac-777.mjs';
 import { DESIGNS as SKY_ALL_DESIGNS } from './brands/sky-all.mjs';
 import { DESIGNS as AIRDESIGN_DUDEK_DESIGNS } from './brands/airdesign-dudek.mjs';
 import { DESIGNS as SWING_UP_DESIGNS } from './brands/swing-up.mjs';
@@ -350,4 +351,5 @@ export const DESIGNS = {
   ...SWING_UP_DESIGNS,
   ...AIRDESIGN_DUDEK_DESIGNS,
   ...SKY_ALL_DESIGNS,
+  ...CLOUD_MAC_777_DESIGNS,
 };
