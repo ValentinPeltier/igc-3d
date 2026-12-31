@@ -409,7 +409,9 @@ export const en: Translation = {
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     data: 'Your data',
-    privacyPromise: 'Your file stays on your device, unless you create a link to share it.',
+    privacyPromise:
+      'Your file stays on your device, unless you create a link to share it. A fingerprint of your IP ' +
+      'address is then kept for 24 hours, to limit abuse.',
     noAccount:
       'No account or cookie. Your settings, your choices and the files for offline use are kept on your ' +
       'device, because the site needs them to work.',
@@ -534,6 +536,14 @@ export const en: Translation = {
   },
   errors: {
     shareFailed: 'The link could not be created. Check your connection, or try again later.',
+    shareLimitSender:
+      'You have reached the limit of {max} shares in 24 hours. You can try again on {date} at {time}.',
+    shareLimitSite:
+      'The site has reached its limit of {max} shares in 24 hours, all users together. Try again on {date} at {time}.',
+    shareStorageFull:
+      'The storage of the shared flights is full. Try again on {date} at {time}.',
+    shareQuota:
+      'The free quota of the day is used up. Try again on {date} at {time}.',
     shareTooLarge: 'This file is too large to be shared.',
     shareExpired: 'This link has expired, or does not exist.',
     shareNotLoaded: 'The shared flight could not be loaded. Check your connection.',

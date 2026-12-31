@@ -412,7 +412,9 @@ export const fr = {
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     data: 'Vos données',
-    privacyPromise: 'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager.',
+    privacyPromise:
+      'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager. Une empreinte de ' +
+      'votre adresse IP est alors gardée 24 heures, pour limiter les abus.',
     noAccount:
       'Pas de compte ni de cookie. Vos réglages, vos choix et les fichiers du mode hors ligne sont gardés sur ' +
       'votre appareil, car le site en a besoin pour fonctionner.',
@@ -537,6 +539,14 @@ export const fr = {
   },
   errors: {
     shareFailed: 'Le lien n’a pas pu être créé. Vérifiez votre connexion, ou réessayez plus tard.',
+    shareLimitSender:
+      'Vous avez atteint la limite de {max} partages en 24 heures. Vous pourrez réessayer le {date} à {time}.',
+    shareLimitSite:
+      'Le site a atteint sa limite de {max} partages en 24 heures, tous utilisateurs confondus. Réessayez le {date} à {time}.',
+    shareStorageFull:
+      'Le stockage des vols partagés est plein. Réessayez le {date} à {time}.',
+    shareQuota:
+      'Le quota gratuit du jour est épuisé. Réessayez le {date} à {time}.',
     shareTooLarge: 'Ce fichier est trop gros pour être partagé.',
     shareExpired: 'Ce lien a expiré, ou n’existe pas.',
     shareNotLoaded: 'Le vol partagé n’a pas pu être chargé. Vérifiez votre connexion.',

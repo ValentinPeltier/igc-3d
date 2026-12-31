@@ -58,7 +58,8 @@ A demo flight, which is invented, lets you try it without a file.
 
 The IGC file is read in the browser. It is only uploaded if you create a link to share the flight: it is then
 compressed and encrypted on your device, and kept 30 days by the host, which cannot read it. The key is in the
-link and is never sent to the server. The site collects no data and needs no account. It only
+link and is never sent to the server. A fingerprint of your IP address is then kept 24 hours to limit abuse.
+The site collects no data and needs no account. It only
 asks the services below for the images, the terrain and the names of the places you look at, and for the weather
 on the day of the flight, with a position rounded to about 10 km.
 
@@ -80,6 +81,8 @@ Then open the address that the command shows. No account, key or token is needed
 The links need a [Workers KV](https://developers.cloudflare.com/kv/) namespace bound to the Pages project under
 the name `FLIGHTS` (Settings, Bindings), followed by a new deployment. Without it, and with the development
 server, the rest of the site works but no link can be created.
+
+Each sender can create 20 links in 24 hours, and the whole site 60 (`src/share/shareLimits.ts`).
 
 ## Map data
 

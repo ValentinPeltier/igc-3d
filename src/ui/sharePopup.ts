@@ -39,7 +39,7 @@ function addCreation(
       create.remove();
     } catch (reason) {
       console.warn(reason);
-      error.textContent = t(reason instanceof AppError ? reason.messageKey : 'errors.shareFailed');
+      error.textContent = reason instanceof AppError ? t(reason.messageKey, reason.params) : t('errors.shareFailed');
       popup.actions.before(error);
       create.disabled = anonymous.disabled = false;
       create.textContent = t('share.create');

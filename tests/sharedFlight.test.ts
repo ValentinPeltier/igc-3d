@@ -2,30 +2,35 @@ import { describe, expect, test } from 'vitest';
 import { onRequestGet } from '../functions/api/flights/[id]';
 import { onRequestPost } from '../functions/api/flights/index';
 import type { Env } from '../functions/flightStore';
-import { findSharedFlight, packFlight, unpackFlight } from '../src/share/sharedFlight';
-import { SHARE_DAYS, SHARE_MAX_BYTES } from '../src/share/shareLimits';
+import { describeRefusal, findSharedFlight, packFlight, unpackFlight } from '../src/share/sharedFlight';
+import { SHARE_DAYS, SHARE_MAX_BYTES, SHARES_PER_SENDER, SHARES_PER_SITE } from '../src/share/shareLimits';
 
 const FILE = 'HFDTE290726\r\nHFPLTPILOT:Zoé\r\nB1200004552000N00634000EA0100001000\r\n'.repeat(50);
 
-function createEnv() {
-  const values = new Map<string, ArrayBuffer>();
+function createEnv(isRefusing = false) {
+  const values = new Map<string, ArrayBuffer | string>();
   const lifetimes: number[] = [];
   const env: Env = {
     FLIGHTS: {
       async put(key, value, { expirationTtl }) {
+        if (isRefusing) throw new Error('refused');
         values.set(key, value);
-        lifetimes.push(expirationTtl);
+        if (!key.includes(':')) lifetimes.push(expirationTtl);
       },
-      async get(key) {
-        return values.get(key) ?? null;
+      async get(key: string) {
+        return (values.get(key) ?? null) as never;
+      },
+      async list() {
+        return { keys: [...values.keys()].map((name) => ({ name })), list_complete: true };
       },
     },
   };
   return { env, lifetimes };
 }
 
-function post(env: Env, body: Uint8Array<ArrayBuffer>, origin = 'https://site.test') {
-  const request = new Request('https://site.test/api/flights', { method: 'POST', body, headers: { origin } });
+function post(env: Env, body: Uint8Array<ArrayBuffer>, origin = 'https://site.test', address = '192.0.2.1') {
+  const headers = { origin, 'cf-connecting-ip': address };
+  const request = new Request('https://site.test/api/flights', { method: 'POST', body, headers });
   return onRequestPost({ request, env });
 }
 
@@ -54,6 +59,36 @@ describe('shared flight', () => {
     expect((await post(env, new Uint8Array(10), 'https://other.test')).status).toBe(403);
     expect((await post({}, new Uint8Array(10))).status).toBe(503);
     expect((await onRequestGet({ env, params: { id: 'AAAAAAAAAAAAAAAA' } })).status).toBe(404);
+  });
+
+  test('is limited for one sender, then for the whole site', async () => {
+    const { env } = createEnv();
+    const share = (address: string) => post(env, new Uint8Array(10), undefined, address);
+    const start = Date.now();
+    for (let i = 0; i < SHARES_PER_SENDER; i += 1) {
+      // The same user can take any address of their IPv6 block.
+      expect((await share(`2001:db8:1:2::${i + 1}`)).status).toBe(200);
+    }
+    const refused = await share('2001:db8:1:2:ffff::1');
+    expect(refused.status).toBe(429);
+    const { limit, retryAt } = (await refused.json()) as { limit: string; retryAt: number };
+    expect(limit).toBe('sender');
+    expect(retryAt).toBeGreaterThanOrEqual(start + 86_400_000);
+    for (let i = SHARES_PER_SENDER; i < SHARES_PER_SITE; i += 1) {
+      expect((await share(`198.51.100.${i}`)).status).toBe(200);
+    }
+    expect(await (await share('203.0.113.9')).json()).toMatchObject({ limit: 'site' });
+  });
+
+  test('tells when to try again after the free quota', async () => {
+    const { env } = createEnv(true);
+    const response = await post(env, new Uint8Array(10));
+    expect(response.status).toBe(507);
+    const answer = (await response.json()) as { retryAt: number };
+    expect(answer).toMatchObject({ limit: 'quota' });
+    expect(answer.retryAt % 86_400_000).toBe(0);
+    expect(describeRefusal(answer).messageKey).toBe('errors.shareQuota');
+    expect(describeRefusal(null).messageKey).toBe('errors.shareFailed');
   });
 
   test('is not asked by another address', () => {

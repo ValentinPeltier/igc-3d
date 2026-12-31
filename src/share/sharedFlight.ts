@@ -3,10 +3,24 @@
  * the key only exists in the link, after the `#`, which browsers never send.
  */
 import { AppError } from '../errors';
-import { SHARE_ID_PATTERN, SHARE_MAX_BYTES } from './shareLimits';
+import { formatDate, formatTime, type MessageKey } from '../i18n';
+import {
+  SHARE_ID_PATTERN,
+  SHARE_MAX_BYTES,
+  type ShareRefusal,
+  SHARES_PER_SENDER,
+  SHARES_PER_SITE,
+} from './shareLimits';
 
 const IV_LENGTH = 12;
 const HASH_PATTERN = /^#vol=([\w-]{16})\.([\w-]{43})$/;
+
+const REFUSALS: Record<ShareRefusal, MessageKey> = {
+  sender: 'errors.shareLimitSender',
+  site: 'errors.shareLimitSite',
+  storage: 'errors.shareStorageFull',
+  quota: 'errors.shareQuota',
+};
 
 export interface ShareReference {
   id: string;
@@ -58,6 +72,21 @@ export function findSharedFlight(hash: string): ShareReference | null {
   return match ? { id: match[1]!, key: match[2]! } : null;
 }
 
+/** The error that tells why the hosting refused, and from when to try again. */
+export function describeRefusal(answer: unknown): AppError {
+  const { limit, retryAt } = (answer ?? {}) as { limit?: unknown; retryAt?: unknown };
+  if (typeof limit !== 'string' || !Object.hasOwn(REFUSALS, limit) || !Number.isFinite(retryAt)) {
+    return new AppError('errors.shareFailed');
+  }
+  // Up to the next minute: trying at the time shown must work.
+  const time = Math.ceil((retryAt as number) / 60_000) * 60_000;
+  return new AppError(REFUSALS[limit as ShareRefusal], {
+    max: limit === 'sender' ? SHARES_PER_SENDER : SHARES_PER_SITE,
+    date: formatDate(time),
+    time: formatTime(time),
+  });
+}
+
 /** Sends a flight to the hosting, and returns the link that opens it. */
 export async function createShareLink(text: string, siteUrl: string): Promise<string> {
   const { body, key } = await packFlight(text);
@@ -65,7 +94,10 @@ export async function createShareLink(text: string, siteUrl: string): Promise<st
     throw new AppError('errors.shareTooLarge');
   }
   const response = await fetch('/api/flights', { method: 'POST', body }).catch(() => null);
-  const answer: unknown = response?.ok ? await response.json().catch(() => null) : null;
+  const answer: unknown = await response?.json().catch(() => null);
+  if (!response?.ok) {
+    throw describeRefusal(answer);
+  }
   const id = (answer as { id?: unknown } | null)?.id;
   if (typeof id !== 'string' || !SHARE_ID_PATTERN.test(id)) {
     throw new AppError('errors.shareFailed');

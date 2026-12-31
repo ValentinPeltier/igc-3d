@@ -1,5 +1,6 @@
 import { SHARE_DAYS, SHARE_MAX_BYTES } from '../../../src/share/shareLimits';
 import type { Env } from '../../flightStore';
+import { countShare, explainFailure, findRefusal, readCounters } from '../../shareCounters';
 
 /** Keeps an encrypted flight for `SHARE_DAYS` days, under a random identifier. */
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
@@ -17,14 +18,22 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (body.byteLength === 0 || body.byteLength > SHARE_MAX_BYTES) {
     return new Response(null, { status: body.byteLength === 0 ? 400 : 413 });
   }
+  const now = Date.now();
+  const counters = await readCounters(env.FLIGHTS, request, now);
+  const refusal = findRefusal(counters);
+  if (refusal) {
+    return Response.json(refusal, { status: 429 });
+  }
   // 12 random bytes: 16 characters that cannot be guessed.
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   const id = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_');
   try {
-    await env.FLIGHTS.put(id, body, { expirationTtl: SHARE_DAYS * 24 * 60 * 60 });
+    const expirationTtl = SHARE_DAYS * 24 * 60 * 60;
+    await env.FLIGHTS.put(id, body, { expirationTtl, metadata: { size: body.byteLength } });
   } catch {
     // The free plan refuses to write once a limit is reached, instead of charging.
-    return new Response(null, { status: 507 });
+    return Response.json(await explainFailure(env.FLIGHTS, body.byteLength, now), { status: 507 });
   }
+  await countShare(env.FLIGHTS, counters, now);
   return Response.json({ id });
 }
