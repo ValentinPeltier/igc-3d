@@ -1,6 +1,7 @@
 // Figures published by the makers, for a middle size of each wing: flat span, projected span and largest
 // chord in metres, and number of cells. Read on their websites on 2026-12-30 and 31. `lines` is the published line
 // length; without it, the lines are as long for their span as those of the makers who publish it.
+import { SPECS as SWING_UP_SPECS } from './brands/swing-up.mjs';
 import { SPECS as OZONE_ADVANCE_SPECS } from './brands/ozone-advance.mjs';
 import { SPECS as PHI_ALL_SPECS } from './brands/phi-all.mjs';
 import { SPECS as NOVA_ALL_SPECS } from './brands/nova-all.mjs';
@@ -45,4 +46,5 @@ export const SPECS = {
   ...NOVA_ALL_SPECS,
   ...PHI_ALL_SPECS,
   ...OZONE_ADVANCE_SPECS,
+  ...SWING_UP_SPECS,
 };
