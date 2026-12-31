@@ -183,7 +183,6 @@ export const fr = {
     wingCount: '{count} voiles',
     oneWing: '1 voile',
     noWing: 'Aucune voile ne correspond.',
-    showUnfiltered: 'Voir sans les filtres ({count})',
     showInList: 'Voir dans la liste',
     part: 'Partie à modifier',
     parts: { wing: 'Voile', harness: 'Sellette', helmet: 'Casque', outfit: 'Tenue' },

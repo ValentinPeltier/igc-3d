@@ -12,7 +12,7 @@ import { onLanguageChange, t } from '../i18n';
 import type { SettingsStore } from '../settings';
 import { createChoiceField } from './choiceField';
 import { createColorwayField } from './colorwayField';
-import { createButton, createElement, createIconButton, keepTranslated, setText } from './dom';
+import { createElement, createIconButton, keepTranslated, setText } from './dom';
 import { createGearList, type GearList } from './gearList';
 import { createIcon } from './icons';
 
@@ -22,7 +22,7 @@ interface Filters {
   element: HTMLElement;
   get: () => WingFilter;
   set: (filter: WingFilter) => void;
-  /** Writes how many wings are shown, and how many each brand would show. Returns the first number. */
+  /** Writes how many wings are shown, and returns that number. */
   count: () => number;
 }
 
@@ -43,21 +43,14 @@ export function createWingPicker(store: SettingsStore): WingPicker {
     stopSearching();
     store.update({ wingId, wingColorway: findWing(wingId).colorways[0]!.id });
   });
-  const unfiltered = createButton('wing-unfiltered', '', () => {
-    filters.set({ ...filters.get(), category: null, brand: null });
-  });
   const empty = createElement('p', 'wing-empty', () => t('settings.noWing'));
   const filters = createFilters(wings, () => apply());
   const apply = () => {
     const filter = filters.get();
     list.filter((id) => matchesWing(findWing(id), filter));
     const count = filters.count();
-    const matching = wings.filter((wing) => matchesWing(wing, { ...filter, category: null, brand: null })).length;
     empty.hidden = count > 0;
     list.element.hidden = count === 0;
-    // Also offered when a search finds some wings here and others behind the filters.
-    unfiltered.hidden = matching === count || (count > 0 && !filter.query.trim());
-    setText(unfiltered, t('settings.showUnfiltered', { count: matching }));
   };
 
   const show = createIconButton('list', () => t('settings.showInList'), () => {
@@ -72,7 +65,7 @@ export function createWingPicker(store: SettingsStore): WingPicker {
     show,
   );
   const element = createElement('div', 'gear-set wing-picker');
-  element.append(colorways.element, filters.element, empty, unfiltered, list.element);
+  element.append(colorways.element, filters.element, empty, list.element);
   onLanguageChange(apply);
   filters.set(NO_FILTER);
 
@@ -158,8 +151,12 @@ function createSearch(onInput: () => void) {
 function createBrandSelect(brands: readonly string[], onChange: () => void): HTMLSelectElement {
   const select = createElement('select', 'wing-brand');
   select.autocomplete = 'off';
-  keepTranslated(select, () => select.setAttribute('aria-label', t('settings.wingBrand')));
-  select.append(new Option('', ALL), ...brands.map((brand) => new Option(brand, brand)));
+  const every = new Option('', ALL);
+  keepTranslated(select, () => {
+    select.setAttribute('aria-label', t('settings.wingBrand'));
+    every.text = t('settings.allBrands');
+  });
+  select.append(every, ...brands.map((brand) => new Option(brand, brand)));
   select.addEventListener('change', onChange);
   return select;
 }
@@ -201,14 +198,7 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
   });
   const count = () => {
     const filter = get();
-    const found = wings.filter((wing) => matchesWing(wing, { ...filter, brand: null }));
-    const [every, ...options] = brand.options;
-    every!.text = t('settings.allBrands');
-    for (const option of options) {
-      const number = found.filter(({ name }) => findBrand(name) === option.value).length;
-      option.text = `${option.value} (${number})`;
-    }
-    const shown = filter.brand === null ? found.length : found.filter(({ name }) => findBrand(name) === filter.brand).length;
+    const shown = wings.filter((wing) => matchesWing(wing, filter)).length;
     setText(total, shown === 1 ? t('settings.oneWing') : t('settings.wingCount', { count: shown }));
     return shown;
   };

@@ -180,7 +180,6 @@ export const en: Translation = {
     wingCount: '{count} wings',
     oneWing: '1 wing',
     noWing: 'No wing matches.',
-    showUnfiltered: 'Show without the filters ({count})',
     showInList: 'Show in the list',
     part: 'Part to change',
     parts: { wing: 'Wing', harness: 'Harness', helmet: 'Helmet', outfit: 'Clothes' },

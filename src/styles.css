@@ -1332,17 +1332,6 @@ button[title] {
   margin: 16px 0 0;
 }
 
-.wing-unfiltered {
-  align-self: flex-start;
-  min-height: var(--touch);
-  margin-top: 12px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--field);
-  cursor: pointer;
-}
-
 .wing-show {
   flex: none;
   border-radius: 50%;
