@@ -509,6 +509,11 @@ input {
   cursor: pointer;
 }
 
+.control-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .icon {
   width: 26px;
   height: 26px;
@@ -2440,9 +2445,32 @@ button[title] {
   color: var(--text-quiet);
 }
 
-.popup .share-hint {
-  margin-top: 0;
-  font-size: 0.875em;
+.share-error {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--alert);
+  border-radius: 6px;
+  /* The red of the banners, faint enough to leave the text white on the popup. */
+  background: color-mix(in srgb, var(--alert) 22%, transparent);
+}
+
+.share-error .icon {
+  flex: none;
+  color: #ff8a80;
+}
+
+.share-error p {
+  margin: 0;
+}
+
+.share-error-title {
+  font-weight: 700;
+}
+
+.share-error-reason {
+  color: var(--text-quiet);
 }
 
 .share-link {

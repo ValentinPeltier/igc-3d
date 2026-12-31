@@ -45,20 +45,24 @@ export const fr = {
     storage:
       'Le vol est chiffré, puis gardé {days} jours par l’hébergeur du site, qui ne peut pas le lire. ' +
       'Le lien ne peut pas être annulé avant.',
-    anonymous: 'Retirer les informations du fichier',
-    anonymousHint: 'Pilote, voile, site, instrument… La date, les heures et la trace restent visibles.',
+    details:
+      'Le pilote, la voile, le site et l’instrument sont retirés avant l’envoi. La date, les heures et la ' +
+      'trace restent visibles.',
     create: 'Créer le lien',
     creating: 'Création…',
     link: 'Lien du vol',
     copy: 'Copier',
     copied: 'Lien copié',
     send: 'Envoyer',
+    failed: 'Le lien n’a pas été créé',
+    retry: 'Réessayer',
     quota: 'Partages des dernières 24 heures : {used} sur {max}. Il vous en reste {left}.',
     quotaNext: 'Un partage se libère le {date} à {time}.',
     quotaSite: 'Pour tout le site, il n’en reste que {left}.',
   },
   controls: {
     share: 'Partager ce vol',
+    shareExample: 'Le vol de démo ne peut pas être partagé',
     recenter: 'Recentrer sur le parapente',
     restart: 'Revenir au début',
     play: 'Lire',
@@ -592,7 +596,7 @@ export const fr = {
     close: 'Fermer',
   },
   errors: {
-    shareFailed: 'Le lien n’a pas pu être créé. Vérifiez votre connexion, ou réessayez plus tard.',
+    shareFailed: 'Vérifiez votre connexion, ou réessayez plus tard.',
     shareLimitSender:
       'Vous avez atteint la limite de {max} partages en 24 heures. Vous pourrez réessayer le {date} à {time}.',
     shareLimitSite:

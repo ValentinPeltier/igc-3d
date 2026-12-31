@@ -40,6 +40,8 @@ export interface ControlBar {
   setFlight: (flight: Flight, isSameFlight: boolean) => void;
   /** Lights the button of the clouds, which the settings can also turn on or off. */
   setCloudsShown: (isShown: boolean) => void;
+  /** Disables the button of sharing for a flight that cannot be shared, and says so. */
+  setShareable: (isShareable: boolean) => void;
 }
 
 /** Creates the playback, camera and file controls, hidden until a flight is loaded. */
@@ -82,13 +84,14 @@ export function createControlBar(
     angle.hidden = cameraModes.getMode() !== 'follow';
   };
 
+  const share = createIconButton('shareLink', () => t('controls.share'), actions.share);
   const pages = createElement('div', 'control-pages');
   pages.append(
     createToggleButton('info', true, actions.showInfo).button,
     ...(SHOWS_CLOUDS ? [clouds.button] : []),
     createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
     createRecordButton(actions.toggleVideo),
-    createIconButton('share', () => t('controls.share'), actions.share),
+    share,
     createIconButton('otherFile', () => t('controls.otherFile'), actions.openFilePicker),
     createIconButton('settings', () => t('controls.settings'), actions.openSettings),
     createIconButton('about', () => t('controls.about'), actions.openAbout),
@@ -132,6 +135,10 @@ export function createControlBar(
 
   return {
     setCloudsShown: clouds.set,
+    setShareable(isShareable) {
+      share.disabled = !isShareable;
+      setLabel(share, () => t(isShareable ? 'controls.share' : 'controls.shareExample'));
+    },
     setTrackMode: track.select,
     setFlight(flight, isSameFlight) {
       bar.hidden = false;

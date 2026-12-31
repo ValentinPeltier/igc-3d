@@ -77,8 +77,10 @@ interface OpenedFlight {
   offsetM: number;
   /** The file as read, which sharing sends. */
   text: string;
-  /** Links already created, with and without the details, to send the same file only once. */
-  shareLinks: Map<boolean, string>;
+  /** The demo flight is invented: there is nothing to share. */
+  isExample: boolean;
+  /** Set once created, to send the same flight only once. */
+  shareLink?: string;
 }
 
 type Report = (step: LoadingStep, share: number) => void;
@@ -142,7 +144,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
   const openAbout = () => about.open();
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
-    openExample: () => void open(readExample),
+    openExample: () => void open(readExample, 'example'),
     openSettings: () => settingsPage.open(),
     openAbout,
   });
@@ -271,27 +273,29 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     }
   });
 
-  async function shareFlight(isAnonymous: boolean, showQuota: (quota: ShareQuota) => void): Promise<string> {
-    const { text, shareLinks } = opened!;
-    const known = shareLinks.get(isAnonymous);
-    if (known) {
-      return known;
-    }
-    const sent = isAnonymous ? anonymizeFlight(text) : text;
-    const link = await createShareLink(sent, `${location.origin}${location.pathname}`, showQuota);
-    shareLinks.set(isAnonymous, link);
-    return link;
+  async function shareFlight(showQuota: (quota: ShareQuota) => void): Promise<string> {
+    const shared = opened!;
+    // The friend gets the path, never the names that the file holds.
+    shared.shareLink ??= await createShareLink(
+      anonymizeFlight(shared.text),
+      `${location.origin}${location.pathname}`,
+      showQuota,
+    );
+    return shared.shareLink;
   }
 
   /** Opens the flight of a shared link, when the address of the page is one. */
   function openSharedFlight(): void {
     const reference = findSharedFlight(location.hash);
     if (reference) {
-      void open(() => readSharedFlight(reference), true);
+      void open(() => readSharedFlight(reference), 'link');
     }
   }
 
-  async function open(read: () => Promise<string>, isShared = false): Promise<void> {
+  async function open(
+    read: () => Promise<string>,
+    origin: 'file' | 'example' | 'link' = 'file',
+  ): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
@@ -303,9 +307,9 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ source, flight, offsetM, text, shareLinks: new Map() });
+        showFlight({ source, flight, offsetM, text, isExample: origin === 'example' });
         // Reloading the page must not bring back the flight of the link over another one.
-        if (!isShared && findSharedFlight(location.hash)) {
+        if (origin !== 'link' && findSharedFlight(location.hash)) {
           history.replaceState(null, '', location.pathname + location.search);
         }
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
@@ -355,6 +359,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     settingsPage.setLatitude(flight.points[0]!.latitude);
     flightInfo.setFlight(flight);
     controlBar.setFlight(flight, false);
+    controlBar.setShareable(!newFlight.isExample);
     // Once there is something on screen to try the features on.
     if (isFirst && !isOnboardingDone(localStorage)) {
       presentFeatures();

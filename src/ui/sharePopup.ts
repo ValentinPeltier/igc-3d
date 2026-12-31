@@ -4,31 +4,26 @@ import { formatMoment } from '../share/sharedFlight';
 import { SHARE_DAYS, type ShareQuota } from '../share/shareLimits';
 import { createButton, createElement } from './dom';
 import { createPopup, type Popup, showPopup } from './popup';
+import { createIcon } from './icons';
 import { showToast } from './toast';
 
 type ShowQuota = (quota: ShareQuota) => void;
-type CreateLink = (isAnonymous: boolean, showQuota: ShowQuota) => Promise<string>;
+type CreateLink = (showQuota: ShowQuota) => Promise<string>;
 
 /** Tells the conditions of sharing, then creates the link and gives it. */
 export function openSharePopup(createLink: CreateLink, readQuota: () => Promise<ShareQuota | null>): void {
   const popup = createPopup(t('share.title'), t('common.close'));
-  const field = createElement('label', 'settings-field');
-  const anonymous = createElement('input', 'settings-switch');
-  anonymous.type = 'checkbox';
-  anonymous.setAttribute('role', 'switch');
-  field.append(createElement('span', 'settings-field-text', t('share.anonymous')), anonymous);
   popup.dialog.append(
     createElement('p', 'popup-text', t('share.public')),
     createElement('p', 'popup-text', t('share.storage', { days: SHARE_DAYS })),
-    field,
-    createElement('p', 'popup-text share-hint', t('share.anonymousHint')),
+    createElement('p', 'popup-text', t('share.details')),
   );
   const quota = createElement('p', 'popup-text');
   quota.setAttribute('role', 'status');
   popup.dialog.append(quota);
   let isUpToDate = false;
-  addCreation(popup, anonymous, (isAnonymous) =>
-    createLink(isAnonymous, (counted) => {
+  addCreation(popup, () =>
+    createLink((counted) => {
       isUpToDate = true;
       quota.textContent = describeQuota(counted);
     }),
@@ -55,26 +50,26 @@ function describeQuota({ used, max, siteLeft, nextAt }: ShareQuota): string {
   return sentences.join(' ');
 }
 
-function addCreation(
-  popup: Popup,
-  anonymous: HTMLInputElement,
-  createLink: (isAnonymous: boolean) => Promise<string>,
-): void {
-  const error = createElement('p', 'popup-text');
+function addCreation(popup: Popup, createLink: () => Promise<string>): void {
+  const reasonText = createElement('p', 'share-error-reason');
+  const message = createElement('div', '');
+  message.append(createElement('p', 'share-error-title', t('share.failed')), reasonText);
+  const error = createElement('div', 'share-error');
   error.setAttribute('role', 'alert');
+  error.append(createIcon('warning'), message);
   const create = createButton('popup-action popup-confirm', t('share.create'), async () => {
-    create.disabled = anonymous.disabled = true;
+    create.disabled = true;
     create.textContent = t('share.creating');
     error.remove();
     try {
-      showLink(popup, await createLink(anonymous.checked));
+      showLink(popup, await createLink());
       create.remove();
     } catch (reason) {
       console.warn(reason);
-      error.textContent = reason instanceof AppError ? t(reason.messageKey, reason.params) : t('errors.shareFailed');
+      reasonText.textContent = reason instanceof AppError ? t(reason.messageKey, reason.params) : t('errors.shareFailed');
       popup.actions.before(error);
-      create.disabled = anonymous.disabled = false;
-      create.textContent = t('share.create');
+      create.disabled = false;
+      create.textContent = t('share.retry');
     }
   });
   popup.actions.append(create);

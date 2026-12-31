@@ -32,7 +32,7 @@ const FEATURES: readonly Step[] = [
     title: 'onboarding.steps.share.title',
     text: 'onboarding.steps.share.text',
     params: { days: SHARE_DAYS },
-    icons: ['share'],
+    icons: ['shareLink'],
   },
   describeStep('more', ['otherFile', 'settings', 'record', 'fullscreen', 'about']),
 ];

@@ -42,20 +42,22 @@ export const en: Translation = {
     storage:
       'The flight is encrypted, then kept {days} days by the host of the site, which cannot read it. ' +
       'The link cannot be cancelled before that.',
-    anonymous: 'Remove the details of the file',
-    anonymousHint: 'Pilot, wing, site, instrument… The date, the times and the track stay visible.',
+    details: 'The pilot, wing, site and instrument are removed before sending. The date, the times and the track stay visible.',
     create: 'Create the link',
     creating: 'Creating…',
     link: 'Link of the flight',
     copy: 'Copy',
     copied: 'Link copied',
     send: 'Send',
+    failed: 'The link was not created',
+    retry: 'Try again',
     quota: 'Shares in the last 24 hours: {used} of {max}. You have {left} left.',
     quotaNext: 'One is freed on {date} at {time}.',
     quotaSite: 'Only {left} are left for the whole site.',
   },
   controls: {
     share: 'Share this flight',
+    shareExample: 'The demo flight cannot be shared',
     recenter: 'Recenter on the paraglider',
     restart: 'Back to the start',
     play: 'Play',
@@ -589,7 +591,7 @@ export const en: Translation = {
     close: 'Close',
   },
   errors: {
-    shareFailed: 'The link could not be created. Check your connection, or try again later.',
+    shareFailed: 'Check your connection, or try again later.',
     shareLimitSender:
       'You have reached the limit of {max} shares in 24 hours. You can try again on {date} at {time}.',
     shareLimitSite:
