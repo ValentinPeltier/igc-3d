@@ -265,10 +265,11 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - The owner wants Cloudflare Web Analytics, with a consent banner that complies with the GDPR. The site loads its
   script itself, only after "Accept" (`src/audience.ts`). The automatic injection of Cloudflare Pages must stay
   off in the dashboard: it would load the script without consent.
-- As no way to turn it off was found, `public/_headers` sends the page with `no-transform`, which Cloudflare says
-  stops the injection on sites behind its proxy (developers.cloudflare.com/web-analytics/faq, read on
-  2026-12-31). Not verified for Pages: after the next release, look for "cloudflareinsights" in the page online.
-  Only `/` has it, the address of the site and of the shared links. Cloudflare may also serve it uncompressed.
+- It was turned off on 2026-12-31 through the API, by setting `web_analytics_tag` and `web_analytics_token` of the
+  `build_config` of the Pages project to null. The site of Web Analytics is kept: the banner uses its token. The
+  script left the page online with a new deployment of the same commit, checked on both addresses.
+- `public/_headers` also sends `/` with `no-transform`, which Cloudflare says stops an injection on sites behind
+  its proxy. Not verified for Pages. Cloudflare may also serve the page uncompressed.
 - The banner is on the welcome screen only, and does not block it: it must not cover the controls of a flight on
   a phone. No answer is a refusal, and the site asks again at the next visit. A visitor who arrives by a shared
   link is not asked, so is not measured.
