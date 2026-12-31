@@ -5,6 +5,11 @@
 /cesiumStatic/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The page: checked on each visit, as by default. `no-transform` asks Cloudflare not to add its own script for
+# the audience measurement, which the site only loads once accepted. Not on /*: the headers of two rules add up.
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 # The browser checks for a new version of these on each visit.
 /sw.js
   Cache-Control: no-cache
