@@ -432,6 +432,16 @@ late, frames are left out and the others last longer: the video keeps the right 
   bare limbs (`limbs.mjs`), and the site hides what is not worn, so no model is made in the browser. Bare hands
   are the gloved ones without their cuffs, painted with the skin tone.
 
+## Choice of the wing
+
+- The list starts on the class of the chosen wing, not on all of them: makers sell hundreds of wings.
+- The search, the class and the brand combine. When they hide wings that match the search, one button removes
+  both filters.
+- The brand is the first word of the name, except for the makers listed in `src/gear/wingSearch.ts`, whose name
+  holds a space.
+- On a phone, the preview stops staying in place from the search until a wing is chosen: with the keyboard open,
+  it would leave no room for the results.
+
 ## Pilot in a cocoon
 
 The back leans 22° further than in a seat. The hands stay on the brakes, so the wing files do not change: only the

@@ -13,8 +13,7 @@ import {
 } from '../config';
 import { HARNESSES } from '../gear/harnesses';
 import { HELMET_FINISHES, HELMETS, type HelmetId } from '../gear/helmets';
-import { findColorway, findHarness, findWing, type Outfit } from '../gear/outfit';
-import { WING_MODELS } from '../gear/wings';
+import { findColorway, findHarness, type Outfit } from '../gear/outfit';
 import { formatNumber, getLanguage, type Language, LANGUAGES, onLanguageChange, t } from '../i18n';
 import type { ModelUris } from '../map/paraglider';
 import type { SettingKey, Settings, SettingsStore } from '../settings';
@@ -31,6 +30,7 @@ import { SunChart } from './sunChart';
 import { createSettingsTransfer } from './settingsTransfer';
 import { createSkinField } from './skinField';
 import { createTabs } from './tabs';
+import { createWingPicker } from './wingPicker';
 
 const OFFSET_STEP_M = 5;
 /** In their own language, for those who cannot read the current one. */
@@ -340,7 +340,7 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
   const boots = color('bootsColor');
   const legs = createCutField(store, 'hasShorts', 'legs');
   const fields: Record<GearPart, Field[]> = {
-    wing: [createWingField(store)],
+    wing: [createWingPicker(store)],
     harness: [createHarnessField(store)],
     helmet: [createHelmetField(store), color('helmetColor'), createFinishField(store)],
     outfit: [
@@ -385,34 +385,6 @@ function createGearStage(preview: HTMLElement, { parts, panels }: GearFields): H
   choices.append(...panels);
   element.append(fixed, choices);
   return element;
-}
-
-function createWingField(store: SettingsStore): Field {
-  const list = createGearList(
-    'wing',
-    () => t('settings.wing'),
-    WING_MODELS.map(({ id, name, category }) => ({
-      value: id,
-      name,
-      // CCC is a class of the FAI, not of the EN standard.
-      group: () => {
-        if (category === 'parakite') return t('settings.parakites');
-        return category === 'CCC' ? category : `EN ${category}`;
-      },
-    })),
-    (wingId) => store.update({ wingId, wingColorway: findWing(wingId).colorways[0]!.id }),
-  );
-  const colorways = createColorwayField(
-    'wing',
-    () => t('settings.wingColorway'),
-    (wingColorway) => store.update({ wingColorway }),
-  );
-  return createGroup([colorways.element, list.element], () => {
-    const { wingId, wingColorway } = store.get();
-    const wing = findWing(wingId);
-    list.select(wing.id);
-    colorways.show(wing, findColorway(wing, wingColorway));
-  });
 }
 
 function createHarnessField(store: SettingsStore): Field {

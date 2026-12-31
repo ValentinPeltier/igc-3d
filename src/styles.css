@@ -1057,6 +1057,145 @@ button[title] {
   outline-offset: 2px;
 }
 
+/* Under the name, which then keeps the whole width. */
+.gear-choice:has(.gear-detail) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.gear-detail {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.gear-choice:has(:checked) .gear-detail {
+  color: #000;
+}
+
+.wing-chosen {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+
+.wing-chosen-name {
+  color: var(--wing);
+  font-size: 20px;
+}
+
+.wing-show,
+.wing-unfiltered {
+  flex: none;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.wing-unfiltered {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.wing-picker {
+  display: flex;
+  flex-direction: column;
+}
+
+.wing-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.wing-search,
+.wing-brand {
+  box-sizing: border-box;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--text);
+  font: inherit;
+}
+
+.wing-search {
+  width: 100%;
+}
+
+/* One button per class, on as many lines as needed: all of them stay in sight. */
+.wing-categories {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wing-categories .settings-field-text {
+  display: none;
+}
+
+.wing-categories .settings-choices {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  border: 0;
+}
+
+.wing-categories .settings-choice {
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.wing-categories .settings-choice:has(:checked) {
+  border-color: var(--wing);
+}
+
+.wing-brand-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wing-brand {
+  min-width: 0;
+  color-scheme: dark;
+}
+
+.wing-count {
+  flex: none;
+  color: var(--text-quiet);
+}
+
+.wing-empty {
+  margin: 12px 0 0;
+}
+
+/*
+ * On a phone, the keyboard leaves no room for the results under the preview: from the search until a wing is
+ * chosen, the preview scrolls away with the page. Nothing else moves, so the finger does not miss its target.
+ */
+@media (max-width: 699px), (max-height: 499px) {
+  /* Not once another part of the gear is shown. */
+  .gear-stage.is-searching:has(.gear-panel:not([hidden]) > .wing-picker) .gear-fixed {
+    position: static;
+  }
+
+  /* Room to bring the search to the top, however few the results. */
+  .gear-stage.is-searching .wing-picker {
+    min-height: 100dvh;
+  }
+}
+
 /* The name, then a whole line of colorways: the height stays the same whatever their number. */
 .colorways {
   flex-direction: column;
