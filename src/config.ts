@@ -576,3 +576,9 @@ export const LOADING_WEIGHTS = { engine: 0.6, map: 0.3, glider: 0.1 } as const;
 export const LOADER_MAX_MS = 15_000;
 /** How long the loader takes to fade into the site: soft, without making anyone wait. */
 export const LOADER_FADE_MS = 400;
+
+/** The script of Cloudflare Web Analytics, and the token of the site, which every visitor can read. */
+export const AUDIENCE_SCRIPT_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const AUDIENCE_TOKEN = 'e8c75f69a41f400bb16b563f04485321';
+/** For how long an answer about the measurement counts, before the site asks again: 6 months. */
+export const CONSENT_KEPT_DAYS = 182;

@@ -5,7 +5,7 @@ test('the About page gives the licence, the project and the credits', async ({ p
   await press(control(page, 'À propos'));
   const about = page.getByRole('dialog', { name: 'À propos' });
   await expect(about.getByRole('heading', { name: 'La carte selon le pays' })).toBeVisible();
-  await expect(about.locator('strong')).toHaveText('Votre fichier reste sur votre appareil : il n’est jamais envoyé. Le site ne collecte aucune donnée.');
+  await expect(about.locator('strong')).toHaveText('Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager.');
   await press(about.getByRole('tab', { name: 'Crédits' }));
   const project = about.getByRole('link', { name: 'Voir le projet sur GitHub' });
   await expect(project).toHaveAttribute('href', 'https://github.com/ValentinPeltier/igc-3d');

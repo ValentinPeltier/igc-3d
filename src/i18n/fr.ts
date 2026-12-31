@@ -90,6 +90,15 @@ export const fr = {
     about: 'À propos',
     otherFile: 'Charger un fichier',
   },
+  consent: {
+    label: 'Mesure d’audience',
+    question:
+      'Acceptez-vous que Cloudflare compte les visites du site et mesure sa rapidité, sans cookie ? Vous ' +
+      'pouvez changer d’avis à tout moment dans «\u00a0À propos\u00a0».',
+    refuse: 'Refuser',
+    accept: 'Accepter',
+    more: 'En savoir plus',
+  },
   onboarding: {
     label: 'Présentation de l’application',
     skip: 'Passer',
@@ -403,10 +412,20 @@ export const fr = {
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     data: 'Vos données',
-    privacyPromise:
-      'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager. Le site ne ' +
-      'collecte aucune donnée.',
-    noTracking: 'Pas de compte, de cookie ni de mesure d’audience : vos réglages restent aussi sur votre appareil.',
+    privacyPromise: 'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager.',
+    noAccount:
+      'Pas de compte ni de cookie. Vos réglages, vos choix et les fichiers du mode hors ligne sont gardés sur ' +
+      'votre appareil, car le site en a besoin pour fonctionner.',
+    audienceTitle: 'Mesure d’audience',
+    audienceText:
+      'Si vous l’acceptez, un script de Cloudflare (Web Analytics), une entreprise américaine, lui envoie ' +
+      'l’adresse de la page et celle d’où vous venez (sans ce qui suit «\u00a0?\u00a0» ou «\u00a0#\u00a0», comme ' +
+      'la clé d’un lien de partage), la version de votre navigateur et de votre système, et les temps de ' +
+      'chargement. Cloudflare reçoit aussi votre adresse IP, dont il déduit le pays. Cela sert à savoir si le ' +
+      'site est visité et s’il est rapide. Aucun cookie ni identifiant n’est gardé sur votre appareil. Sans ' +
+      'votre accord, le script n’est pas chargé. Votre choix est gardé 6 mois.',
+    audienceSwitch: 'Autoriser la mesure d’audience',
+    audienceReload: 'La mesure s’arrêtera au prochain chargement de la page.',
     servicesSee: 'Les services qui répondent voient votre adresse IP, comme avec tout site.',
     privacy:
       'Le site demande seulement les images et les noms ' +

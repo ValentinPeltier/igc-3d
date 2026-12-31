@@ -272,6 +272,50 @@ input {
 }
 
 
+/* The question about the audience, along the top edge: the buttons of the welcome screen stay free. */
+.consent {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: calc(14px + var(--safe-top)) max(20px, var(--safe-right)) 14px max(20px, var(--safe-left));
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+}
+
+.consent-text {
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.consent-more {
+  min-height: var(--touch);
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Wider than a phone held upright: a card beside the title. */
+@media (min-width: 600px) {
+  .consent {
+    top: calc(16px + var(--safe-top));
+    right: max(16px, var(--safe-right));
+    left: auto;
+    width: min(380px, 44vw);
+    padding: 14px 20px;
+    border-radius: 16px;
+  }
+}
+
 /* Flight information: a head-up strip. */
 
 .flight-info {
@@ -2822,6 +2866,7 @@ body.is-framed .control-bar {
  * other. It sits under the text, which the buttons centre in a taller box.
  */
 .welcome-example,
+.consent-more,
 .about-link,
 .onboarding .onboarding-skip,
 .cesium-widget-credits a {
@@ -2835,11 +2880,13 @@ body.is-framed .control-bar {
 }
 
 .welcome-example,
+.consent-more,
 .onboarding .onboarding-skip {
   --line-y: calc(50% + 0.7em);
 }
 
 .welcome-example:focus-visible,
+.consent-more:focus-visible,
 .about-link:focus-visible,
 .onboarding .onboarding-skip:focus-visible,
 .cesium-widget-credits a:focus-visible {
@@ -2848,6 +2895,7 @@ body.is-framed .control-bar {
 
 @media (hover: hover) {
   .welcome-example:hover:enabled,
+  .consent-more:hover,
   .about-link:hover,
   .onboarding .onboarding-skip:hover:enabled,
   .cesium-widget-credits a:hover {
@@ -2877,6 +2925,7 @@ body.is-framed .control-bar {
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-example,
+  .consent-more,
   .about-link,
   .onboarding .onboarding-skip,
   .cesium-widget-credits a {

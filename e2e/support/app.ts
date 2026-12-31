@@ -15,23 +15,34 @@ interface Fixtures {
   requests: OutsideRequests;
   /** True to arrive as for the first time: the introduction then opens with the first flight. */
   showsOnboarding: boolean;
+  /** True to arrive without an answer about the audience measurement, which the site then asks. */
+  asksConsent: boolean;
 }
 
 /** A page without any outside service. The test fails if the site calls an unknown one, or throws an error. */
 export const test = base.extend<Fixtures>({
   showsOnboarding: [false, { option: true }],
+  asksConsent: [false, { option: true }],
   requests: async ({ context, baseURL }, use) => {
     const requests = await replaceServices(context, baseURL!);
     await use(requests);
     expect(requests.unexpected).toEqual([]);
   },
   // `requests` first: nothing may load before the services are replaced.
-  page: async ({ page, showsOnboarding, requests: _requests }, use) => {
+  page: async ({ page, showsOnboarding, asksConsent, requests: _requests }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(keepViewer);
     if (!showsOnboarding) {
       await page.addInitScript(() => localStorage.setItem('onboarding', 'done'));
+    }
+    if (!asksConsent) {
+      // Refused, unless the test already chose: the banner would cover a part of the welcome screen.
+      await page.addInitScript(() => {
+        if (!localStorage.getItem('audienceConsent')) {
+          localStorage.setItem('audienceConsent', JSON.stringify({ isAccepted: false, chosenMs: Date.now() }));
+        }
+      });
     }
     await use(page);
     expect(errors).toEqual([]);

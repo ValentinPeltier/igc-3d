@@ -1,6 +1,7 @@
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import './styles.css';
 import type { Viewer } from 'cesium';
+import { Audience } from './audience';
 import { CameraModes } from './camera/cameraModes';
 import { findHeadShift } from './gear/outfit';
 import { createGestures } from './camera/gestures';
@@ -41,6 +42,7 @@ import { Sky } from './sky/sky';
 import { anonymizeFlight } from './share/anonymizeFlight';
 import { createShareLink, findSharedFlight, readSharedFlight } from './share/sharedFlight';
 import { createAboutPage } from './ui/aboutPage';
+import { showConsentBanner } from './ui/consentBanner';
 import { createControlBar } from './ui/controlBar';
 import { showFailure } from './ui/failureScreen';
 import { createFileDrop } from './ui/fileDrop';
@@ -129,13 +131,21 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
   let lastRequest = 0;
 
   const presentFeatures = () => showOnboarding(document.body, () => markOnboardingDone(localStorage));
-  const openAbout = createAboutPage(document.body, presentFeatures);
+  const audience = new Audience(localStorage);
+  const chooseAudience = (isAccepted: boolean) => {
+    if (!audience.choose(isAccepted)) {
+      warnNotSaved();
+    }
+  };
+  const about = createAboutPage(document.body, presentFeatures, audience, chooseAudience);
+  const openAbout = () => about.open();
   const fileDrop = createFileDrop(document.body, {
     openFile: (file) => void open(() => readFile(file)),
     openExample: () => void open(readExample),
     openSettings: () => settingsPage.open(),
     openAbout,
   });
+  showConsentBanner(fileDrop.welcome, audience, { choose: chooseAudience, showDetails: about.showAudience });
   const flightInfo = new FlightInfo(document.body, player, () =>
     opened && measureHeightAboveGround(viewer, opened.flight, opened.offsetM),
   );

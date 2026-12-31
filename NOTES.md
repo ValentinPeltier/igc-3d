@@ -250,8 +250,8 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 
 ## About page
 
-- It says that the site collects no data, and has no cookie nor audience measurement. Turning on Cloudflare Web
-  Analytics, or adding any such tool, would make this text false.
+- It says what is kept on the device and what the audience measurement sends. Adding another tool that measures
+  or that sets a cookie would make this text false.
 - Three tabs: the app (purpose, maps by country, limits), the credits with how to take part, and the controls
   of each view, for a phone or a computer: the one in use is chosen first, from the kind of pointer. A change to a gesture must be reflected in `aboutControls.ts`.
 - Checked at the source on 2026-12-29: the lists of Mapterhorn (`attribution.json` for the terrain and the
@@ -259,6 +259,21 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - Outside France, the images of 11 flying sites stop at level 13, except in Switzerland, where they go up to
   level 19. The terrain stops at level 12 in India, Mexico, Colombia, New Caledonia and Tahiti.
 - The IGN has photos of Saint-Pierre too, but `FRENCH_AREAS` leaves this area out.
+
+## Audience measurement
+
+- The owner wants Cloudflare Web Analytics, with a consent banner that complies with the GDPR. The site loads its
+  script itself, only after "Accept" (`src/audience.ts`). The automatic injection of Cloudflare Pages must stay
+  off in the dashboard: it would load the script without consent.
+- The banner is on the welcome screen only, and does not block it: it must not cover the controls of a flight on
+  a phone. No answer is a refusal, and the site asks again at the next visit. A visitor who arrives by a shared
+  link is not asked, so is not measured.
+- Refusing and accepting have the same button. An answer counts for 6 months, as the CNIL advises. The switch of
+  the About page changes it. A loaded script cannot be unloaded: a withdrawal applies at the next load.
+- The settings, the language, the answers and the offline files are needed by the site: no consent for them.
+- The script (version 2026.10.1, read on 2026-12-31) drops the query and the `#` of the addresses it sends, so
+  the keys of the shared links stay on the device, and sets no cookie nor storage. `spa` is off: the site has a
+  single page.
 
 ## Shared flights
 

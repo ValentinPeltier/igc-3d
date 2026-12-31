@@ -87,6 +87,15 @@ export const en: Translation = {
     about: 'About',
     otherFile: 'Load a file',
   },
+  consent: {
+    label: 'Audience measurement',
+    question:
+      'Do you allow Cloudflare to count the visits to the site and measure its speed, without cookies? You ' +
+      'can change your mind at any time in “About”.',
+    refuse: 'Refuse',
+    accept: 'Accept',
+    more: 'Learn more',
+  },
   onboarding: {
     label: 'Introduction to the app',
     skip: 'Skip',
@@ -400,9 +409,20 @@ export const en: Translation = {
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     data: 'Your data',
-    privacyPromise:
-      'Your file stays on your device, unless you create a link to share it. The site collects no data.',
-    noTracking: 'No account, cookie or audience measurement: your settings stay on your device too.',
+    privacyPromise: 'Your file stays on your device, unless you create a link to share it.',
+    noAccount:
+      'No account or cookie. Your settings, your choices and the files for offline use are kept on your ' +
+      'device, because the site needs them to work.',
+    audienceTitle: 'Audience measurement',
+    audienceText:
+      'If you accept it, a script of Cloudflare (Web Analytics), an American company, sends it the address ' +
+      'of the page and of the one you come from (without what follows “?” or “#”, such as the key of a ' +
+      'shared link), the version of your browser and system, and the loading times. Cloudflare also receives ' +
+      'your IP address, from which it works out the country. This tells whether the site is visited and ' +
+      'whether it is fast. No cookie or identifier is kept on your device. Without your consent, the script ' +
+      'is not loaded. Your choice is kept for 6 months.',
+    audienceSwitch: 'Allow audience measurement',
+    audienceReload: 'The measurement will stop the next time the page is loaded.',
     servicesSee: 'The services that answer see your IP address, as with any site.',
     privacy:
       'The site only asks for the images and the names of the ' +
