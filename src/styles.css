@@ -12,6 +12,7 @@
   /* Lists and names over the control bar, which is as dark as the pages. */
   --floating: #26303c;
   --line: rgba(255, 255, 255, 0.12);
+  --field: rgba(255, 255, 255, 0.08);
   --outline: rgba(255, 255, 255, 0.42);
   --sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 64px rgba(0, 0, 0, 0.6);
   --alert: #b91c1c;
@@ -962,7 +963,7 @@ button[title] {
 .gear-preview {
   position: relative;
   overflow: hidden;
-  height: clamp(200px, 40dvh, 380px);
+  height: clamp(190px, 34dvh, 380px);
   border-radius: 12px;
   background: linear-gradient(#35689c, #8fb8da 72%, #cfe0e8);
 }
@@ -1011,6 +1012,119 @@ button[title] {
 
 .gear-parts .settings-choice {
   justify-content: center;
+  height: 40px;
+  border-radius: 9px;
+}
+
+/* The settings that belong together share a card, with thin lines between them. */
+.gear-card {
+  margin-top: 8px;
+}
+
+.gear-card:not(:has(> .gear-set, > .gear-list)) {
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--field);
+}
+
+/* A line between two shown settings only, whichever are hidden. */
+.gear-panel .gear-card > * {
+  border-width: 0;
+}
+
+.gear-panel .gear-card > :not([hidden]) ~ * {
+  border-top: 1px solid var(--line);
+}
+
+.gear-card > .settings-field {
+  min-height: 60px;
+}
+
+/* The control stays beside its name. */
+.gear-card .settings-field-text {
+  flex-basis: 110px;
+}
+
+.gear-card .settings-choices {
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.gear-card .settings-choice {
+  height: 38px;
+  border-radius: 9px;
+}
+
+/* All the skins on one line, as round on a narrow phone. */
+.gear-card .skin-list {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.gear-card .skin-tone {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--touch);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.gear-card .skin-drawing {
+  width: calc(100% - 4px);
+  max-width: 32px;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.gear-card .color-swatch {
+  width: 56px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+/* The chosen model and its colorways, apart from the list of the others. */
+.gear-card .colorways {
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 11px 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--field);
+}
+
+.colorways-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.colorways-header .settings-field-text {
+  flex: 1;
+}
+
+.colorways-model {
+  display: block;
+  color: var(--wing);
+  font-size: 20px;
+}
+
+/* The fade of the arrows ends on the card, not on the page. */
+.gear-card .scroll-row-arrow {
+  border-radius: 8px;
+}
+
+.gear-card .scroll-row-arrow.is-left {
+  background: linear-gradient(90deg, #232830 35%, transparent);
+}
+
+.gear-card .scroll-row-arrow.is-right {
+  background: linear-gradient(270deg, #232830 35%, transparent);
 }
 
 .gear-panel > :last-child,
@@ -1022,8 +1136,7 @@ button[title] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 6px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
 }
 
 .gear-group {
@@ -1041,13 +1154,12 @@ button[title] {
   /* A long name takes two lines, which need room around them. */
   padding: 8px 12px;
   line-height: 1.3;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
+  background: var(--field);
   cursor: pointer;
 }
 
 .gear-choice:has(:checked) {
-  border-color: var(--wing);
   background: var(--wing);
   color: #000;
 }
@@ -1073,35 +1185,6 @@ button[title] {
   color: #000;
 }
 
-.wing-chosen {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--touch);
-}
-
-.wing-chosen-name {
-  color: var(--wing);
-  font-size: 20px;
-}
-
-.wing-show,
-.wing-unfiltered {
-  flex: none;
-  min-height: var(--touch);
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: none;
-  cursor: pointer;
-}
-
-.wing-unfiltered {
-  align-self: flex-start;
-  margin-top: 12px;
-}
-
 .wing-picker {
   display: flex;
   flex-direction: column;
@@ -1111,26 +1194,59 @@ button[title] {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 12px;
+  padding-top: 16px;
 }
 
-.wing-search,
-.wing-brand {
-  box-sizing: border-box;
-  min-height: var(--touch);
-  padding: 0 12px;
-  border: 1px solid var(--outline);
-  border-radius: 6px;
-  background: var(--sheet);
-  color: var(--text);
-  font: inherit;
+/* The fields are filled rather than outlined: an outline only shows where the keyboard is. */
+.wing-search-box,
+.wing-brand-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.wing-search-box:focus-within {
+  box-shadow: inset 0 0 0 2px var(--wing);
+}
+
+.wing-search-box > .icon {
+  flex: none;
+  margin-left: 14px;
+  color: var(--text-quiet);
+}
+
+.wing-search-box:focus-within > .icon {
+  color: var(--wing);
 }
 
 .wing-search {
-  width: 100%;
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 48px;
+  padding: 0 10px;
+  border: 0;
+  appearance: none;
+  background: none;
+  outline: 0;
 }
 
-/* One button per class, on as many lines as needed: all of them stay in sight. */
+.wing-search::placeholder {
+  color: var(--text-quiet);
+}
+
+/* Ours is larger, and the same in every browser. */
+.wing-search::-webkit-search-cancel-button {
+  display: none;
+}
+
+.wing-search-clear {
+  flex: none;
+}
+
+/* The classes side by side on one line, which scrolls on the narrowest screens. */
 .wing-categories {
   min-height: 0;
   padding: 0;
@@ -1141,34 +1257,70 @@ button[title] {
   display: none;
 }
 
-.wing-categories .settings-choices {
-  display: grid;
+.wing-categories .settings-choices,
+.gear-parts .settings-choices {
   flex: 1;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 2px;
+  padding: 3px;
   border: 0;
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.wing-categories .settings-choices {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .wing-categories .settings-choice {
+  flex: 1 0 auto;
   justify-content: center;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  min-width: 20px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 9px;
 }
 
-.wing-categories .settings-choice:has(:checked) {
-  border-color: var(--wing);
+/* Inside, for the line not to cut it. */
+.wing-categories .settings-choice:has(:focus-visible) {
+  outline-offset: -3px;
 }
 
 .wing-brand-row {
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
 }
 
-.wing-brand {
+.wing-brand-box {
+  flex: 1;
   min-width: 0;
+}
+
+.wing-brand {
+  width: 100%;
+  height: var(--touch);
+  padding: 0 40px 0 14px;
+  border: 0;
+  border-radius: inherit;
+  appearance: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
   color-scheme: dark;
+}
+
+/* The native list keeps a readable background. */
+.wing-brand option {
+  background: var(--sheet);
+}
+
+.wing-brand-box > .icon {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
 }
 
 .wing-count {
@@ -1177,7 +1329,24 @@ button[title] {
 }
 
 .wing-empty {
-  margin: 12px 0 0;
+  margin: 16px 0 0;
+}
+
+.wing-unfiltered {
+  align-self: flex-start;
+  min-height: var(--touch);
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field);
+  cursor: pointer;
+}
+
+.wing-show {
+  flex: none;
+  border-radius: 50%;
+  background: var(--field);
 }
 
 /*
@@ -1186,7 +1355,7 @@ button[title] {
  */
 @media (max-width: 699px), (max-height: 499px) {
   /* Not once another part of the gear is shown. */
-  .gear-stage.is-searching:has(.gear-panel:not([hidden]) > .wing-picker) .gear-fixed {
+  .gear-stage.is-searching:has(.gear-panel:not([hidden]) .wing-picker) .gear-fixed {
     position: static;
   }
 

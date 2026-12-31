@@ -66,8 +66,6 @@ test('the gear is chosen under a 3D preview, with the colorways of its maker', a
   const trousers = colorLine(settings, 'Couleur du pantalon');
   const wing = settings.getByRole('radio', { name: 'Ozone Zeno 2' });
   await settings.getByRole('searchbox', { name: 'Chercher une voile' }).fill('zeno2');
-  await expect(settings.locator('.wing-empty')).toBeVisible();
-  await press(settings.getByRole('button', { name: /Voir sans les filtres/ }));
   await press(settings.locator('.gear-choice', { hasText: 'Ozone Zeno 2' }));
   await expect(wing).toBeChecked();
   const second = settings.getByRole('radiogroup', { name: 'Coloris de la voile' }).locator('.colorway').nth(1);

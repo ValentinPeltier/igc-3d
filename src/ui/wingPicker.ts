@@ -12,8 +12,9 @@ import { onLanguageChange, t } from '../i18n';
 import type { SettingsStore } from '../settings';
 import { createChoiceField } from './choiceField';
 import { createColorwayField } from './colorwayField';
-import { createButton, createElement, keepTranslated, setText } from './dom';
+import { createButton, createElement, createIconButton, keepTranslated, setText } from './dom';
 import { createGearList, type GearList } from './gearList';
+import { createIcon } from './icons';
 
 const ALL = 'all';
 
@@ -25,16 +26,21 @@ interface Filters {
   count: () => number;
 }
 
-/**
- * The wing and its colorway. The list is long: a search and two filters narrow it, and it starts on the class
- * of the chosen wing.
- */
-export function createWingPicker(store: SettingsStore): { element: HTMLElement; refresh: () => void } {
+const NO_FILTER: WingFilter = { query: '', category: null, brand: null };
+
+export interface WingPicker {
+  element: HTMLElement;
+  refresh: () => void;
+  /** Shows all the wings again, as each time the settings open. */
+  reset: () => void;
+}
+
+/** The wing and its colorway. The list is long: a search and two filters narrow it. */
+export function createWingPicker(store: SettingsStore): WingPicker {
   const wings = sortWings(WING_MODELS);
-  let shownId: string | undefined;
+  const stopSearching = () => element.closest('.gear-stage')?.classList.remove('is-searching');
   const list = createWingList(wings, (wingId) => {
-    shownId = wingId;
-    element.closest('.gear-stage')?.classList.remove('is-searching');
+    stopSearching();
     store.update({ wingId, wingColorway: findWing(wingId).colorways[0]!.id });
   });
   const unfiltered = createButton('wing-unfiltered', '', () => {
@@ -54,19 +60,21 @@ export function createWingPicker(store: SettingsStore): { element: HTMLElement; 
     setText(unfiltered, t('settings.showUnfiltered', { count: matching }));
   };
 
+  const show = createIconButton('list', () => t('settings.showInList'), () => {
+    filters.set(NO_FILTER);
+    list.reveal(findWing(store.get().wingId).id);
+  });
+  show.classList.add('wing-show');
   const colorways = createColorwayField(
     'wing',
     () => t('settings.wingColorway'),
     (wingColorway) => store.update({ wingColorway }),
+    show,
   );
-  const chosen = createChosenWing(() => {
-    const { id, category } = findWing(store.get().wingId);
-    filters.set({ query: '', brand: null, category });
-    list.reveal(id);
-  });
   const element = createElement('div', 'gear-set wing-picker');
-  element.append(chosen.element, colorways.element, filters.element, empty, unfiltered, list.element);
+  element.append(colorways.element, filters.element, empty, unfiltered, list.element);
   onLanguageChange(apply);
+  filters.set(NO_FILTER);
 
   return {
     element,
@@ -75,12 +83,10 @@ export function createWingPicker(store: SettingsStore): { element: HTMLElement; 
       const wing = findWing(wingId);
       list.select(wing.id);
       colorways.show(wing, findColorway(wing, wingColorway));
-      chosen.show(wing);
-      // Changed from elsewhere, as by a reset or an import: the list follows.
-      if (shownId !== wing.id) {
-        shownId = wing.id;
-        filters.set({ query: '', brand: null, category: wing.category });
-      }
+    },
+    reset: () => {
+      stopSearching();
+      filters.set(NO_FILTER);
     },
   };
 }
@@ -105,15 +111,9 @@ function createWingList(wings: readonly WingModel[], onChange: (wingId: string) 
   );
 }
 
-/** The name of the chosen wing, which the filters may hide from the list. */
-function createChosenWing(onShow: () => void) {
-  const element = createElement('div', 'wing-chosen');
-  const name = createElement('strong', 'wing-chosen-name');
-  element.append(name, createButton('wing-show', () => t('settings.showInList'), onShow));
-  return { element, show: (wing: WingModel) => setText(name, wing.name) };
-}
-
-function createSearch(onInput: () => void): HTMLInputElement {
+/** A field with its symbol, and a button to empty it once something is typed. */
+function createSearch(onInput: () => void) {
+  const element = createElement('div', 'wing-search-box');
   const search = createElement('input', 'wing-search');
   search.type = 'search';
   search.autocomplete = 'off';
@@ -123,21 +123,35 @@ function createSearch(onInput: () => void): HTMLInputElement {
     search.placeholder = t('settings.wingSearch');
     search.setAttribute('aria-label', t('settings.wingSearch'));
   });
-  search.addEventListener('input', onInput);
+  const clear = createIconButton('close', () => t('settings.clearSearch'), () => {
+    setValue('');
+    onInput();
+    search.focus();
+  });
+  clear.classList.add('wing-search-clear');
+  const setValue = (value: string) => {
+    search.value = value;
+    clear.hidden = !value;
+  };
+  search.addEventListener('input', () => {
+    clear.hidden = !search.value;
+    onInput();
+  });
   search.addEventListener('focus', () => {
     search.closest('.gear-stage')?.classList.add('is-searching');
-    search.scrollIntoView({ block: 'start' });
+    element.scrollIntoView({ block: 'start' });
   });
   search.addEventListener('keydown', (event) => {
     // Enter puts the keyboard of the phone away. Escape empties the search before it closes the page.
     if (event.key === 'Enter') search.blur();
     if (event.key === 'Escape' && search.value) {
       event.preventDefault();
-      search.value = '';
+      setValue('');
       onInput();
     }
   });
-  return search;
+  element.append(createIcon('search'), search, clear);
+  return { element, value: () => search.value, setValue };
 }
 
 /** The native list of the browser: a long one is easier to scroll in it than in one of the site. */
@@ -159,7 +173,11 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
     () => t('settings.wingCategory'),
     [ALL, ...WING_CATEGORIES].map((value) => [
       value as WingCategory | typeof ALL,
-      () => (value === ALL ? t('settings.allCategories') : nameCategory(value as WingCategory)),
+      // The letter alone, for all of them to fit on one line.
+      () => {
+        if (value === ALL) return t('settings.allCategories');
+        return value === 'parakite' ? t('settings.parakites') : value;
+      },
     ]),
     (value) => {
       category = value === ALL ? null : value;
@@ -169,13 +187,15 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
   categories.element.classList.add('wing-categories');
   const brand = createBrandSelect(brands, onChange);
   const total = createElement('output', 'wing-count');
+  const picker = createElement('div', 'wing-brand-box');
+  picker.append(brand, createIcon('chevron'));
   const row = createElement('div', 'wing-brand-row');
-  row.append(brand, total);
+  row.append(picker, total);
   const element = createElement('div', 'wing-filters');
-  element.append(search, categories.element, row);
+  element.append(search.element, categories.element, row);
 
   const get = (): WingFilter => ({
-    query: search.value,
+    query: search.value(),
     category,
     brand: brand.value === ALL ? null : brand.value,
   });
@@ -196,7 +216,7 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
     element,
     get,
     set: (filter) => {
-      search.value = filter.query;
+      search.setValue(filter.query);
       category = filter.category;
       categories.select(category ?? ALL);
       brand.value = filter.brand ?? ALL;

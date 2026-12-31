@@ -269,7 +269,10 @@ export function createSettingsPage(
   // The offset belongs to one flight: it appears once there is one.
   offset.element.hidden = true;
   return {
-    open: () => dialog.showModal(),
+    open: () => {
+      gear.reset();
+      dialog.showModal();
+    },
     setOffset: (offsetM) => {
       offset.element.hidden = false;
       offset.set(offsetM);
@@ -331,6 +334,8 @@ interface GearFields {
   parts: HTMLElement;
   panels: HTMLElement[];
   fields: Field[];
+  /** Forgets how the choices were narrowed. */
+  reset: () => void;
 }
 
 /** The wing, the harness and what the pilot wears, one part at a time under the preview. */
@@ -339,25 +344,26 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
   const trousers = color('trousersColor');
   const boots = color('bootsColor');
   const legs = createCutField(store, 'hasShorts', 'legs');
-  const fields: Record<GearPart, Field[]> = {
-    wing: [createWingPicker(store)],
-    harness: [createHarnessField(store)],
-    helmet: [createHelmetField(store), color('helmetColor'), createFinishField(store)],
+  const wing = createWingPicker(store);
+  // Each inner list is one card: the settings that belong together.
+  const cards: Record<GearPart, Field[][]> = {
+    wing: [[wing]],
+    harness: [[createHarnessField(store)]],
+    helmet: [
+      [createHelmetField(store)],
+      [color('helmetColor'), createFinishField(store)],
+    ],
     outfit: [
-      createSkin(store),
-      ...createWorn(store, 'hasGaiter', color('gaiterColor')),
-      createCutField(store, 'hasShortSleeves', 'sleeves'),
-      color('jacketColor'),
-      ...createWorn(store, 'hasGloves', color('glovesColor')),
-      legs,
-      trousers,
-      boots,
-      createPodNote(store, [legs, trousers, boots]),
+      [createSkin(store)],
+      createWorn(store, 'hasGaiter', color('gaiterColor')),
+      [createCutField(store, 'hasShortSleeves', 'sleeves'), color('jacketColor')],
+      createWorn(store, 'hasGloves', color('glovesColor')),
+      [legs, trousers, boots, createPodNote(store, [legs, trousers, boots])],
     ],
   };
   const panels = GEAR_PARTS.map((part) => {
     const panel = createElement('div', 'gear-panel');
-    panel.append(...fields[part].map((field) => field.element));
+    panel.append(...cards[part].map(createCard));
     return panel;
   });
   const show = (shown: GearPart) => {
@@ -373,7 +379,13 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
   element.classList.add('gear-parts');
   select('wing');
   show('wing');
-  return { parts: element, panels, fields: Object.values(fields).flat() };
+  return { parts: element, panels, fields: Object.values(cards).flat(2), reset: wing.reset };
+}
+
+function createCard(fields: readonly Field[]): HTMLElement {
+  const card = createElement('div', 'gear-card');
+  card.append(...fields.map((field) => field.element));
+  return card;
 }
 
 /** The preview and the parts stay on the screen while the choices scroll, under them or beside them. */

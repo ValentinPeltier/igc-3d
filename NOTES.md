@@ -434,7 +434,7 @@ late, frames are left out and the others last longer: the video keeps the right 
 
 ## Choice of the wing
 
-- The list starts on the class of the chosen wing, not on all of them: makers sell hundreds of wings.
+- The list shows all the wings each time the settings open, without any filter: the owner asked for it.
 - The search, the class and the brand combine. When they hide wings that match the search, one button removes
   both filters.
 - The brand is the first word of the name, except for the makers listed in `src/gear/wingSearch.ts`, whose name

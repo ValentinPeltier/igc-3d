@@ -157,6 +157,7 @@ export const fr = {
     wing: 'Voile',
     wingColorway: 'Coloris de la voile',
     wingSearch: 'Chercher une voile',
+    clearSearch: 'Effacer la recherche',
     wingCategory: 'Catégorie',
     wingBrand: 'Marque',
     allCategories: 'Toutes',

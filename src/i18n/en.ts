@@ -156,6 +156,7 @@ export const en: Translation = {
     wing: 'Wing',
     wingColorway: 'Wing colorway',
     wingSearch: 'Search for a wing',
+    clearSearch: 'Clear the search',
     wingCategory: 'Class',
     wingBrand: 'Brand',
     allCategories: 'All',

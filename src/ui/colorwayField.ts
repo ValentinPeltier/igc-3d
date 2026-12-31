@@ -8,20 +8,27 @@ export interface ColorwayField {
   show: (model: GearModel, current: Colorway) => void;
 }
 
-/** A line of small drawings, one for each colorway that the maker sells. */
+/**
+ * The chosen model, with a line of small drawings, one for each colorway that its maker sells. `action` is a
+ * button beside the name of the model.
+ */
 export function createColorwayField(
   kind: 'wing' | 'harness',
   label: () => string,
   onChange: (colorway: string) => void,
+  action?: HTMLElement,
 ): ColorwayField {
   const element = createElement('div', 'settings-field colorways');
   element.setAttribute('role', 'radiogroup');
   keepTranslated(element, () => element.setAttribute('aria-label', label()));
-  const text = createElement('span', 'settings-field-text', label);
+  const text = createElement('span', 'settings-field-text');
+  const name = createElement('strong', 'colorways-model');
   const chosen = createElement('small', 'settings-field-help');
-  text.append(chosen);
+  text.append(name, chosen);
+  const header = createElement('div', 'colorways-header');
+  header.append(text, ...(action ? [action] : []));
   const { element: row, list: swatches, refresh } = createScrollRow('colorway-list');
-  element.append(text, row);
+  element.append(header, row);
   let shown: GearModel | undefined;
 
   const createSwatch = (colorway: Colorway) => {
@@ -53,6 +60,7 @@ export function createColorwayField(
       for (const radio of swatches.querySelectorAll('input')) {
         radio.checked = radio.value === current.id;
       }
+      name.textContent = model.name;
       chosen.textContent = current.name;
     },
   };
