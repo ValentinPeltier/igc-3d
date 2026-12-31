@@ -20,6 +20,8 @@ const ALL = 'all';
 
 interface Filters {
   element: HTMLElement;
+  /** How many wings pass the filters: the title of the list. */
+  total: HTMLElement;
   get: () => WingFilter;
   set: (filter: WingFilter) => void;
   /** Writes how many wings are shown, and returns that number. */
@@ -65,7 +67,7 @@ export function createWingPicker(store: SettingsStore): WingPicker {
     show,
   );
   const element = createElement('div', 'gear-set wing-picker');
-  element.append(colorways.element, filters.element, empty, list.element);
+  element.append(colorways.element, filters.element, filters.total, empty, list.element);
   onLanguageChange(apply);
   filters.set(NO_FILTER);
 
@@ -188,10 +190,8 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
   const total = createElement('output', 'wing-count');
   const picker = createElement('div', 'wing-brand-box');
   picker.append(brand, createIcon('chevron'));
-  const row = createElement('div', 'wing-brand-row');
-  row.append(picker, total);
   const element = createElement('div', 'wing-filters');
-  element.append(search.element, categories.element, row);
+  element.append(search.element, categories.element, picker);
 
   const get = (): WingFilter => ({
     query: search.value(),
@@ -206,6 +206,7 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
   };
   return {
     element,
+    total,
     get,
     set: (filter) => {
       search.setValue(filter.query);

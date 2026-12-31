@@ -350,9 +350,10 @@ function createGearFields(store: SettingsStore, onPart: (part: GearPart) => void
   const cards: Record<GearPart, Field[][]> = {
     wing: [[wing]],
     harness: [[createHarnessField(store)]],
+    // The color first, as above the models of the wings and the harnesses.
     helmet: [
-      [createHelmetField(store)],
       [color('helmetColor'), createFinishField(store)],
+      [createHelmetField(store)],
     ],
     outfit: [
       [createSkin(store)],

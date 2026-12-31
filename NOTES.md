@@ -487,6 +487,8 @@ late, frames are left out and the others last longer: the video keeps the right 
   holds a space.
 - On a phone, the preview stops staying in place from the search until a wing is chosen: with the keyboard open,
   it would leave no room for the results.
+- The gear tab has three levels: what is chosen and its colors on the only lifted card, the search and filters
+  only outlined, and the models as rows under their count. Full yellow is for what is chosen, not for a filter.
 
 ## Pilot in a cocoon
 
