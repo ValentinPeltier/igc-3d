@@ -159,7 +159,7 @@ export const LIP_TINT: readonly number[] = [0.85, 0.71, 0.69];
 export const HELMET_ROUGHNESS: Readonly<Record<HelmetFinish, number>> = { glossy: 0.25, matte: 0.85 };
 /** What the pilot flies with and wears until the user changes it in the settings. */
 export const DEFAULT_OUTFIT: Outfit = {
-  wingId: 'phi-sola',
+  wingId: 'phi-sola-gt',
   wingColorway: 'orange--black',
   harnessId: 'supair-access-3',
   harnessColorway: 'petrol',
