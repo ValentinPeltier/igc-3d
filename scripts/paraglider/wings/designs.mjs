@@ -197,6 +197,86 @@ const moustacheZones = [
 ];
 const moustache = { top: moustacheZones, topRest: 'wingUpper', below: moustacheZones, belowRest: 'wingLower' };
 
+/**
+ * Niviuk: a light stripe that leaves the trailing edge near the tip and widens towards the middle, a colored
+ * leading edge near the tip, and a swoosh of the main color below.
+ */
+function niviuk({ patch, stripe, winglet }) {
+  const below = zone('wingUpper', [[0.6, -0.1], [0.74, -0.1], [0.72, 0.4], [0.92, 1.1], [0.8, 1.1], [0.62, 0.45]]);
+  return {
+    top: [zone('wingStripe', ...stripe), zone(patch.name, patch.outline)],
+    topRest: 'wingUpper',
+    below: [zone(patch.name, [[0.74, -0.1], [1.1, -0.1], [1.1, 0.25], [0.73, 0.2]]), below],
+    belowRest: 'wingLower',
+    ...(winglet && { fin: winglet }),
+  };
+}
+
+const koyot = niviuk({
+  patch: {
+    name: 'wingPatch',
+    outline: [[0.42, -0.1], [1.1, -0.1], [1.1, 0.55], [0.9, 0.55], [0.66, 0.42], [0.5, 0.2]],
+  },
+  // Two white blocks behind the leading edge, the outer one running on into the stripe.
+  stripe: [
+    [[0.04, 0.28], [0.18, 0.2], [0.2, 0.38], [0.05, 0.44]],
+    [
+      [0.22, 0.18], [0.36, 0.13], [0.46, 0.14], [0.52, 0.24], [0.68, 0.44], [0.9, 0.58], [1.1, 0.6],
+      [1.1, 0.68], [0.88, 0.67], [0.64, 0.54], [0.46, 0.38], [0.24, 0.4],
+    ],
+  ],
+  winglet: { name: 'wingPatch', span: 0.74, from: 0.4, to: 0.78, height: 0.14 },
+});
+
+const ikuma = niviuk({
+  patch: {
+    name: 'wingTips',
+    outline: [[0.5, -0.1], [1.1, -0.1], [1.1, 0.42], [0.86, 0.5], [0.66, 0.4], [0.52, 0.2]],
+  },
+  stripe: [
+    [
+      [0.08, 0.2], [0.3, 0.12], [0.46, 0.1], [0.54, 0.24], [0.7, 0.46], [0.9, 0.64], [1.1, 0.72],
+      [1.1, 0.8], [0.88, 0.75], [0.66, 0.6], [0.48, 0.38], [0.36, 0.3], [0.1, 0.32],
+    ],
+  ],
+});
+
+/**
+ * Gin: a light band along the leading edge, and behind it a dark one that comes to a point towards the trailing
+ * edge and runs on to the leading edge near each tip. `corner` is that point.
+ */
+function gin(corner) {
+  const [u, c] = corner;
+  return {
+    top: [
+      zone('wingLeadingEdge', [[-0.1, -0.1], [0.68, -0.1], [0.6, 0.08], [0.45, 0.17], [-0.1, 0.17]]),
+      zone('wingBand', [
+        [-0.1, -0.1], [0.9, -0.1], [0.87, 0.05], [0.75, 0.22], [0.62, 0.36], corner, [u - 0.06, c - 0.11],
+        [u - 0.2, 0.33], [-0.1, 0.32],
+      ]),
+    ],
+    topRest: 'wingUpper',
+    below: [zone('wingLowerSwoosh', [[0.56, -0.1], [0.9, -0.1], [0.84, 0.3], [0.74, 0.46], [0.66, 0.4], [0.58, 0.2]])],
+    belowRest: 'wingLower',
+  };
+}
+const bonanza = gin([0.46, 0.53]);
+const leopard = gin([0.47, 0.62]);
+
+/** Sonic RS: a dark leading edge that goes round the tips, and on each half a long wedge that points inwards. */
+const sonic = {
+  top: [
+    zone(
+      'wingEdges',
+      [[-0.1, -0.1], [1.1, -0.1], [1.1, 1.1], [0.975, 1.1], [0.965, 0.18], [0.9, 0.15], [-0.1, 0.15]],
+      [[0.93, 0.22], [0.92, 0.86], [0.83, 0.7], [0.44, 0.8], [0.79, 0.5]],
+    ),
+  ],
+  topRest: 'wingUpper',
+  below: [zone('wingLowerEdge', [[-0.1, -0.1], [1.1, -0.1], [1.1, 0.07], [-0.1, 0.07]])],
+  belowRest: 'wingLower',
+};
+
 /** Design and positions of the rows of lines on the chord: two rows on the two-liners. */
 const THREE_ROWS = [0.09, 0.33, 0.6];
 const TWO_ROWS = [0.11, 0.52];
@@ -204,18 +284,23 @@ const TWO_ROWS = [0.11, 0.52];
 const PARAKITE_ROWS = [0.12, 0.6];
 export const DESIGNS = {
   'phi-sola': { ...sola, rows: THREE_ROWS },
+  'niviuk-koyot-6': { ...koyot, rows: THREE_ROWS },
   'advance-alpha-dls': { ...advance, rows: THREE_ROWS },
   'gin-bolero-8': { ...bolero, rows: THREE_ROWS },
   'advance-epsilon-dls': { ...advance, rows: THREE_ROWS },
   'advance-iota-dls': { ...advance, rows: THREE_ROWS },
+  'niviuk-ikuma-3': { ...ikuma, rows: THREE_ROWS },
   'ozone-rush-6': { ...rush, rows: THREE_ROWS },
   'ozone-delta-5': { ...delta, rows: TWO_ROWS },
   'ozone-photon': { ...photon, rows: TWO_ROWS },
   'advance-sigma-dls': { ...advance, rows: THREE_ROWS },
+  'gin-bonanza-3': { ...bonanza, rows: TWO_ROWS },
   'ozone-zeno-2': { ...zeno, rows: TWO_ROWS },
   'advance-omega-uls': { ...omega, rows: TWO_ROWS },
   'niviuk-peak-7': { ...peak, rows: TWO_ROWS },
+  'gin-leopard': { ...leopard, rows: TWO_ROWS },
   'ozone-vapor': { ...vapor, rows: PARAKITE_ROWS },
   'phi-rowdy': { ...rowdy, rows: PARAKITE_ROWS },
   'flare-moustache-2': { ...moustache, rows: PARAKITE_ROWS },
+  'swing-sonic-rs': { ...sonic, rows: PARAKITE_ROWS },
 };

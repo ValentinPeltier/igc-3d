@@ -101,6 +101,39 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'niviuk-koyot-6',
+    name: 'Niviuk Koyot 6',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'guava',
+        name: 'Guava',
+        colors: { wingUpper: '#00a890', wingStripe: '#ffffff', wingPatch: '#ff1a6e', wingLower: '#ffffff' },
+      },
+      {
+        id: 'kyanite',
+        name: 'Kyanite',
+        colors: { wingUpper: '#05607e', wingStripe: '#ffffff', wingPatch: '#ff0a6a', wingLower: '#ffffff' },
+      },
+      {
+        id: 'pitaya',
+        name: 'Pitaya',
+        colors: { wingUpper: '#ff1870', wingStripe: '#ffffff', wingPatch: '#8ac400', wingLower: '#ffffff' },
+      },
+      {
+        id: 'mispel',
+        name: 'Mispel',
+        colors: { wingUpper: '#e8a800', wingStripe: '#ffffff', wingPatch: '#e83c00', wingLower: '#ffffff' },
+      },
+      {
+        id: 'blueberry',
+        name: 'Blueberry',
+        colors: { wingUpper: '#0a6078', wingStripe: '#ffffff', wingPatch: '#a478d8', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -180,6 +213,34 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'niviuk-ikuma-3',
+    name: 'Niviuk Ikuma 3',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'shaggy',
+        name: 'Shaggy',
+        colors: { wingUpper: '#72c800', wingStripe: '#e2501c', wingTips: '#141414', wingLower: '#ffffff' },
+      },
+      {
+        id: 'duna',
+        name: 'Duna',
+        colors: { wingUpper: '#e6c700', wingStripe: '#ffffff', wingTips: '#141414', wingLower: '#ffffff' },
+      },
+      {
+        id: 'dalia',
+        name: 'Dalia',
+        colors: { wingUpper: '#b8105e', wingStripe: '#ffffff', wingTips: '#e06a14', wingLower: '#ffffff' },
+      },
+      {
+        id: 'ice',
+        name: 'Ice',
+        colors: { wingUpper: '#1b4c66', wingStripe: '#ffffff', wingTips: '#0f7a66', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -244,6 +305,29 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'gin-bonanza-3',
+    name: 'Gin Bonanza 3',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'mustard',
+        name: 'Mustard',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#a80f1a', wingUpper: '#f6c64a', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+      {
+        id: 'turquoise',
+        name: 'Turquoise',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#a80f1a', wingUpper: '#45d8e8', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+      {
+        id: 'white',
+        name: 'White',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#a80f1a', wingUpper: '#ffffff', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
     id: 'ozone-zeno-2',
     name: 'Ozone Zeno 2',
     category: 'D',
@@ -299,6 +383,24 @@ export const WING_MODELS: readonly WingModel[] = [
         id: 'petal',
         name: 'Petal',
         colors: { wingUpper: '#ab0955', wingUpperStripe: '#101010', wingUpperTip: '#af9f13', wingLower: '#ffffff', wingLowerMain: '#ab0955', wingLowerTip: '#af9f13' },
+      },
+    ],
+  },
+  {
+    id: 'gin-leopard',
+    name: 'Gin Leopard',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#a8061a', wingUpper: '#ee2a3c', wingLowerSwoosh: '#8b0a14', wingLower: '#e0102a' },
+      },
+      {
+        id: 'white',
+        name: 'White',
+        colors: { wingLeadingEdge: '#ffffff', wingBand: '#b00a18', wingUpper: '#ffffff', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
       },
     ],
   },
@@ -363,6 +465,24 @@ export const WING_MODELS: readonly WingModel[] = [
         id: 'burgundy--ceramic',
         name: 'Burgundy / Ceramic',
         colors: { wingUpper: '#7f2f4e', wingMoustache: '#1fb5b0', wingTipBand: '#1fb5b0', wingTipStripe: '#eef0f3', wingLower: '#7f2f4e' },
+      },
+    ],
+  },
+  {
+    id: 'swing-sonic-rs',
+    name: 'Swing Sonic RS',
+    category: 'parakite',
+    risers: 'parakite',
+    colorways: [
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingEdges: '#3d5a80', wingUpper: '#b8e65a', wingLowerEdge: '#3d5a80', wingLower: '#ffffff' },
+      },
+      {
+        id: 'sangria',
+        name: 'Sangria',
+        colors: { wingEdges: '#3d5a80', wingUpper: '#b8167a', wingLowerEdge: '#3d5a80', wingLower: '#ffffff' },
       },
     ],
   },
