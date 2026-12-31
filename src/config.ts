@@ -356,9 +356,6 @@ export const PHOTO_COLOR_MIN_DISTANCE = 60;
 /** The color touched on a photo is averaged this far around the finger, in pixels. */
 export const PHOTO_SAMPLE_RADIUS_PX = 2;
 
-/** Address of the site, shown apart from the credits so that videos and screenshots tell where they come from. */
-export const SITE_ADDRESS = 'igc-3d.peltierv.fr';
-
 /** Heights above sea level, as colors: see `src/map/terrarium.ts`. */
 export const TERRAIN_URL = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
 export const TERRAIN_CREDIT =
