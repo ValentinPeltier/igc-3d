@@ -27,6 +27,7 @@ export interface ControlBarActions {
   toggleVideo: (show: (isRecording: boolean) => void) => void;
   openSettings: () => void;
   openAbout: () => void;
+  share: () => void;
   openFilePicker: () => void;
   recenter: () => void;
   lockAngle: (isLocked: boolean) => void;
@@ -87,6 +88,7 @@ export function createControlBar(
     ...(SHOWS_CLOUDS ? [clouds.button] : []),
     createIconButton('fullscreen', () => t('controls.fullscreen'), actions.startFullscreenMode),
     createRecordButton(actions.toggleVideo),
+    createIconButton('share', () => t('controls.share'), actions.share),
     createIconButton('otherFile', () => t('controls.otherFile'), actions.openFilePicker),
     createIconButton('settings', () => t('controls.settings'), actions.openSettings),
     createIconButton('about', () => t('controls.about'), actions.openAbout),

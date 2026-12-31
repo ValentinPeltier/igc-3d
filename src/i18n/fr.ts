@@ -14,7 +14,25 @@ export const fr = {
     button: 'Choisir un fichier',
     example: 'Voir un vol de démo',
   },
+  share: {
+    title: 'Partager ce vol',
+    public:
+      'Le lien est public : toute personne qui l’a, même transmis par quelqu’un d’autre, peut revoir ' +
+      'ce vol.',
+    storage:
+      'Le vol est chiffré, puis gardé {days} jours par l’hébergeur du site, qui ne peut pas le lire. ' +
+      'Le lien ne peut pas être annulé avant.',
+    anonymous: 'Retirer les informations du fichier',
+    anonymousHint: 'Pilote, voile, site, instrument… La date, les heures et la trace restent visibles.',
+    create: 'Créer le lien',
+    creating: 'Création…',
+    link: 'Lien du vol',
+    copy: 'Copier',
+    copied: 'Lien copié',
+    send: 'Envoyer',
+  },
   controls: {
+    share: 'Partager ce vol',
     recenter: 'Recentrer sur le parapente',
     restart: 'Revenir au début',
     play: 'Lire',
@@ -364,7 +382,8 @@ export const fr = {
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
     data: 'Vos données',
     privacyPromise:
-      'Votre fichier reste sur votre appareil : il n’est jamais envoyé. Le site ne collecte aucune donnée.',
+      'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager. Le site ne ' +
+      'collecte aucune donnée.',
     noTracking: 'Pas de compte, de cookie ni de mesure d’audience : vos réglages restent aussi sur votre appareil.',
     servicesSee: 'Les services qui répondent voient votre adresse IP, comme avec tout site.',
     privacy:
@@ -476,6 +495,11 @@ export const fr = {
     close: 'Fermer',
   },
   errors: {
+    shareFailed: 'Le lien n’a pas pu être créé. Vérifiez votre connexion, ou réessayez plus tard.',
+    shareTooLarge: 'Ce fichier est trop gros pour être partagé.',
+    shareExpired: 'Ce lien a expiré, ou n’existe pas.',
+    shareNotLoaded: 'Le vol partagé n’a pas pu être chargé. Vérifiez votre connexion.',
+    shareDamaged: 'Ce lien est incomplet. Demandez qu’on vous le renvoie en entier.',
     noGpsFixes: 'Aucun point GPS trouvé dans ce fichier.',
     notEnoughPoints: 'Le fichier contient moins de deux points exploitables.',
     exampleNotLoaded: 'Impossible de charger le vol de démo. Vérifiez votre connexion.',

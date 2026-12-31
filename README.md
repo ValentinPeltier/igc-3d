@@ -43,6 +43,7 @@ browser, on a phone or on a computer, in French and in English.
 
 ### On your device
 
+- Shares a flight with a link, which anyone can open for 30 days, with or without the details of the file.
 - Keeps your settings on the device, and copies them to another one with a JSON file.
 - Installs as an app, and opens without a network. The map still needs one.
 - Presents its main features when the first flight opens, which can be skipped, and again from the "About" page. On phones and tablets, it
@@ -55,7 +56,9 @@ A demo flight, which is invented, lets you try it without a file.
 
 ## Privacy
 
-The IGC file is read in the browser and never uploaded. The site collects no data and needs no account. It only
+The IGC file is read in the browser. It is only uploaded if you create a link to share the flight: it is then
+compressed and encrypted on your device, and kept 30 days by the host, which cannot read it. The key is in the
+link and is never sent to the server. The site collects no data and needs no account. It only
 asks the services below for the images, the terrain and the names of the places you look at, and for the weather
 on the day of the flight, with a position rounded to about 10 km.
 
@@ -71,6 +74,12 @@ npm run dev
 ```
 
 Then open the address that the command shows. No account, key or token is needed.
+
+## Sharing
+
+The links need a [Workers KV](https://developers.cloudflare.com/kv/) namespace bound to the Pages project under
+the name `FLIGHTS` (Settings, Bindings), followed by a new deployment. Without it, and with the development
+server, the rest of the site works but no link can be created.
 
 ## Map data
 
@@ -118,6 +127,8 @@ The browser tests need their own browsers, installed once with
 | `src/camera` | Camera modes and gestures |
 | `src/ui` | User interface |
 | `src/video` | Video of the flight |
+| `src/share` | Links that share a flight |
+| `functions` | Cloudflare Pages Functions that keep the shared flights |
 | `src/pwa` | Service worker, to open the app without a network |
 | `src/settings.ts`, `src/settingsFile.ts` | Choices of the user, and the file that copies them |
 | `src/boot.ts` | Shows the loader until the site is ready |

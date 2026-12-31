@@ -38,6 +38,8 @@ import { PlaceLoader } from './places/placeLoader';
 import { Player } from './playback/player';
 import { type SettingKey, SettingsStore } from './settings';
 import { Sky } from './sky/sky';
+import { anonymizeFlight } from './share/anonymizeFlight';
+import { createShareLink, findSharedFlight, readSharedFlight } from './share/sharedFlight';
 import { createAboutPage } from './ui/aboutPage';
 import { createControlBar } from './ui/controlBar';
 import { createFileDrop } from './ui/fileDrop';
@@ -50,6 +52,7 @@ import { VideoRecorder } from './video/videoRecorder';
 import { createVideoToggle } from './video/videoToggle';
 import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
+import { openSharePopup } from './ui/sharePopup';
 import { showNamesOnLongPress } from './ui/touchTooltip';
 
 const OUTFIT_KEYS = Object.keys(DEFAULT_OUTFIT) as SettingKey[];
@@ -67,6 +70,10 @@ interface OpenedFlight {
   source: IgcParseResult;
   flight: Flight;
   offsetM: number;
+  /** The file as read, which sharing sends. */
+  text: string;
+  /** Links already created, with and without the details, to send the same file only once. */
+  shareLinks: Map<boolean, string>;
 }
 
 type Report = (step: LoadingStep, share: number) => void;
@@ -199,6 +206,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     toggleVideo: createVideoToggle(videoRecorder, videoFraming, flightInfo, notifications),
     openSettings: settingsPage.open,
     openAbout,
+    share: () => openSharePopup(shareFlight),
     openFilePicker: fileDrop.openPicker,
     recenter: () => cameraModes.recenter(),
     lockAngle: (isLocked) => cameraModes.setAngleLocked(isLocked),
@@ -250,18 +258,43 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     }
   });
 
-  async function open(read: () => Promise<string>): Promise<void> {
+  async function shareFlight(isAnonymous: boolean): Promise<string> {
+    const { text, shareLinks } = opened!;
+    const known = shareLinks.get(isAnonymous);
+    if (known) {
+      return known;
+    }
+    const sent = isAnonymous ? anonymizeFlight(text) : text;
+    const link = await createShareLink(sent, `${location.origin}${location.pathname}`);
+    shareLinks.set(isAnonymous, link);
+    return link;
+  }
+
+  /** Opens the flight of a shared link, when the address of the page is one. */
+  function openSharedFlight(): void {
+    const reference = findSharedFlight(location.hash);
+    if (reference) {
+      void open(() => readSharedFlight(reference), true);
+    }
+  }
+
+  async function open(read: () => Promise<string>, isShared = false): Promise<void> {
     lastRequest += 1;
     const request = lastRequest;
     notifications.clear();
     fileDrop.setBusy(true);
     try {
-      const source = parseIgc(await read());
+      const text = await read();
+      const source = parseIgc(text);
       const flight = prepareFlight(source, settings.get());
       const { offsetM, warning } = await computeAltitudeOffset(viewer, flight);
       // Another file may have been chosen in the meantime.
       if (request === lastRequest) {
-        showFlight({ source, flight, offsetM });
+        showFlight({ source, flight, offsetM, text, shareLinks: new Map() });
+        // Reloading the page must not bring back the flight of the link over another one.
+        if (!isShared && findSharedFlight(location.hash)) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
       }
     } catch (error) {
@@ -314,6 +347,10 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
       presentFeatures();
     }
   }
+
+  openSharedFlight();
+  // A link pasted in the address bar of an open page does not load it again.
+  window.addEventListener('hashchange', openSharedFlight);
 
   return Promise.all([mapReady, gliderReady]).then(() => {});
 }

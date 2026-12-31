@@ -2216,7 +2216,7 @@ button[title] {
   }
 }
 
-/* Small phones: the line of the pages has seven buttons, which would not fit at their full width. */
+/* Small phones: the line of the pages has eight buttons, which would not fit at their full width. */
 @media (max-width: 399px) {
   .control-pages {
     gap: 0;
@@ -2230,6 +2230,10 @@ button[title] {
 
 /* The narrowest phones: the arrow keeps its place next to the values. */
 @media (max-width: 359px) {
+  .control-pages .control-button {
+    min-width: 38px;
+  }
+
   .reading-number {
     font-size: 29px;
   }
@@ -2339,6 +2343,24 @@ button[title] {
 .popup-text {
   margin: 0;
   color: var(--text-quiet);
+}
+
+.popup .share-hint {
+  margin-top: 0;
+  font-size: 0.875em;
+}
+
+.share-link {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
 }
 
 .popup .settings-field {

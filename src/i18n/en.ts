@@ -13,7 +13,23 @@ export const en: Translation = {
     button: 'Choose a file',
     example: 'Watch a demo flight',
   },
+  share: {
+    title: 'Share this flight',
+    public: 'The link is public: anyone who has it, even passed on by someone else, can replay this flight.',
+    storage:
+      'The flight is encrypted, then kept {days} days by the host of the site, which cannot read it. ' +
+      'The link cannot be cancelled before that.',
+    anonymous: 'Remove the details of the file',
+    anonymousHint: 'Pilot, wing, site, instrument… The date, the times and the track stay visible.',
+    create: 'Create the link',
+    creating: 'Creating…',
+    link: 'Link of the flight',
+    copy: 'Copy',
+    copied: 'Link copied',
+    send: 'Send',
+  },
   controls: {
+    share: 'Share this flight',
     recenter: 'Recenter on the paraglider',
     restart: 'Back to the start',
     play: 'Play',
@@ -363,7 +379,7 @@ export const en: Translation = {
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
     data: 'Your data',
     privacyPromise:
-      'Your file stays on your device: it is never sent anywhere. The site collects no data.',
+      'Your file stays on your device, unless you create a link to share it. The site collects no data.',
     noTracking: 'No account, cookie or audience measurement: your settings stay on your device too.',
     servicesSee: 'The services that answer see your IP address, as with any site.',
     privacy:
@@ -475,6 +491,11 @@ export const en: Translation = {
     close: 'Close',
   },
   errors: {
+    shareFailed: 'The link could not be created. Check your connection, or try again later.',
+    shareTooLarge: 'This file is too large to be shared.',
+    shareExpired: 'This link has expired, or does not exist.',
+    shareNotLoaded: 'The shared flight could not be loaded. Check your connection.',
+    shareDamaged: 'This link is incomplete. Ask for it to be sent again in full.',
     noGpsFixes: 'No GPS point found in this file.',
     notEnoughPoints: 'The file has fewer than two usable points.',
     exampleNotLoaded: 'The demo flight could not be loaded. Check your connection.',

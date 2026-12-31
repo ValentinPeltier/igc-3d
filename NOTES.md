@@ -260,6 +260,17 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
   level 19. The terrain stops at level 12 in India, Mexico, Colombia, New Caledonia and Tahiti.
 - The IGN has photos of Saint-Pierre too, but `FRENCH_AREAS` leaves this area out.
 
+## Shared flights
+
+- The owner wants a link that a friend can open, at no cost and without a payment card. Workers KV has a free
+  plan that refuses the writes over its limits instead of charging (1 GB, 1,000 writes a day, read on
+  2026-12-31). R2 offers more room but asks for a card.
+- The whole flight in the link needs no server, but a flight of 4 hours takes about 27,000 characters, which
+  many messaging apps cut.
+- The browser compresses and encrypts the file (AES-GCM), and the key is after the `#` of the link: the host
+  keeps bytes that it cannot read. Each file expires after 30 days.
+- A link carries the flight only: the friend sees it with their own settings.
+
 ## Commits
 
 - Commit titles start with a gitmoji, then an optional scope, such as `✨(igc): parse IGC files` or

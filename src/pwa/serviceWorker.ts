@@ -83,6 +83,8 @@ worker.addEventListener('fetch', (event) => {
   const { request } = event;
   const { origin, pathname } = new URL(request.url);
   if (request.method !== 'GET' || origin !== worker.location.origin) return;
+  // The shared flights expire: the device must not keep them.
+  if (pathname.startsWith('/api/')) return;
   if (request.mode === 'navigate') event.respondWith(openPage(request));
   else if (/^\/(assets|cesiumStatic)\//.test(pathname)) event.respondWith(cacheFirst(event));
   else event.respondWith(networkFirst(event));
