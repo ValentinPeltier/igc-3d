@@ -3,7 +3,7 @@
 IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file. It runs in the
 browser, on a phone or on a computer, in French and in English.
 
-![A yellow paraglider above a lake, with its track, the altitude profile and the controls](docs/follow-view.jpg)
+![An orange paraglider above a mountain ridge, with its track, the altitude profile and the controls](docs/follow-view.jpg)
 
 ## What it does
 
@@ -35,33 +35,36 @@ browser, on a phone or on a computer, in French and in English.
 
 ### Paraglider and pilot
 
-- Offers 15 wings, from EN A to EN D and parakites, 8 harnesses, pods or seated, and 4 helmets, in a tab with a
-  3D preview.
+- Offers more than 200 wings from 18 brands, from EN A to CCC, parakites and wings without an EN class, to
+  search by name and to filter by class and brand. Also 8 harnesses, pods or seated, and 4 helmets, all shown in
+  a 3D preview.
 - Lets you choose the colors of the wing, the harness, the helmet and the clothes, also from a photo, as well as
-  the skin and the neck gaiter.
+  the skin and the neck gaiter. The helmet is glossy or matte, and you can take off the gloves or wear short
+  sleeves or shorts.
 - Leans the paraglider as in flight, and enlarges it up to 200 times to keep it visible.
 
 ### On your device
 
-- Shares a flight with a link, which anyone can open for 30 days, without the names of the pilot, wing, site or instrument.
+- Shares a flight with a link, which anyone can open for 30 days, without the names of the pilot, wing, site or
+  instrument.
 - Keeps your settings on the device, and copies them to another one with a JSON file.
 - Installs as an app, and opens without a network. The map still needs one.
-- Presents its main features when the first flight opens, which can be skipped, and again from the "About" page. On phones and tablets, it
-  also tells how to install the app.
+- Presents its main features when the first flight opens. You can skip this introduction, and see it again from
+  the "About" page. On phones and tablets, it also tells how to install the app.
 - Explains the controls of a computer and of a phone on its "About" page.
 
 A demo flight, which is invented, lets you try it without a file.
 
-<img src="docs/pilot-view-phone.jpg" alt="The view of the pilot on a phone, with the risers and the knees" width="260">
+<img src="docs/pilot-view-phone.jpg" alt="The view of the pilot on a phone, with the legs and the track ahead" width="260">
 
 ## Privacy
 
 The IGC file is read in the browser. It is only uploaded if you create a link to share the flight: it is then
 compressed and encrypted on your device, and kept 30 days by the host, which cannot read it. The key is in the
 link and is never sent to the server. A fingerprint of your IP address is then kept 24 hours to limit abuse.
-The site collects no data and needs no account. It only
-asks the services below for the images, the terrain and the names of the places you look at, and for the weather
-on the day of the flight, with a position rounded to about 10 km.
+The site needs no account and sets no cookie. It asks the services below for the images, the terrain and the
+names of the places you look at, and for the weather on the day of the flight, with a position rounded to about
+10 km. Visits are counted by Cloudflare Web Analytics only if you accept it. The "About" page has the details.
 
 ## Setup
 
@@ -142,6 +145,12 @@ The browser tests need their own browsers, installed once with
 | `e2e` | Tests in Firefox and Chromium, with invented flights and without the map services |
 
 `src/config.ts` holds every tunable value. [NOTES.md](NOTES.md) explains the technical choices.
+
+## Support the project
+
+IGC 3D is free. If you enjoy it and want to make a donation, you can buy me a coffee.
+
+<a href="https://buymeacoffee.com/valentinpeltier"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="50"></a>
 
 ## Contributing
 
