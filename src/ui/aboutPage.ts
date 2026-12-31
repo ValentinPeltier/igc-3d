@@ -12,8 +12,8 @@ import { createTabs } from './tabs';
 
 const listParts = (showIntroduction: () => void) => [
   { name: 'app', label: () => t('about.tabs.app'), describe: () => describeApp(showIntroduction) },
-  { name: 'credits', label: () => t('about.tabs.credits'), describe: describeCredits },
   { name: 'controls', label: () => t('about.tabs.controls'), describe: describeControls },
+  { name: 'credits', label: () => t('about.tabs.credits'), describe: describeCredits },
   { name: 'version', label: () => t('about.tabs.version'), describe: describeChangelog },
 ];
 
