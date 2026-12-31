@@ -32,7 +32,7 @@ export const WING_MODELS: readonly WingModel[] = [
         colors: { wingUpper: '#c6e86b', wingPatches: '#000000', wingLower: '#c6e86b' },
       },
       {
-        // The last two are sold on the Sola GT, which has the same pattern: the owner wants them here.
+        // From here on they are sold on the Sola GT, which has the same pattern: the owner wants them here.
         id: 'dark-blue--black',
         name: 'Dark blue / Black',
         colors: { wingUpper: '#0f52ba', wingPatches: '#101820', wingLower: '#0f52ba' },
@@ -41,6 +41,16 @@ export const WING_MODELS: readonly WingModel[] = [
         id: 'orange--black',
         name: 'Orange / Black',
         colors: { wingUpper: '#ff6a00', wingPatches: '#101820', wingLower: '#ff6a00' },
+      },
+      {
+        id: 'purple--yellow',
+        name: 'Purple / Yellow',
+        colors: { wingUpper: '#87189d', wingPatches: '#fedb00', wingLower: '#87189d' },
+      },
+      {
+        id: 'yellow--blue',
+        name: 'Yellow / Blue',
+        colors: { wingUpper: '#fedb00', wingPatches: '#009cde', wingLower: '#fedb00' },
       },
     ],
   },
@@ -865,6 +875,140 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'phi-sola-ul',
+    name: 'Phi Sola UL',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'white-red',
+        name: 'White / Red',
+        colors: {
+          wingUpper: '#ffffff',
+          wingLower: '#ffffff',
+          wingWedgeFront: '#c8102e',
+          wingWedgeMid: '#ff6900',
+          wingWedgeRear: '#fedb00',
+        },
+      },
+      {
+        id: 'white-blue',
+        name: 'White / Blue',
+        colors: {
+          wingUpper: '#ffffff',
+          wingLower: '#ffffff',
+          wingWedgeFront: '#101820',
+          wingWedgeMid: '#009cde',
+          wingWedgeRear: '#c5e86c',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-viola-2',
+    name: 'Phi Viola 2',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: { wingUpper: '#003da5', wingTipOuter: '#fedb00', wingTipMiddle: '#ff6900', wingTipInner: '#ef3340' },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingUpper: '#ef3340', wingTipOuter: '#009cde', wingTipMiddle: '#003da5', wingTipInner: '#101820' },
+      },
+      {
+        id: 'white',
+        name: 'White',
+        colors: { wingUpper: '#ffffff', wingTipOuter: '#fedb00', wingTipMiddle: '#ff6900', wingTipInner: '#ef3340' },
+      },
+    ],
+  },
+  {
+    id: 'phi-sonata-2',
+    name: 'Phi Sonata 2',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: { wingUpper: '#003da5', wingTipOuter: '#fedb00', wingTipMiddle: '#ff6900', wingTipInner: '#ef3340' },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingUpper: '#c8102e', wingTipOuter: '#c5e86c', wingTipMiddle: '#009cde', wingTipInner: '#003da5' },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingUpper: '#c5e86c', wingTipOuter: '#009cde', wingTipMiddle: '#003da5', wingTipInner: '#101820' },
+      },
+      {
+        id: 'purple',
+        name: 'Purple',
+        colors: { wingUpper: '#87189d', wingTipOuter: '#009cde', wingTipMiddle: '#003da5', wingTipInner: '#101820' },
+      },
+    ],
+  },
+  {
+    id: 'phi-fantasia',
+    name: 'Phi Fantasia',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'bordeaux-gold',
+        name: 'Bordeaux / Gold',
+        colors: { wingUpper: '#aa142e', wingWhite: '#ffffff', wingBand: '#e6af00' },
+      },
+      {
+        id: 'gold-aubergine',
+        name: 'Gold / Aubergine',
+        colors: { wingUpper: '#e6af00', wingWhite: '#ffffff', wingBand: '#4f1e91' },
+      },
+      {
+        id: 'red-gold',
+        name: 'Red / Gold',
+        colors: { wingUpper: '#cc1417', wingWhite: '#ffffff', wingBand: '#e6af00' },
+      },
+      {
+        id: 'orange-petrol',
+        name: 'Orange / Petrol',
+        colors: { wingUpper: '#ff4f0a', wingWhite: '#ffffff', wingBand: '#0896e0' },
+      },
+      {
+        id: 'yellow-black',
+        name: 'Yellow / Black',
+        colors: { wingUpper: '#f7f701', wingWhite: '#ffffff', wingBand: '#1a1a1a' },
+      },
+      {
+        id: 'yellow-aubergine',
+        name: 'Yellow / Aubergine',
+        colors: { wingUpper: '#f7f701', wingWhite: '#ffffff', wingBand: '#4f1e91' },
+      },
+      {
+        id: 'yellow-bordeaux',
+        name: 'Yellow / Bordeaux',
+        colors: { wingUpper: '#f7f701', wingWhite: '#ffffff', wingBand: '#aa142e' },
+      },
+      {
+        id: 'bordeaux-light-blue',
+        name: 'Bordeaux / Light Blue',
+        colors: { wingUpper: '#aa142e', wingWhite: '#ffffff', wingBand: '#399dd4' },
+      },
+      {
+        id: 'lilac-black',
+        name: 'Lilac / Black',
+        colors: { wingUpper: '#ca19ac', wingWhite: '#ffffff', wingBand: '#1a1a1a' },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -1655,6 +1799,281 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'phi-maestro-3',
+    name: 'Phi Maestro 3',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue-orange',
+        name: 'Blue / Orange',
+        colors: { wingUpper: '#003da5', wingLower: '#003da5', wingPatches: '#ff6900', wingTrailing: '#ff6900' },
+      },
+      {
+        id: 'orange-black',
+        name: 'Orange / Black',
+        colors: { wingUpper: '#ff6900', wingLower: '#ff6900', wingPatches: '#101820', wingTrailing: '#101820' },
+      },
+      {
+        id: 'red-white',
+        name: 'Red / White',
+        colors: { wingUpper: '#c8102e', wingLower: '#c8102e', wingPatches: '#ffffff', wingTrailing: '#ffffff' },
+      },
+      {
+        id: 'white-black',
+        name: 'White / Black',
+        colors: { wingUpper: '#ffffff', wingLower: '#ffffff', wingPatches: '#101820', wingTrailing: '#101820' },
+      },
+    ],
+  },
+  {
+    id: 'phi-maestro-3-light',
+    name: 'Phi Maestro 3 Light',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'petrol-orange',
+        name: 'Petrol / Orange',
+        colors: { wingUpper: '#0896e0', wingLower: '#0896e0', wingPatches: '#ff6900', wingTrailing: '#ff6900' },
+      },
+      {
+        id: 'orange-petrol',
+        name: 'Orange / Petrol',
+        colors: { wingUpper: '#ff6900', wingLower: '#ff6900', wingPatches: '#0896e0', wingTrailing: '#0896e0' },
+      },
+      {
+        id: 'lilac-petrol',
+        name: 'Lilac / Petrol',
+        colors: { wingUpper: '#ca19ac', wingLower: '#ca19ac', wingPatches: '#ffffff', wingTrailing: '#0896e0' },
+      },
+      {
+        id: 'white-lilac',
+        name: 'White / Lilac',
+        colors: { wingUpper: '#ffffff', wingLower: '#ffffff', wingPatches: '#ca19ac', wingTrailing: '#ca19ac' },
+      },
+    ],
+  },
+  {
+    id: 'phi-beat-2',
+    name: 'Phi Beat 2',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: {
+          wingUpper: '#0050f9',
+          wingLower: '#0050f9',
+          wingWedgeColor: '#ff6900',
+          wingWedgeLight: '#ffffff',
+          wingWedgeDark: '#101820',
+        },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: {
+          wingUpper: '#ff6900',
+          wingLower: '#ff6900',
+          wingWedgeColor: '#0000ff',
+          wingWedgeLight: '#ffffff',
+          wingWedgeDark: '#101820',
+        },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: {
+          wingUpper: '#c5e86c',
+          wingLower: '#c5e86c',
+          wingWedgeColor: '#003da5',
+          wingWedgeLight: '#ffffff',
+          wingWedgeDark: '#101820',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-beat-2-light',
+    name: 'Phi Beat 2 Light',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: {
+          wingUpper: '#0050f9',
+          wingLower: '#0050f9',
+          wingWedgeColor: '#ff6900',
+          wingWedgeLight: '#ffffff',
+          wingWedgeDark: '#101820',
+        },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: {
+          wingUpper: '#ff6900',
+          wingLower: '#ff6900',
+          wingWedgeColor: '#0000ff',
+          wingWedgeLight: '#ffffff',
+          wingWedgeDark: '#101820',
+        },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: {
+          wingUpper: '#c5e86c',
+          wingLower: '#c5e86c',
+          wingWedgeColor: '#003da5',
+          wingWedgeLight: '#ffffff',
+          wingWedgeDark: '#101820',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-tenor-2',
+    name: 'Phi Tenor 2',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: {
+          wingUpper: '#0085ca',
+          wingStripeFront: '#ef3340',
+          wingStripeMid: '#ff6900',
+          wingStripeRear: '#fedb00',
+        },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: {
+          wingUpper: '#ff6900',
+          wingStripeFront: '#101820',
+          wingStripeMid: '#003da5',
+          wingStripeRear: '#009cde',
+        },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: {
+          wingUpper: '#c5e86c',
+          wingStripeFront: '#101820',
+          wingStripeMid: '#003da5',
+          wingStripeRear: '#009cde',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-tenor-2-light',
+    name: 'Phi Tenor 2 Light',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: {
+          wingUpper: '#003da5',
+          wingStripeFront: '#ef3340',
+          wingStripeMid: '#ff6900',
+          wingStripeRear: '#fedb00',
+        },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: {
+          wingUpper: '#ef3340',
+          wingStripeFront: '#101820',
+          wingStripeMid: '#003da5',
+          wingStripeRear: '#009cde',
+        },
+      },
+      {
+        id: 'white',
+        name: 'White',
+        colors: {
+          wingUpper: '#ffffff',
+          wingStripeFront: '#101820',
+          wingStripeMid: '#003da5',
+          wingStripeRear: '#009cde',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-maestro-2',
+    name: 'Phi Maestro 2',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue-orange',
+        name: 'Blue / Orange',
+        colors: { wingUpper: '#003da5', wingLower: '#003da5', wingPatches: '#ff6900' },
+      },
+      {
+        id: 'orange-black',
+        name: 'Orange / Black',
+        colors: { wingUpper: '#ff6900', wingLower: '#ff6900', wingPatches: '#101820' },
+      },
+      {
+        id: 'purple-white',
+        name: 'Purple / White',
+        colors: { wingUpper: '#87189d', wingLower: '#87189d', wingPatches: '#ffffff' },
+      },
+      {
+        id: 'bordeaux-royal',
+        name: 'Bordeaux / Royal',
+        colors: { wingUpper: '#782f40', wingLower: '#782f40', wingPatches: '#009cde' },
+      },
+    ],
+  },
+  {
+    id: 'phi-maestro-2-light',
+    name: 'Phi Maestro 2 Light',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'white-blue',
+        name: 'White / Blue',
+        colors: { wingUpper: '#ffffff', wingLower: '#ffffff', wingPatches: '#003da5' },
+      },
+      {
+        id: 'orange-blue',
+        name: 'Orange / Blue',
+        colors: { wingUpper: '#ff6900', wingLower: '#ff6900', wingPatches: '#003da5' },
+      },
+      {
+        id: 'gold-black',
+        name: 'Gold / Black',
+        colors: { wingUpper: '#ffc72c', wingLower: '#ffc72c', wingPatches: '#101820' },
+      },
+      {
+        id: 'red-white',
+        name: 'Red / White',
+        colors: { wingUpper: '#ef3340', wingLower: '#ef3340', wingPatches: '#ffffff' },
+      },
+      {
+        id: 'lime-black',
+        name: 'Lime / Black',
+        colors: { wingUpper: '#c5e86c', wingLower: '#c5e86c', wingPatches: '#101820' },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -2138,6 +2557,128 @@ export const WING_MODELS: readonly WingModel[] = [
           wingLeadingBand: '#c89818',
           wingStripe: '#f4f4f2',
         },
+      },
+    ],
+  },
+  {
+    id: 'phi-scala-2',
+    name: 'Phi Scala 2',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'royal',
+        name: 'Royal',
+        colors: {
+          wingUpper: '#009cde',
+          wingLower: '#009cde',
+          wingArrowInner: '#e3454b',
+          wingArrowMiddle: '#ff6900',
+          wingArrowOuter: '#fedb00',
+        },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: {
+          wingUpper: '#ff6900',
+          wingLower: '#ff6900',
+          wingArrowInner: '#101820',
+          wingArrowMiddle: '#003da5',
+          wingArrowOuter: '#009cde',
+        },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: {
+          wingUpper: '#c5e86c',
+          wingLower: '#c5e86c',
+          wingArrowInner: '#101820',
+          wingArrowMiddle: '#003da5',
+          wingArrowOuter: '#009cde',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-scala-2-light',
+    name: 'Phi Scala 2 Light',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'white-black',
+        name: 'White / Black',
+        colors: {
+          wingUpper: '#ffffff',
+          wingLower: '#ffffff',
+          wingArrowInner: '#101820',
+          wingArrowMiddle: '#101820',
+          wingArrowOuter: '#101820',
+        },
+      },
+      {
+        id: 'orange-blue',
+        name: 'Orange / Blue',
+        colors: {
+          wingUpper: '#ff6900',
+          wingLower: '#ff6900',
+          wingArrowInner: '#003da5',
+          wingArrowMiddle: '#003da5',
+          wingArrowOuter: '#003da5',
+        },
+      },
+    ],
+  },
+  {
+    id: 'phi-allegro',
+    name: 'Phi Allegro',
+    category: 'C',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue-white',
+        name: 'Blue / White',
+        colors: { wingUpper: '#003da5', wingLower: '#003da5', wingPatches: '#ffffff' },
+      },
+      {
+        id: 'orange-white',
+        name: 'Orange / White',
+        colors: { wingUpper: '#ff6900', wingLower: '#ff6900', wingPatches: '#ffffff' },
+      },
+      {
+        id: 'purple-white',
+        name: 'Purple / White',
+        colors: { wingUpper: '#9900cc', wingLower: '#9900cc', wingPatches: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'phi-allegro-light',
+    name: 'Phi Allegro Light',
+    category: 'C',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'white-blue',
+        name: 'White / Blue',
+        colors: { wingUpper: '#ffffff', wingLower: '#ffffff', wingPatches: '#003da5' },
+      },
+      {
+        id: 'orange-black',
+        name: 'Orange / Black',
+        colors: { wingUpper: '#ff6900', wingLower: '#ff6900', wingPatches: '#101820' },
+      },
+      {
+        id: 'purple-lime',
+        name: 'Purple / Lime',
+        colors: { wingUpper: '#87189d', wingLower: '#87189d', wingPatches: '#c5e86c' },
+      },
+      {
+        id: 'lime-black',
+        name: 'Lime / Black',
+        colors: { wingUpper: '#c5e86c', wingLower: '#c5e86c', wingPatches: '#101820' },
       },
     ],
   },

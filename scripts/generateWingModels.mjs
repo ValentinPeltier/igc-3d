@@ -22,8 +22,16 @@ const OFFSET = [0, -0.26, 0];
 /** How much the surface may move when its triangles are simplified, in metres: seen near, and far away. */
 const MAX_ERROR = 0.004;
 const FAR_MAX_ERROR = 0.038;
-/** Share of the cells of the sail drawn far away. */
-const FAR_CELLS = 0.33;
+/**
+ * Share of the cells of the sail drawn far away, and how much its surface may move. The next ones are tried for
+ * the patterns that hold too many triangles.
+ */
+const FAR_DETAILS = [
+  { share: 0.33, maxError: FAR_MAX_ERROR },
+  { share: 0.25, maxError: 0.05 },
+  { share: 0.18, maxError: 0.06 },
+];
+const FAR_MAX_TRIANGLES = 1900;
 /** Light shines through the fabric of the sail. */
 const SAIL = { glow: 0.25, roughness: 0.55 };
 
@@ -117,6 +125,20 @@ function createMaterials(colorway, parts) {
   };
 }
 
+const countTriangles = (parts) => parts.reduce((sum, { mesh }) => sum + mesh.indices.length / 3, 0);
+
+/** The sail seen far away. The colors are cut along the ridges of its cells: fewer of them, as they do not show. */
+function createFarSail(spec, design) {
+  let parts;
+  for (const { share, maxError } of FAR_DETAILS) {
+    parts = createSail(createShape({ ...spec, cells: Math.ceil(spec.cells * share) }), design, maxError);
+    if (countTriangles(parts) < FAR_MAX_TRIANGLES) {
+      break;
+    }
+  }
+  return parts;
+}
+
 mkdirSync(OUTPUT, { recursive: true });
 const mine = await modelsToGenerate(import.meta.url, WING_MODELS.map(({ id }) => id));
 for (const { id, risers, colorways } of WING_MODELS.filter(({ id }) => mine.includes(id))) {
@@ -128,19 +150,17 @@ for (const { id, risers, colorways } of WING_MODELS.filter(({ id }) => mine.incl
   // The speed system has its own material, to be hidden with a harness that has no speed bar.
   const speed = groupMatte(createSpeedSystem(risers)).map((part) => ({ ...part, material: 'speed' }));
   const riserNode = { risers: [...groupMatte(createRisers(risers)), ...speed] };
-  // The colors are cut along the ridges of the cells: half as many of them far away, where they do not show.
-  const farShape = createShape({ ...SPECS[id], cells: Math.ceil(SPECS[id].cells * FAR_CELLS) });
   const sizes = [
-    [`${id}.gltf`, shape, MAX_ERROR, riserNode],
-    [`${id}-far.gltf`, farShape, FAR_MAX_ERROR, {}],
-  ].map(([file, sail, maxError, extra]) => {
-    const parts = groupByMaterial(createSail(sail, design, maxError));
+    [`${id}.gltf`, () => createSail(shape, design, MAX_ERROR), riserNode],
+    [`${id}-far.gltf`, () => createFarSail(SPECS[id], design), {}],
+  ].map(([file, sail, extra]) => {
+    const parts = groupByMaterial(sail());
     const nodes = Object.entries({ wing: [...parts, lines], ...extra });
     const shifted = Object.fromEntries(nodes.map(([name, members]) => [name, members.map(shiftPart)]));
     const model = createGltf({ nodes: shifted, materials, offset: OFFSET });
     const text = `${JSON.stringify(model)}\n`;
     writeFileSync(new URL(file, OUTPUT), text);
-    const triangles = parts.reduce((sum, { mesh }) => sum + mesh.indices.length / 3, 0);
+    const triangles = countTriangles(parts);
     return `${triangles} triangles (${Math.round(text.length / 1000)} kB)`;
   });
   console.log(`${id}: ${sizes.join(', far ')}`);
