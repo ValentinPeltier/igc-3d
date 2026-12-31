@@ -544,6 +544,18 @@ export const AUTHOR = { text: 'Valentin Peltier', url: 'https://github.com/Valen
 export const CONTACT_EMAIL = 'igc-3d@proton.me';
 /** A plain link: nothing is loaded from this site before the visitor follows it. */
 export const DONATION_URL = 'https://buymeacoffee.com/valentinpeltier';
+/** Flight files opened on a device before it is asked, only once, for a donation. */
+export const DONATION_PROMPT_LOADS = 10;
+/** Leaves the time to see the flight before the popup covers it. */
+export const DONATION_PROMPT_DELAY_MS = 1500;
+/** Rockets behind that popup, in the colors of paraglider wings. */
+export const FIREWORKS = {
+  bursts: 9,
+  intervalMs: 450,
+  sparks: 56,
+  lifeMs: 1600,
+  colors: ['#facc15', '#f97316', '#38bdf8', '#f472b6', '#4ade80'],
+} as const;
 export const CLOUDFLARE_PRIVACY_URL = 'https://www.cloudflare.com/privacypolicy/';
 export const CNIL_COMPLAINT_URL = 'https://www.cnil.fr/fr/plaintes';
 export const REPOSITORY_URL = 'https://github.com/ValentinPeltier/igc-3d';

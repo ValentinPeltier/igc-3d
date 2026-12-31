@@ -149,6 +149,12 @@ export const en: Translation = {
     complaintText: 'You can also turn to the French data protection authority.',
     cnil: 'File a complaint with the CNIL',
   },
+  donation: {
+    title: 'Wow, that’s your {count}th flight already!',
+    enjoying: 'Looks like you’re enjoying the app, and that’s really nice to see.',
+    support: 'Feel like supporting my work? Buy me a little coffee.',
+    dismiss: 'Not this time',
+  },
   onboarding: {
     label: 'Introduction to the app',
     skip: 'Skip',

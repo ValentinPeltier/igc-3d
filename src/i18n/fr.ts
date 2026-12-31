@@ -154,6 +154,12 @@ export const fr = {
     complaintText: 'Vous pouvez aussi saisir l’autorité française de protection des données.',
     cnil: 'Déposer une plainte à la CNIL',
   },
+  donation: {
+    title: 'Wow, déjà votre {count}ᵉ vol\u00a0!',
+    enjoying: 'On dirait que vous appréciez l’app, et ça fait vraiment plaisir.',
+    support: 'Envie de soutenir mon travail\u00a0? Offrez-moi un petit café.',
+    dismiss: 'Pas cette fois',
+  },
   onboarding: {
     label: 'Présentation de l’application',
     skip: 'Passer',

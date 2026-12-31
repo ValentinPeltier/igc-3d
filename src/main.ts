@@ -11,6 +11,7 @@ import {
   DEFAULT_MODEL_LOOK,
   DEFAULT_OUTFIT,
   DEFAULT_PLACE_CHOICES,
+  DONATION_PROMPT_DELAY_MS,
   EXAMPLE_FLIGHT_PATH,
   LOADER_MAX_MS,
   MAX_FILE_SIZE_MB,
@@ -46,6 +47,8 @@ import { showConsentBanner } from './ui/consentBanner';
 import { createControlBar } from './ui/controlBar';
 import { showFailure } from './ui/failureScreen';
 import { createFileDrop } from './ui/fileDrop';
+import { countFlightLoad, markDonationPromptShown } from './donation/donationPrompt';
+import { openDonationPopup } from './ui/donationPopup';
 import { isOnboardingDone, markOnboardingDone, showOnboarding } from './ui/onboarding';
 import { FlightInfo } from './ui/flightInfo';
 import { createWelcomeGlider } from './ui/welcomeGlider';
@@ -314,6 +317,10 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
           history.replaceState(null, '', location.pathname + location.search);
         }
         notifications.showWarnings(warning ? [...flight.warnings, warning] : flight.warnings);
+        // Neither the demo nor the flight of a friend's link: only the files opened here.
+        if (origin === 'file' && countFlightLoad(localStorage)) {
+          setTimeout(askForDonation, DONATION_PROMPT_DELAY_MS);
+        }
       }
     } catch (error) {
       if (request === lastRequest) {
@@ -323,6 +330,14 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
       if (request === lastRequest) {
         fileDrop.setBusy(false);
       }
+    }
+  }
+
+  /** Waits for the next file if something else has the screen. */
+  function askForDonation(): void {
+    if (!videoRecorder.isRecording() && document.querySelector('dialog[open]') === null) {
+      markDonationPromptShown(localStorage);
+      openDonationPopup(document.body);
     }
   }
 

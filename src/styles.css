@@ -2810,6 +2810,74 @@ body.is-framed .control-bar {
   gap: 12px;
 }
 
+/* The tenth flight: a night sky, which stands for the backdrop of the popup, and its fireworks. */
+.fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(4, 8, 20, 0.78);
+  pointer-events: none;
+}
+
+.donation-popup::backdrop {
+  background: transparent;
+}
+
+.donation-popup {
+  text-align: center;
+}
+
+.donation-popup .popup-text {
+  text-wrap: balance;
+}
+
+.donation-popup .popup-text + .popup-text {
+  margin-top: 12px;
+}
+
+.donation-logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 4px auto 0;
+  animation: donation-logo-arrives 600ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes donation-logo-arrives {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -20deg;
+  }
+}
+
+.popup.donation-popup > .popup-actions {
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+}
+
+.donation-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-decoration: none;
+}
+
+.donation-link .icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donation-logo {
+    animation: none;
+  }
+}
+
 .popup-actions {
   display: flex;
   gap: 12px;
@@ -2848,6 +2916,7 @@ body.is-framed .control-bar {
 /* A ring around the main buttons, a few pixels away: an outline takes no room, so nothing moves. */
 .welcome-button:focus-visible,
 .popup-confirm:focus-visible,
+.donation-link:focus-visible,
 .donate-button:focus-visible {
   outline: 3px solid var(--wing);
   outline-offset: 3px;
@@ -2856,6 +2925,7 @@ body.is-framed .control-bar {
 @media (hover: hover) {
   .welcome-button:hover:enabled,
   .popup-confirm:hover:enabled,
+  .donation-link:hover,
   .donate-button:hover {
     outline: 3px solid var(--wing);
     outline-offset: 3px;
