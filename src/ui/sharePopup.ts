@@ -87,6 +87,14 @@ function addCreation(popup: Popup, createLink: () => Promise<string>): void {
   popup.actions.append(create);
 }
 
+/**
+ * Firefox on Android never tells the page that its list of apps is done with, and shows it again when the
+ * user comes back from another screen, such as the choice of the next file: the link is only copied there.
+ */
+function opensShareSheet(): boolean {
+  return 'share' in navigator && !/Android.+Firefox\//.test(navigator.userAgent);
+}
+
 function showLink({ dialog, actions }: Popup, link: string): void {
   const field = createElement('input', 'share-link');
   field.readOnly = true;
@@ -105,7 +113,7 @@ function showLink({ dialog, actions }: Popup, link: string): void {
   });
   actions.append(copy);
   // The list of apps of the phone. A separate button, because it must follow a press without waiting.
-  if ('share' in navigator) {
+  if (opensShareSheet()) {
     actions.append(
       createButton('popup-action popup-confirm', t('share.send'), () => {
         navigator.share({ url: link }).catch(() => {});
