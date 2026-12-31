@@ -45,6 +45,8 @@ export function createViewer(container: HTMLElement, onLoadError: () => void): V
     infoBox: false,
     selectionIndicator: false,
     shouldAnimate: false,
+    // Its panel is in English, with technical details: the site shows its own screen.
+    showRenderLoopErrors: false,
     msaaSamples:
       window.devicePixelRatio >= MAX_PIXEL_RATIO ? MSAA_SAMPLES.dense : MSAA_SAMPLES.normal,
     // Only the track, the names and the model are translucent: sorting them exactly would cost passes

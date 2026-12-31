@@ -5,6 +5,29 @@ export const en: Translation = {
   app: {
     title: 'IGC 3D',
   },
+  failure: {
+    reload: 'Reload',
+    noWebGl: {
+      title: '3D is not available',
+      help: 'This browser cannot draw the 3D map. Turn on hardware acceleration in its settings, update it, or try another browser or device.',
+    },
+    oldBrowser: {
+      title: 'Browser too old',
+      help: 'Update your browser, or try another one.',
+    },
+    notLoaded: {
+      title: 'Loading failed',
+      help: 'Check your connection, then reload the page.',
+    },
+    crashed: {
+      title: 'Something went wrong',
+      help: 'Reload the page. If it happens again, update your browser.',
+    },
+    notStarted: {
+      title: 'The page could not start',
+      help: 'Reload the page. If it happens again, update your browser or try another one.',
+    },
+  },
   loader: {
     text: 'Loading',
   },

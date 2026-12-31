@@ -6,6 +6,29 @@ export const fr = {
   app: {
     title: 'IGC 3D',
   },
+  failure: {
+    reload: 'Recharger',
+    noWebGl: {
+      title: 'La 3D n’est pas disponible',
+      help: 'Ce navigateur ne peut pas afficher la carte en 3D. Activez l’accélération matérielle dans ses réglages, mettez-le à jour, ou essayez un autre navigateur ou appareil.',
+    },
+    oldBrowser: {
+      title: 'Navigateur trop ancien',
+      help: 'Mettez à jour votre navigateur, ou essayez-en un autre.',
+    },
+    notLoaded: {
+      title: 'Chargement impossible',
+      help: 'Vérifiez votre connexion, puis rechargez la page.',
+    },
+    crashed: {
+      title: 'Une erreur est survenue',
+      help: 'Rechargez la page. Si cela recommence, mettez à jour votre navigateur.',
+    },
+    notStarted: {
+      title: 'La page n’a pas pu démarrer',
+      help: 'Rechargez la page. Si cela recommence, mettez à jour votre navigateur ou essayez-en un autre.',
+    },
+  },
   loader: {
     text: 'Chargement en cours',
   },

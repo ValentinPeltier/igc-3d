@@ -367,6 +367,9 @@ late, frames are left out and the others last longer: the video keeps the right 
 - Its bar follows real steps, weighted in `LOADING_WEIGHTS`: the engine, then the tiles and the paraglider.
   The engine counts all at once, because the browser does not tell the progress of an imported script:
   until then, the bar stays at 0 %, with a light sweeping over it.
+- When the site cannot work, a screen says why (`src/ui/failureScreen.ts`): no 3D, engine not loaded or
+  unreadable, or a crash. A browser that cannot run the script of the site gets it from a few lines of old
+  JavaScript, added to the page by `scripts/startupFailurePlugin.ts`.
 - CesiumJS is in its own file, which a new version of the site does not change unless it uses other parts of
   it.
 - `@spz-loader/core`, a decoder of Gaussian splats that CesiumJS always bundles, is replaced by an empty

@@ -42,6 +42,7 @@ import { anonymizeFlight } from './share/anonymizeFlight';
 import { createShareLink, findSharedFlight, readSharedFlight } from './share/sharedFlight';
 import { createAboutPage } from './ui/aboutPage';
 import { createControlBar } from './ui/controlBar';
+import { showFailure } from './ui/failureScreen';
 import { createFileDrop } from './ui/fileDrop';
 import { isOnboardingDone, markOnboardingDone, showOnboarding } from './ui/onboarding';
 import { FlightInfo } from './ui/flightInfo';
@@ -92,12 +93,8 @@ export async function startSite(report: Report): Promise<void> {
   report('engine', 1);
   const notifications = new Notifications(document.body);
   showNamesOnLongPress(document.body);
-  try {
-    const ready = startApp(document.querySelector<HTMLElement>('#map')!, notifications, report);
-    await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, LOADER_MAX_MS))]);
-  } catch (error) {
-    notifications.showError(toMessage(error));
-  }
+  const ready = startApp(document.querySelector<HTMLElement>('#map')!, notifications, report);
+  await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, LOADER_MAX_MS))]);
 }
 
 /** Returns a promise that resolves once the map and the paraglider of the welcome screen are drawn. */
@@ -367,6 +364,11 @@ function createMap(container: HTMLElement, notifications: Notifications): Viewer
       hasShownLoadError = true;
       notifications.showError({ key: 'errors.mapLoadFailed' });
     }
+  });
+  // CesiumJS has stopped drawing for good.
+  viewer.scene.renderError.addEventListener((_scene, error) => {
+    console.error(error);
+    showFailure('crashed');
   });
   smoothMouseInput(viewer);
   return viewer;

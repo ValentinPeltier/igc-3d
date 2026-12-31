@@ -50,6 +50,7 @@ export class ModelScene {
       contextOptions: { webgl: { alpha: true } },
       orderIndependentTranslucency: false,
       requestRenderMode: true,
+      showRenderLoopErrors: false,
       maximumRenderTimeChange: Infinity,
       creditContainer: document.createElement('div'),
     });
