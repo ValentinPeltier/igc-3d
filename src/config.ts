@@ -584,6 +584,11 @@ export const SETTINGS_FILE_NAME = 'igc-3d-settings.json';
 export const LOADING_WEIGHTS = { engine: 0.6, map: 0.3, glider: 0.1 } as const;
 /** The loader leaves after this time, even if the map is not complete: a slow network must not hold the site. */
 export const LOADER_MAX_MS = 15_000;
+/**
+ * While the loader is there, the map accepts this many times its usual error: it waits for far fewer tiles, and
+ * the finer ones come once the site is shown.
+ */
+export const LOADER_DETAIL_FACTOR = 4;
 /** How long the loader takes to fade into the site: soft, without making anyone wait. */
 export const LOADER_FADE_MS = 400;
 

@@ -394,7 +394,7 @@ late, frames are left out and the others last longer: the video keeps the right 
 ## Loading
 
 - `src/boot.ts` shows a loader, then loads `main.ts` and CesiumJS. At the request of the owner, the loader
-  stays until the map has the tiles of its first view and the paraglider of the welcome screen is drawn, at
+  stays until the map has a coarse version of its first view (`LOADER_DETAIL_FACTOR`) and the paraglider of the welcome screen is drawn, at
   most `LOADER_MAX_MS` after the engine, then fades into the site in `LOADER_FADE_MS`. It replaces a welcome screen with its buttons off, shown meanwhile.
 - Its bar follows real steps, weighted in `LOADING_WEIGHTS`: the engine, then the tiles and the paraglider.
   The engine counts all at once, because the browser does not tell the progress of an imported script:
