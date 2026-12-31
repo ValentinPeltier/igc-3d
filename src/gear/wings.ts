@@ -134,6 +134,47 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'nova-aonic-2',
+    name: 'Nova Aonic 2',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue-lime',
+        name: 'Blue-Lime',
+        colors: {
+          wingEdges: '#003b6c',
+          wingUpper: '#c0df16',
+          wingBand: '#ffffff',
+          wingLower: '#c0df16',
+          wingLowerBand: '#ffffff',
+        },
+      },
+      {
+        id: 'gold-blue',
+        name: 'Gold-Blue',
+        colors: {
+          wingEdges: '#dda600',
+          wingUpper: '#0033cc',
+          wingBand: '#ffffff',
+          wingLower: '#0033cc',
+          wingLowerBand: '#dda600',
+        },
+      },
+      {
+        id: 'red-gold',
+        name: 'Red-Gold',
+        colors: {
+          wingEdges: '#ef3340',
+          wingUpper: '#dda600',
+          wingBand: '#ffffff',
+          wingLower: '#dda600',
+          wingLowerBand: '#ef3340',
+        },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -241,6 +282,47 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'nova-nexo',
+    name: 'Nova Nexo',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue-red',
+        name: 'Blue-Red',
+        colors: {
+          wingEdges: '#003b6c',
+          wingUpper: '#c8102e',
+          wingBand: '#ffffff',
+          wingLower: '#ffffff',
+          wingLowerBand: '#c8102e',
+        },
+      },
+      {
+        id: 'apple-grey',
+        name: 'Apple-Grey',
+        colors: {
+          wingEdges: '#a3d400',
+          wingUpper: '#4f758b',
+          wingBand: '#fedb00',
+          wingLower: '#ffffff',
+          wingLowerBand: '#4f758b',
+        },
+      },
+      {
+        id: 'gold-pink',
+        name: 'Gold-Pink',
+        colors: {
+          wingEdges: '#dda600',
+          wingUpper: '#c6007e',
+          wingBand: '#ffffff',
+          wingLower: '#ffffff',
+          wingLowerBand: '#c6007e',
+        },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -328,6 +410,44 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'nova-codex',
+    name: 'Nova Codex',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: {
+          wingLeadingEdge: '#b9d9e8',
+          wingTrailingEdge: '#c0df16',
+          wingUpper: '#4f758b',
+          wingLower: '#ffffff',
+        },
+      },
+      {
+        id: 'gold',
+        name: 'Gold',
+        colors: {
+          wingLeadingEdge: '#ff6900',
+          wingTrailingEdge: '#4f758b',
+          wingUpper: '#dda600',
+          wingLower: '#ffffff',
+        },
+      },
+      {
+        id: 'white',
+        name: 'White',
+        colors: {
+          wingLeadingEdge: '#c8102e',
+          wingTrailingEdge: '#dda600',
+          wingUpper: '#ffffff',
+          wingLower: '#ffffff',
+        },
+      },
+    ],
+  },
+  {
     id: 'ozone-zeno-2',
     name: 'Ozone Zeno 2',
     category: 'D',
@@ -401,6 +521,36 @@ export const WING_MODELS: readonly WingModel[] = [
         id: 'white',
         name: 'White',
         colors: { wingLeadingEdge: '#ffffff', wingBand: '#b00a18', wingUpper: '#ffffff', wingLowerSwoosh: '#8b0a14', wingLower: '#ffffff' },
+      },
+    ],
+  },
+  {
+    id: 'nova-xenon-3',
+    name: 'Nova Xenon 3',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'green',
+        name: 'Green',
+        colors: {
+          wingEdges: '#006975',
+          wingUpper: '#ffffff',
+          wingBand: '#ff6900',
+          wingLower: '#ffffff',
+          wingLowerBand: '#ff6900',
+        },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: {
+          wingEdges: '#c8102e',
+          wingUpper: '#ffffff',
+          wingBand: '#0085ad',
+          wingLower: '#ffffff',
+          wingLowerBand: '#0085ad',
+        },
       },
     ],
   },

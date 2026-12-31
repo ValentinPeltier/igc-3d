@@ -1,6 +1,8 @@
 // Figures published by the makers, for a middle size of each wing: flat span, projected span and largest
 // chord in metres, and number of cells. Read on their websites on 2026-12-30 and 31. `lines` is the published line
 // length; without it, the lines are as long for their span as those of the makers who publish it.
+import { SPECS as NOVA_SPECS } from './brands/nova.mjs';
+
 export const SPECS = {
   'phi-sola': { span: 11.08, projectedSpan: 8.85, chord: 2.93, cells: 36, lines: 6.77 },
   'niviuk-koyot-6': { span: 11.05, projectedSpan: 9.12, chord: 2.89, cells: 38 },
@@ -26,4 +28,5 @@ export const SPECS = {
   'phi-rowdy': { span: 9.43, projectedSpan: 7.4, chord: 2.49, cells: 40, lines: 5.75 },
   'flare-moustache-2': { span: 10, projectedSpan: 7.95, chord: 2.16, cells: 52 },
   'swing-sonic-rs': { span: 10, projectedSpan: 7.9, chord: 2.1, cells: 52 },
+  ...NOVA_SPECS,
 };

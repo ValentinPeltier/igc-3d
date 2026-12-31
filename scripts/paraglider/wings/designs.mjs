@@ -5,6 +5,9 @@
 // `top` and `below` list the zones of each side: the first one that holds a point gives it its color, and
 // `rest` colors what is left. A zone is a part of the wing that a colorway paints.
 
+import { DESIGNS as NOVA_DESIGNS } from './brands/nova.mjs';
+import { PARAKITE_ROWS, THREE_ROWS, TWO_ROWS } from './rows.mjs';
+
 /** Points read on a flat plan of 1500 by 500, the middle of the wing at 750, one half on its left. */
 const plan = (points) => points.map(([x, y]) => [(750 - x) / 750, y / 500]);
 const zone = (name, ...outlines) => ({ name, outlines });
@@ -299,11 +302,6 @@ const sonic = {
   belowRest: 'wingLower',
 };
 
-/** Design and positions of the rows of lines on the chord: two rows on the two-liners. */
-const THREE_ROWS = [0.09, 0.33, 0.6];
-const TWO_ROWS = [0.11, 0.52];
-/** A parakite flies on its two rows, set further back than on a two-liner. */
-const PARAKITE_ROWS = [0.12, 0.6];
 export const DESIGNS = {
   'phi-sola': { ...sola, rows: THREE_ROWS },
   'niviuk-koyot-6': { ...koyot, rows: THREE_ROWS },
@@ -328,4 +326,5 @@ export const DESIGNS = {
   'phi-rowdy': { ...rowdy, rows: PARAKITE_ROWS },
   'flare-moustache-2': { ...moustache, rows: PARAKITE_ROWS },
   'swing-sonic-rs': { ...sonic, rows: PARAKITE_ROWS },
+  ...NOVA_DESIGNS,
 };
