@@ -286,6 +286,47 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'ozone-moxie',
+    name: 'Ozone Moxie',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: {
+          wingUpper: '#2b8bc8',
+          wingLower: '#2b8bc8',
+          wingStripe: '#b5e61d',
+          wingBand: '#ffffff',
+          wingWinglet: '#ffffff',
+        },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: {
+          wingUpper: '#b5e61d',
+          wingLower: '#b5e61d',
+          wingStripe: '#2b4a68',
+          wingBand: '#e62e93',
+          wingWinglet: '#e62e93',
+        },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: {
+          wingUpper: '#f7930e',
+          wingLower: '#f7930e',
+          wingStripe: '#2b8bc8',
+          wingBand: '#2b4a68',
+          wingWinglet: '#2b4a68',
+        },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -546,6 +587,47 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'gin-explorer-3',
+    name: 'Gin Explorer 3',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'honey',
+        name: 'Honey',
+        colors: {
+          wingLeadingEdge: '#ffffff',
+          wingBand: '#202022',
+          wingUpper: '#f5a700',
+          wingLowerBand: '#141416',
+          wingLower: '#ffffff',
+        },
+      },
+      {
+        id: 'mint',
+        name: 'Mint',
+        colors: {
+          wingLeadingEdge: '#ffffff',
+          wingBand: '#202022',
+          wingUpper: '#01b594',
+          wingLowerBand: '#141416',
+          wingLower: '#ffffff',
+        },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: {
+          wingLeadingEdge: '#ffffff',
+          wingBand: '#202022',
+          wingUpper: '#e01030',
+          wingLowerBand: '#141416',
+          wingLower: '#ffffff',
+        },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -757,6 +839,47 @@ export const WING_MODELS: readonly WingModel[] = [
           wingLowerPanels: '#cdb4ee',
           wingLowerTeeth: '#b01c48',
           wingWinglet: '#9c1234',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-artik-r-2',
+    name: 'Niviuk Artik R 2',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'neon',
+        name: 'Neon',
+        colors: {
+          wingUpper: '#f5105f',
+          wingTips: '#f2f2f4',
+          wingStripe: '#009b8a',
+          wingLower: '#ffffff',
+          wingLowerStripe: '#f5105f',
+        },
+      },
+      {
+        id: 'quetzal',
+        name: 'Quetzal',
+        colors: {
+          wingUpper: '#f25c05',
+          wingTips: '#00a896',
+          wingStripe: '#f2f2f4',
+          wingLower: '#ffffff',
+          wingLowerStripe: '#f25c05',
+        },
+      },
+      {
+        id: 'glacier',
+        name: 'Glacier',
+        colors: {
+          wingUpper: '#008bb0',
+          wingTips: '#0d0d0f',
+          wingStripe: '#f2f2f4',
+          wingLower: '#ffffff',
+          wingLowerStripe: '#008bb0',
         },
       },
     ],
@@ -1164,6 +1287,47 @@ export const WING_MODELS: readonly WingModel[] = [
           wingFront: '#2c6c8c',
           wingPanel: '#e8cc2c',
           wingLower: '#eceee8',
+        },
+      },
+    ],
+  },
+  {
+    id: 'niviuk-jester',
+    name: 'Niviuk Jester',
+    category: 'parakite',
+    risers: 'parakite',
+    colorways: [
+      {
+        id: 'belo',
+        name: 'Belo',
+        colors: {
+          wingUpper: '#056e5e',
+          wingStripe: '#101010',
+          wingTips: '#af9f13',
+          wingLower: '#ffffff',
+          wingLowerStripe: '#af9f13',
+        },
+      },
+      {
+        id: 'pacific',
+        name: 'Pacific',
+        colors: {
+          wingUpper: '#16445b',
+          wingStripe: '#ffffff',
+          wingTips: '#d26515',
+          wingLower: '#ffffff',
+          wingLowerStripe: '#d26515',
+        },
+      },
+      {
+        id: 'brick',
+        name: 'Brick',
+        colors: {
+          wingUpper: '#d26515',
+          wingStripe: '#101010',
+          wingTips: '#ba370b',
+          wingLower: '#ffffff',
+          wingLowerStripe: '#ba370b',
         },
       },
     ],

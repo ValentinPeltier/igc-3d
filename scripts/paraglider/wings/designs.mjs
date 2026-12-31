@@ -5,6 +5,7 @@
 // `top` and `below` list the zones of each side: the first one that holds a point gives it its color, and
 // `rest` colors what is left. A zone is a part of the wing that a colorway paints.
 
+import { DESIGNS as GAPS_DESIGNS } from './brands/gaps.mjs';
 import { DESIGNS as BGD_DESIGNS } from './brands/bgd.mjs';
 import { DESIGNS as SKYWALK_DESIGNS } from './brands/skywalk.mjs';
 import { DESIGNS as NOVA_DESIGNS } from './brands/nova.mjs';
@@ -331,4 +332,5 @@ export const DESIGNS = {
   ...NOVA_DESIGNS,
   ...SKYWALK_DESIGNS,
   ...BGD_DESIGNS,
+  ...GAPS_DESIGNS,
 };
