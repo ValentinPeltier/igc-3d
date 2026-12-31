@@ -28,3 +28,10 @@ export function createLink({ text, url }: Link): HTMLAnchorElement {
   link.rel = 'noopener';
   return link;
 }
+
+/** Creates a link that writes to an e-mail address, which it shows. */
+export function createEmailLink(address: string): HTMLAnchorElement {
+  const link = createElement('a', 'about-link', address);
+  link.href = `mailto:${address}`;
+  return link;
+}

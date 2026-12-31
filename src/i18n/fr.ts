@@ -122,6 +122,11 @@ export const fr = {
       'Mapterhorn, l’IGN, OpenFreeMap, Open-Meteo et data.gouv.fr reçoivent votre adresse IP quand le site ' +
       'leur demande les images, le relief, les noms et la météo des lieux regardés. Base légale : l’intérêt ' +
       'légitime à afficher le vol.',
+    messages: 'Vos messages',
+    messagesText:
+      'Si vous écrivez à cette adresse, votre adresse et votre message servent à vous répondre et à traiter ' +
+      'votre demande (intérêt légitime), et sont gardés le temps de le faire. La messagerie est fournie par ' +
+      'Proton, en Suisse, pays que la Commission européenne reconnaît comme protégeant bien les données.',
     transfers: 'Hors de l’Union européenne',
     transfersText:
       'Cloudflare est une entreprise américaine. Elle déclare adhérer au cadre de protection des données ' +
@@ -455,6 +460,8 @@ export const fr = {
     replayIntroduction: 'Revoir la présentation',
     purpose:
       'IGC 3D rejoue un vol de parapente dans son paysage, à partir de la trace GPS d’un fichier IGC.',
+    contact: 'Me contacter',
+    contactText: 'Un problème à signaler ou une nouveauté à proposer\u00a0? Écrivez-moi\u00a0:',
     data: 'Vos données',
     privacyPromise:
       'Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager. Une empreinte de ' +

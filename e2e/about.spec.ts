@@ -6,6 +6,11 @@ test('the About page gives the licence, the project and the credits', async ({ p
   const about = page.getByRole('dialog', { name: 'À propos' });
   await expect(about.getByRole('heading', { name: 'La carte selon le pays' })).toBeVisible();
   await expect(about.locator('strong')).toHaveText('Votre fichier reste sur votre appareil, sauf si vous créez un lien pour le partager.');
+  const contact = about.locator('section', { has: page.getByRole('heading', { name: 'Me contacter' }) });
+  await expect(contact.getByRole('link', { name: 'igc-3d@proton.me' })).toHaveAttribute(
+    'href',
+    'mailto:igc-3d@proton.me',
+  );
   const notice = about.locator('section', { has: page.getByRole('heading', { name: 'Données personnelles' }) });
   await expect(notice.getByRole('link', { name: 'igc-3d@proton.me' })).toHaveAttribute(
     'href',

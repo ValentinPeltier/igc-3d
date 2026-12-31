@@ -1,10 +1,10 @@
 import type { Audience } from '../audience';
-import { SHOWS_CLOUDS } from '../config';
+import { CONTACT_EMAIL, SHOWS_CLOUDS } from '../config';
 import { type MessageKey, onLanguageChange, t } from '../i18n';
 import { describeChangelog } from './aboutChangelog';
 import { describeControls } from './aboutControls';
 import { describeCredits } from './aboutCredits';
-import { createDescriptions } from './aboutList';
+import { createDescriptions, createEmailLink } from './aboutList';
 import { createAudienceSection } from './audienceSection';
 import { createButton, createElement } from './dom';
 import { createGroundSample } from './groundSample';
@@ -66,12 +66,19 @@ function describeApp(showIntroduction: () => void, audienceSection: HTMLElement)
   );
   return [
     introduction,
+    createSection(t('about.contact'), [describeContact()]),
     createSection(t('about.data'), describePrivacy()),
     audienceSection,
     createPrivacyNotice(),
     createSection(t('about.countries'), describeCountries()),
     createSection(t('about.limits'), [describeLimits()]),
   ];
+}
+
+function describeContact(): HTMLElement {
+  const text = createElement('p', 'about-text', `${t('about.contactText')} `);
+  text.append(createEmailLink(CONTACT_EMAIL));
+  return text;
 }
 
 /** Says first, and in bold, that the file never leaves the device. */

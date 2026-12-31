@@ -119,6 +119,11 @@ export const en: Translation = {
       'Mapterhorn, IGN, OpenFreeMap, Open-Meteo and data.gouv.fr receive your IP address when the site asks ' +
       'them for the images, terrain, names and weather of the places you look at. Legal basis: the ' +
       'legitimate interest in showing the flight.',
+    messages: 'Your messages',
+    messagesText:
+      'If you write to this address, your address and message are used to answer you and handle your ' +
+      'request (legitimate interest), and are kept for as long as that takes. The mailbox is provided by ' +
+      'Proton, in Switzerland, a country that the European Commission recognizes as protecting data well.',
     transfers: 'Outside the European Union',
     transfersText:
       'Cloudflare is an American company. It states that it adheres to the EU-U.S. Data Privacy Framework, ' +
@@ -452,6 +457,8 @@ export const en: Translation = {
     replayIntroduction: 'Show the introduction again',
     purpose:
       'IGC 3D replays a paragliding flight in its landscape, from the GPS track of an IGC file.',
+    contact: 'Contact me',
+    contactText: 'A problem to report or a feature to suggest? Write to me:',
     data: 'Your data',
     privacyPromise:
       'Your file stays on your device, unless you create a link to share it. A fingerprint of your IP ' +
