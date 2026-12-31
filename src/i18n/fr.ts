@@ -53,6 +53,9 @@ export const fr = {
     copy: 'Copier',
     copied: 'Lien copié',
     send: 'Envoyer',
+    quota: 'Partages des dernières 24 heures : {used} sur {max}. Il vous en reste {left}.',
+    quotaNext: 'Un partage se libère le {date} à {time}.',
+    quotaSite: 'Pour tout le site, il n’en reste que {left}.',
   },
   controls: {
     share: 'Partager ce vol',

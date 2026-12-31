@@ -50,6 +50,9 @@ export const en: Translation = {
     copy: 'Copy',
     copied: 'Link copied',
     send: 'Send',
+    quota: 'Shares in the last 24 hours: {used} of {max}. You have {left} left.',
+    quotaNext: 'One is freed on {date} at {time}.',
+    quotaSite: 'Only {left} are left for the whole site.',
   },
   controls: {
     share: 'Share this flight',

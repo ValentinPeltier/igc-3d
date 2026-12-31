@@ -1,12 +1,16 @@
 import { AppError } from '../errors';
 import { t } from '../i18n';
-import { SHARE_DAYS } from '../share/shareLimits';
+import { formatMoment } from '../share/sharedFlight';
+import { SHARE_DAYS, type ShareQuota } from '../share/shareLimits';
 import { createButton, createElement } from './dom';
 import { createPopup, type Popup, showPopup } from './popup';
 import { showToast } from './toast';
 
+type ShowQuota = (quota: ShareQuota) => void;
+type CreateLink = (isAnonymous: boolean, showQuota: ShowQuota) => Promise<string>;
+
 /** Tells the conditions of sharing, then creates the link and gives it. */
-export function openSharePopup(createLink: (isAnonymous: boolean) => Promise<string>): void {
+export function openSharePopup(createLink: CreateLink, readQuota: () => Promise<ShareQuota | null>): void {
   const popup = createPopup(t('share.title'), t('common.close'));
   const field = createElement('label', 'settings-field');
   const anonymous = createElement('input', 'settings-switch');
@@ -19,8 +23,36 @@ export function openSharePopup(createLink: (isAnonymous: boolean) => Promise<str
     field,
     createElement('p', 'popup-text share-hint', t('share.anonymousHint')),
   );
-  addCreation(popup, anonymous, createLink);
+  const quota = createElement('p', 'popup-text');
+  quota.setAttribute('role', 'status');
+  popup.dialog.append(quota);
+  let isUpToDate = false;
+  addCreation(popup, anonymous, (isAnonymous) =>
+    createLink(isAnonymous, (counted) => {
+      isUpToDate = true;
+      quota.textContent = describeQuota(counted);
+    }),
+  );
   showPopup(popup);
+  void readQuota().then((read) => {
+    // A link created in the meantime already gave newer counts.
+    if (read && !isUpToDate) {
+      quota.textContent = describeQuota(read);
+    }
+  });
+}
+
+/** How many shares are used and left, and when one is freed. */
+function describeQuota({ used, max, siteLeft, nextAt }: ShareQuota): string {
+  const left = max - used;
+  const sentences = [t('share.quota', { used, max, left })];
+  if (nextAt !== null) {
+    sentences.push(t('share.quotaNext', formatMoment(nextAt)));
+  }
+  if (siteLeft < left) {
+    sentences.push(t('share.quotaSite', { left: siteLeft }));
+  }
+  return sentences.join(' ');
 }
 
 function addCreation(

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { onRequestGet } from '../functions/api/flights/[id]';
-import { onRequestPost } from '../functions/api/flights/index';
+import { onRequestGet as onRequestQuota, onRequestPost } from '../functions/api/flights/index';
 import type { Env } from '../functions/flightStore';
 import { describeRefusal, findSharedFlight, packFlight, unpackFlight } from '../src/share/sharedFlight';
 import { SHARE_DAYS, SHARE_MAX_BYTES, SHARES_PER_SENDER, SHARES_PER_SITE } from '../src/share/shareLimits';
@@ -78,6 +78,23 @@ describe('shared flight', () => {
       expect((await share(`198.51.100.${i}`)).status).toBe(200);
     }
     expect(await (await share('203.0.113.9')).json()).toMatchObject({ limit: 'site' });
+  });
+
+  test('tells the sender what is left, without counting the question', async () => {
+    const { env } = createEnv();
+    const ask = async () => {
+      const headers = { 'cf-connecting-ip': '192.0.2.1' };
+      const request = new Request('https://site.test/api/flights', { headers });
+      return (await onRequestQuota({ request, env })).json();
+    };
+    const fresh = { used: 0, max: SHARES_PER_SENDER, siteLeft: SHARES_PER_SITE, nextAt: null };
+    expect(await ask()).toEqual(fresh);
+    const start = Date.now();
+    const { quota } = (await (await post(env, new Uint8Array(10))).json()) as { quota: { nextAt: number } };
+    expect(quota).toMatchObject({ used: 1, siteLeft: SHARES_PER_SITE - 1 });
+    expect(quota.nextAt).toBeGreaterThanOrEqual(start + 86_400_000);
+    expect(await ask()).toEqual(quota);
+    expect(await ask()).toEqual(quota);
   });
 
   test('tells when to try again after the free quota', async () => {

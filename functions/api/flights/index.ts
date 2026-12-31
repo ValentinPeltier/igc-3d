@@ -1,6 +1,22 @@
 import { SHARE_DAYS, SHARE_MAX_BYTES } from '../../../src/share/shareLimits';
 import type { Env } from '../../flightStore';
-import { countShare, explainFailure, findRefusal, readCounters } from '../../shareCounters';
+import {
+  addShare,
+  countShare,
+  describeQuota,
+  explainFailure,
+  findRefusal,
+  readCounters,
+} from '../../shareCounters';
+
+/** Tells the sender what is left of their limit. Writes nothing. */
+export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
+  if (!env.FLIGHTS) {
+    return new Response(null, { status: 503 });
+  }
+  const counters = await readCounters(env.FLIGHTS, request, Date.now());
+  return Response.json(describeQuota(counters), { headers: { 'cache-control': 'no-store' } });
+}
 
 /** Keeps an encrypted flight for `SHARE_DAYS` days, under a random identifier. */
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
@@ -34,6 +50,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     // The free plan refuses to write once a limit is reached, instead of charging.
     return Response.json(await explainFailure(env.FLIGHTS, body.byteLength, now), { status: 507 });
   }
-  await countShare(env.FLIGHTS, counters, now);
-  return Response.json({ id });
+  const counted = addShare(counters, now);
+  await countShare(env.FLIGHTS, counted);
+  // Sent with the identifier: reading the counters again could still give the old ones.
+  return Response.json({ id, quota: describeQuota(counted) });
 }

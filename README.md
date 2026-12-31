@@ -82,7 +82,8 @@ The links need a [Workers KV](https://developers.cloudflare.com/kv/) namespace b
 the name `FLIGHTS` (Settings, Bindings), followed by a new deployment. Without it, and with the development
 server, the rest of the site works but no link can be created.
 
-Each sender can create 20 links in 24 hours, and the whole site 60 (`src/share/shareLimits.ts`).
+Each sender can create 20 links in 24 hours, and the whole site 60 (`src/share/shareLimits.ts`). The window of
+sharing tells how many are left.
 
 ## Map data
 

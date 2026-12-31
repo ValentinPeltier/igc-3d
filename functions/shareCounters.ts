@@ -2,7 +2,12 @@
  * The limits of the sharing. The counters are in the storage of the flights, under names with a colon, which
  * no flight has. Workers KV is not instant: a burst of requests can go slightly over the limits.
  */
-import { SHARES_PER_SENDER, SHARES_PER_SITE, type ShareRefusal } from '../src/share/shareLimits';
+import {
+  SHARES_PER_SENDER,
+  SHARES_PER_SITE,
+  type ShareQuota,
+  type ShareRefusal,
+} from '../src/share/shareLimits';
 import type { FlightStore, StoredKey } from './flightStore';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -64,11 +69,30 @@ export function findRefusal(counters: Counter[]): Refusal | null {
   return null;
 }
 
-export async function countShare(store: FlightStore, counters: Counter[], now: number): Promise<void> {
+/** What is left to the sender, from the counters of `readCounters`. */
+export function describeQuota(counters: Counter[]): ShareQuota {
+  const [sender, site] = counters as [Counter, Counter];
+  const { times, max } = sender;
+  // Over the limit, after a burst, a share is only freed once enough old ones stop counting.
+  const oldest = times[Math.max(0, times.length - max)];
+  return {
+    used: Math.min(times.length, max),
+    max,
+    siteLeft: Math.max(0, site.max - site.times.length),
+    nextAt: oldest === undefined ? null : oldest + DAY_MS,
+  };
+}
+
+/** The counters once one more share is made. */
+export function addShare(counters: Counter[], now: number): Counter[] {
+  return counters.map((counter) => ({ ...counter, times: [...counter.times, now] }));
+}
+
+export async function countShare(store: FlightStore, counted: Counter[]): Promise<void> {
   // The flight is already kept: a counter that cannot be written must not lose its link.
   await Promise.allSettled(
-    counters.map(({ key, times }) =>
-      store.put(key, JSON.stringify([...times, now]), { expirationTtl: DAY_MS / 1000 }),
+    counted.map(({ key, times }) =>
+      store.put(key, JSON.stringify(times), { expirationTtl: DAY_MS / 1000 }),
     ),
   );
 }

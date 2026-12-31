@@ -17,3 +17,13 @@ export const SHARES_PER_SITE = 60;
 
 /** Why the hosting refused a share: a limit of the site, or one of its free plan. */
 export type ShareRefusal = 'sender' | 'site' | 'storage' | 'quota';
+
+/** What a sender has used of the limits, over the last 24 hours. */
+export interface ShareQuota {
+  used: number;
+  max: number;
+  /** Shares that are left to the whole site. */
+  siteLeft: number;
+  /** When the oldest share of the sender stops counting, in milliseconds since 1970. */
+  nextAt: number | null;
+}

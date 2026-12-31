@@ -40,7 +40,7 @@ import { Player } from './playback/player';
 import { type SettingKey, SettingsStore } from './settings';
 import { Sky } from './sky/sky';
 import { anonymizeFlight } from './share/anonymizeFlight';
-import { createShareLink, findSharedFlight, readSharedFlight } from './share/sharedFlight';
+import { createShareLink, findSharedFlight, readSharedFlight, readShareQuota } from './share/sharedFlight';
 import { createAboutPage } from './ui/aboutPage';
 import { showConsentBanner } from './ui/consentBanner';
 import { createControlBar } from './ui/controlBar';
@@ -57,6 +57,7 @@ import { createFullscreenMode } from './ui/fullscreenMode';
 import { createSettingsPage } from './ui/settingsPage';
 import { findToastParent, showToast } from './ui/toast';
 import { openSharePopup } from './ui/sharePopup';
+import type { ShareQuota } from './share/shareLimits';
 import { showNamesOnLongPress } from './ui/touchTooltip';
 
 const OUTFIT_KEYS = Object.keys(DEFAULT_OUTFIT) as SettingKey[];
@@ -218,7 +219,7 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     toggleVideo: createVideoToggle(videoRecorder, videoFraming, flightInfo, notifications),
     openSettings: settingsPage.open,
     openAbout,
-    share: () => openSharePopup(shareFlight),
+    share: () => openSharePopup(shareFlight, readShareQuota),
     openFilePicker: fileDrop.openPicker,
     recenter: () => cameraModes.recenter(),
     lockAngle: (isLocked) => cameraModes.setAngleLocked(isLocked),
@@ -270,14 +271,14 @@ function startApp(map: HTMLElement, notifications: Notifications, report: Report
     }
   });
 
-  async function shareFlight(isAnonymous: boolean): Promise<string> {
+  async function shareFlight(isAnonymous: boolean, showQuota: (quota: ShareQuota) => void): Promise<string> {
     const { text, shareLinks } = opened!;
     const known = shareLinks.get(isAnonymous);
     if (known) {
       return known;
     }
     const sent = isAnonymous ? anonymizeFlight(text) : text;
-    const link = await createShareLink(sent, `${location.origin}${location.pathname}`);
+    const link = await createShareLink(sent, `${location.origin}${location.pathname}`, showQuota);
     shareLinks.set(isAnonymous, link);
     return link;
   }

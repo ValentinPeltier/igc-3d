@@ -7,6 +7,7 @@ import { formatDate, formatTime, type MessageKey } from '../i18n';
 import {
   SHARE_ID_PATTERN,
   SHARE_MAX_BYTES,
+  type ShareQuota,
   type ShareRefusal,
   SHARES_PER_SENDER,
   SHARES_PER_SITE,
@@ -78,17 +79,36 @@ export function describeRefusal(answer: unknown): AppError {
   if (typeof limit !== 'string' || !Object.hasOwn(REFUSALS, limit) || !Number.isFinite(retryAt)) {
     return new AppError('errors.shareFailed');
   }
-  // Up to the next minute: trying at the time shown must work.
-  const time = Math.ceil((retryAt as number) / 60_000) * 60_000;
   return new AppError(REFUSALS[limit as ShareRefusal], {
     max: limit === 'sender' ? SHARES_PER_SENDER : SHARES_PER_SITE,
-    date: formatDate(time),
-    time: formatTime(time),
+    ...formatMoment(retryAt as number),
   });
 }
 
+/** Day and time of a moment to wait for, up to the next minute: trying at the time shown must work. */
+export function formatMoment(timeMs: number): { date: string; time: string } {
+  const rounded = Math.ceil(timeMs / 60_000) * 60_000;
+  return { date: formatDate(rounded), time: formatTime(rounded) };
+}
+
+function isQuota(value: unknown): value is ShareQuota {
+  const { used, max, siteLeft, nextAt } = (value ?? {}) as Partial<ShareQuota>;
+  return [used, max, siteLeft].every(Number.isFinite) && (nextAt === null || Number.isFinite(nextAt));
+}
+
+/** What is left of the limit, or `null` when the hosting cannot tell. */
+export async function readShareQuota(): Promise<ShareQuota | null> {
+  const response = await fetch('/api/flights').catch(() => null);
+  const answer: unknown = response?.ok ? await response.json().catch(() => null) : null;
+  return isQuota(answer) ? answer : null;
+}
+
 /** Sends a flight to the hosting, and returns the link that opens it. */
-export async function createShareLink(text: string, siteUrl: string): Promise<string> {
+export async function createShareLink(
+  text: string,
+  siteUrl: string,
+  showQuota: (quota: ShareQuota) => void = () => {},
+): Promise<string> {
   const { body, key } = await packFlight(text);
   if (body.byteLength > SHARE_MAX_BYTES) {
     throw new AppError('errors.shareTooLarge');
@@ -101,6 +121,10 @@ export async function createShareLink(text: string, siteUrl: string): Promise<st
   const id = (answer as { id?: unknown } | null)?.id;
   if (typeof id !== 'string' || !SHARE_ID_PATTERN.test(id)) {
     throw new AppError('errors.shareFailed');
+  }
+  const { quota } = answer as { quota?: unknown };
+  if (isQuota(quota)) {
+    showQuota(quota);
   }
   return `${siteUrl}#vol=${id}.${key}`;
 }
