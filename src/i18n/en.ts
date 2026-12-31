@@ -95,7 +95,7 @@ export const en: Translation = {
   consent: {
     label: 'Audience measurement',
     question:
-      'Do you allow Cloudflare to count the visits to the site and measure its speed, without cookies? You ' +
+      'Do you allow the visits to the site to be counted and its speed measured, without cookies? You ' +
       'can change your mind at any time in “About”.',
     refuse: 'Refuse',
     accept: 'Accept',

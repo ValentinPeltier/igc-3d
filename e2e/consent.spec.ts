@@ -34,6 +34,8 @@ test('an acceptance loads the script, and the About page withdraws it', async ({
   const about = page.getByRole('dialog', { name: 'À propos' });
   const choice = about.getByRole('switch', { name: 'Autoriser la mesure d’audience' });
   await expect(choice).toBeInViewport();
+  // The banner does not name who measures: the details must, before any choice.
+  await expect(about.getByText(/un script de Cloudflare/)).toBeVisible();
   await expect(choice).not.toBeChecked();
   await press(about.getByRole('button', { name: 'Fermer' }));
   await press(banner.getByRole('button', { name: 'Accepter' }));

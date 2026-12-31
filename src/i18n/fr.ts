@@ -100,7 +100,7 @@ export const fr = {
   consent: {
     label: 'Mesure d’audience',
     question:
-      'Acceptez-vous que Cloudflare compte les visites du site et mesure sa rapidité, sans cookie ? Vous ' +
+      'Acceptez-vous que les visites du site soient comptées et sa rapidité mesurée, sans cookie ? Vous ' +
       'pouvez changer d’avis à tout moment dans «\u00a0À propos\u00a0».',
     refuse: 'Refuser',
     accept: 'Accepter',

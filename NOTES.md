@@ -273,6 +273,9 @@ Measured on the example flight, on a computer slowed down 4 times, with a phone-
 - The banner is on the welcome screen only, and does not block it: it must not cover the controls of a flight on
   a phone. No answer is a refusal, and the site asks again at the next visit. A visitor who arrives by a shared
   link is not asked, so is not measured.
+- The banner does not name Cloudflare, at the request of the owner: the CNIL recommendation on trackers (§19)
+  lets the identities be at a second level, reached by a link before any choice. "Learn more" opens the About page
+  on the text that names it, and must keep doing so.
 - Refusing and accepting have the same button. An answer counts for 6 months, as the CNIL advises. The switch of
   the About page changes it. A loaded script cannot be unloaded: a withdrawal applies at the next load.
 - The settings, the language, the answers and the offline files are needed by the site: no consent for them.
