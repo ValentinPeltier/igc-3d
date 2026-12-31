@@ -4,7 +4,8 @@ const SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
 
 test.use({ asksConsent: true });
 
-test.beforeEach(async ({ context }) => {
+// After `requests`, so that this route comes before the one that refuses unknown hosts.
+test.beforeEach(async ({ context, requests: _requests }) => {
   await context.route(SCRIPT, (route) => route.fulfill({ body: '', contentType: 'text/javascript' }));
 });
 

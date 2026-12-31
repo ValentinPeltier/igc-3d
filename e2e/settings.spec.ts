@@ -10,7 +10,7 @@ test('the settings are sorted into tabs, one shown at a time', async ({ page, pr
   const settings = await openSettings(page);
   await expect(settings.getByRole('tab')).toHaveText(['Équipement', 'Trace', 'Lieux', 'Ciel', 'Général', 'Transfert']);
   const contents = {
-    'Équipement': 'Coloris de la voile',
+    'Équipement': 'Toutes les marques',
     Trace: 'Lissage de la trace',
     Lieux: 'Sommets',
     Ciel: 'Position du soleil',

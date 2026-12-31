@@ -108,6 +108,8 @@ export const PAGE_BUTTONS = [
   'Masquer les nuages',
   'Plein écran',
   'Enregistrer une vidéo',
+  // The demo flight, which the tests of the bar open, cannot be shared.
+  'Le vol de démo ne peut pas être partagé',
   'Charger un fichier',
   'Paramètres',
   'À propos',

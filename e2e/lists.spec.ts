@@ -24,7 +24,7 @@ for (const name of NAMES) {
   test(`the list of the ${name} opens above its button, points to it and changes it`, async ({ page, press }) => {
     await openDemo(page);
     // Not the one of the browser, which looks different everywhere.
-    await expect(page.locator('select')).toHaveCount(0);
+    await expect(page.locator('.control-bar select')).toHaveCount(0);
     const button = control(page, LISTS[name]);
     await press(button);
     const list = page.locator('.select-list:popover-open');
