@@ -175,6 +175,58 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'skywalk-mescal-7',
+    name: 'Skywalk Mescal 7',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'deep-scarlet',
+        name: 'Deep Scarlet',
+        colors: {
+          wingUpper: '#7b1535',
+          wingPatch: '#fbfbfb',
+          wingStripe: '#fb0a1c',
+          wingTrailing: '#7b1535',
+          wingLower: '#e8e8e8',
+        },
+      },
+      {
+        id: 'lime-soda',
+        name: 'Lime Soda',
+        colors: {
+          wingUpper: '#fbfbfb',
+          wingPatch: '#08233f',
+          wingStripe: '#98a500',
+          wingTrailing: '#08233f',
+          wingLower: '#98a500',
+        },
+      },
+      {
+        id: 'frosted-grape',
+        name: 'Frosted Grape',
+        colors: {
+          wingUpper: '#8501a3',
+          wingPatch: '#fbfbfb',
+          wingStripe: '#0099e5',
+          wingTrailing: '#8501a3',
+          wingLower: '#e8e8e8',
+        },
+      },
+      {
+        id: 'sweet-tangerine',
+        name: 'Sweet Tangerine',
+        colors: {
+          wingUpper: '#f96a00',
+          wingPatch: '#08233f',
+          wingStripe: '#eeeeee',
+          wingTrailing: '#08233f',
+          wingLower: '#f96a00',
+        },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -323,6 +375,29 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'skywalk-chili-6',
+    name: 'Skywalk Chili 6',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'cool-ceramic',
+        name: 'Cool Ceramic',
+        colors: { wingLeadingEdge: '#fbfbfb', wingBand: '#233146', wingUpper: '#048581' },
+      },
+      {
+        id: 'velvet-midnight',
+        name: 'Velvet Midnight',
+        colors: { wingLeadingEdge: '#e5156a', wingBand: '#fbfbfb', wingUpper: '#2f4055' },
+      },
+      {
+        id: 'bright-horizon',
+        name: 'Bright Horizon',
+        colors: { wingLeadingEdge: '#fa5a20', wingBand: '#233247', wingUpper: '#fbfbfb' },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -448,6 +523,29 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'skywalk-mint',
+    name: 'Skywalk Mint',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'blueberry',
+        name: 'Blueberry',
+        colors: { wingUpper: '#3b505c', wingPatch: '#eeeeee', wingStripe: '#6e1a4b' },
+      },
+      {
+        id: 'tropical-lime',
+        name: 'Tropical Lime',
+        colors: { wingUpper: '#adb93c', wingPatch: '#eeeeee', wingStripe: '#4e7a74' },
+      },
+      {
+        id: 'frosted-orange',
+        name: 'Frosted Orange',
+        colors: { wingUpper: '#f2f2f2', wingPatch: '#2b3d47', wingStripe: '#c4661f' },
+      },
+    ],
+  },
+  {
     id: 'ozone-zeno-2',
     name: 'Ozone Zeno 2',
     category: 'D',
@@ -551,6 +649,24 @@ export const WING_MODELS: readonly WingModel[] = [
           wingLower: '#ffffff',
           wingLowerBand: '#0085ad',
         },
+      },
+    ],
+  },
+  {
+    id: 'skywalk-poison-4',
+    name: 'Skywalk Poison 4',
+    category: 'D',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'deep-aqua',
+        name: 'Deep Aqua',
+        colors: { wingUpper: '#f4f4f4', wingPatch: '#1a8bd4', wingStripe: '#232f49', wingLower: '#e6e6e6' },
+      },
+      {
+        id: 'lava',
+        name: 'Lava',
+        colors: { wingUpper: '#e5292b', wingPatch: '#f6f6f6', wingStripe: '#85201d', wingLower: '#e6e6e6' },
       },
     ],
   },

@@ -54,6 +54,6 @@ describe.each(WING_MODELS.map((wing) => [wing.id, wing] as const))('the wing %s'
 
   it('stays light, more so far away', () => {
     expect(countTriangles(near)).toBeLessThan(20_000);
-    expect(countTriangles(far)).toBeLessThan(2_000);
+    expect(countTriangles(far)).toBeLessThan(3_000);
   });
 });

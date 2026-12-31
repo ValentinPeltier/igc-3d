@@ -1,6 +1,7 @@
 // Figures published by the makers, for a middle size of each wing: flat span, projected span and largest
 // chord in metres, and number of cells. Read on their websites on 2026-12-30 and 31. `lines` is the published line
 // length; without it, the lines are as long for their span as those of the makers who publish it.
+import { SPECS as SKYWALK_SPECS } from './brands/skywalk.mjs';
 import { SPECS as NOVA_SPECS } from './brands/nova.mjs';
 
 export const SPECS = {
@@ -29,4 +30,5 @@ export const SPECS = {
   'flare-moustache-2': { span: 10, projectedSpan: 7.95, chord: 2.16, cells: 52 },
   'swing-sonic-rs': { span: 10, projectedSpan: 7.9, chord: 2.1, cells: 52 },
   ...NOVA_SPECS,
+  ...SKYWALK_SPECS,
 };
