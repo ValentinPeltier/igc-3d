@@ -554,6 +554,8 @@ export const fr = {
     ownWork: 'Parapente et vol de démo',
     ownWorkNote: 'Créés pour ce site. Le vol de démo est inventé.',
     changes: {
+      share:
+        'Partage d’un vol par un lien public, valable 30 jours, sans les informations sur le pilote, la voile ou le site.',
       replay:
         'Un vol de parapente rejoué sur le relief en 3D et les photos aériennes, à partir d’un fichier IGC, avec un vol de démo.',
       cameras:

@@ -549,6 +549,8 @@ export const en: Translation = {
     ownWork: 'Paraglider and demo flight',
     ownWorkNote: 'Made for this site. The demo flight is invented.',
     changes: {
+      share:
+        'Share a flight with a public link, valid for 30 days, without the details about the pilot, the wing or the site.',
       replay:
         'A paragliding flight replayed over 3D terrain and aerial photos, from an IGC file, with a demo flight.',
       cameras:

@@ -11,6 +11,10 @@ interface Release {
 /** The newest first. Written by hand each time the production branch moves forward. */
 const RELEASES: Release[] = [
   {
+    date: '2026-12-31',
+    changes: ['about.changes.share'],
+  },
+  {
     date: '2026-12-30',
     changes: [
       'about.changes.replay',
