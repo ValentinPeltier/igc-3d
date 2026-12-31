@@ -57,6 +57,7 @@ export const en: Translation = {
     failed: 'The link was not created',
     retry: 'Try again',
     quota: 'Shares left',
+    quotaWindow: 'Each share you use is given back 24 hours after you create it.',
     quotaNext: 'One is freed on {date} at {time}.',
   },
   controls: {

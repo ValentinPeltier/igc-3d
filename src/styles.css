@@ -2607,7 +2607,7 @@ button[title] {
   font-variant-numeric: tabular-nums;
 }
 
-.share-quota-next {
+.share-quota-note {
   flex-basis: 100%;
   margin: 0;
   color: var(--text-quiet);

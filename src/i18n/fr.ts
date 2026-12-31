@@ -58,6 +58,7 @@ export const fr = {
     failed: 'Le lien n’a pas été créé',
     retry: 'Réessayer',
     quota: 'Partages restants',
+    quotaWindow: 'Chaque partage utilisé vous est rendu 24 heures après sa création.',
     quotaNext: 'Un partage se libère le {date} à {time}.',
   },
   controls: {

@@ -49,8 +49,10 @@ function createQuotaBox(): { element: HTMLElement; show: (quota: ShareQuota) => 
   element.setAttribute('role', 'status');
   element.hidden = true;
   const count = createElement('strong', 'share-quota-count');
-  const next = createElement('p', 'share-quota-next');
-  element.append(createElement('span', '', t('share.quota')), count, next);
+  const next = createElement('p', 'share-quota-note');
+  // A sliding window: there is no hour at which the whole number comes back.
+  const window = createElement('p', 'share-quota-note', t('share.quotaWindow'));
+  element.append(createElement('span', '', t('share.quota')), count, window, next);
   const show = ({ used, max, siteLeft, nextAt }: ShareQuota) => {
     const left = max - used;
     count.textContent = String(Math.min(left, siteLeft));
