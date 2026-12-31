@@ -489,6 +489,8 @@ late, frames are left out and the others last longer: the video keeps the right 
   it would leave no room for the results.
 - The gear tab has three levels: what is chosen and its colors on the only lifted card, the search and filters
   only outlined, and the models as rows under their count. Full yellow is for what is chosen, not for a filter.
+- The brand is picked in a combobox drawn by the site (`src/ui/combobox.ts`), as the owner asked: it narrows as
+  one types, and `datalist` differs too much between browsers.
 
 ## Pilot in a cocoon
 

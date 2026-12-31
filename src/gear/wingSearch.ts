@@ -37,15 +37,20 @@ export function normalizeText(text: string): string {
 }
 
 /**
- * Tells whether a wing passes all the filters. Each word of the search must be in its name, where spaces and
- * hyphens may be left out: "xone" finds "X-One".
+ * Tells whether each word of a search is in a name, where spaces and hyphens may be left out: "xone" finds
+ * "X-One".
  */
+export function matchesText(name: string, query: string): boolean {
+  const text = normalizeText(name);
+  const joined = text.replace(/[\s-]+/g, '');
+  return normalizeText(query)
+    .split(/\s+/)
+    .every((word) => text.includes(word) || joined.includes(word.replace(/-/g, '')));
+}
+
+/** Tells whether a wing passes all the filters. */
 export function matchesWing(wing: WingModel, { query, category, brand }: WingFilter): boolean {
   if (category !== null && wing.category !== category) return false;
   if (brand !== null && findBrand(wing.name) !== brand) return false;
-  const name = normalizeText(wing.name);
-  const joined = name.replace(/[\s-]+/g, '');
-  return normalizeText(query)
-    .split(/\s+/)
-    .every((word) => name.includes(word) || joined.includes(word.replace(/-/g, '')));
+  return matchesText(wing.name, query);
 }

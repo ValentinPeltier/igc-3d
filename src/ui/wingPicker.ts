@@ -12,6 +12,7 @@ import { onLanguageChange, t } from '../i18n';
 import type { SettingsStore } from '../settings';
 import { createChoiceField } from './choiceField';
 import { createColorwayField } from './colorwayField';
+import { createCombobox } from './combobox';
 import { createElement, createIconButton, keepTranslated, setText } from './dom';
 import { createGearList, type GearList } from './gearList';
 import { createIcon } from './icons';
@@ -107,6 +108,12 @@ function createWingList(wings: readonly WingModel[], onChange: (wingId: string) 
   );
 }
 
+/** Brings a field to the top, for what it gives to show over the keyboard of a phone. */
+function showAtTop(field: HTMLElement): void {
+  field.closest('.gear-stage')?.classList.add('is-searching');
+  field.scrollIntoView({ block: 'start' });
+}
+
 /** A field with its symbol, and a button to empty it once something is typed. */
 function createSearch(onInput: () => void) {
   const element = createElement('div', 'wing-search-box');
@@ -133,10 +140,7 @@ function createSearch(onInput: () => void) {
     clear.hidden = !search.value;
     onInput();
   });
-  search.addEventListener('focus', () => {
-    search.closest('.gear-stage')?.classList.add('is-searching');
-    element.scrollIntoView({ block: 'start' });
-  });
+  search.addEventListener('focus', () => showAtTop(element));
   search.addEventListener('keydown', (event) => {
     // Enter puts the keyboard of the phone away. Escape empties the search before it closes the page.
     if (event.key === 'Enter') search.blur();
@@ -148,20 +152,6 @@ function createSearch(onInput: () => void) {
   });
   element.append(createIcon('search'), search, clear);
   return { element, value: () => search.value, setValue };
-}
-
-/** The native list of the browser: a long one is easier to scroll in it than in one of the site. */
-function createBrandSelect(brands: readonly string[], onChange: () => void): HTMLSelectElement {
-  const select = createElement('select', 'wing-brand');
-  select.autocomplete = 'off';
-  const every = new Option('', ALL);
-  keepTranslated(select, () => {
-    select.setAttribute('aria-label', t('settings.wingBrand'));
-    every.text = t('settings.allBrands');
-  });
-  select.append(every, ...brands.map((brand) => new Option(brand, brand)));
-  select.addEventListener('change', onChange);
-  return select;
 }
 
 function createFilters(wings: readonly WingModel[], onChange: () => void): Filters {
@@ -186,17 +176,26 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
     },
   );
   categories.element.classList.add('wing-categories');
-  const brand = createBrandSelect(brands, onChange);
+  const brand = createCombobox(
+    'wing-brand',
+    {
+      label: () => t('settings.wingBrand'),
+      all: () => t('settings.allBrands'),
+      none: () => t('settings.noBrand'),
+      clear: () => t('settings.clearBrand'),
+    },
+    brands,
+    onChange,
+  );
+  brand.element.addEventListener('focusin', () => showAtTop(brand.element));
   const total = createElement('output', 'wing-count');
-  const picker = createElement('div', 'wing-brand-box');
-  picker.append(brand, createIcon('chevron'));
   const element = createElement('div', 'wing-filters');
-  element.append(search.element, categories.element, picker);
+  element.append(search.element, categories.element, brand.element);
 
   const get = (): WingFilter => ({
     query: search.value(),
     category,
-    brand: brand.value === ALL ? null : brand.value,
+    brand: brand.value(),
   });
   const count = () => {
     const filter = get();
@@ -212,7 +211,7 @@ function createFilters(wings: readonly WingModel[], onChange: () => void): Filte
       search.setValue(filter.query);
       category = filter.category;
       categories.select(category ?? ALL);
-      brand.value = filter.brand ?? ALL;
+      brand.select(filter.brand);
       onChange();
     },
     count,

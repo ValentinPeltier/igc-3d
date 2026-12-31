@@ -268,6 +268,8 @@ export const fr = {
     wingSearch: 'Chercher une voile',
     clearSearch: 'Effacer la recherche',
     wingCategory: 'Catégorie',
+    noBrand: 'Aucune marque ne correspond.',
+    clearBrand: 'Voir toutes les marques',
     wingBrand: 'Marque',
     allCategories: 'Toutes',
     allBrands: 'Toutes les marques',

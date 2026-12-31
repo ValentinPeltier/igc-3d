@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findBrand, matchesWing, normalizeText, sortWings, type WingFilter } from '../src/gear/wingSearch';
+import { findBrand, matchesText, matchesWing, normalizeText, sortWings, type WingFilter } from '../src/gear/wingSearch';
 import { WING_MODELS, type WingModel } from '../src/gear/wings';
 
 const wing = (name: string, category: WingModel['category'] = 'B'): WingModel => ({
@@ -44,6 +44,11 @@ describe('search of the wings', () => {
 });
 
 describe('brands of the wings', () => {
+  it('narrows the list of brands as the search of the wings does', () => {
+    expect(['Air Design', 'Advance', 'Skywalk'].filter((brand) => matchesText(brand, 'airde'))).toEqual(['Air Design']);
+    expect(matchesText('Éole', 'EOL')).toBe(true);
+  });
+
   it('takes the first word, or the whole name of the maker', () => {
     expect(findBrand('Gin Bolero 8')).toBe('Gin');
     expect(findBrand('Sky Paragliders Kea')).toBe('Sky Paragliders');

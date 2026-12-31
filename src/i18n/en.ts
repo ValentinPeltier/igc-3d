@@ -263,6 +263,8 @@ export const en: Translation = {
     wingSearch: 'Search for a wing',
     clearSearch: 'Clear the search',
     wingCategory: 'Class',
+    noBrand: 'No brand matches.',
+    clearBrand: 'Show all the brands',
     wingBrand: 'Brand',
     allCategories: 'All',
     allBrands: 'All brands',
