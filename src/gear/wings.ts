@@ -327,6 +327,103 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'gin-elise',
+    name: 'Gin Elise',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingRear: '#4fd39a', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+      {
+        id: 'flamingo',
+        name: 'Flamingo',
+        colors: { wingRear: '#f27f88', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+      {
+        id: 'atomic-blue',
+        name: 'Atomic blue',
+        colors: { wingRear: '#14a3d9', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+    ],
+  },
+  {
+    id: 'gin-yeti-6',
+    name: 'Gin Yeti 6',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingRear: '#d8e645', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+      {
+        id: 'turquoise',
+        name: 'Turquoise',
+        colors: { wingRear: '#c3c7cd', wingLower: '#eef0f3', wingFront: '#139a9c', wingStripe: '#1d1f22' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingRear: '#f5762f', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+    ],
+  },
+  {
+    id: 'gin-bolero-7',
+    name: 'Gin Bolero 7',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: { wingRear: '#1673bd', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#ad1a28' },
+      },
+      {
+        id: 'coral',
+        name: 'Coral',
+        colors: { wingRear: '#e53a34', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#ad1a28' },
+      },
+      {
+        id: 'gold',
+        name: 'Gold',
+        colors: { wingRear: '#f6ae33', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#ad1a28' },
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        colors: { wingRear: '#05a05a', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#ad1a28' },
+      },
+    ],
+  },
+  {
+    id: 'icaro-pica-2',
+    name: 'Icaro Pica 2',
+    category: 'A',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'lime-berry',
+        name: 'Lime / berry',
+        colors: { wingUpper: '#bdb221', wingLower: '#eef0f3', wingLeaves: '#87165a' },
+      },
+      {
+        id: 'orange-petrol',
+        name: 'Orange / petrol',
+        colors: { wingUpper: '#ea6a2f', wingLower: '#eef0f3', wingLeaves: '#00597b' },
+      },
+      {
+        id: 'blue-lime',
+        name: 'Blue / lime',
+        colors: { wingUpper: '#0083c1', wingLower: '#eef0f3', wingLeaves: '#bdb221' },
+      },
+    ],
+  },
+  {
     id: 'advance-epsilon-dls',
     name: 'Advance Epsilon DLS',
     category: 'B',
@@ -628,6 +725,116 @@ export const WING_MODELS: readonly WingModel[] = [
     ],
   },
   {
+    id: 'gin-bandit-2',
+    name: 'Gin Bandit 2',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: { wingRear: '#1c94e8', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingRear: '#d8e645', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingRear: '#dc1f3c', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#1d1f22' },
+      },
+    ],
+  },
+  {
+    id: 'gin-calypso-2',
+    name: 'Gin Calypso 2',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'sangria',
+        name: 'Sangria',
+        colors: { wingRear: '#f0246f', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'lemon',
+        name: 'Lemon',
+        colors: { wingRear: '#f2d52e', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingRear: '#f5762f', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+    ],
+  },
+  {
+    id: 'gin-evora',
+    name: 'Gin Evora',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'purple',
+        name: 'Purple',
+        colors: { wingRear: '#9c62e0', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingRear: '#c6d631', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'royal-blue',
+        name: 'Royal blue',
+        colors: { wingRear: '#1670d8', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+    ],
+  },
+  {
+    id: 'gin-avid',
+    name: 'Gin Avid',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'coral',
+        name: 'Coral',
+        colors: { wingRear: '#f4564a', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'mustard',
+        name: 'Mustard',
+        colors: { wingRear: '#d3a41c', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+    ],
+  },
+  {
+    id: 'icaro-pandion-2',
+    name: 'Icaro Pandion 2',
+    category: 'B',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'purple-yellow',
+        name: 'Purple / yellow',
+        colors: { wingUpper: '#ffc024', wingLower: '#eef0f3', wingDots: '#7a2d8f' },
+      },
+      {
+        id: 'orange-blue',
+        name: 'Orange / blue',
+        colors: { wingUpper: '#163a93', wingLower: '#eef0f3', wingDots: '#ff5b0f' },
+      },
+      {
+        id: 'navy-red',
+        name: 'Navy / red',
+        colors: { wingUpper: '#fa1e2d', wingLower: '#eef0f3', wingDots: '#1b3d63' },
+      },
+    ],
+  },
+  {
     id: 'ozone-delta-5',
     name: 'Ozone Delta 5',
     category: 'C',
@@ -881,6 +1088,65 @@ export const WING_MODELS: readonly WingModel[] = [
           wingLower: '#ffffff',
           wingLowerStripe: '#008bb0',
         },
+      },
+    ],
+  },
+  {
+    id: 'gin-gto-3',
+    name: 'Gin GTO 3',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'grey',
+        name: 'Grey',
+        colors: { wingRear: '#72767c', wingLower: '#72767c', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'red',
+        name: 'Red',
+        colors: { wingRear: '#d5162c', wingLower: '#d5162c', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'orange',
+        name: 'Orange',
+        colors: { wingRear: '#eef0f3', wingLower: '#eef0f3', wingFront: '#ee6a0e', wingStripe: '#9c0d16' },
+      },
+    ],
+  },
+  {
+    id: 'gin-camino-2',
+    name: 'Gin Camino 2',
+    category: 'C',
+    risers: '2-line',
+    colorways: [
+      {
+        id: 'flamingo',
+        name: 'Flamingo',
+        colors: { wingRear: '#f7868d', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+      {
+        id: 'lime',
+        name: 'Lime',
+        colors: { wingRear: '#cfe03c', wingLower: '#eef0f3', wingFront: '#eef0f3', wingStripe: '#9c0d16' },
+      },
+    ],
+  },
+  {
+    id: 'gin-griffin',
+    name: 'Gin Griffin',
+    category: 'C',
+    risers: '3-line',
+    colorways: [
+      {
+        id: 'black',
+        name: 'Black',
+        colors: { wingUpper: '#24272c', wingLower: '#24272c', wingStripe: '#d8ea45' },
+      },
+      {
+        id: 'blue',
+        name: 'Blue',
+        colors: { wingUpper: '#168a8a', wingLower: '#168a8a', wingStripe: '#f26a1c' },
       },
     ],
   },
