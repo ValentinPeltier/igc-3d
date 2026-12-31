@@ -30,6 +30,8 @@ const FAR_DETAILS = [
   { share: 0.33, maxError: FAR_MAX_ERROR },
   { share: 0.25, maxError: 0.05 },
   { share: 0.18, maxError: 0.06 },
+  { share: 0.12, maxError: 0.07 },
+  { share: 0.08, maxError: 0.08 },
 ];
 const FAR_MAX_TRIANGLES = 1900;
 /** Light shines through the fabric of the sail. */
