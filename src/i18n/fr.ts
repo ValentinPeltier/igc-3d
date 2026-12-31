@@ -65,6 +65,7 @@ export const fr = {
     exampleFlight: 'Vol de démo',
     sharedFlight: 'Vol partagé',
     shareExample: 'Le vol de démo ne peut pas être partagé',
+    shareShared: 'Un vol partagé ne peut pas être partagé à nouveau',
     recenter: 'Recentrer sur le parapente',
     restart: 'Revenir au début',
     play: 'Lire',

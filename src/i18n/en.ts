@@ -64,6 +64,7 @@ export const en: Translation = {
     exampleFlight: 'Demo flight',
     sharedFlight: 'Shared flight',
     shareExample: 'The demo flight cannot be shared',
+    shareShared: 'A shared flight cannot be shared again',
     recenter: 'Recenter on the paraglider',
     restart: 'Back to the start',
     play: 'Play',

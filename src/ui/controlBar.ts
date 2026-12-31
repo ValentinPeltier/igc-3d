@@ -41,8 +41,8 @@ export interface ControlBar {
   /** Lights the button of the clouds, which the settings can also turn on or off. */
   setCloudsShown: (isShown: boolean) => void;
   /**
-   * Says in a bubble that the flight is the demo or comes from a link, and disables the sharing of the demo,
-   * which is invented.
+   * Says in a bubble that the flight is the demo or comes from a link, and disables the sharing of both: the
+   * demo is invented, and a shared flight belongs to the one who sent it.
    */
   setOrigin: (origin: 'file' | 'example' | 'link') => void;
 }
@@ -143,8 +143,8 @@ export function createControlBar(
     setCloudsShown: clouds.set,
     setOrigin(origin) {
       const isExample = origin === 'example';
-      share.disabled = isExample;
-      setLabel(share, () => t(isExample ? 'controls.shareExample' : 'controls.share'));
+      share.disabled = origin !== 'file';
+      setLabel(share, () => t(SHARE_LABELS[origin]));
       badge.hidden = origin === 'file';
       keepTranslated(badge, () => setText(badge, t(isExample ? 'controls.exampleFlight' : 'controls.sharedFlight')));
     },
@@ -173,6 +173,12 @@ function createRecordButton(toggle: ControlBarActions['toggleVideo']): HTMLButto
   show(false);
   return button;
 }
+
+const SHARE_LABELS = {
+  file: 'controls.share',
+  example: 'controls.shareExample',
+  link: 'controls.shareShared',
+} as const;
 
 const TOGGLE_LABELS = {
   clouds: { shown: 'controls.hideClouds', hidden: 'controls.showClouds' },
